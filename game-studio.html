@@ -44,7 +44,7 @@ obs=obs.filter(o=>mode==='side'?o.x>-80:o.y<570);
 const hit=obs.some(o=>mode==='side'?Math.abs(o.x-player)<60:Math.abs(o.x-player)<43&&Math.abs(o.y-420)<68);
 if(hit)dead=true;score++;car(player,420,color,mode==='rear'?1.2:1);x.fillStyle='white';x.font='bold 22px system-ui';x.fillText('Score: '+score,25,34);
 if(dead){x.fillStyle='#000b';x.fillRect(0,0,900,506);x.fillStyle='white';x.textAlign='center';x.font='bold 42px system-ui';x.fillText('Game Over',450,250);x.textAlign='start';return}requestAnimationFrame(frame)}frame();
-<\/script></html>`;
+<\/script></html>`);
 
 function reset(){cancelAnimationFrame(raf);const c=$("game"),x=c.getContext("2d");game={x:410,y:395,score:0,obstacles:[],ticks:0,over:false};$("score").textContent="0";last=0;draw();}
 function draw(){
