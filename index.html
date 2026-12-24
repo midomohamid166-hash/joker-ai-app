@@ -104,11 +104,11 @@ function removeTyping(){$("typing")?.remove();}
 function personaSystem(){return personas[state.settings.persona]||personas.helpful;}
 async function requestReply(prompt,regenerateMode=false){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();try{const messages=[{role:"system",content:personaSystem()},...c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}))];const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");setStatus("فشل الطلب: "+msg,false);addMessage("assistant","حصلت مشكلة: "+msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
 function isGameCreationRequest(text){
- const game=/(?:لعبة|لعبه|ألعاب|العاب|\\bgames?\\b|سباق\\s*(?:سيارات|عربيات)|racing\\s*game)/i.test(text);
+ const game=/(?:لعبة|لعبه|ألعاب|العاب|\bgames?\b|سباق\s*(?:سيارات|عربيات)|racing\s*game)/i.test(text);
  if(!game)return false;
- if(/(?:ما\\s*هي|ايه\\s*(?:هي|أفضل)|ما\\s*افضل|رشح|اقترح|اشرح|شرح|كيف\\s*العب|ازاي\\s*العب|\\bwhat\\s+is\\b|\\bhow\\s+to\\s+play\\b|\\brecommend\\b|\\bbest\\s+game\\b)/i.test(text))return false;
- return /(?:اعمل|أعمل|اصنع|صمم|صمّم|أنشئ|انشئ|ابني|برمج|طور|طوّر|نفذ|نفّذ|سوي|عايز|عاوز|محتاج|خلّي|خلي|اعملها|اصنعها|\\bmake\\b|\\bbuild\\b|\\bcreate\\b|\\bdevelop\\b|\\bcode\\b|\\bgenerate\\b|\\bimplement\\b|\\bi\\s+want\\b)/i.test(text)
-   || /^(?:لعبة|لعبه|game)\\b/i.test(text.trim());
+ if(/(?:ما\s*هي|ايه\s*(?:هي|أفضل)|ما\s*افضل|رشح|اقترح|اشرح|شرح|كيف\s*العب|ازاي\s*العب|\bwhat\s+is\b|\bhow\s+to\s+play\b|\brecommend\b|\bbest\s+game\b)/i.test(text))return false;
+ return /(?:اعمل|أعمل|اصنع|صمم|صمّم|أنشئ|انشئ|ابني|برمج|طور|طوّر|نفذ|نفّذ|سوي|عايز|عاوز|محتاج|خلّي|خلي|اعملها|اصنعها|\bmake\b|\bbuild\b|\bcreate\b|\bdevelop\b|\bcode\b|\bgenerate\b|\bimplement\b|\bi\s+want\b)/i.test(text)
+   || /^(?:لعبة|لعبه|game)\b/i.test(text.trim());
 }
 async function sendPrompt(text){
  text=text.trim();if(!text||state.busy)return;
