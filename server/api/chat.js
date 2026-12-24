@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   const contents = messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content || "") }] }));
   for (const key of keys("GEMINI_API_KEY")) {
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-2.0-flash"}:generateContent?key=${key}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents }) });
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-2.0-flash"}:generateContent?key=${key}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n") ? { parts: [{ text: messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n") }] } : undefined, contents }) });
       const d = await r.json().catch(() => ({}));
       const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text).join("");
       if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Gemini", model: process.env.GEMINI_MODEL || "gemini-2.0-flash" });
