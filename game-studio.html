@@ -29,7 +29,12 @@
 <script>
 "use strict";
 (()=>{
-const $=id=>document.getElementById(id);let type="top",game=null,raf=0,keys={left:false,right:false,brake:false},last=0,paused=false;\nconst BEST_KEY="joker.game-studio.best.v1";\nfunction bestScores(){try{return JSON.parse(localStorage.getItem(BEST_KEY)||"{}");}catch(e){return {};}}\nfunction bestKey(){return [type,$("difficulty").value].join(":");}\nfunction refreshBest(){const n=Number(bestScores()[bestKey()]||0);$("bestScore").textContent=String(n);return n;}\nfunction saveBest(){const scores=bestScores(),key=bestKey();if(game&&game.score>Number(scores[key]||0)){scores[key]=game.score;try{localStorage.setItem(BEST_KEY,JSON.stringify(scores));}catch(e){} }refreshBest();}
+const $=id=>document.getElementById(id);let type="top",game=null,raf=0,keys={left:false,right:false,brake:false},last=0,paused=false;
+const BEST_KEY="joker.game-studio.best.v1";
+function bestScores(){try{return JSON.parse(localStorage.getItem(BEST_KEY)||"{}");}catch(e){return {};}}
+function bestKey(){return [type,$("difficulty").value].join(":");}
+function refreshBest(){const n=Number(bestScores()[bestKey()]||0);$("bestScore").textContent=String(n);return n;}
+function saveBest(){const scores=bestScores(),key=bestKey();if(game&&game.score>Number(scores[key]||0)){scores[key]=game.score;try{localStorage.setItem(BEST_KEY,JSON.stringify(scores));}catch(e){} }refreshBest();}
 document.querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click",()=>{type=btn.dataset.type;document.querySelectorAll(".choice").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));}));
 const gameCode = (kind,name,color,difficulty)=>(name=String(name).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])),`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><style>body{margin:0;background:#07111d;color:#eaf7ff;font:16px system-ui;text-align:center}canvas{display:block;width:min(96vw,900px);margin:12px auto;background:#111;border-radius:12px}button{padding:12px;margin:4px;border-radius:10px;background:#12334a;color:white;border:1px solid #00c5f4}</style><h2>${name}</h2><p>الأسهم أو A/D للتحرك وتجنب العوائق</p><canvas id="g" width="900" height="506"></canvas><div><button onclick="location.reload()">إعادة اللعب</button></div><div id="touch" style="display:flex;justify-content:center;gap:16px;padding:12px;touch-action:none"><button data-k="ArrowLeft" aria-label="يسار">◀</button><button data-k="ArrowRight" aria-label="يمين">▶</button></div><script>
 const c=document.getElementById('g'),x=c.getContext('2d'),mode='${kind}',color='${color}',speed=${difficulty==="hard"?8:difficulty==="easy"?4:6};let player=mode==='side'?120:450,score=0,obs=[],ticks=0,dead=false,k={};onkeydown=e=>k[e.key]=1;onkeyup=e=>k[e.key]=0;document.querySelectorAll('[data-k]').forEach(b=>{const key=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();k[key]=1});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>k[key]=0));});
@@ -76,7 +81,9 @@ function tick(ts){if(!game||game.over)return;const dt=Math.min(34,ts-(last||ts))
  game.score+=Math.max(1,Math.round(dt/20));$("score").textContent=game.score;draw();raf=requestAnimationFrame(tick);
 }
 $("create").onclick=()=>{$("setup").classList.add("hidden");$("gamebox").classList.add("active");$("gameTitle").textContent=$("gameName").value.trim()||"لعبتي";reset();raf=requestAnimationFrame(tick);};
-$("restart").onclick=()=>{reset();raf=requestAnimationFrame(tick);};\n$("pause").onclick=()=>{if(!game||game.over)return;paused=!paused;if(paused){cancelAnimationFrame(raf);$("pause").textContent="متابعة";}else{last=0;$("pause").textContent="إيقاف مؤقت";raf=requestAnimationFrame(tick);}};\n$("difficulty").addEventListener("change",refreshBest);
+$("restart").onclick=()=>{reset();raf=requestAnimationFrame(tick);};
+$("pause").onclick=()=>{if(!game||game.over)return;paused=!paused;if(paused){cancelAnimationFrame(raf);$("pause").textContent="متابعة";}else{last=0;$("pause").textContent="إيقاف مؤقت";raf=requestAnimationFrame(tick);}};
+$("difficulty").addEventListener("change",refreshBest);
 window.addEventListener("keydown",e=>{if(["ArrowLeft","a","A"].includes(e.key))keys.left=true;if(["ArrowRight","d","D"].includes(e.key))keys.right=true;if(e.key===" ")keys.brake=true;});
 window.addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key))keys.left=false;if(["ArrowRight","d","D"].includes(e.key))keys.right=false;if(e.key===" ")keys.brake=false;});
 document.querySelectorAll("[data-control]").forEach(b=>{const k=b.dataset.control;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
