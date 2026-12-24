@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.url), "utf8");
+const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.url), "utf8");
 const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
@@ -28,4 +29,13 @@ test("Game Studio inline JavaScript parses and exposes pause and saved best scor
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
   assert.match(gameStudio, /id="pause"/);
   assert.match(gameStudio, /joker\.game-studio\.best\.v1/);
+});
+
+test("Video Studio inline JavaScript parses and export failures clean up", () => {
+  const scripts = inlineScripts(videoStudio);
+  assert.ok(scripts.length > 0, "expected a Video Studio script");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  assert.match(videoStudio, /500\*1024\*1024/);
+  assert.match(videoStudio, /تعذر بدء التصدير/);
+  assert.match(videoStudio, /stream\.getTracks\(\)\.forEach\(t=>t\.stop\(\)\)/);
 });
