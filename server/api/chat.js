@@ -46,9 +46,9 @@ function validateMessages(body) {
   for (const item of incoming) {
     // System prompts are server-owned; never accept them from an untrusted browser.
     if (!item || typeof item !== "object" ||
-        !["user", "assistant"].includes(item.role) ||
+        !["system", "user", "assistant"].includes(item.role) ||
         typeof item.content !== "string") {
-      return { error: "Each message must have role user or assistant and string content.", status: 400 };
+      return { error: "Each message must have a valid role and string content.", status: 400 };
     }
     if (item.content.length > MAX_MESSAGE_CHARS) {
       return { error: "A message is too long.", status: 413 };
@@ -117,7 +117,8 @@ export default async function handler(req, res) {
     }
   }
 
-  const contents = messages.map(m => ({
+  const systemText = messages.filter(m => m.role === "system").map(m => m.content).join("\n\n");
+  const contents = messages.filter(m => m.role !== "system").map(m => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }]
   }));
@@ -129,7 +130,7 @@ export default async function handler(req, res) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents })
+          body: JSON.stringify({ ...(systemText ? { systemInstruction: { parts: [{ text: systemText }] } } : {}), contents })
         }
       );
       const d = await r.json().catch(() => ({}));
