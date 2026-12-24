@@ -39,7 +39,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
 .mimo-chip[data-state="سعيد"] .mimo-face{box-shadow:0 0 18px #00dfff88,inset 0 0 14px #00dfff66}
 @keyframes mimoHello{to{transform:rotate(-9deg) translateY(-2px)}}
 @media(max-width:420px){.mimo-chip{gap:6px;padding:5px 7px 5px 5px}.mimo-face{width:30px;height:30px}.mimo-chip-label strong{font-size:11px}.mimo-chip-label small{font-size:9px}}
-</style>
+ .nav-tool{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 12px;margin-top:8px;border:1px solid #1b526c;border-radius:12px;color:#8fe8ff;text-decoration:none;background:linear-gradient(135deg,#0c2638,#0a1826);font-weight:700}.nav-tool:hover{border-color:var(--accent);background:#10334a}</style>
 </head>
 <body>
 <div class="app">
@@ -48,7 +48,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <div class="side-actions"><button class="primary" id="newChat">＋ محادثة جديدة</button><button id="openSettings">⚙ الإعدادات</button></div>
  <div class="history-title"><span>المحادثات السابقة</span><button id="clearHistory" style="padding:4px 7px;font-size:11px">مسح الكل</button></div>
  <div class="history" id="history"></div>
- <div class="side-bottom"><button id="creatorBtn">🛠 وضع صانع المشاريع</button><div class="muted">المحادثات محفوظة محليًا على هذا الجهاز.</div></div>
+ <div class="side-bottom"><button id="creatorBtn">🛠 وضع صانع المشاريع</button><a class="nav-tool" href="./video-studio.html">🎬 صانع الفيديو</a><div class="muted">المحادثات محفوظة محليًا على هذا الجهاز.</div></div>
 </aside>
 <main class="main">
  <header class="topbar">
@@ -60,7 +60,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div></div>
 </main>
 </div>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><button id="drawerCreatorBtn">🛠 صانع المشاريع</button><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><button id="drawerCreatorBtn">🛠 صانع المشاريع</button><a class="nav-tool" href="./video-studio.html">🎬 صانع الفيديو</a><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
 <div class="modal-back" id="settingsModal"><section class="modal">
  <div class="modal-head"><strong>إعدادات Joker</strong><button class="icon" id="closeSettings">×</button></div>
  <div class="settings-grid">
