@@ -79,8 +79,8 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
 <div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
 <script>
 "use strict";
-const API="https://joker-ai-server-v2.vercel.app/api/chat";
-const HEALTH="https://joker-ai-server-v2.vercel.app/api/health";
+const API="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/chat";
+const HEALTH="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
 const $=id=>document.getElementById(id);
 const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",persona:"helpful",accent:"#8b5cf6",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""}};
