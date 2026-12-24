@@ -53,7 +53,7 @@
     const s = session();
     const userId = s && s.user && s.user.id;
     switch (action) {
-      case "status": return { configured: !!(base() && key()), signedIn: !!userId, email: s?.user?.email || null };
+      case "status": return { configured: !!(base() && key()), signedIn: !!userId, userId: userId || null, email: s?.user?.email || null };
       case "signUp": {
         const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } }) }, false);
         if (d.access_token) saveSession(d);
