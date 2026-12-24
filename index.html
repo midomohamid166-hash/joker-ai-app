@@ -325,7 +325,7 @@ $("creatorGenerate").onclick=async()=>{
    $("creatorStatus").textContent=attempt===1?"جاري توليد كود اللعبة...":"الرد الأول لم يكن كودًا صالحًا؛ جاري إعادة المحاولة تلقائيًا...";
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
    let response,data;
-   try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:rules+"\\n\\n"+prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
+   try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:rules+"\n\n"+prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
    finally{clearTimeout(timer);}
    data=await response.json().catch(()=>({}));
    if(response.status===429&&rateLimitRetries<2){
