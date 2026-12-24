@@ -6,7 +6,7 @@ const cors = (req, res) => {
   ].filter(Boolean));
   const origin = req.headers.origin;
   res.setHeader("Vary", "Origin");
-  res.setHeader("Access-Control-Allow-Origin", origin && (allowed.has(origin) || process.env.VERCEL_ENV !== "preview") ? origin : (process.env.VERCEL_ENV === "preview" ? "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app" : "*"));
+  res.setHeader("Access-Control-Allow-Origin", origin && (allowed.has(origin) || process.env.VERCEL_ENV !== "preview" || /^https:\/\/joker-ai-[a-z0-9-]+-joker-994d\.vercel\.app$/i.test(origin)) ? origin : (process.env.VERCEL_ENV === "preview" ? "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app" : "*"));
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 };
