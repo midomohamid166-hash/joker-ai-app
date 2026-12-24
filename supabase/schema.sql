@@ -81,11 +81,13 @@ create policy "products owner access" on public.products for all to authenticate
 drop policy if exists "cart owner access" on public.cart_items;
 create policy "cart owner access" on public.cart_items for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 drop policy if exists "orders owner access" on public.orders;
-create policy "orders owner access" on public.orders for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+drop policy if exists "orders owner read" on public.orders;
+create policy "orders owner read" on public.orders for select to authenticated
+using (owner_id = auth.uid());
 drop policy if exists "order items owner access" on public.order_items;
-create policy "order items owner access" on public.order_items for all to authenticated
-using (exists(select 1 from public.orders o where o.id = order_id and o.owner_id = auth.uid()))
-with check (exists(select 1 from public.orders o where o.id = order_id and o.owner_id = auth.uid()));
+drop policy if exists "order items owner read" on public.order_items;
+create policy "order items owner read" on public.order_items for select to authenticated
+using (exists(select 1 from public.orders o where o.id = order_id and o.owner_id = auth.uid()));
 drop policy if exists "app records owner access" on public.app_records;
 create policy "app records owner access" on public.app_records for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 
