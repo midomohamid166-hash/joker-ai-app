@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d18"><title>MÈ 👑 MØ — Mimo</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#070b14;color:#eff8ff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#172943 0,#080d18 57%,#05070d 100%);overflow-x:hidden}
@@ -84,8 +85,8 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 </aside>
 </main>
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const labels={idle:"ساكت",think:"بيفكر",talk:"بيتكلم",hello:"بيرحب",happy:"سعيد",surprise:"متفاجئ",sorry:"بيعتذر",touch:"لما ألمسه"};
 const descriptions={idle:"تنفس هادئ ورمش خفيف.",think:"ميل الرأس وإيماءة التفكير.",talk:"حركة الفم وإيماءات الكلام.",hello:"تحية باليد.",happy:"حركة فرح وابتسامة.",surprise:"اتساع العينين ورد فعل مفاجئ.",sorry:"انحناءة اعتذار هادئة.",touch:"استجابة للمس ولمعة التاج."};
 const canvas=document.querySelector("#glbCanvas"),twoD=document.querySelector("#twoD"),notice=document.querySelector("#assetNotice");
