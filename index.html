@@ -73,12 +73,27 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  </div>
  <div class="field"><label>خلفيات جاهزة</label><div class="swatches"><button class="swatch" data-wall="none" style="background:#090d19" title="سادة"></button><button class="swatch" data-wall="linear-gradient(135deg,#101b3b,#24133e)" style="background:linear-gradient(135deg,#101b3b,#24133e)"></button><button class="swatch" data-wall="linear-gradient(135deg,#052e2b,#10243d)" style="background:linear-gradient(135deg,#052e2b,#10243d)"></button><button class="swatch" data-wall="linear-gradient(135deg,#321b35,#17213d)" style="background:linear-gradient(135deg,#321b35,#17213d)"></button></div></div>
  <div style="display:flex;gap:8px;justify-content:space-between"><button id="resetSettings">استعادة الافتراضي</button><button class="primary" id="saveSettings">حفظ الإعدادات</button></div>
- <div class="muted">الإعدادات والمحادثات تُحفظ على هذا الجهاز فقط في هذه النسخة.</div>
+ <div class="cloud-panel" style="margin-top:16px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
+  <strong>☁️ الحساب والمزامنة السحابية</strong>
+  <p class="muted">استخدم رابط مشروع Supabase والمفتاح العام Publishable/anon فقط. لا تضع Service Role Key هنا.</p>
+  <div class="field"><label for="supabaseUrl">Project URL</label><input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
+  <div class="field"><label for="supabaseAnon">Publishable / anon key</label><input id="supabaseAnon" type="password" placeholder="sb_publishable_... أو anon key" autocomplete="off"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="supabaseSave">حفظ بيانات الاتصال</button><button type="button" id="supabaseTest">اختبار الاتصال</button></div>
+  <div id="supabaseStatus" class="muted" role="status">لم يتم إعداد الاتصال بعد.</div>
+  <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
+  <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+  <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
+  <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
+ </div>
+ <div class="muted">المحادثات تُحفظ محليًا تلقائيًا. المزامنة السحابية متاحة بعد إعداد Supabase وتسجيل الدخول.</div>
 </section></div>
 <div class="creator-back" id="creatorModal"><section class="creator-panel"><header class="creator-head"><div><strong>🛠 صانع المشاريع</strong><div class="muted">اكتب فكرتك، وJoker هيبني نسخة قابلة للتجربة هنا</div></div><button class="icon" id="creatorClose" aria-label="إغلاق">×</button></header><div class="creator-body"><label for="creatorPrompt">وصف اللعبة أو التطبيق</label><textarea id="creatorPrompt" placeholder="مثال: اعمل لعبة سباق سيارات، أتحكم باللمس وأتفادى السيارات وأجمع النقاط..."></textarea>
 <div class="creator-choice-hint" id="creatorChoiceHint">اختار نوع اللعبة الأول، وبعدها اختار شكل التصوير المناسب.</div>
 <div class="creator-concepts" id="creatorConcepts"></div>
 <div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
+<script src="./supabase/client.js" defer></script>
 <script>
 "use strict";
 const API="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/chat";
@@ -304,7 +319,43 @@ $("creatorGenerate").onclick=async()=>{
  }finally{btn.disabled=false;}
 };
 const mimoStates=["ساكت","يرحب","بيفكر","سعيد","متفاجئ","بيعتذر","بيتكلم","لمس"];let mimoIndex=0;const mimoChip=$("mimoChip");if(mimoChip)mimoChip.addEventListener("click",()=>{mimoIndex=(mimoIndex+1)%mimoStates.length;const stateName=mimoStates[mimoIndex];mimoChip.dataset.state=stateName;$("mimoState").textContent="ميمو · "+stateName;mimoChip.setAttribute("aria-label","حالة ميمو: "+stateName+"؛ اضغط لتغيير الحالة");});
+
+// Supabase account + opt-in cloud conversation sync.
+let jokerCloudTimer=null;
+function cloudStatus(message,isError=false){const el=$("jokerAccountStatus");if(el){el.textContent=message;el.style.color=isError?"#ff8b8b":"";}}
+async function jokerAccount(action){
+ const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase لم يتم تحميله.");
+ const email=$("jokerAccountEmail").value.trim(),password=$("jokerAccountPassword").value,displayName=$("jokerAccountName").value.trim();
+ if(action!=="signOut"&&(!email||!password))throw Error("اكتب البريد الإلكتروني وكلمة المرور.");
+ if(action==="signUp"&&password.length<6)throw Error("كلمة المرور يجب ألا تقل عن 6 أحرف.");
+ const result=await api.execute(action,{email,password,displayName});
+ if(action==="signUp"&&result.needsEmailConfirmation)cloudStatus("تم إنشاء الطلب. افتح بريدك وأكد الحساب ثم سجّل الدخول.");
+ else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول: "+email);
+ return result;
+}
+async function jokerCloudSave(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
+ await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});
+ cloudStatus("تم حفظ المحادثات على حسابك السحابي.");
+}
+async function jokerCloudLoad(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
+ const rows=await api.execute("loadRecord",{appKey:"joker-ai",recordKey:"conversations"});
+ const data=Array.isArray(rows)&&rows[0]&&rows[0].data;
+ if(!data||!Array.isArray(data.chats))throw Error("لا توجد نسخة محادثات محفوظة لهذا الحساب.");
+ state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
+ if(!active())newConversation(false);else{save();renderHistory();renderChat();}
+ cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
+}
+function wireJokerCloud(){
+ const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
+ bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+}
+
 load();checkHealth();setInterval(checkHealth,60000);
+wireJokerCloud();
 </script>
 </body>
 </html>
