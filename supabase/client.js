@@ -89,7 +89,9 @@
       case "loadCart": return request("/rest/v1/cart_items?select=*&order=updated_at.desc");
       case "saveCart": {
         if (!userId) throw new Error("سجّل الدخول قبل حفظ السلة.");
-        const rows = (Array.isArray(p.items) ? p.items : []).map(x => { const productId = x && (x.product_id || x.id); const quantity = Number(x && x.quantity); return { owner_id: userId, product_id: productId, item_data: { name: String(x && x.name || "").slice(0, 120), price: Number(x && x.price) || 0, image_url: String(x && x.image_url || "").slice(0, 2048) }, quantity, updated_at: new Date().toISOString() }; }).filter(x => isUuid(x.product_id) && Number.isSafeInteger(x.quantity) && x.quantity >= 1 && x.quantity <= 99);
+        const items = Array.isArray(p.items) ? p.items : [];
+        const rows = items.map(x => { const productId = x && (x.product_id || x.id); const quantity = Number(x && x.quantity); return { owner_id: userId, product_id: productId, item_data: { name: String(x && x.name || "").slice(0, 120), price: Number(x && x.price) || 0, image_url: String(x && x.image_url || "").slice(0, 2048) }, quantity, updated_at: new Date().toISOString() }; });
+        if (rows.some(x => !isUuid(x.product_id) || !Number.isSafeInteger(x.quantity) || x.quantity < 1 || x.quantity > 99)) throw new Error("بيانات السلة غير صحيحة.");
         const ownerFilter = "owner_id=eq." + encodeURIComponent(userId);
         if (!rows.length) { await request("/rest/v1/cart_items?" + ownerFilter, { method: "DELETE" }); return []; }
         const saved = await request("/rest/v1/cart_items?on_conflict=owner_id,product_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(rows) });
