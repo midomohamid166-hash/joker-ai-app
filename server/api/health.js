@@ -1,5 +1,15 @@
+const allowed = new Set([
+  "https://joker-ai-nuuo5vkpt-joker-994d.vercel.app",
+  "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app",
+  process.env.ALLOWED_ORIGIN
+].filter(Boolean));
+
 export default function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const origin = req.headers.origin;
+  res.setHeader("Vary", "Origin");
+  if (origin && allowed.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   if (req.method === "OPTIONS") return res.status(204).end();
