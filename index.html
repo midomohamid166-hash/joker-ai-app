@@ -358,7 +358,7 @@ $("creatorGenerate").onclick=async()=>{
   $("creatorPlaceholder").textContent="تعذّر إنشاء اللعبة: "+msg;$("creatorStatus").textContent="فشل إنشاء المعاينة. لم يتم عرض شرح على أنه لعبة.";
  }finally{btn.disabled=false;}
 };
-const mimoStates=["ساكت","يرحب","بيفكر","سعيد","متفاجئ","بيعتذر","بيتكلم","لمس"];let mimoIndex=0;const mimoChip=$("mimoChip");if(mimoChip)mimoChip.addEventListener("click",()=>{mimoIndex=(mimoIndex+1)%mimoStates.length;const stateName=mimoStates[mimoIndex];mimoChip.dataset.state=stateName;$("mimoState").textContent="ميمو · "+stateName;mimoChip.setAttribute("aria-label","حالة ميمو: "+stateName+"؛ اضغط لتغيير الحالة");});
+const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","افتح معاينة ميمو ثلاثية الأبعاد وحالاتها الثمانية");mimoChip.addEventListener("click",()=>{window.location.href="./mimo-3d.html";});}
 
 // Supabase account + opt-in cloud conversation sync.
 let jokerCloudTimer=null;
