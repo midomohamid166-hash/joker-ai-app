@@ -167,6 +167,7 @@ $("creatorGenerate").onclick=async()=>{
  "أخرج مستند HTML واحدًا كاملًا فقط يبدأ بـ <!doctype html> ويحتوي html وhead وbody وCSS داخل style وJavaScript داخل script.",
  "ممنوع أي شرح أو مقدمة أو اعتذار أو أسئلة أو Markdown أو نص خارج مستند HTML. ممنوع أن يكون جسم الصفحة مقالًا أو درسًا أو قائمة خطوات.",
  "إذا كان الطلب لعبة، فيجب أن تكون لعبة قابلة للعب فعلًا: حلقة لعب وتحديث مستمر، تحكم لمس/لوحة مفاتيح، حركة وتصادمات، نقاط، حالة فوز/خسارة، وزر بدء/إعادة تشغيل. لا تكتفِ برسمة أو واجهة ثابتة.",
+ "عند فتح اللعبة لأول مرة، ابدأ اللعب تلقائيًا أو اعرض شاشة بداية واضحة وزر ابدأ ظاهرًا وقابلًا للضغط. ممنوع إخفاء زر البدء الوحيد أو شاشة البداية بـ visibility:hidden أو display:none قبل ضغط المستخدم؛ أخفِ الشاشة فقط بعد بدء اللعب.",
  "لعبة السيارات يجب أن تعرض سيارة وطريقًا وعوائق/منافسين وتسمح بتحريك السيارة فعليًا وتسجيل النقاط مع تصادم وخسارة وإعادة اللعب.",
  "واجهة عربية RTL متجاوبة للهاتف، أزرار لمس كبيرة وواضحة.",
  "استخدم HTML/CSS/Canvas/SVG وJavaScript مضمّنًا فقط. ممنوع المكتبات والصور والخطوط والملفات وiframes وطلبات الشبكة الخارجية، وممنوع script src أو stylesheet خارجي.",
@@ -186,11 +187,13 @@ $("creatorGenerate").onclick=async()=>{
   const hasScript=/<script[\s>][\s\S]*?<\/script>/i.test(h);
   const signals=[/requestAnimationFrame|setInterval/i.test(h),/addEventListener|onkeydown|ontouch|onpointer|onmousedown/i.test(h),/canvas|getContext\s*\(/i.test(h),/score|نقاط|collision|تصادم|gameOver|gameState/i.test(h)];
   const playable=hasScript&&(carGameRequested?signals.every(Boolean):signals.filter(Boolean).length>=2);
+  const hiddenStart=/id=["'](?:startBtn|startButton|playBtn|playButton)["']/i.test(h)&&/#(?:uiOverlay|startOverlay|startScreen|startMenu)\s*\{[^}]*visibility\s*:\s*hidden/i.test(h);
   const tutorial=/\bUnity\b|خطوات\s+(?:إنشاء|عمل|صنع)|افتح\s+Unity|يمكنك\s+إنشاء\s+اللعبة|طريقة\s+(?:إنشاء|عمل)\s+اللعبة|step\s*1|open\s+unity|create\s+a\s+project|how\s+to\s+(?:make|create)\s+(?:a\s+)?game/i.test(visible);
   let reason="";
   if(!structure)reason="الرد ليس مستند HTML كاملًا صالحًا.";
   else if(external)reason="الكود يعتمد على مورد خارجي ممنوع.";
   else if(gameRequested&&tutorial)reason="الرد يحتوي شرحًا أو خطوات Unity بدل تنفيذ اللعبة.";
+  else if(gameRequested&&hiddenStart)reason="زر بدء اللعبة مخفي ولا يمكن للمستخدم بدء اللعب. أظهر شاشة بداية وزر ابدأ أو ابدأ اللعب تلقائيًا.";
   else if(gameRequested&&!playable)reason="صفحة HTML لا تحتوي على منطق لعب وتفاعل كافٍ لتكون لعبة قابلة للعب.";
   return {html:h,valid:!reason,reason};
  };
