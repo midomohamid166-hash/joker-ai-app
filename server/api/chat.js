@@ -18,7 +18,7 @@ export default async function handler(req, res) {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", messages, temperature: 0.7 }) });
       const d = await r.json().catch(() => ({}));
       const reply = d?.choices?.[0]?.message?.content;
-      if (r.ok && reply) return res.status(200).json({ reply, message: reply });
+      if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Groq", model: process.env.GROQ_MODEL || "openai/gpt-oss-120b" });
       errors.push(d?.error?.message || `Groq ${r.status}`);
     } catch (e) { errors.push(e.message); }
   }
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-2.0-flash"}:generateContent?key=${key}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents }) });
       const d = await r.json().catch(() => ({}));
       const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text).join("");
-      if (r.ok && reply) return res.status(200).json({ reply, message: reply });
+      if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Gemini", model: process.env.GEMINI_MODEL || "gemini-2.0-flash" });
       errors.push(d?.error?.message || `Gemini ${r.status}`);
     } catch (e) { errors.push(e.message); }
   }
