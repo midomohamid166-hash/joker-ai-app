@@ -1,12 +1,19 @@
-const cors = (res) => {
-  res.setHeader("Access-Control-Allow-Origin", process.env.ALLOWED_ORIGIN || (process.env.VERCEL_ENV === "preview" ? "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app" : "*"));
+const cors = (req, res) => {
+  const allowed = new Set([
+    "https://joker-ai-nuuo5vkpt-joker-994d.vercel.app",
+    "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app",
+    process.env.ALLOWED_ORIGIN
+  ].filter(Boolean));
+  const origin = req.headers.origin;
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Origin", origin && (allowed.has(origin) || process.env.VERCEL_ENV !== "preview") ? origin : (process.env.VERCEL_ENV === "preview" ? "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app" : "*"));
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 };
 const keys = (name) => [process.env[name], ...[1,2,3,4,5,6,7,8].map(i => process.env[`${name}_${i}`])].filter(Boolean);
 
 export default async function handler(req, res) {
-  cors(res);
+  cors(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const body = req.body || {};
