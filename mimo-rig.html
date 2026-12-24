@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>MÈ 👑 MØ — Articulated Rig Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2a;--line:#263b55;--cyan:#42dfff;--purple:#6936a7;--silver:#b9c9d9;--gold:#e6b94d}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#162743 0,#080d18 65%);color:#edf7ff;font:16px system-ui,Arial,sans-serif;display:grid;place-items:center;padding:18px}
+main{width:min(900px,100%);display:grid;gap:14px}.top{text-align:center}.top h1{margin:0;font-size:clamp(22px,4vw,32px)}.top p{margin:6px 0;color:#9db2ca;font-size:13px}
+.stage{position:relative;min-height:500px;border:1px solid #24405c;border-radius:24px;background:linear-gradient(180deg,#101e32,#080e19);overflow:hidden;display:grid;place-items:center;box-shadow:0 20px 80px #0008}
+.stage:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:#00bdf2;filter:blur(100px);opacity:.10}
+svg{position:relative;width:min(88vw,470px);height:auto;max-height:490px;overflow:visible}
+.part{transform-box:view-box}.head{transform-origin:240px 190px}.arm-l{transform-origin:125px 300px}.arm-r{transform-origin:350px 300px}.cloak{transform-origin:240px 295px}.eye-lid{transform-box:fill-box;transform-origin:center top}
+#eyeLidL,#eyeLidR{transform:scaleY(0);animation:blink 4.4s infinite}
+@keyframes blink{0%,44%,48%,100%{transform:scaleY(0)}46%{transform:scaleY(1)}}
+#headGroup{animation:headIdle 5s ease-in-out infinite}
+@keyframes headIdle{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg)}}
+#armLeft{animation:armRest 3s ease-in-out infinite}
+@keyframes armRest{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
+#cloakGroup{animation:cloakSway 3.8s ease-in-out infinite}
+@keyframes cloakSway{0%,100%{transform:skewX(0)}50%{transform:skewX(1.3deg)}}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.controls button{border:1px solid #31506e;background:#13243a;color:#eaf8ff;border-radius:12px;padding:10px 14px;font-weight:650;cursor:pointer}.controls button[aria-pressed=true]{border-color:var(--cyan);background:#10364a;box-shadow:0 0 0 1px #42dfff55 inset}.hint{text-align:center;color:#8fa8c3;font-size:12px;line-height:1.7}
+#rig[data-state="welcome"] #armRight{animation:wave .48s ease-in-out 5}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-58deg)}}
+#rig[data-state="think"] #headGroup{animation:thinkHead 2s ease-in-out infinite}
+@keyframes thinkHead{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+#rig[data-state="talk"] #jaw{animation:talk .24s ease-in-out infinite alternate;transform-origin:240px 255px}
+@keyframes talk{to{transform:scaleY(1.18) translateY(2px)}}
+#rig[data-state="happy"] #headGroup{animation:happyHead .55s ease-in-out infinite alternate}
+@keyframes happyHead{to{transform:rotate(5deg) translateY(-4px)}}
+#rig[data-state="surprise"] #eyeLidL,#rig[data-state="surprise"] #eyeLidR{animation:none;transform:scaleY(0)}
+#rig[data-state="sorry"] #headGroup{animation:thinkHead 2s ease-in-out infinite}
+#rig[data-state="touch"] #armLeft{animation:wave .6s ease-in-out 2}
+#rig[data-state="sorry"] #cloakGroup,#rig[data-state="happy"] #cloakGroup{animation:cloakSway 1.2s ease-in-out infinite}
+#rig[data-state="silent"] #headGroup{animation:headIdle 5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body><main>
+<header class="top"><h1>MÈ 👑 MØ — ميمو</h1><p>معاينة Rig مفصّل: الرأس والذراعان والجفون والعباءة أجزاء مستقلة</p></header>
+<section class="stage" aria-label="معاينة ميمو المتحركة">
+<svg id="rig" viewBox="0 0 480 560" role="img" aria-label="روبوت ميمو بتاج ذهبي ووجه زجاجي أسود وعيون زرقاء ودرع فضي وعباءة بنفسجية">
+<defs>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f2f7fb"/><stop offset=".45" stop-color="#8fa4b9"/><stop offset="1" stop-color="#dce6ef"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a5"/><stop offset=".5" stop-color="#d69a27"/><stop offset="1" stop-color="#805318"/></linearGradient>
+ <linearGradient id="cape" x2="1" y2="1"><stop stop-color="#9d66db"/><stop offset=".55" stop-color="#55258c"/><stop offset="1" stop-color="#24123f"/></linearGradient>
+ <radialGradient id="glass"><stop stop-color="#152c43"/><stop offset=".72" stop-color="#050a12"/><stop offset="1" stop-color="#02040a"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="240" cy="522" rx="112" ry="17" fill="#000" opacity=".45"/>
+<!-- cape: independent cloth mesh group -->
+<g id="cloakGroup" class="part cloak">
+ <path d="M174 260 Q240 282 306 260 L355 490 Q240 535 125 490Z" fill="url(#cape)" stroke="#b88bea" stroke-width="4"/>
+ <path d="M190 282 Q210 380 180 493 M290 282 Q270 380 300 493" fill="none" stroke="#c99af1" stroke-width="4" opacity=".5"/>
+ <path d="M240 285 Q225 390 240 510" fill="none" stroke="#2a1249" stroke-width="7" opacity=".65"/>
+ <path d="M155 475 Q240 505 325 475" fill="none" stroke="#d6b2f5" stroke-width="3" opacity=".5"/>
+</g>
+<!-- torso -->
+<path d="M176 270 Q240 248 304 270 L324 398 Q240 430 156 398Z" fill="url(#metal)" stroke="#e6f1fb" stroke-width="4"/>
+<path d="M194 290 L286 290 L297 378 Q240 399 183 378Z" fill="#26394e" stroke="#8299af" stroke-width="3"/>
+<path d="M210 315 L270 315 L278 355 L202 355Z" fill="#0a1625" stroke="#42dfff" stroke-width="3"/>
+<path d="M222 335 H258" stroke="#42dfff" stroke-width="5" filter="url(#glow)"/>
+<!-- left arm independently hinged -->
+<g id="armLeft" class="part arm-l">
+ <path d="M165 288 Q135 296 125 333 L111 385" fill="none" stroke="url(#metal)" stroke-width="30" stroke-linecap="round"/>
+ <circle cx="124" cy="337" r="18" fill="url(#gold)" stroke="#fff0a5" stroke-width="3"/>
+ <path d="M111 380 Q90 402 101 421 Q119 438 137 418 L133 385Z" fill="url(#metal)" stroke="#e9f5ff" stroke-width="3"/>
+ <path d="M103 405 L126 414" stroke="#42dfff" stroke-width="4"/>
+</g>
+<!-- right arm independently hinged -->
+<g id="armRight" class="part arm-r">
+ <path d="M315 288 Q345 296 355 333 L369 385" fill="none" stroke="url(#metal)" stroke-width="30" stroke-linecap="round"/>
+ <circle cx="356" cy="337" r="18" fill="url(#gold)" stroke="#fff0a5" stroke-width="3"/>
+ <path d="M369 380 Q390 402 379 421 Q361 438 343 418 L347 385Z" fill="url(#metal)" stroke="#e9f5ff" stroke-width="3"/>
+ <path d="M354 405 L377 414" stroke="#42dfff" stroke-width="4"/>
+</g>
+<!-- head pivot group -->
+<g id="headGroup" class="part head">
+ <path d="M175 130 L190 92 L215 112 L240 76 L265 112 L290 92 L305 130Z" fill="url(#gold)" stroke="#ffe7a0" stroke-width="5"/>
+ <path d="M184 130 Q240 111 296 130 L310 228 Q240 270 170 228Z" fill="url(#metal)" stroke="#eef7ff" stroke-width="5"/>
+ <rect x="180" y="145" width="120" height="78" rx="28" fill="url(#glass)" stroke="#4c6680" stroke-width="4"/>
+ <!-- cyan eye lamps -->
+ <g filter="url(#glow)"><ellipse cx="211" cy="183" rx="13" ry="17" fill="#43ddff"/><ellipse cx="269" cy="183" rx="13" ry="17" fill="#43ddff"/></g>
+ <!-- eyelid masks travel vertically over eye components -->
+ <rect id="eyeLidL" class="eye-lid" x="196" y="165" width="30" height="36" rx="8" fill="#07101b"/>
+ <rect id="eyeLidR" class="eye-lid" x="254" y="165" width="30" height="36" rx="8" fill="#07101b"/>
+ <g id="jaw"><path d="M211 210 Q240 225 269 210" fill="none" stroke="#42dfff" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M205 239 Q240 253 275 239" fill="none" stroke="#71869b" stroke-width="4"/>
+ <circle cx="240" cy="253" r="5" fill="#d8a63c"/>
+</g>
+<!-- legs -->
+<path d="M192 400 L184 475 Q181 493 205 496 L224 495 L229 408Z" fill="url(#metal)" stroke="#edf6ff" stroke-width="4"/>
+<path d="M251 408 L256 495 L275 496 Q299 493 296 475 L288 400Z" fill="url(#metal)" stroke="#edf6ff" stroke-width="4"/>
+<path d="M177 488 Q204 478 228 492 L226 516 L170 516 Q160 505 177 488Z" fill="url(#gold)" stroke="#ffe7a0" stroke-width="4"/>
+<path d="M252 492 Q276 478 303 488 Q320 505 310 516 L254 516Z" fill="url(#gold)" stroke="#ffe7a0" stroke-width="4"/>
+</svg>
+</section>
+<nav class="controls" aria-label="حالات ميمو">
+<button data-state="silent" aria-pressed="true">ساكت</button><button data-state="think" aria-pressed="false">بيفكر</button><button data-state="talk" aria-pressed="false">بيتكلم</button><button data-state="welcome" aria-pressed="false">بيرحب</button><button data-state="happy" aria-pressed="false">سعيد</button><button data-state="surprise" aria-pressed="false">متفاجئ</button><button data-state="sorry" aria-pressed="false">بيعتذر</button><button data-state="touch" aria-pressed="false">لمسة</button>
+</nav>
+<p class="hint">اختبر كل حالة: حركة الرأس حول مفصل الرقبة، تلويح الذراع حول الكتف، إغلاق الجفون فوق العينين، وتأرجح طبقة العباءة مستقلًا. هذه معاينة Rig متجهية مستقلة؛ تفاصيل الرسم تقريبية وليست بعدُ قصًّا مطابقًا للصورة الأصلية المعتمدة.</p>
+</main>
+<script>
+const rig=document.getElementById('rig');
+const buttons=[...document.querySelectorAll('[data-state]')];
+const labels={silent:'ساكت',think:'بيفكر',talk:'بيتكلم',welcome:'بيرحب',happy:'سعيد',surprise:'متفاجئ',sorry:'بيعتذر',touch:'لمسة'};
+function setState(state){rig.dataset.state=state;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===state)));document.title='ميمو · '+labels[state]}
+buttons.forEach(b=>b.addEventListener('click',()=>setState(b.dataset.state)));
+setState('silent');
+</script></body></html>
