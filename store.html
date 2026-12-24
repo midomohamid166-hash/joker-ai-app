@@ -24,6 +24,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .tag{background:#0b2638}
 @media(max-width:560px){.wrap{padding-top:16px}.top{padding-inline:12px}.product{border-radius:17px}.product img{height:210px}}
 
+
+/* Joker Store flagship visual system — CSS only; catalog/cart/order logic unchanged. */
+:root{--bg:#080713;--panel:#111027;--line:#3b3064;--cyan:#53ddff;--text:#f8f5ff;--muted:#aaa4c7}
+body{background:radial-gradient(ellipse at 72% -8%,#55258b55,transparent 36%),radial-gradient(ellipse at 0% 100%,#0b5b8050,transparent 40%),linear-gradient(145deg,#070611,#0d0c20 58%,#070914)}
+.top{background:#090817ef;border-bottom:1px solid #4b3479;box-shadow:0 12px 40px #03020b88;padding-top:17px;padding-bottom:17px}
+.brand{font-size:19px;letter-spacing:1.5px;text-shadow:0 0 22px #a855f766}.brand span{color:#5de1ff}
+.top .tag{border-color:#6a4a9e;background:#1c1535;color:#d8c5ff;padding:7px 12px}.top a{color:#8beaff}
+.wrap{max-width:1320px;padding-top:32px}
+h1{font-size:clamp(29px,4.5vw,43px);letter-spacing:-.7px;background:linear-gradient(90deg,#fff,#c8a8ff 52%,#68e4ff);background-clip:text;color:transparent}
+.wrap>p{font-size:15px;color:#b5b0d2;max-width:800px}
+.panel{padding:22px;border-radius:23px;background:linear-gradient(145deg,#17132d,#0b1225 75%);border:1px solid #42356c;box-shadow:0 22px 55px #02020b99,inset 0 1px #ffffff12}
+.grid{gap:17px}.product{border-radius:19px;background:linear-gradient(155deg,#21183e,#0d192d 78%);border:1px solid #45376e;box-shadow:0 16px 36px #02020b77;transition:transform .2s,border-color .2s,box-shadow .2s}
+.product:hover{transform:translateY(-5px);border-color:#8b65c7;box-shadow:0 22px 48px #02020b,0 0 24px #a855f722}
+.product img{height:190px;background:radial-gradient(circle at center,#29204b,#080d1b 75%);border-bottom:1px solid #413264;object-fit:contain;padding:12px}
+.product-body{padding:16px;gap:10px}.product h3{font-size:17px;color:#fff;line-height:1.45}.price{font-size:18px;color:#8deaff}
+.field{gap:8px;margin:12px 0}.field label{font-size:13px;color:#c7bce8;font-weight:650}
+.field input,.field textarea{background:#080d1e;border:1px solid #44386c;border-radius:13px;padding:13px;color:#f6f3ff;outline:none;transition:border-color .18s,box-shadow .18s}
+.field input:focus,.field textarea:focus{border-color:#56dfff;box-shadow:0 0 0 3px #39d9ff20}
+button{border-radius:13px;border-color:#45366f;background:linear-gradient(145deg,#211a3d,#111a31);transition:transform .16s,border-color .16s,filter .16s}
+button:hover:not(:disabled){border-color:#9d70eb;filter:brightness(1.12);transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #67ddff;outline-offset:3px}
+.primary{background:linear-gradient(110deg,#9b4dff,#5d5cf6 55%,#20bde9);color:#fff;border:0;box-shadow:0 8px 24px #7946d455,inset 0 1px #ffffff55;padding:12px 18px}
+.tag{border-color:#51417e;background:#15132c;color:#a9eaff}.empty{border:1px dashed #5a477f;border-radius:16px;background:#0b102266;color:#b2aacb;padding:28px}
+.cart-row{padding:13px 0;border-bottom-color:#332951}.status{color:#9deaff}.status.bad{color:#ff8299}.seller-grid{gap:13px}
+@media(max-width:850px){.grid{gap:12px}}
+@media(max-width:560px){.wrap{padding:18px 10px 35px}.top{padding-inline:12px}.panel{padding:14px;border-radius:19px}.product{border-radius:17px}.product img{height:205px}}
+
 </style></head><body>
 <header class="top"><div class="brand">JOKER <span>STORE</span></div><div class="row"><span class="tag">متجر تجريبي</span><a href="./index.html">العودة إلى Joker</a></div></header>
 <main class="wrap"><h1>متجر Joker</h1><p class="muted">تصفح المنتجات المنشورة، أضفها للسلة، وسجّل طلبك. إدارة المنتجات والطلبات تتطلب تسجيل الدخول في إعدادات Joker.</p>
