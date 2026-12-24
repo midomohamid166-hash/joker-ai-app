@@ -54,3 +54,30 @@ test("browser sends only a persona ID and conversation turns", () => {
 test("Creator export preserves Unicode letters and digits in filenames", () => {
   assert.match(html, /replace\(\/\[\^\\p\{L\}\\p\{N\}\._-\]\+\/gu/);
 });
+
+
+const mimo3d = readFileSync(new URL("../../mimo-3d.html", import.meta.url), "utf8");
+
+test("Joker opens the dedicated interactive Mimo 3D experience", () => {
+  assert.match(html, /window\.location\.href="\.\/mimo-3d\.html"/);
+  assert.match(mimo3d, /three@0\.170\.0\/build\/three\.module\.js/);
+  assert.match(mimo3d, /new THREE\.WebGLRenderer/);
+});
+
+test("Mimo 3D exposes all eight distinct states and state descriptions", () => {
+  const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch"];
+  for (const key of keys) {
+    assert.match(mimo3d, new RegExp('data-state="' + key + '"'));
+    assert.match(mimo3d, new RegExp('^\\s*' + key + ':', "m"));
+  }
+  assert.equal((mimo3d.match(/data-state="/g) || []).length, 8);
+});
+
+test("Mimo 3D includes articulated body groups, cape deformation, and state motion", () => {
+  assert.match(mimo3d, /const headPivot=new THREE\.Group\(\)/);
+  assert.match(mimo3d, /const arms=\[\]/);
+  assert.match(mimo3d, /const legs=\[\]/);
+  assert.match(mimo3d, /capeMesh\.geometry\.attributes\.position/);
+  assert.match(mimo3d, /requestAnimationFrame\(animate\)/);
+  assert.match(mimo3d, /root\.rotation\.y/);
+});
