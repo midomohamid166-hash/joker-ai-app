@@ -45,7 +45,7 @@ function validateMessages(body) {
   let totalChars = 0;
   const messages = [];
   for (const item of incoming) {
-    // The client currently supplies a fixed persona prompt; treat it as user-controlled input.
+    // Only conversation turns are accepted from the browser; persona instructions are server-owned.
     if (!item || typeof item !== "object" ||
         !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string") {
