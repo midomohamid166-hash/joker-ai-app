@@ -5,14 +5,7 @@ const configuredOrigins = [
 
 function isAllowedOrigin(origin) {
   if (!origin) return true; // Non-browser clients have no Origin header.
-  try {
-    const parsed = new URL(origin);
-    return parsed.protocol === "https:" &&
-      parsed.origin === origin &&
-      configuredOrigins.includes(parsed.origin);
-  } catch {
-    return false;
-  }
+  return origin.startsWith("https://") && configuredOrigins.includes(origin);
 }
 
 function cors(req, res) {
