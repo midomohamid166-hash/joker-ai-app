@@ -60,12 +60,9 @@
       }
       case "createOrder": {
         if (!userId) throw new Error("سجّل الدخول قبل تسجيل الطلب.");
-        const items = Array.isArray(p.items) ? p.items : [];
-        const total = items.reduce((sum, x) => sum + (Number(x.price) || 0) * Math.max(1, Number(x.quantity) || 1), 0);
-        const created = await request("/rest/v1/orders", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ owner_id: userId, total, customer_data: p.customer || {} }) });
-        const order = Array.isArray(created) ? created[0] : created;
-        if (order && items.length) await request("/rest/v1/order_items", { method: "POST", body: JSON.stringify(items.map(x => ({ order_id: order.id, product_id: x.product_id || null, item_data: x, quantity: Math.max(1, Number(x.quantity) || 1), unit_price: Number(x.price) || 0 }))) });
-        return order;
+        const items = Array.isArray(p.items) ? p.items.map(x => ({ product_id: x.product_id || x.id, quantity: Math.max(1, Number(x.quantity) || 1) })) : [];
+        if (!items.length || items.some(x => !x.product_id)) throw new Error("السلة لا تحتوي على منتجات صالحة.");
+        return request("/rest/v1/rpc/create_store_order", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ p_items: items, p_customer: p.customer || {} }) });
       }
       case "listOrders": return request("/rest/v1/orders?select=*,order_items(*)&order=created_at.desc");
       case "saveRecord": {
