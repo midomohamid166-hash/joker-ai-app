@@ -10,7 +10,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 | Chat and API security | Browser chat history/settings; Groq with Gemini fallback; API handlers and persistent Node tests | Run full browser-to-API tests; verify production/preview origin and deployment routing; validate rate limits and secrets | In progress |
 | App creator | Prompt-driven HTML app generation; isolated iframe preview; retries and app/game smoke tests; local project save/reopen/HTML export added (10 projects, 1.2 MB per project cap) | Browser-test persistence and export; test representative outputs on mobile/desktop; strengthen generated-code safety and size limits | Partial |
 | Game creator | Prompt-driven HTML game generation; genre and camera choices; game smoke test for runtime errors and input response | Test genres and touch controls across devices; verify scoring/collision/win-loss/restart; add save/reopen/export; reject non-playable outputs | Partial |
-| Game Studio | Standalone Canvas driving game with keyboard and touch controls and difficulty settings | Add more game templates/genres, pause/resume, persistent scores, responsive device testing, and connect saved projects from creator | Prototype |
+| Game Studio | Standalone Canvas driving game with three camera layouts, keyboard/touch controls, difficulty, pause/resume, and per-mode/difficulty best scores saved locally | Add genuinely different game genres/templates, test collision/scoring/restart on devices, and connect saved creator projects | Prototype |
 | Store | Product catalog, seller products, cart sync, and orders through Supabase bridge | Apply and verify SQL migrations; test auth/RLS and checkout end-to-end; ensure customers cannot mutate order totals/status; test stock and duplicate items | Partial |
 | Video Studio | Local video preview, trim controls, title overlay, format selection, and browser export | Test codec/browser compatibility, audio preservation, mobile behavior, export failure/recovery, and output quality | Prototype |
 | Mimo | Main UI chip with eight state labels | Integrate approved visual asset and genuine animated character; verify all eight states and performance | Not integrated |
@@ -19,6 +19,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Browser-supplied chat `system` messages are downgraded to ordinary user messages before either provider call; Gemini no longer receives client-controlled `systemInstruction`.
 - Added tests asserting the system-role downgrade for Groq and Gemini. Both resulting GitHub Actions runs passed on commits `06d2dc5` and `d3c4c74`.
 - Added local generated-project save/reopen/HTML export to the creator UI. It stores up to 10 projects in browser localStorage (1.2 MB per project); this is device/browser-local, not cloud storage. Browser-level testing remains pending.
+- Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - The frontend still references a branch-specific API Preview deployment URL. It must be updated to the single final Preview deployment URL after the batch is complete; do not point it at a production alias without approval.
 
 ## Required release checks
