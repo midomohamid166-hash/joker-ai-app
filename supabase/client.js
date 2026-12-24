@@ -9,6 +9,7 @@
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
   const base = () => String(config().url || "").replace(/\/$/, "");
   const key = () => String(config().anonKey || "");
+  const isUuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
   let refreshPromise = null;
   async function refreshSession(current) {
     const latest = session();
@@ -77,13 +78,18 @@
       }
       case "saveProduct": {
         if (!userId) throw new Error("سجّل الدخول قبل حفظ المنتجات.");
-        const row = Object.assign({}, p.product || {}, { owner_id: userId, is_published: !!(p.product && p.product.is_published) });
+        const product = p.product || {};
+        const name = String(product.name || "").trim();
+        const price = Number(product.price);
+        const stock = Number(product.stock);
+        if (!name || name.length > 90 || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0 || stock > 1000000) throw new Error("بيانات المنتج غير صحيحة.");
+        const row = { owner_id: userId, name, description: String(product.description || "").slice(0, 2000), price, stock, image_url: product.image_url ? String(product.image_url).slice(0, 2048) : null, is_published: !!product.is_published };
         return request("/rest/v1/products", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
       }
       case "loadCart": return request("/rest/v1/cart_items?select=*&order=updated_at.desc");
       case "saveCart": {
         if (!userId) throw new Error("سجّل الدخول قبل حفظ السلة.");
-        const rows = (Array.isArray(p.items) ? p.items : []).map(x => ({ owner_id: userId, product_id: x && (x.product_id || x.id), item_data: x, quantity: Math.max(1, Math.floor(Number(x && x.quantity) || 1)), updated_at: new Date().toISOString() })).filter(x => typeof x.product_id === "string" && x.product_id.length > 0);
+        const rows = (Array.isArray(p.items) ? p.items : []).map(x => { const productId = x && (x.product_id || x.id); const quantity = Number(x && x.quantity); return { owner_id: userId, product_id: productId, item_data: { name: String(x && x.name || "").slice(0, 120), price: Number(x && x.price) || 0, image_url: String(x && x.image_url || "").slice(0, 2048) }, quantity, updated_at: new Date().toISOString() }; }).filter(x => isUuid(x.product_id) && Number.isSafeInteger(x.quantity) && x.quantity >= 1 && x.quantity <= 99);
         const ownerFilter = "owner_id=eq." + encodeURIComponent(userId);
         if (!rows.length) { await request("/rest/v1/cart_items?" + ownerFilter, { method: "DELETE" }); return []; }
         const saved = await request("/rest/v1/cart_items?on_conflict=owner_id,product_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(rows) });
@@ -93,9 +99,12 @@
       }
       case "createOrder": {
         if (!userId) throw new Error("سجّل الدخول قبل تسجيل الطلب.");
-        const items = Array.isArray(p.items) ? p.items.map(x => ({ product_id: x.product_id || x.id, quantity: Math.max(1, Number(x.quantity) || 1) })) : [];
-        if (!items.length || items.some(x => !x.product_id)) throw new Error("السلة لا تحتوي على منتجات صالحة.");
-        return request("/rest/v1/rpc/create_store_order", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ p_items: items, p_customer: p.customer || {} }) });
+        const items = Array.isArray(p.items) ? p.items.map(x => ({ product_id: x && (x.product_id || x.id), quantity: Number(x && x.quantity) })) : [];
+        if (!items.length || items.length > 50 || items.some(x => !isUuid(x.product_id) || !Number.isSafeInteger(x.quantity) || x.quantity < 1 || x.quantity > 99)) throw new Error("السلة لا تحتوي على منتجات أو كميات صالحة.");
+        const customer = p.customer || {};
+        const name = String(customer.name || "").trim(), phone = String(customer.phone || "").trim(), address = String(customer.address || "").trim();
+        if (!name || name.length > 120 || phone.length < 7 || phone.length > 32 || !address || address.length > 500) throw new Error("بيانات العميل غير مكتملة أو أطول من المسموح.");
+        return request("/rest/v1/rpc/create_store_order", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ p_items: items, p_customer: { name, phone, address } }) });
       }
       case "listOrders": return request("/rest/v1/orders?select=*,order_items(*)&order=created_at.desc");
       case "saveRecord": {
