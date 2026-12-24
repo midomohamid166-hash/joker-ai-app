@@ -136,7 +136,7 @@ $("creatorBtn").onclick=()=>{closeDrawer();prepareCreatorForIdea($("creatorPromp
 $("drawerCreatorBtn").onclick=()=>{closeDrawer();prepareCreatorForIdea($("creatorPrompt").value);$("creatorModal").classList.add("show");$("creatorPrompt").focus();};
 $("creatorClose").onclick=()=>$("creatorModal").classList.remove("show");
 $("creatorModal").addEventListener("click",e=>{if(e.target===$("creatorModal"))$("creatorModal").classList.remove("show");});
-let creatorMode=null,creatorGenre=null;
+let creatorMode=null,creatorGenre=null,creatorProjectType="game";
 const creatorAppTypes=[
 {id:"chatapp",name:"تطبيق شات ومراسلة",icon:"💬",keys:/شات|دردشة|محادث|مراسلة|chat|messag/i,desc:"محادثات ورسائل وإرسال واستقبال داخل واجهة تفاعلية."},
 {id:"storeapp",name:"متجر إلكتروني",icon:"🛍️",keys:/متجر|تسوق|بيع|منتجات|سلة مشتريات|e.?commerce|online store|shop|store/i,desc:"منتجات وسلة مشتريات وأزرار إضافة وتحديث الإجمالي."},
