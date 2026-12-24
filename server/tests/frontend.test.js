@@ -68,16 +68,22 @@ test("Mimo 3D exposes all eight distinct states and state descriptions", () => {
   const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch"];
   for (const key of keys) {
     assert.match(mimo3d, new RegExp('data-state="' + key + '"'));
-    assert.match(mimo3d, new RegExp('^\\s*' + key + ':', "m"));
+    assert.match(mimo3d, new RegExp(key + ':"[^"]+"'));
   }
+  assert.match(mimo3d, /const labels=\{/);
+  assert.match(mimo3d, /const descriptions=\{/);
   assert.equal((mimo3d.match(/data-state="/g) || []).length, 8);
 });
 
-test("Mimo 3D includes articulated body groups, cape deformation, and state motion", () => {
-  assert.match(mimo3d, /const headPivot=new THREE\.Group\(\)/);
-  assert.match(mimo3d, /const arms=\[\]/);
-  assert.match(mimo3d, /const legs=\[\]/);
-  assert.match(mimo3d, /capeMesh\.geometry\.attributes\.position/);
-  assert.match(mimo3d, /requestAnimationFrame\(animate\)/);
-  assert.match(mimo3d, /root\.rotation\.y/);
+test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion hooks", () => {
+  assert.match(mimo3d, /new THREE\.AnimationMixer\(model\)/);
+  assert.match(mimo3d, /mixer\.clipAction\(clip\)/);
+  assert.match(mimo3d, /fadeOut\(\.18\)/);
+  assert.match(mimo3d, /fadeIn\(\.18\)\.play\(\)/);
+  assert.match(mimo3d, /\.layer\.arm-right/);
+  assert.match(mimo3d, /\.layer\.eyes/);
+  assert.match(mimo3d, /@keyframes capeSway/);
+  assert.match(mimo3d, /@keyframes blink/);
+  assert.match(mimo3d, /assets\/mimo\/2d\//);
+  assert.match(mimo3d, /mimo\.glb/);
 });
