@@ -29,9 +29,9 @@ declare
   v_customer jsonb;
 begin
   if v_user is null then raise exception 'يجب تسجيل الدخول لإتمام الطلب.'; end if;
-  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
-    raise exception 'السلة فارغة.';
-  end if;
+  if p_items is null then raise exception 'السلة فارغة.'; end if;
+  if jsonb_typeof(p_items) is distinct from 'array' then raise exception 'صيغة السلة غير صحيحة.'; end if;
+  if jsonb_array_length(p_items) = 0 then raise exception 'السلة فارغة.'; end if;
 
   if jsonb_array_length(p_items) > 50 then raise exception 'عدد المنتجات في الطلب أكبر من المسموح.'; end if;
   if jsonb_typeof(coalesce(p_customer, '{}'::jsonb)) is distinct from 'object' then raise exception 'بيانات العميل غير صحيحة.'; end if;
