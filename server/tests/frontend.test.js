@@ -41,7 +41,7 @@ test("Video Studio inline JavaScript parses and export failures clean up", () =>
 });
 
 test("Creator does not claim local save succeeded when storage fails", () => {
-  assert.match(mainUi, /const saved=saveCreatorProject\(false\)/);
-  assert.match(mainUi, /لكن تعذّر حفظها محليًا/);
-  assert.match(mainUi, /لكن تعذّر حفظه محليًا/);
+  assert.match(html, /const saved=saveCreatorProject\(false\)/);
+  assert.match(html, /لكن تعذّر حفظها محليًا/);
+  assert.match(html, /لكن تعذّر حفظه محليًا/);
 });
