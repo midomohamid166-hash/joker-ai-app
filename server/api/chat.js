@@ -37,7 +37,7 @@ function validateMessages(body) {
   let totalChars = 0;
   const messages = [];
   for (const item of incoming) {
-    // System prompts are server-owned; never accept them from an untrusted browser.
+    // The client currently supplies a fixed persona prompt; treat it as user-controlled input.
     if (!item || typeof item !== "object" ||
         !["system", "user", "assistant"].includes(item.role) ||
         typeof item.content !== "string") {
