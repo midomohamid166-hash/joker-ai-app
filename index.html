@@ -93,17 +93,18 @@ function typing(){const row=document.createElement("div");row.className="bubble-
 function removeTyping(){$("typing")?.remove();}
 function personaSystem(){return personas[state.settings.persona]||personas.helpful;}
 async function requestReply(prompt,regenerateMode=false){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();try{const messages=[{role:"system",content:personaSystem()},...c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}))];const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");setStatus("فشل الطلب: "+msg,false);addMessage("assistant","حصلت مشكلة: "+msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
-function isGameCreationRequest(text){
- const game=/(?:لعبة|لعبه|ألعاب|العاب|\bgames?\b|سباق\s*(?:سيارات|عربيات)|racing\s*game)/i.test(text);
- if(!game)return false;
- if(/(?:ما\s*هي|ايه\s*(?:هي|أفضل)|ما\s*افضل|رشح|اقترح|اشرح|شرح|كيف\s*العب|ازاي\s*العب|\bwhat\s+is\b|\bhow\s+to\s+play\b|\brecommend\b|\bbest\s+game\b)/i.test(text))return false;
- return /(?:اعمل|أعمل|اصنع|صمم|صمّم|أنشئ|انشئ|ابني|برمج|طور|طوّر|نفذ|نفّذ|سوي|عايز|عاوز|محتاج|خلّي|خلي|اعملها|اصنعها|\bmake\b|\bbuild\b|\bcreate\b|\bdevelop\b|\bcode\b|\bgenerate\b|\bimplement\b|\bi\s+want\b)/i.test(text)
-   || /^(?:لعبة|لعبه|game)\b/i.test(text.trim());
+function isProjectCreationRequest(text){
+ const t=String(text||"");
+ if(/(?:ما\s*هو|ما\s*هي|ايه\s*(?:هو|هي)|رشح|اقترح|اشرح|شرح|كيف|ازاي|\bwhat\s+is\b|\brecommend\b|\bbest\b)/i.test(t))return false;
+ const action=/(?:اعمل|أعمل|اصنع|صمم|صمّم|أنشئ|انشئ|ابني|برمج|طور|طوّر|نفذ|نفّذ|سوي|عايز|عاوز|محتاج|خلّي|خلي|\bmake\b|\bbuild\b|\bcreate\b|\bdevelop\b|\bcode\b|\bgenerate\b|\bimplement\b|\bi\s+want\b)/i.test(t);
+ const game=/(?:لعبة|لعبه|ألعاب|العاب|\bgames?\b|سباق\s*(?:سيارات|عربيات)|racing\s*game)/i.test(t);
+ const app=/(?:تطبيق|برنامج|متجر|شات|دردشة|محادث|مراسلة|حاسبة|مهام|ملاحظات|\bapps?\b|\bchat\b|\bstore\b|\bshop\b|\bcalculator\b|\bto.?do\b)/i.test(t);
+ return (game||app)&&(action||/^(?:لعبة|لعبه|تطبيق|برنامج|متجر|شات|game|app|store|chat)\b/i.test(t.trim()));
 }
 async function sendPrompt(text){
  text=text.trim();if(!text||state.busy)return;
  $("prompt").value="";$("prompt").style.height="auto";
- if(isGameCreationRequest(text)){
+ if(isProjectCreationRequest(text)){
   $("creatorPrompt").value=text;
   prepareCreatorForIdea(text);
   $("creatorModal").classList.add("show");
@@ -136,6 +137,11 @@ $("drawerCreatorBtn").onclick=()=>{closeDrawer();prepareCreatorForIdea($("creato
 $("creatorClose").onclick=()=>$("creatorModal").classList.remove("show");
 $("creatorModal").addEventListener("click",e=>{if(e.target===$("creatorModal"))$("creatorModal").classList.remove("show");});
 let creatorMode=null,creatorGenre=null;
+const creatorAppTypes=[
+{id:"chatapp",name:"تطبيق شات ومراسلة",icon:"💬",keys:/شات|دردشة|محادث|مراسلة|chat|messag/i,desc:"محادثات ورسائل وإرسال واستقبال داخل واجهة تفاعلية."},
+{id:"storeapp",name:"متجر إلكتروني",icon:"🛍️",keys:/متجر|تسوق|بيع|منتجات|سلة مشتريات|e.?commerce|online store|shop|store/i,desc:"منتجات وسلة مشتريات وأزرار إضافة وتحديث الإجمالي."},
+{id:"normalapp",name:"تطبيق عادي",icon:"📱",keys:/تطبيق|برنامج|أداة|حاسبة|مهام|ملاحظات|منظم|dashboard|calculator|to.?do|notes|app/i,desc:"تطبيق عملي بواجهة وأزرار وحقول تنفّذ وظائف حقيقية."}
+];
 const creatorGenres=[
 {id:"adventure",name:"مغامرات واستكشاف",icon:"🧭",keys:/مغامر|استكشاف|كنز|غابة|جزيرة|adventure|explor/i,modes:[["third","من خلف الشخصية","تشوف البطل والعالم قدامه."],["top","من أعلى","تشوف الخريطة والعناصر من فوق."],["side","من الجانب","مغامرة جانبية فيها قفز واستكشاف."]]},
 {id:"action",name:"أكشن وحرب",icon:"⚔️",keys:/حرب|قتال|معارك|اكشن|أكشن|جنود|shoot|war|battle|action/i,modes:[["first","من عين اللاعب","تشوف ساحة المعركة من منظور الشخصية."],["top","من أعلى","تشوف ساحة القتال والوحدات من فوق."],["third","من خلف الشخصية","تشوف المقاتل داخل البيئة."]]},
@@ -149,15 +155,17 @@ const creatorModeDetails={top:"منظور علوي لساحة اللعب وال�
 function renderCreatorCards(items,stage){
  const wrap=$("creatorConcepts");wrap.innerHTML="";
  items.forEach(item=>{const card=document.createElement("button");card.type="button";card.className="creator-concept";const scenes={adventure:'<path d="M0 150L65 55L125 150L190 38L275 150Z" fill="#166534"/><circle cx="170" cy="78" r="13" fill="#fbbf24"/>',action:'<path d="M0 145L55 105L95 140L150 85L210 145L260 70L320 125V180H0Z" fill="#475569"/><path d="M0 155H320V180H0Z" fill="#7f1d1d"/>',puzzle:'<rect x="48" y="25" width="224" height="130" rx="9" fill="#0f172a" stroke="#93c5fd" stroke-width="4"/><path d="M104 25V155M160 25V155M216 25V155M48 68H272M48 112H272" stroke="#64748b" stroke-width="3"/>',platform:'<path d="M0 145H320V180H0ZM35 115H115V128H35ZM145 85H220V98H145ZM245 52H305V65H245Z" fill="#166534"/><circle cx="83" cy="80" r="14" fill="#f8fafc"/>',sports:'<rect x="18" y="18" width="284" height="144" rx="8" fill="#15803d" stroke="#dcfce7" stroke-width="4"/><path d="M160 18V162M18 90H302" stroke="#dcfce7" stroke-width="3"/>',simulation:'<path d="M0 150H320V180H0Z" fill="#334155"/><g fill="#64748b"><rect x="25" y="70" width="55" height="80"/><rect x="95" y="38" width="60" height="112"/><rect x="175" y="58" width="52" height="92"/><rect x="245" y="25" width="48" height="125"/></g>',racing:'<path d="M110 180L135 20H185L220 180Z" fill="#334155"/><path d="M160 25V180" stroke="#f8fafc" stroke-width="5" stroke-dasharray="18 14"/><rect x="140" y="110" width="40" height="35" rx="8" fill="#ef4444"/>',top:'<rect x="35" y="20" width="250" height="140" rx="10" fill="#334155"/><path d="M160 20V160" stroke="#f8fafc" stroke-width="4" stroke-dasharray="12 10"/><circle cx="105" cy="75" r="18" fill="#22c55e"/>',rear:'<path d="M80 180L125 20H195L240 180Z" fill="#334155"/><path d="M160 25V180" stroke="#f8fafc" stroke-width="5" stroke-dasharray="18 14"/>',side:'<path d="M0 145H320V180H0Z" fill="#166534"/><rect x="85" y="88" width="85" height="35" rx="12" fill="#ef4444"/>',first:'<circle cx="160" cy="90" r="45" fill="none" stroke="#f8fafc" stroke-width="4"/><path d="M160 20V160M70 90H250" stroke="#22d3ee" stroke-width="3"/>',third:'<path d="M0 145L65 65L125 145L210 40L320 145V180H0Z" fill="#166534"/><circle cx="160" cy="75" r="15" fill="#fbbf24"/>',iso:'<path d="M40 125L160 45L280 125L160 165Z" fill="#475569" stroke="#cbd5e1" stroke-width="3"/><path d="M100 125L160 85L220 125L160 145Z" fill="#22c55e"/>'};card.innerHTML='<svg viewBox="0 0 320 180" role="img" aria-label="تصور بصري"><rect width="320" height="180" rx="12" fill="#172554"/>'+(scenes[item.id]||'<text x="160" y="115" text-anchor="middle" font-size="76">'+item.icon+'</text>')+'</svg><strong>'+item.name+'</strong><small>'+item.desc+'</small>';card.onclick=()=>{wrap.querySelectorAll(".creator-concept").forEach(x=>x.classList.remove("selected"));card.classList.add("selected");
- if(stage==="genre"){creatorGenre=item.id;const g=creatorGenres.find(x=>x.id===creatorGenre);$("creatorChoiceHint").textContent="الخطوة ٢: اختار زاوية التصوير المناسبة للعبة "+g.name+".";renderCreatorCards(g.modes.map(m=>({id:m[0],name:m[1],desc:m[2],icon:g.icon})),"mode");$("creatorGenerate").disabled=true;$("creatorGenerate").textContent="اختار المنظور الأول";$("creatorStatus").textContent="تم اختيار نوع اللعبة: "+g.name+". اختار المنظور.";
- }else{creatorMode=item.id;$("creatorGenerate").disabled=false;$("creatorGenerate").textContent="ابنِ اللعبة بالشكل ده ▶";$("creatorStatus").textContent="تم اختيار: "+item.name+" — اضغط إنشاء.";}
+ if(stage==="genre"){const g=creatorGenres.find(x=>x.id===item.id);if(g){creatorProjectType="game";creatorGenre=item.id;$("creatorChoiceHint").textContent="الخطوة ٢: اختار زاوية التصوير المناسبة للعبة "+g.name+".";renderCreatorCards(g.modes.map(m=>({id:m[0],name:m[1],desc:m[2],icon:g.icon})),"mode");$("creatorGenerate").disabled=true;$("creatorGenerate").textContent="اختار المنظور الأول";$("creatorStatus").textContent="تم اختيار نوع اللعبة: "+g.name+". اختار المنظور.";}else{creatorProjectType=item.id;creatorGenre=null;creatorMode=null;$("creatorChoiceHint").textContent="تم اختيار "+item.name+". اضغط إنشاء لبناء التطبيق وتجربته.";renderCreatorCards([item],"project");$("creatorGenerate").disabled=true;$("creatorGenerate").textContent="اضغط بطاقة التطبيق للتأكيد";$("creatorStatus").textContent="اختار بطاقة التطبيق للمتابعة.";}}
+ else if(stage==="project"){creatorProjectType=item.id;$("creatorGenerate").disabled=false;$("creatorGenerate").textContent="ابنِ التطبيق ▶";$("creatorStatus").textContent="تم اختيار: "+item.name+" — اضغط إنشاء.";}else{creatorMode=item.id;$("creatorGenerate").disabled=false;$("creatorGenerate").textContent="ابنِ اللعبة بالشكل ده ▶";$("creatorStatus").textContent="تم اختيار: "+item.name+" — اضغط إنشاء.";}
  };wrap.append(card);});
 }
 function prepareCreatorForIdea(idea){
- creatorMode=null;creatorGenre=null;$("creatorGenerate").disabled=true;$("creatorGenerate").textContent="اختار نوع اللعبة الأول";
+ creatorMode=null;creatorGenre=null;creatorProjectType="game";$("creatorGenerate").disabled=true;$("creatorGenerate").textContent="اختار نوع المشروع الأول";
  const g=creatorGenres.find(x=>x.keys.test(idea||""));
- if(g){creatorGenre=g.id;$("creatorChoiceHint").textContent="فهمت نوع اللعبة: "+g.name+". اختار شكل التصوير المناسب:";renderCreatorCards(g.modes.map(m=>({id:m[0],name:m[1],desc:m[2],icon:g.icon})),"mode");$("creatorStatus").textContent="تم تحديد النوع من وصفك. اختار المنظور.";
- }else{$("creatorChoiceHint").textContent="مش محدد نوع اللعبة؟ اختار النوع الأول من الصور، وبعدها اختار شكل التصوير.";renderCreatorCards(creatorGenres.map(x=>({id:x.id,name:x.name,desc:"تصور بصري لنوع "+x.name,icon:x.icon})),"genre");$("creatorStatus").textContent="اختار نوع اللعبة الأول؛ مش هنفترض إنها سباق عربيات.";}
+ const app=creatorAppTypes.find(x=>x.keys.test(idea||""));
+ if(g){creatorProjectType="game";creatorGenre=g.id;$("creatorChoiceHint").textContent="فهمت نوع اللعبة: "+g.name+". اختار شكل التصوير المناسب:";renderCreatorCards(g.modes.map(m=>({id:m[0],name:m[1],desc:m[2],icon:g.icon})),"mode");$("creatorStatus").textContent="تم تحديد النوع من وصفك. اختار المنظور.";
+ }else if(app){creatorProjectType=app.id;$("creatorChoiceHint").textContent="فهمت إنك عايز "+app.name+". اختار البطاقة لبدء إنشاء التطبيق.";renderCreatorCards([{id:app.id,name:app.name,desc:app.desc,icon:app.icon}],"project");$("creatorStatus").textContent="تم تحديد نوع التطبيق. اختار البطاقة للمتابعة.";
+ }else{$("creatorChoiceHint").textContent="اختار نوع المشروع من الصور: لعبة، شات، متجر، أو تطبيق عادي.";renderCreatorCards([...creatorGenres.map(x=>({id:x.id,name:x.name,desc:"لعبة "+x.name,icon:x.icon})),...creatorAppTypes.map(x=>({id:x.id,name:x.name,desc:x.desc,icon:x.icon}))],"genre");$("creatorStatus").textContent="اختار نوع المشروع الأول؛ لن نفترض نوعًا غير مطلوب.";}
 }
 $("creatorPrompt").addEventListener("change",()=>prepareCreatorForIdea($("creatorPrompt").value));
 $("creatorReset").onclick=()=>{$("creatorFrame").removeAttribute("srcdoc");$("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;$("creatorStatus").textContent="تم مسح المعاينة.";};
