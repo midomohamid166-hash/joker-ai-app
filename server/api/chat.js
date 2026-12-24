@@ -2,6 +2,7 @@ const cors = (req, res) => {
   const allowed = new Set([
     "https://joker-ai-nuuo5vkpt-joker-994d.vercel.app",
     "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app",
+    "https://joker-ai-app.vercel.app",
     process.env.ALLOWED_ORIGIN
   ].filter(Boolean));
   const origin = req.headers.origin;
