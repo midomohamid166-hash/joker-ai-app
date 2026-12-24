@@ -1,72 +1,151 @@
-const cors = (req, res) => {
-  const allowed = new Set([
-    "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app",
-    "https://joker-ai-app.vercel.app",
-    process.env.ALLOWED_ORIGIN
-  ].filter(Boolean));
-  const origin = req.headers.origin;
-  const originAllowed = !origin || allowed.has(origin);
-  res.setHeader("Vary", "Origin");
-  // Never reflect arbitrary origins or use wildcard CORS.
-  if (origin && originAllowed) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
+const configuredOrigins = [
+  "https://joker-ai-app.vercel.app",
+  process.env.ALLOWED_ORIGIN
+].filter(Boolean);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true; // Non-browser clients have no Origin header.
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      parsed.origin === origin &&
+      configuredOrigins.includes(parsed.origin);
+  } catch {
+    return false;
   }
+}
+
+function cors(req, res) {
+  const origin = req.headers.origin;
+  const allowed = isAllowedOrigin(origin);
+  res.setHeader("Vary", "Origin");
+  if (origin && allowed) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  return originAllowed;
-};
-const keys = (name) => [...new Set([process.env[name], ...[1,2,3,4,5,6,7,8].map(i => process.env[`${name}_${i}`])].filter(Boolean))];
+  return allowed;
+}
+
+const keys = (name) => [...new Set([
+  process.env[name],
+  ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
+].filter(Boolean))];
+
+const MAX_MESSAGES = 60;
+const MAX_MESSAGE_CHARS = 20000;
+const MAX_TOTAL_CHARS = 100000;
+
+function validateMessages(body) {
+  const incoming = Array.isArray(body.messages)
+    ? body.messages
+    : (typeof body.message === "string" ? [{ role: "user", content: body.message }] : []);
+  if (!incoming.length) return { error: "Send messages[] or message.", status: 400 };
+  if (incoming.length > MAX_MESSAGES) return { error: "Too many messages.", status: 413 };
+
+  let totalChars = 0;
+  const messages = [];
+  for (const item of incoming) {
+    // System prompts are server-owned; never accept them from an untrusted browser.
+    if (!item || typeof item !== "object" ||
+        !["user", "assistant"].includes(item.role) ||
+        typeof item.content !== "string") {
+      return { error: "Each message must have role user or assistant and string content.", status: 400 };
+    }
+    if (item.content.length > MAX_MESSAGE_CHARS) {
+      return { error: "A message is too long.", status: 413 };
+    }
+    totalChars += item.content.length;
+    if (totalChars > MAX_TOTAL_CHARS) {
+      return { error: "The conversation is too large.", status: 413 };
+    }
+    messages.push({ role: item.role, content: item.content });
+  }
+  return { messages };
+}
+
+async function providerFetch(url, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export default async function handler(req, res) {
   if (!cors(req, res)) return res.status(403).json({ error: "Origin not allowed." });
   if (req.method === "OPTIONS") return res.status(204).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-  const body = req.body || {};
-  const incoming = Array.isArray(body.messages) ? body.messages : (typeof body.message === "string" ? [{ role: "user", content: body.message }] : []);
-  if (!incoming.length) return res.status(400).json({ error: "Send messages[] or message." });
-  if (incoming.length > 60) return res.status(413).json({ error: "Too many messages. Keep the conversation to 60 messages or fewer." });
-  const allowedRoles = new Set(["system", "user", "assistant"]);
-  let totalChars = 0;
-  const messages = [];
-  for (const item of incoming) {
-    if (!item || typeof item !== "object" || !allowedRoles.has(item.role) || typeof item.content !== "string") {
-      return res.status(400).json({ error: "Each message must have a valid role and string content." });
-    }
-    if (item.content.length > 20000) return res.status(413).json({ error: "A message is too long (20,000 characters maximum)." });
-    totalChars += item.content.length;
-    if (totalChars > 100000) return res.status(413).json({ error: "The conversation is too large (100,000 characters maximum)." });
-    messages.push({ role: item.role, content: item.content });
-  }
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
+
+  const parsed = validateMessages(req.body || {});
+  if (parsed.error) return res.status(parsed.status).json({ error: parsed.error });
+  const messages = parsed.messages;
   const errors = [];
   let retryAfter = 0;
+
   for (const key of keys("GROQ_API_KEY")) {
     try {
-      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", messages, temperature: 0.7, max_tokens: 3000 }) });
+      const r = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+          messages,
+          temperature: 0.7,
+          max_tokens: 3000
+        })
+      });
       const d = await r.json().catch(() => ({}));
       const reply = d?.choices?.[0]?.message?.content;
-      if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Groq", model: process.env.GROQ_MODEL || "openai/gpt-oss-120b" });
+      if (r.ok && typeof reply === "string" && reply.trim()) {
+        return res.status(200).json({
+          reply, message: reply, provider: "Groq",
+          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b"
+        });
+      }
       const message = d?.error?.message || `Groq ${r.status}`;
       errors.push(message);
       if (r.status === 429) {
         const match = message.match(/try again in ([0-9.]+)s/i);
         const header = Number(r.headers.get("retry-after"));
-        retryAfter = Math.max(retryAfter, Number.isFinite(header) && header > 0 ? header : (match ? Math.ceil(Number(match[1])) : 15));
+        retryAfter = Math.max(retryAfter,
+          Number.isFinite(header) && header > 0 ? header :
+          (match ? Math.ceil(Number(match[1])) : 15));
       }
-    } catch (e) { errors.push(e.message); }
+    } catch (e) {
+      errors.push(e.name === "AbortError" ? "Groq request timed out." : "Groq request failed.");
+    }
   }
-  const contents = messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content || "") }] }));
+
+  const contents = messages.map(m => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }]
+  }));
   for (const key of keys("GEMINI_API_KEY")) {
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-2.0-flash"}:generateContent?key=${key}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n") ? { parts: [{ text: messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n") }] } : undefined, contents }) });
+      const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+      const r = await providerFetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents })
+        }
+      );
       const d = await r.json().catch(() => ({}));
-      const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text).join("");
-      if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Gemini", model: process.env.GEMINI_MODEL || "gemini-2.0-flash" });
+      const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("");
+      if (r.ok && typeof reply === "string" && reply.trim()) {
+        return res.status(200).json({ reply, message: reply, provider: "Gemini", model });
+      }
       errors.push(d?.error?.message || `Gemini ${r.status}`);
-    } catch (e) { errors.push(e.message); }
+    } catch (e) {
+      errors.push(e.name === "AbortError" ? "Gemini request timed out." : "Gemini request failed.");
+    }
   }
+
   if (retryAfter) {
     res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ error: "Groq free-tier rate limit reached.", retryAfter, details: errors });
+    return res.status(429).json({ error: "AI provider rate limit reached.", retryAfter });
   }
-  return res.status(500).json({ error: "No AI key worked.", details: errors });
+  return res.status(503).json({ error: "AI service is temporarily unavailable." });
 }
