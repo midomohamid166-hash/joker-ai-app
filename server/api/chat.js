@@ -3,7 +3,7 @@ const cors = (res) => {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 };
-const keys = (name) => [process.env[name], ...[1,2,3,4,5].map(i => process.env[`${name}_${i}`])].filter(Boolean);
+const keys = (name) => [process.env[name], ...[1,2,3,4,5,6,7,8].map(i => process.env[`${name}_${i}`])].filter(Boolean);
 
 export default async function handler(req, res) {
   cors(res);
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   const errors = [];
   for (const key of keys("GROQ_API_KEY")) {
     try {
-      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile", messages, temperature: 0.7 }) });
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", messages, temperature: 0.7 }) });
       const d = await r.json().catch(() => ({}));
       const reply = d?.choices?.[0]?.message?.content;
       if (r.ok && reply) return res.status(200).json({ reply, message: reply });
@@ -32,5 +32,5 @@ export default async function handler(req, res) {
       errors.push(d?.error?.message || `Gemini ${r.status}`);
     } catch (e) { errors.push(e.message); }
   }
-  return res.status(500).json({ error: "No AI key worked.", details: errors.slice(0, 3) });
+  return res.status(500).json({ error: "No AI key worked.", details: errors });
 }
