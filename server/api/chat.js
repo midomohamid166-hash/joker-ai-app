@@ -1,0 +1,36 @@
+const cors = (res) => {
+  res.setHeader("Access-Control-Allow-Origin", process.env.ALLOWED_ORIGIN || "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+};
+const keys = (name) => [process.env[name], ...[1,2,3,4,5].map(i => process.env[`${name}_${i}`])].filter(Boolean);
+
+export default async function handler(req, res) {
+  cors(res);
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  const body = req.body || {};
+  const messages = Array.isArray(body.messages) ? body.messages : (typeof body.message === "string" ? [{ role: "user", content: body.message }] : []);
+  if (!messages.length) return res.status(400).json({ error: "Send messages[] or message." });
+  const errors = [];
+  for (const key of keys("GROQ_API_KEY")) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile", messages, temperature: 0.7 }) });
+      const d = await r.json().catch(() => ({}));
+      const reply = d?.choices?.[0]?.message?.content;
+      if (r.ok && reply) return res.status(200).json({ reply, message: reply });
+      errors.push(d?.error?.message || `Groq ${r.status}`);
+    } catch (e) { errors.push(e.message); }
+  }
+  const contents = messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content || "") }] }));
+  for (const key of keys("GEMINI_API_KEY")) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-2.0-flash"}:generateContent?key=${key}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents }) });
+      const d = await r.json().catch(() => ({}));
+      const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text).join("");
+      if (r.ok && reply) return res.status(200).json({ reply, message: reply });
+      errors.push(d?.error?.message || `Gemini ${r.status}`);
+    } catch (e) { errors.push(e.message); }
+  }
+  return res.status(500).json({ error: "No AI key worked.", details: errors.slice(0, 3) });
+}
