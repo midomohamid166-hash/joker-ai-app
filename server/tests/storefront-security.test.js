@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const root = new URL("../../", import.meta.url);
+const client = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
+const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../../supabase/storefront-migration.sql", import.meta.url), "utf8");
+const hardening = readFileSync(new URL("../../supabase/security-hardening.sql", import.meta.url), "utf8");
+
+test("Supabase bridge JavaScript parses and validates IDs and quantities", () => {
+  assert.doesNotThrow(() => new vm.Script(client));
+  assert.match(client, /const isUuid = value =>/);
+  assert.match(client, /Number\.isSafeInteger\(x\.quantity\)/);
+  assert.match(client, /بيانات السلة غير صحيحة/);
+  assert.match(client, /const row = \{ owner_id: userId, name, description:/);
+});
+
+for (const [name, sql] of [["schema", schema], ["storefront migration", migration]]) {
+  test(name + " validates checkout inputs server-side", () => {
+    assert.match(sql, /security definer/i);
+    assert.match(sql, /jsonb_array_length\(p_items\) > 50/);
+    assert.match(sql, /!~\* '\^\[0-9a-f\]/);
+    assert.match(sql, /!~ '\^\[1-9\]\[0-9\]\?\$'/);
+    assert.match(sql, /v_customer := jsonb_build_object/);
+    assert.match(sql, /revoke all on function public\.create_store_order\(jsonb, jsonb\) from public, anon/i);
+    assert.match(sql, /grant execute on function public\.create_store_order\(jsonb, jsonb\) to authenticated/i);
+  });
+}
+
+test("order policies are read-only for customers", () => {
+  for (const sql of [schema, migration, hardening]) {
+    assert.match(sql, /create policy "orders owner read"[\s\S]*?for select to authenticated/i);
+    assert.match(sql, /create policy "order items owner read"[\s\S]*?for select to authenticated/i);
+    assert.doesNotMatch(sql, /create policy "orders owner access"[\s\S]*?for all/i);
+    assert.doesNotMatch(sql, /create policy "order items owner access"[\s\S]*?for all/i);
+  }
+});
