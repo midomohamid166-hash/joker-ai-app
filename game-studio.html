@@ -2,6 +2,39 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>Joker Game Studio</title>
 <style>
 :root{color-scheme:dark;--bg:#07111d;--panel:#0d1d2d;--line:#1b4059;--cyan:#00c5f4;--text:#eaf7ff;--muted:#8caabc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#10334a,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#10283c;color:var(--text);cursor:pointer}.primary{background:linear-gradient(135deg,#00c5f4,#0876a4);border:0;color:#00121a;font-weight:900}.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px max(14px,calc((100vw - 1200px)/2));background:#07111ddd;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.brand{font-weight:900}.brand span{color:var(--cyan)}a{color:#8fe8ff;text-decoration:none}.wrap{max-width:1200px;margin:auto;padding:22px 15px 50px}h1{font-size:clamp(23px,4vw,34px);margin:5px 0}p,.muted{color:var(--muted);line-height:1.65}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.choice{padding:10px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#10263a,#091724);text-align:right}.choice[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 2px #00c5f433}.choice svg{display:block;width:100%;aspect-ratio:16/9;border-radius:11px;background:#030a11}.choice strong{display:block;margin:9px 2px 2px}.choice small{color:var(--muted)}.panel{padding:16px;border:1px solid var(--line);border-radius:18px;background:#0b1b2a}.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.field{display:grid;gap:7px}.field label{font-size:13px;color:#b6d0df}.field input,.field select{width:100%;background:#071522;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text)}.gamebox{display:none}.gamebox.active{display:block}.game-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.stage{background:#02080e;border:1px solid #1c4159;border-radius:14px;overflow:hidden;position:relative}.stage canvas{width:100%;height:auto;display:block;touch-action:none}.controls{display:flex;justify-content:center;gap:12px;margin-top:12px}.controls button{min-width:74px;touch-action:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.notice{padding:10px;border:1px solid #1b5068;background:#092033;border-radius:12px;color:#9deaff;margin:12px 0}.score{color:#8fe8ff;font-weight:800}@media(max-width:780px){.choices{grid-template-columns:1fr}.choice{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:10px}.choice svg{grid-row:span 2}.settings{grid-template-columns:1fr}.wrap{padding:16px 10px 35px}}
+
+/* Joker Studio redesign — presentation only; gameplay logic and controls unchanged. */
+:root{--bg:#070713;--panel:#111027;--line:#393064;--cyan:#43d9ff;--violet:#a855f7;--text:#f7f4ff;--muted:#aaa4c7}
+body{background:radial-gradient(ellipse at 12% 0%,#40207866,transparent 36%),radial-gradient(ellipse at 90% 12%,#063d6a55,transparent 34%),linear-gradient(145deg,#070713,#0b1024 55%,#080817);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:#090817eF;border-bottom:1px solid #4b3479;box-shadow:0 12px 40px #03020b88;padding-top:17px;padding-bottom:17px}
+.brand{font-size:19px;letter-spacing:1.5px;text-shadow:0 0 22px #a855f766}.brand span{color:#5de1ff}
+.top a{border:1px solid #6644a3;background:linear-gradient(135deg,#241447,#11152d);border-radius:999px;padding:9px 15px;color:#d8c5ff;box-shadow:inset 0 1px #ffffff18}
+.wrap{max-width:1320px;padding-top:34px}
+h1{font-size:clamp(28px,4.5vw,42px);letter-spacing:-.7px;background:linear-gradient(90deg,#fff,#c8a8ff 52%,#68e4ff);background-clip:text;color:transparent}
+.wrap>p{max-width:760px;font-size:15px;color:#b5b0d2}
+.choices{gap:18px;margin:28px 0}
+.choice{position:relative;overflow:hidden;padding:12px;border-radius:22px;text-align:right;background:linear-gradient(145deg,#1a1534,#0b1024 72%);border:1px solid #393064;box-shadow:0 18px 42px #02020b88,inset 0 1px #ffffff12;transition:transform .2s,border-color .2s,box-shadow .2s}
+.choice:hover{transform:translateY(-4px);border-color:#9d65ed;box-shadow:0 22px 48px #03020c,0 0 26px #8b5cf633}
+.choice[aria-pressed=true]{border-color:#6ee7ff;box-shadow:0 0 0 2px #38dfff38,0 18px 46px #02020b}
+.choice svg{border-radius:15px;outline:1px solid #ffffff20;box-shadow:0 8px 22px #0008}
+.choice strong{font-size:17px;margin:12px 3px 3px;color:#fff}
+.choice small{font-size:13px;color:#b4b0d0;line-height:1.55}
+.panel{padding:22px;border-radius:24px;background:linear-gradient(145deg,#17132d,#0b1225 75%);border:1px solid #42356c;box-shadow:0 22px 55px #02020b99,inset 0 1px #ffffff12}
+.settings{gap:15px;margin-bottom:20px}
+.field label{font-size:13px;color:#c7bce8;font-weight:650}
+.field input,.field select{background:#080d1e;border:1px solid #44386c;border-radius:13px;padding:13px;color:#f6f3ff;outline:none;transition:border-color .18s,box-shadow .18s}
+.field input:focus,.field select:focus{border-color:#56dfff;box-shadow:0 0 0 3px #39d9ff20}
+button{border-radius:13px;border-color:#45366f;background:linear-gradient(145deg,#211a3d,#111a31);transition:transform .16s,border-color .16s,filter .16s}
+button:hover{border-color:#9d70eb;filter:brightness(1.12);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid #67ddff;outline-offset:3px}
+.primary{background:linear-gradient(110deg,#9b4dff,#5d5cf6 55%,#20bde9);color:#fff;border:0;box-shadow:0 8px 24px #7946d455,inset 0 1px #ffffff55;padding:13px 20px}
+.game-head{margin-bottom:15px}.game-head strong{font-size:18px}
+.stage{border-radius:18px;border:1px solid #51417f;box-shadow:0 12px 38px #0008}
+.controls button{min-width:90px;padding:13px 16px;border-radius:16px;background:linear-gradient(145deg,#25194b,#10223b);border-color:#5b4a91;font-weight:750}
+.notice{border-radius:14px;border:1px solid #355d8c;background:linear-gradient(90deg,#101a38,#101d32);color:#a8eaff;padding:13px}
+.score{color:#79e8ff;font-variant-numeric:tabular-nums}
+@media(max-width:780px){.wrap{padding-top:22px}.choices{gap:12px}.choice{border-radius:18px}.panel{padding:15px}.settings{gap:12px}.controls button{flex:1;min-width:0}}
+
 </style></head><body>
 <header class="top"><div class="brand">JOKER <span>GAME</span> STUDIO</div><a href="./index.html">العودة إلى Joker</a></header>
 <main class="wrap">
