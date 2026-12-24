@@ -28,6 +28,17 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
 @media(max-width:600px){.creator-concepts{grid-template-columns:1fr}.creator-concept{display:grid;grid-template-columns: minmax(110px,42%) 1fr;align-items:center;column-gap:10px}.creator-concept svg{grid-row:span 2}.creator-concept strong{align-self:end}.creator-concept small{align-self:start}.creator-concept{padding:7px}}
 @media(max-width:600px){.creator-back{padding:0}.creator-panel{height:100dvh;border-radius:0}.creator-body{padding:10px}.creator-frame-wrap{min-height:200px}}
 @media(max-width:760px){.app{display:block;padding:0;height:100dvh}.sidebar{display:none}.main{height:100dvh;border:0;border-radius:0}.mobile-only{display:grid}.topbar{height:60px;padding:0 10px}.topbar .status{font-size:11px}.feed{padding:16px 12px}.bubble-row{max-width:94%}.composer-wrap{padding:9px 9px max(9px,env(safe-area-inset-bottom))}.composer{gap:5px}.composer button.icon{width:39px;height:39px}.settings-grid{grid-template-columns:1fr}.drawer .history{min-height:120px}}
+
+/* Mimo cyan/black companion */
+.mimo-chip{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:6px 11px 6px 7px;border:1px solid #087fa5;border-radius:999px;background:linear-gradient(110deg,#050a12,#101c2a);color:#eafaff;box-shadow:0 0 16px #00bdf226;cursor:pointer}
+.mimo-chip:focus-visible{outline:2px solid #55ddff;outline-offset:3px}
+.mimo-face{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:radial-gradient(circle at 50% 45%,#17394b,#03070d 72%);border:1px solid #00bdf2;box-shadow:inset 0 0 12px #00bdf244,0 0 10px #00bdf244;color:#6ce8ff;font-size:16px;position:relative}
+.mimo-face:after{content:"";position:absolute;left:8px;right:8px;bottom:8px;height:3px;border-radius:50%;background:#00d9ff;box-shadow:0 0 7px #00d9ff}
+.mimo-chip-label{display:grid;text-align:right;line-height:1.25}.mimo-chip-label strong{font-size:12px;letter-spacing:.3px}.mimo-chip-label small{font-size:10px;color:#85dff4}
+.mimo-chip[data-state="يرحب"] .mimo-face{animation:mimoHello .8s ease-in-out infinite alternate}
+.mimo-chip[data-state="سعيد"] .mimo-face{box-shadow:0 0 18px #00dfff88,inset 0 0 14px #00dfff66}
+@keyframes mimoHello{to{transform:rotate(-9deg) translateY(-2px)}}
+@media(max-width:420px){.mimo-chip{gap:6px;padding:5px 7px 5px 5px}.mimo-face{width:30px;height:30px}.mimo-chip-label strong{font-size:11px}.mimo-chip-label small{font-size:9px}}
 </style>
 </head>
 <body>
@@ -43,6 +54,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <header class="topbar">
   <div class="top-left"><button class="icon mobile-only" id="menuBtn" aria-label="القائمة">☰</button><div><div class="top-title" id="chatTitle">محادثة جديدة</div><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">جاري فحص السيرفر...</span></div></div></div>
   <div class="top-left"><button class="icon" id="themeToggle" title="تغيير الوضع">☀</button><button class="icon" id="settingsTop" title="الإعدادات">⚙</button><button class="icon" id="newTop" title="محادثة جديدة">＋</button></div>
+  <button class="mimo-chip" id="mimoChip" type="button" data-state="ساكت" aria-label="تغيير حالة ميمو"><span class="mimo-face" aria-hidden="true">◉</span><span class="mimo-chip-label"><strong>MÈ 👑 MØ</strong><small id="mimoState">ميمو · ساكت</small></span></button>
  </header>
  <section class="feed" id="feed" aria-live="polite"></section>
  <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div></div>
@@ -54,7 +66,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <div class="settings-grid">
   <div class="field"><label for="themeSelect">المظهر</label><select id="themeSelect"><option value="dark">ليلي (افتراضي)</option><option value="light">نهاري</option></select></div>
   <div class="field"><label for="persona">شخصية المساعد</label><select id="persona"><option value="helpful">مساعد ودود</option><option value="expert">خبير محترف</option><option value="teacher">معلّم صبور</option><option value="creative">مبدع وخيالي</option><option value="concise">مختصر ومباشر</option></select></div>
-  <div class="field"><label for="accentSelect">لون التطبيق</label><select id="accentSelect"><option value="#8b5cf6">بنفسجي</option><option value="#0ea5e9">أزرق</option><option value="#10b981">أخضر</option><option value="#f97316">برتقالي</option><option value="#ec4899">وردي</option></select></div>
+  <div class="field"><label for="accentSelect">لون التطبيق</label><select id="accentSelect"><option value="#00bdf2">أزرق سماوي</option><option value="#0ea5e9">أزرق متوسط</option><option value="#10b981">أخضر</option><option value="#f97316">برتقالي</option><option value="#ec4899">وردي</option></select></div>
   <div class="field"><label for="buttonShape">شكل الأزرار</label><select id="buttonShape"><option value="soft">مدوّر</option><option value="round">دائري</option><option value="square">مربع</option></select></div>
   <div class="field"><label for="fontSize">حجم الخط</label><input id="fontSize" type="range" min="14" max="21" value="16"></div>
   <div class="field"><label for="wallpaper">خلفية مخصصة من جهازك</label><input id="wallpaper" type="file" accept="image/*"></div>
@@ -73,7 +85,7 @@ const API="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.
 const HEALTH="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
 const $=id=>document.getElementById(id);
-const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",persona:"helpful",accent:"#8b5cf6",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""}};
+const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""}};
 const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",expert:"أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",teacher:"أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",creative:"أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",concise:"أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function active(){return state.chats.find(c=>c.id===state.activeId)}
@@ -126,7 +138,7 @@ $("themeToggle").onclick=()=>{state.settings.theme=state.settings.theme==="dark"
 ["openSettings","settingsTop","drawerSettings"].forEach(id=>$(id).onclick=()=>{closeDrawer();openSettings();});
 $("closeSettings").onclick=closeSettings;$("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeSettings();});
 $("saveSettings").onclick=()=>{state.settings.theme=$("themeSelect").value;state.settings.persona=$("persona").value;state.settings.accent=$("accentSelect").value;state.settings.buttonShape=$("buttonShape").value;state.settings.fontSize=Number($("fontSize").value);applySettings();saveSettings();closeSettings();};
-$("resetSettings").onclick=()=>{state.settings={theme:"dark",persona:"helpful",accent:"#8b5cf6",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""};applySettings();saveSettings();};
+$("resetSettings").onclick=()=>{state.settings={theme:"dark",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""};applySettings();saveSettings();};
 document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{state.settings.wall=b.dataset.wall;state.settings.wallImage="";applySettings();});
 $("wallpaper").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>1800000){alert("اختر صورة أصغر من 1.8 ميجابايت حتى لا تمتلئ مساحة التخزين.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{state.settings.wallImage=reader.result;state.settings.wall="none";applySettings();};reader.readAsDataURL(file);};
 $("voiceBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus("الإملاء الصوتي غير مدعوم في هذا المتصفح",false);return;}const rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.onresult=e=>{$("prompt").value=($("prompt").value+" "+e.results[0][0].transcript).trim();$("prompt").focus();};rec.onerror=e=>setStatus("تعذر استخدام الميكروفون: "+(e.error||"غير معروف"),false);try{rec.start();setStatus("اسمعك دلوقتي...",null);}catch(e){setStatus("تعذر تشغيل الميكروفون",false);}};
@@ -291,6 +303,7 @@ $("creatorGenerate").onclick=async()=>{
   $("creatorPlaceholder").textContent="تعذّر إنشاء اللعبة: "+msg;$("creatorStatus").textContent="فشل إنشاء المعاينة. لم يتم عرض شرح على أنه لعبة.";
  }finally{btn.disabled=false;}
 };
+const mimoStates=["ساكت","يرحب","بيفكر","سعيد","متفاجئ","بيعتذر","بيتكلم","لمس"];let mimoIndex=0;const mimoChip=$("mimoChip");if(mimoChip)mimoChip.addEventListener("click",()=>{mimoIndex=(mimoIndex+1)%mimoStates.length;const stateName=mimoStates[mimoIndex];mimoChip.dataset.state=stateName;$("mimoState").textContent="ميمو · "+stateName;mimoChip.setAttribute("aria-label","حالة ميمو: "+stateName+"؛ اضغط لتغيير الحالة");});
 load();checkHealth();setInterval(checkHealth,60000);
 </script>
 </body>
