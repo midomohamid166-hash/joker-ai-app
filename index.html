@@ -104,7 +104,7 @@ const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{the
 const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",expert:"أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",teacher:"أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",creative:"أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",concise:"أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function active(){return state.chats.find(c=>c.id===state.activeId)}
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(state.settings));}catch(e){}}
 function applySettings(){const s=state.settings;document.documentElement.dataset.theme=s.theme;document.documentElement.dataset.buttons=s.buttonShape;document.documentElement.style.setProperty("--accent",s.accent);document.documentElement.style.setProperty("--font",s.fontSize+"px");document.documentElement.style.setProperty("--wall",s.wallImage?'linear-gradient(#090d19aa,#090d19aa),url("'+s.wallImage+'")':s.wall);$("themeSelect").value=s.theme;$("persona").value=s.persona;$("accentSelect").value=s.accent;$("buttonShape").value=s.buttonShape;$("fontSize").value=s.fontSize;$("themeToggle").textContent=s.theme==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=s.theme==="dark"?"#090d19":"#f3f6fc";}
 function load(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(Array.isArray(d.chats))state.chats=d.chats;state.activeId=d.activeId;}catch(e){}try{Object.assign(state.settings,JSON.parse(localStorage.getItem(SET_KEY)||"{}"));}catch(e){}if(!active()){newConversation(false);}applySettings();renderHistory();renderChat();}
@@ -322,6 +322,14 @@ const mimoStates=["ساكت","يرحب","بيفكر","سعيد","متفاجئ","
 
 // Supabase account + opt-in cloud conversation sync.
 let jokerCloudTimer=null;
+function scheduleJokerCloudSave(){
+ if(!window.JokerSupabase)return;
+ clearTimeout(jokerCloudTimer);
+ jokerCloudTimer=setTimeout(async()=>{
+  try{const s=await window.JokerSupabase.execute("status");if(s.signedIn)await window.JokerSupabase.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});}
+  catch(e){cloudStatus("تعذرت المزامنة السحابية: "+(e.message||String(e)),true);}
+ },1800);
+}
 function cloudStatus(message,isError=false){const el=$("jokerAccountStatus");if(el){el.textContent=message;el.style.color=isError?"#ff8b8b":"";}}
 async function jokerAccount(action){
  const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase لم يتم تحميله.");
