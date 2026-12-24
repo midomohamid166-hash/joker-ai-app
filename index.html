@@ -107,7 +107,52 @@ $("drawerCreatorBtn").onclick=()=>{closeDrawer();$("creatorModal").classList.add
 $("creatorClose").onclick=()=>$("creatorModal").classList.remove("show");
 $("creatorModal").addEventListener("click",e=>{if(e.target===$("creatorModal"))$("creatorModal").classList.remove("show");});
 $("creatorReset").onclick=()=>{$("creatorFrame").removeAttribute("srcdoc");$("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;$("creatorStatus").textContent="تم مسح المعاينة.";};
-$("creatorGenerate").onclick=async()=>{const idea=$("creatorPrompt").value.trim();if(!idea){$("creatorStatus").textContent="اكتب وصف اللعبة أو التطبيق الأول.";return;}const btn=$("creatorGenerate");btn.disabled=true;$("creatorStatus").textContent="جاري بناء المشروع... قد يستغرق ذلك بعض الوقت.";$("creatorPlaceholder").hidden=false;$("creatorPlaceholder").textContent="⏳ جاري إنشاء ملفات المشروع...";$("creatorFrame").hidden=true;const system="أنت محرك بناء ألعاب وتطبيقات ويب داخل Joker. حوّل طلب المستخدم إلى مشروع ويب كامل قابل للتشغيل، وليس شرحًا أو أسئلة. أخرج مستند HTML واحدًا كاملًا فقط يبدأ بـ <!doctype html> ويحتوي CSS وJavaScript داخليين، بلا Markdown أو أسوار كود أو شرح. افهم نوع اللعبة وآلياتها المطلوبة ونفّذها فعليًا بعناصر واضحة ورسوم مناسبة وتفاعلات تعمل، مع واجهة عربية RTL متجاوبة ودعم اللمس ولوحة المفاتيح عند اللزوم. لا تستخدم روابط خارجية أو مكتبات أو صور خارجية أو طلبات شبكة؛ استخدم Canvas أو SVG أو CSS ورسومات مرسومة بالكود. أضف تعليمات اللعب وزر إعادة تشغيل/إعادة ضبط عند ملاءمته. اجعل اللعبة قابلة للعب فورًا، ولا تكتفِ بمربعات شكلية أو صفحة وصف. تجنب أي ادعاء بالنشر أو رابط خارجي. لا تضع نصًا خارج HTML.";try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),120000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:system},{role:"user",content:idea}]}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"فشل طلب البناء (HTTP "+response.status+")");let html=String(data.reply||data.text||data.message||"").trim();html=html.replace(/^\x60{3}(?:html)?\s*/i,"").replace(/\s*\x60{3}$/,"");const start=html.search(/<!doctype\s+html|<html[\s>]/i);if(start>0)html=html.slice(start);if(!/<html[\s>]/i.test(html)||!/<body[\s>]/i.test(html)||html.length<300)throw Error("النموذج لم يُرجع صفحة HTML كاملة. جرّب وصفًا أوضح.");if(/<script[^>]+src\s*=|<iframe|https?:\/\//i.test(html))throw Error("المشروع الناتج يحتوي على موارد خارجية غير مسموح بها في المعاينة الداخلية. أعد المحاولة بوصف أبسط.");$("creatorFrame").srcdoc=html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent="تم إنشاء صفحة المشروع وعرضها داخل Joker. جرّب اللعب؛ لا يوجد رابط منشور."; }catch(e){$("creatorPlaceholder").hidden=false;$("creatorPlaceholder").textContent="تعذر إنشاء المعاينة. "+(e.name==="AbortError"?"انتهت مهلة البناء.":e.message||"حدث خطأ غير معروف.");$("creatorStatus").textContent="فشل البناء — لم يتم عرض رابط."; }finally{btn.disabled=false;}};
+$("creatorGenerate").onclick=async()=>{
+ const idea=$("creatorPrompt").value.trim();
+ if(!idea){$("creatorStatus").textContent="اكتب وصف اللعبة أو التطبيق الأول.";return;}
+ const btn=$("creatorGenerate");btn.disabled=true;$("creatorStatus").textContent="جاري إنشاء اللعبة...";
+ $("creatorPlaceholder").hidden=false;$("creatorPlaceholder").textContent="⏳ جوكر بيكتب كود اللعبة وبيتحقق منه...";$("creatorFrame").hidden=true;
+ const rules=[
+ "أنت مولّد كود HTML تنفيذي، ولست مساعدًا حواريًا أو مدرسًا.",
+ "مهمتك الوحيدة إنشاء المشروع الذي طلبه المستخدم وتنفيذه بالكامل.",
+ "أخرج مستند HTML واحدًا كاملًا فقط يبدأ بـ <!doctype html> ويحتوي head وbody وCSS داخل style وJavaScript داخل script عند الحاجة.",
+ "ممنوع الشرح أو النص التمهيدي أو الأسئلة أو الاعتذارات أو خطوات Unity أو أي نص خارج HTML. لا تقل كيف يصنع المستخدم اللعبة؛ اصنعها أنت.",
+ "نفّذ آليات اللعب فعليًا: حالة اللعبة والتحكم والتصادمات والنقاط والفوز أو الخسارة وإعادة التشغيل حسب النوع. لا ترسم مربعات شكلية ولا تعرض صفحة وصف.",
+ "واجهة عربية RTL متجاوبة للهاتف، أزرار لمس كبيرة، وتحكم لوحة مفاتيح عند ملاءمته.",
+ "استخدم HTML/CSS/Canvas/SVG وJavaScript مضمّنًا فقط. ممنوع المكتبات والصور والخطوط والملفات وiframes وطلبات الشبكة الخارجية، وممنوع script src أو stylesheet خارجي.",
+ "الناتج مكتفٍ ذاتيًا ويعمل فورًا داخل iframe sandbox. لا تضف Markdown أو أسوار كود أو تعليقًا خارج HTML."
+ ].join("\n");
+ const prompt="طلب المستخدم (نفّذه كبرنامج فعلي، لا تشرحه):\n"+idea+"\n\nتعليمات إلزامية:\n"+rules;
+ const extract=(raw)=>{
+  let h=String(raw||"").trim();
+  const fence=String.fromCharCode(96,96,96);
+  if(h.startsWith(fence)){h=h.slice(fence.length).replace(/^html\s*/i,"").trim();if(h.endsWith(fence))h=h.slice(0,-fence.length).trim();}
+  const p=h.search(/<!doctype\s+html|<html[\s>]/i);if(p>0)h=h.slice(p).trim();
+  const valid=/<!doctype\s+html/i.test(h)&&/<html[\s>]/i.test(h)&&/<head[\s>]/i.test(h)&&/<body[\s>]/i.test(h)&&/<\/html\s*>/i.test(h)&&h.length>500;
+  const external=/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=|<iframe\b|<img\b[^>]*\bsrc\s*=\s*["']https?:/i.test(h);
+  return {html:h,valid:valid&&!external,reason:!valid?"الرد ليس مستند HTML كاملًا صالحًا.":external?"الكود يعتمد على مورد خارجي ممنوع.":""};
+ };
+ try{
+  let lastReason="";
+  for(let attempt=1;attempt<=2;attempt++){
+   $("creatorStatus").textContent=attempt===1?"جاري توليد كود اللعبة...":"الرد الأول لم يكن كودًا صالحًا؛ جاري إعادة المحاولة تلقائيًا...";
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
+   let response,data;
+   try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:rules},{role:"user",content:prompt+(attempt===2?"\n\nتصحيح إلزامي للمحاولة السابقة: "+lastReason+" أعد كتابة المشروع من الصفر. أخرج HTML كامل فقط ولا تشرح ولا تسأل.":"")}]}),signal:controller.signal});}
+   finally{clearTimeout(timer);}
+   data=await response.json().catch(()=>({}));
+   if(!response.ok||data.ok===false)throw Error(data.error||data.message||"فشل الاتصال بخدمة الذكاء الاصطناعي (HTTP "+response.status+").");
+   const result=extract(data.reply||data.text||data.message);
+   if(result.valid){$("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent="تم إنشاء كود HTML والتحقق منه وعرضه في المعاينة. جرّب اللعبة الآن.";return;}
+   lastReason=result.reason;
+  }
+  throw Error("حاول جوكر مرتين لكن لم يُرجع كود HTML كاملًا. غيّر وصف اللعبة أو حاول مرة أخرى.");
+ }catch(e){
+  $("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;
+  const msg=e.name==="AbortError"?"انتهت مهلة إنشاء اللعبة بعد دقيقتين.":(e.message||"حدث خطأ غير معروف.");
+  $("creatorPlaceholder").textContent="تعذّر إنشاء اللعبة: "+msg;$("creatorStatus").textContent="فشل إنشاء المعاينة. لم يتم عرض شرح على أنه لعبة.";
+ }finally{btn.disabled=false;}
+};
 load();checkHealth();setInterval(checkHealth,60000);
 </script>
 </body>
