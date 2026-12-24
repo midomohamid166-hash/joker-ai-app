@@ -209,15 +209,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-reduced-motion:reduce){.mimo-chip .mimo-face{animation:none!important}}
 
 
-/* Temporary Mimo chat states — scoped to the Mimo chip only. */
+/* Temporary styles for the three missing chat states; scoped to Mimo only. */
 .mimo-chip[data-state="بيفكر"] .mimo-face{animation:mimoThinking 1s ease-in-out infinite alternate;box-shadow:0 0 18px #a855f788,inset 0 0 14px #a855f766}
 .mimo-chip[data-state="بيتكلم"] .mimo-face{animation:mimoSpeaking .34s ease-in-out infinite alternate;box-shadow:0 0 20px #53ddff99,inset 0 0 15px #53ddff88}
 .mimo-chip[data-state="بيعتذر"] .mimo-face{box-shadow:0 0 18px #fb718588,inset 0 0 14px #fb718566;border-color:#fb7185}
-.mimo-chip[data-state="يرحب"] .mimo-face{animation:mimoHello .8s ease-in-out infinite alternate}
-.mimo-chip[data-state="سعيد"] .mimo-face{box-shadow:0 0 20px #34d39988,inset 0 0 14px #34d39966;border-color:#34d399}
 @keyframes mimoThinking{to{transform:translateY(-3px) scale(.96);filter:hue-rotate(35deg)}}
 @keyframes mimoSpeaking{to{transform:scale(1.09);filter:brightness(1.35)}}
-@media(prefers-reduced-motion:reduce){.mimo-chip[data-state] .mimo-face{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mimo-chip[data-state="بيفكر"] .mimo-face,.mimo-chip[data-state="بيتكلم"] .mimo-face{animation:none!important}}
 
 </style>
 </head>
