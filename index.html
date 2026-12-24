@@ -239,7 +239,8 @@ $("creatorGenerate").onclick=async()=>{
   const hasScript=/<script[\s>][\s\S]*?<\/script>/i.test(h);
   const signals=[/requestAnimationFrame|setInterval/i.test(h),/addEventListener|onkeydown|ontouch|onpointer|onmousedown/i.test(h),/canvas|getContext\s*\(/i.test(h),/score|نقاط|collision|تصادم|gameOver|gameState/i.test(h)];
   const playable=hasScript&&(carGameRequested?signals.every(Boolean):signals.filter(Boolean).length>=2);
-  const appUsable=hasScript&&/<button\b/i.test(h)&&/<(?:input|textarea|form)\b/i.test(h)&&/addEventListener|onclick|onsubmit/i.test(h);
+  const appUsable=hasScript&&/<button\b/i.test(h)&&/addEventListener|onclick|onsubmit/i.test(h)&&(creatorProjectType==="storeapp"||/<(?:input|textarea|form)\b/i.test(h));
+  const storeUsable=creatorProjectType!=="storeapp"||/cart|سلة|السلة|add.?to.?cart|addToCart|إضافة/i.test(h);
   const hiddenStart=/id=["'](?:startBtn|startButton|playBtn|playButton)["']/i.test(h)&&/#(?:uiOverlay|startOverlay|startScreen|startMenu)\s*\{[^}]*visibility\s*:\s*hidden/i.test(h);
   const tutorial=/\bUnity\b|خطوات\s+(?:إنشاء|عمل|صنع)|افتح\s+Unity|يمكنك\s+إنشاء\s+اللعبة|طريقة\s+(?:إنشاء|عمل)\s+اللعبة|step\s*1|open\s+unity|create\s+a\s+project|how\s+to\s+(?:make|create)\s+(?:a\s+)?game/i.test(visible);
   let reason="";
@@ -249,6 +250,7 @@ $("creatorGenerate").onclick=async()=>{
   else if(gameRequested&&hiddenStart)reason="زر بدء اللعبة مخفي ولا يمكن للمستخدم بدء اللعب. أظهر شاشة بداية وزر ابدأ أو ابدأ اللعب تلقائيًا.";
   else if(gameRequested&&!playable)reason="صفحة HTML لا تحتوي على منطق لعب وتفاعل كافٍ لتكون لعبة قابلة للعب.";
   else if(appRequested&&!appUsable)reason="صفحة HTML لا تحتوي على واجهة تطبيق تفاعلية بحقول وأزرار تعمل.";
+  else if(appRequested&&!storeUsable)reason="المتجر لا يحتوي على سلة مشتريات أو إضافة منتجات قابلة للتفاعل.";
   return {html:h,valid:!reason,reason};
  };
 
@@ -283,7 +285,7 @@ $("creatorGenerate").onclick=async()=>{
    }
    lastReason=result.reason;
   }
-  throw Error("حاول جوكر 3 مرات لكن لم يُرجع مشروعًا صالحًا قابلًا للتشغيل. لم يتم عرض الرد المرفوض.");
+  throw Error("حاول جوكر 3 مرات لكن لم يُرجع مشروعًا صالحًا قابلًا للتشغيل. آخر سبب للرفض: "+lastReason);
  }catch(e){
   $("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;
   const msg=e.name==="AbortError"?"انتهت مهلة إنشاء اللعبة بعد دقيقتين.":(e.message||"حدث خطأ غير معروف.");
