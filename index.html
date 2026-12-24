@@ -40,7 +40,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div></div>
 </main>
 </div>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><button id="drawerCreatorBtn">🛠 صانع المشاريع</button><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
 <div class="modal-back" id="settingsModal"><section class="modal">
  <div class="modal-head"><strong>إعدادات Joker</strong><button class="icon" id="closeSettings">×</button></div>
  <div class="settings-grid">
@@ -102,6 +102,7 @@ $("voiceBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeec
 $("readBtn").onclick=()=>{const c=active(),last=[...(c?.messages||[])].reverse().find(m=>m.role==="assistant");if(!last){setStatus("مفيش رد لقراءته",false);return;}if(!("speechSynthesis"in window)){setStatus("قراءة الصوت غير مدعومة",false);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last.content);u.lang="ar-EG";speechSynthesis.speak(u);};
 $("menuBtn").onclick=()=>{$("drawer").classList.add("show");$("overlay").classList.add("show");};$("overlay").onclick=closeDrawer;
 $("creatorBtn").onclick=()=>{closeDrawer();$("creatorModal").classList.add("show");$("creatorPrompt").focus();};
+$("drawerCreatorBtn").onclick=()=>{closeDrawer();$("creatorModal").classList.add("show");$("creatorPrompt").focus();};
 $("creatorClose").onclick=()=>$("creatorModal").classList.remove("show");
 $("creatorModal").addEventListener("click",e=>{if(e.target===$("creatorModal"))$("creatorModal").classList.remove("show");});
 $("creatorReset").onclick=()=>{$("creatorFrame").removeAttribute("srcdoc");$("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;$("creatorStatus").textContent="تم مسح المعاينة.";};
