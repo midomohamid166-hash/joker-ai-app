@@ -347,7 +347,7 @@ $("creatorGenerate").onclick=async()=>{
     $("creatorStatus").textContent="الكود جاهز؛ جوكر بيشغّل المشروع تلقائيًا ويختبر التفاعل والأخطاء...";
     const smoke=creatorProjectType==="game"?await smokeTestGame(result.html):await smokeTestApp(result.html,creatorProjectType);
     if(!smoke.ok){lastReason=smoke.reason;continue;}
-    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;saveCreatorProject(false);$("creatorStatus").textContent=creatorProjectType==="game"?"تم إنشاء اللعبة واجتازت اختبار البدء والحركة دون أخطاء، واتحفظت محليًا. جرّبها الآن أو صدّرها.":"تم إنشاء التطبيق واجتاز اختبار التفاعل الفعلي دون أخطاء، واتحفظ محليًا. جرّبه الآن أو صدّره.";return;
+    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;const saved=saveCreatorProject(false);$("creatorStatus").textContent=creatorProjectType==="game"?(saved?"تم إنشاء اللعبة واجتازت اختبار البدء والحركة دون أخطاء، واتحفظت محليًا. جرّبها الآن أو صدّرها.":"اللعبة جاهزة واجتازت الاختبار، لكن تعذّر حفظها محليًا؛ صدّرها الآن للاحتفاظ بها."):(saved?"تم إنشاء التطبيق واجتاز اختبار التفاعل الفعلي دون أخطاء، واتحفظ محليًا. جرّبه الآن أو صدّره.":"التطبيق جاهز واجتاز الاختبار، لكن تعذّر حفظه محليًا؛ صدّره الآن للاحتفاظ به.");return;
    }
    lastReason=result.reason;
   }
