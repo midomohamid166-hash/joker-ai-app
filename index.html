@@ -120,7 +120,7 @@ img{image-rendering:auto}
 <div class="creator-back" id="creatorModal"><section class="creator-panel"><header class="creator-head"><div><strong>🛠 صانع المشاريع</strong><div class="muted">اكتب فكرتك، وJoker هيبني نسخة قابلة للتجربة هنا</div></div><button class="icon" id="creatorClose" aria-label="إغلاق">×</button></header><div class="creator-body"><label for="creatorPrompt">وصف اللعبة أو التطبيق</label><textarea id="creatorPrompt" placeholder="مثال: اعمل لعبة سباق سيارات، أتحكم باللمس وأتفادى السيارات وأجمع النقاط..."></textarea>
 <div class="creator-choice-hint" id="creatorChoiceHint">اختار نوع اللعبة الأول، وبعدها اختار شكل التصوير المناسب.</div>
 <div class="creator-concepts" id="creatorConcepts"></div>
-<div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
+<div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorSaveProject">حفظ المشروع</button><select id="creatorSavedProject" aria-label="المشاريع المحفوظة"><option value="">المشاريع المحفوظة على هذا الجهاز</option></select><button id="creatorOpenProject">فتح</button><button id="creatorExportProject">تصدير HTML</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
 <script src="./supabase/client.js" defer></script>
 <script>
 "use strict";
@@ -224,6 +224,18 @@ function prepareCreatorForIdea(idea){
  }else{$("creatorChoiceHint").textContent="اختار نوع المشروع من الصور: لعبة، شات، متجر، أو تطبيق عادي.";renderCreatorCards([...creatorGenres.map(x=>({id:x.id,name:x.name,desc:"لعبة "+x.name,icon:x.icon})),...creatorAppTypes.map(x=>({id:x.id,name:x.name,desc:x.desc,icon:x.icon}))],"genre");$("creatorStatus").textContent="اختار نوع المشروع الأول؛ لن نفترض نوعًا غير مطلوب.";}
 }
 $("creatorPrompt").addEventListener("change",()=>prepareCreatorForIdea($("creatorPrompt").value));
+const CREATOR_PROJECTS_KEY="joker.creator.projects.v1";
+function loadCreatorProjects(){try{const data=JSON.parse(localStorage.getItem(CREATOR_PROJECTS_KEY)||"[]");return Array.isArray(data)?data.filter(p=>p&&typeof p.id==="string"&&typeof p.html==="string"):[];}catch(e){return [];}}
+function refreshCreatorProjects(selected=""){const select=$("creatorSavedProject");if(!select)return;select.replaceChildren(new Option("المشاريع المحفوظة على هذا الجهاز",""));for(const p of loadCreatorProjects()){const opt=new Option((p.name||"مشروع")+(p.type==="game"?" · لعبة":" · تطبيق"),p.id);select.add(opt);}select.value=selected;}
+function currentCreatorHtml(){const frame=$("creatorFrame");return frame?.getAttribute("srcdoc")||"";}
+function saveCreatorProject(showMessage=true){const html=currentCreatorHtml();if(!html){if(showMessage)$("creatorStatus").textContent="مفيش مشروع جاهز للحفظ؛ أنشئ مشروعًا أو افتح مشروعًا محفوظًا.";return false;}if(html.length>1200000){$("creatorStatus").textContent="حجم المشروع أكبر من حد الحفظ المحلي (1.2 ميجابايت).";return false;}const projects=loadCreatorProjects();const id="creator-"+Date.now().toString(36);const name=($("creatorPrompt").value.trim()||"مشروع جديد").slice(0,64);projects.unshift({id,name,type:creatorProjectType,genre:creatorGenre,mode:creatorMode,html,updatedAt:new Date().toISOString()});try{localStorage.setItem(CREATOR_PROJECTS_KEY,JSON.stringify(projects.slice(0,10)));refreshCreatorProjects(id);if(showMessage)$("creatorStatus").textContent="اتحفظ المشروع على الجهاز. تقدر تفتحه أو تصدّره في أي وقت من نفس المتصفح.";return true;}catch(e){$("creatorStatus").textContent="مساحة التخزين المحلية ممتلئة؛ لم يتم حفظ المشروع.";return false;}}
+function selectedCreatorProject(){const id=$("creatorSavedProject").value;return loadCreatorProjects().find(p=>p.id===id)||null;}
+function openCreatorProject(){const p=selectedCreatorProject();if(!p){$("creatorStatus").textContent="اختار مشروعًا محفوظًا الأول.";return;}creatorProjectType=p.type||"game";creatorGenre=p.genre||null;creatorMode=p.mode||null;$("creatorPrompt").value=p.name||"";$("creatorFrame").srcdoc=p.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent="تم فتح المشروع المحفوظ محليًا: "+(p.name||"مشروع");}
+function exportCreatorProject(){const p=selectedCreatorProject();const html=p?.html||currentCreatorHtml();if(!html){$("creatorStatus").textContent="افتح مشروعًا أو أنشئ واحدًا قبل التصدير.";return;}const blob=new Blob([html],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=((p?.name||$("creatorPrompt").value.trim()||"joker-project").replace(/[^\\p{L}\\p{N}._-]+/gu,"-").slice(0,60)||"joker-project")+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("creatorStatus").textContent="بدأ تنزيل ملف HTML مستقل للمشروع.";}
+$("creatorSaveProject").onclick=()=>saveCreatorProject();
+$("creatorOpenProject").onclick=openCreatorProject;
+$("creatorExportProject").onclick=exportCreatorProject;
+refreshCreatorProjects();
 $("creatorReset").onclick=()=>{$("creatorFrame").removeAttribute("srcdoc");$("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;$("creatorStatus").textContent="تم مسح المعاينة.";};
 async function smokeTestGame(html){
  const frame=$("creatorFrame");
@@ -336,7 +348,7 @@ $("creatorGenerate").onclick=async()=>{
     $("creatorStatus").textContent="الكود جاهز؛ جوكر بيشغّل المشروع تلقائيًا ويختبر التفاعل والأخطاء...";
     const smoke=creatorProjectType==="game"?await smokeTestGame(result.html):await smokeTestApp(result.html,creatorProjectType);
     if(!smoke.ok){lastReason=smoke.reason;continue;}
-    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent=creatorProjectType==="game"?"تم إنشاء اللعبة واجتازت اختبار البدء والحركة دون أخطاء. جرّبها الآن.":"تم إنشاء التطبيق واجتاز اختبار التفاعل الفعلي دون أخطاء. جرّبه الآن.";return;
+    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;saveCreatorProject(false);$("creatorStatus").textContent=creatorProjectType==="game"?"تم إنشاء اللعبة واجتازت اختبار البدء والحركة دون أخطاء، واتحفظت محليًا. جرّبها الآن أو صدّرها.":"تم إنشاء التطبيق واجتاز اختبار التفاعل الفعلي دون أخطاء، واتحفظ محليًا. جرّبه الآن أو صدّره.";return;
    }
    lastReason=result.reason;
   }
