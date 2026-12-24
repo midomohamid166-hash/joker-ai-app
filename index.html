@@ -186,6 +186,26 @@ async function smokeTestGame(html){
   frame.srcdoc=html.replace(/<\/body\s*>/i,probe+"</body>");
  });
 }
+async function smokeTestApp(html,type){
+ const frame=$("creatorFrame");
+ return await new Promise(resolve=>{
+  let settled=false;
+  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener("message",onMessage);frame.hidden=true;frame.style.cssText="";resolve(result);};
+  const onMessage=e=>{if(e.source!==frame.contentWindow||e.data?.type!=="joker-app-smoke")return;
+   if(e.data.errors?.length)finish({ok:false,reason:"اختبار التطبيق رصد خطأ JavaScript: "+e.data.errors.join(" | ")});
+   else if(!e.data.passed)finish({ok:false,reason:e.data.reason||"التطبيق لم ينفذ تفاعلًا حقيقيًا في الاختبار."});
+   else finish({ok:true});
+  };
+  const timer=setTimeout(()=>finish({ok:false,reason:"انتهت مهلة اختبار التطبيق دون استجابة."}),12000);
+  window.addEventListener("message",onMessage);
+  const probe='<script>(()=>{const errors=[];addEventListener("error",e=>errors.push(e.message||"runtime error"));addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));const visible=e=>!!(e.offsetWidth||e.offsetHeight)&&getComputedStyle(e).visibility!=="hidden";const snap=()=>document.body.innerText+"|"+[...document.querySelectorAll("button")].map(b=>b.innerText).join("|");setTimeout(async()=>{let passed=false,reason="";const before=snap();if(TYPE==="chatapp"){const field=[...document.querySelectorAll("textarea,input:not([type=hidden])")].find(visible);if(!field)reason="تطبيق الشات لا يحتوي خانة كتابة ظاهرة.";else{const token="JOKER_CHAT_TEST_7319";field.value=token;field.dispatchEvent(new Event("input",{bubbles:true}));field.dispatchEvent(new Event("change",{bubbles:true}));const send=[...document.querySelectorAll("button")].find(b=>visible(b)&&/send|إرسال|ارسال|ابعت|➤/i.test(b.innerText+" "+b.getAttribute("aria-label")));if(send)send.click();else field.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));await new Promise(r=>setTimeout(r,1300));passed=document.body.innerText.includes(token);if(!passed)reason="إرسال رسالة الاختبار لم يُظهرها داخل المحادثة.";}}
+else if(TYPE==="storeapp"){const add=[...document.querySelectorAll("button")].find(b=>visible(b)&&!b.disabled&&/أضف|اضف|إضافة|شراء|اشتري|add to cart|add|buy|cart/i.test(b.innerText+" "+b.getAttribute("aria-label")));if(!add)reason="المتجر لا يعرض زر إضافة للسلة أو شراء.";else{add.click();await new Promise(r=>setTimeout(r,900));passed=snap()!==before;if(!passed)reason="زر إضافة للسلة لم يغيّر واجهة المتجر.";}}
+else{const controls=[...document.querySelectorAll("button")].filter(b=>visible(b)&&!b.disabled&&b.innerText.trim());if(controls.length){controls[0].click();await new Promise(r=>setTimeout(r,900));passed=snap()!==before;}if(!passed)reason="التطبيق العادي لا ينفذ تفاعلًا ظاهرًا عند الضغط.";}
+parent.postMessage({type:"joker-app-smoke",errors,passed,reason},"*")},500)})();</scr'+'ipt>';
+  frame.hidden=false;frame.style.cssText="position:fixed;left:-10000px;top:0;width:390px;height:700px;z-index:-1;opacity:0;pointer-events:none";
+  frame.srcdoc=html.replace(/<\/body\s*>/i,probe.replace("TYPE",JSON.stringify(type))+"</body>");
+ });
+}
 $("creatorGenerate").onclick=async()=>{
  const idea=$("creatorPrompt").value.trim();
  if(!idea){$("creatorStatus").textContent="اكتب وصف اللعبة أو التطبيق الأول.";return;}
