@@ -5,11 +5,12 @@ import vm from "node:vm";
 
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.url), "utf8");
-const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)<\\/script\\s*>/gi)]
+const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
 
 test("main frontend inline JavaScript parses", () => {
+  const scripts = inlineScripts(html);
   assert.ok(scripts.length > 0, "expected an inline application script");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
 });
@@ -22,10 +23,9 @@ test("creator exposes local save, reopen, and HTML export", () => {
 });
 
 test("Game Studio inline JavaScript parses and exposes pause and saved best score", () => {
-  const gameScripts = [...gameStudio.matchAll(/<script\\b(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)<\\/script\\s*>/gi)]
-    .map(match => match[1]).filter(source => source.trim());
-  assert.ok(gameScripts.length > 0, "expected a Game Studio script");
-  for (const source of gameScripts) assert.doesNotThrow(() => new vm.Script(source));
+  const scripts = inlineScripts(gameStudio);
+  assert.ok(scripts.length > 0, "expected a Game Studio script");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
   assert.match(gameStudio, /id="pause"/);
   assert.match(gameStudio, /joker\.game-studio\.best\.v1/);
 });
