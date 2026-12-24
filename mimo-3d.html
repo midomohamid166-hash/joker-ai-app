@@ -2,180 +2,118 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d18"><title>MÈ 👑 MØ — Mimo 3D</title>
+<meta name="theme-color" content="#080d18"><title>MÈ 👑 MØ — Mimo</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#070b14;color:#eff8ff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#172943 0,#080d18 57%,#05070d 100%);overflow-x:hidden}
-header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #263b54;background:#080e1add;position:relative;z-index:2}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #263b54;background:#080e1add}
 .brand{font-weight:900;letter-spacing:.7px;color:#f3d58b}.brand span{color:#6de5ff}a,button{font:inherit;color:inherit}a{color:#7eeaff;text-decoration:none}
-main{width:min(1440px,100%);margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+main{width:min(1440px,100%);margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}
 .stage{height:min(76vh,820px);min-height:480px;position:relative;border:1px solid #263c54;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1a304b 0,#0a1220 56%,#070b13 100%);box-shadow:0 18px 60px #0008}
-#view{width:100%;height:100%;display:block}.hud{position:absolute;z-index:1;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;align-items:center;pointer-events:none}.pill{border:1px solid #28617b;background:#071722cc;color:#a8f1ff;padding:7px 11px;border-radius:999px;font-size:12px}
+#glbCanvas{width:100%;height:100%;display:none}#glbCanvas.active{display:block}
+.hud{position:absolute;z-index:5;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;align-items:center;pointer-events:none}.pill{border:1px solid #28617b;background:#071722cc;color:#a8f1ff;padding:7px 11px;border-radius:999px;font-size:12px}
 .panel{background:#0d1726;border:1px solid #24374d;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
 h1{font-size:20px;margin:0;color:#fff}p{color:#a7b8ca;font-size:13px;line-height:1.7;margin:0}
 .state-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 button{border:1px solid #2a4059;background:#142237;padding:10px;border-radius:12px;cursor:pointer;transition:.18s}
 button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed=true]{background:linear-gradient(135deg,#07516a,#18345c);border-color:#48dcff;box-shadow:0 0 0 1px #48dcff44}
 #stateInfo{min-height:54px;padding:10px;border-radius:12px;background:#07111d;color:#b9d8e9;font-size:12px;line-height:1.65}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
-.note{font-size:11px;color:#8097ad;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.note{font-size:11px;color:#8097ad;line-height:1.6}
+#twoD{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden}
+#twoD.active{display:flex}
+.layered{position:relative;width:min(80%,560px);height:92%;animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 65%}
+.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.layer.cape{animation:capeSway 4.5s ease-in-out infinite;transform-origin:50% 24%}
+.layer.crown{animation:crownGlow 3.2s ease-in-out infinite}
+.layer.head{animation:headFloat 3.8s ease-in-out infinite;transform-origin:50% 30%}
+.layer.arm-left{animation:armLeft 3.4s ease-in-out infinite;transform-origin:25% 45%}
+.layer.arm-right{animation:armRight 3.4s ease-in-out infinite;transform-origin:75% 45%}
+.layer.eyes{animation:blink 5s infinite}
+#twoD[data-state="think"] .layer.head{transform:rotate(-4deg)}
+#twoD[data-state="hello"] .layer.arm-right{animation:wave .8s ease-in-out infinite alternate}
+#twoD[data-state="happy"] .layered{animation:happyBounce .55s ease-in-out infinite alternate}
+#twoD[data-state="sorry"] .layer.head{transform:rotate(7deg) translateY(8px)}
+#twoD[data-state="touch"] .layer.crown{filter:drop-shadow(0 0 24px #60eaff)}
+#twoD[data-state="talk"] .layer.eyes{filter:drop-shadow(0 0 12px #00d9ff)}
+#twoD[data-state="surprise"] .layer.head{transform:scale(1.035)}
+#assetNotice{position:absolute;z-index:3;inset:auto 12px 12px;padding:10px;background:#101a29e8;border:1px solid #35506b;border-radius:12px;color:#b8cadb;font-size:12px;text-align:center;max-width:95%;margin:auto}
+@keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes capeSway{0%,100%{rotate:-1deg}50%{rotate:1.6deg}}
+@keyframes crownGlow{0%,100%{filter:drop-shadow(0 0 5px #e6ad44)}50%{filter:drop-shadow(0 0 17px #ffd66c)}}
+@keyframes headFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes armLeft{0%,100%{rotate:0}50%{rotate:-2deg}}
+@keyframes armRight{0%,100%{rotate:0}50%{rotate:2deg}}
+@keyframes wave{from{rotate:-4deg}to{rotate:24deg}}
+@keyframes happyBounce{from{translate:0 0}to{translate:0 -12px}}
+@keyframes blink{0%,45%,48%,100%{opacity:1}46%,47%{opacity:.25}}
 @media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage{height:58vh;min-height:390px}.panel{order:2}.state-list{grid-template-columns:repeat(4,1fr)}button{padding:9px 5px;font-size:12px}}
 @media(max-width:480px){.stage{height:52vh;min-height:340px}.state-list{grid-template-columns:repeat(2,1fr)}header{height:56px;padding:0 12px}}
 </style>
 </head>
 <body>
-<header><a href="./index.html">← الرجوع إلى Joker</a><div class="brand">MÈ 👑 MØ <span>· MIMO 3D</span></div></header>
+<header><a href="./index.html">← الرجوع إلى Joker</a><div class="brand">MÈ 👑 MØ <span>· MIMO</span></div></header>
 <main>
-<section class="stage" aria-label="معاينة ميمو ثلاثية الأبعاد">
-<canvas id="view"></canvas><div class="hud"><span class="pill">معاينة ثلاثية الأبعاد</span><span class="pill" id="liveState">ساكت</span></div>
+<section class="stage" aria-label="معاينة ميمو">
+<canvas id="glbCanvas"></canvas>
+<div id="twoD" aria-label="ميمو ثنائية الأبعاد">
+ <div class="layered">
+  <img class="layer cape" src="./assets/mimo/2d/cape.png" alt="">
+  <img class="layer body" src="./assets/mimo/2d/body.png" alt="">
+  <img class="layer arm-left" src="./assets/mimo/2d/arm-left.png" alt="">
+  <img class="layer arm-right" src="./assets/mimo/2d/arm-right.png" alt="">
+  <img class="layer head" src="./assets/mimo/2d/head.png" alt="">
+  <img class="layer crown" src="./assets/mimo/2d/crown.png" alt="">
+  <img class="layer eyes" src="./assets/mimo/2d/eyes.png" alt="">
+ </div>
+</div>
+<div class="hud"><span class="pill" id="modePill">تحميل نموذج GLB</span><span class="pill" id="liveState">ساكت</span></div>
+<div id="assetNotice">لم يتم وضع ملفات ميمو بعد. أضف النموذج إلى assets/mimo/mimo.glb أو طبقات PNG إلى assets/mimo/2d/.</div>
 </section>
 <aside class="panel">
-<h1>ميمو — جولة تحسين واحدة</h1>
-<p>التصميم الملكي: تاج مهرج ذهبي، وجه زجاجي أسود، عيون زرقاء مضيئة، درع فضي وعباءة بنفسجية. اختار حالة لمعاينة الحركة.</p>
+<h1>ميمو — ملفات الشخصية المعتمدة</h1>
+<p>الواجهة لم تعد تنشئ شخصية بدائية من كرات وأسطوانات. ستعرض ملف GLB الحقيقي عند إضافته، أو طبقات 2D من نفس الرسم المرجعي.</p>
 <div class="state-list" id="states">
 <button data-state="idle" aria-pressed="true">ساكت</button><button data-state="think" aria-pressed="false">بيفكر</button>
 <button data-state="talk" aria-pressed="false">بيتكلم</button><button data-state="hello" aria-pressed="false">بيرحب</button>
 <button data-state="happy" aria-pressed="false">سعيد</button><button data-state="surprise" aria-pressed="false">متفاجئ</button>
 <button data-state="sorry" aria-pressed="false">بيعتذر</button><button data-state="touch" aria-pressed="false">لما ألمسه</button>
 </div>
-<div id="stateInfo" role="status">تنفس هادئ، رمش خفيف، وحركة ناعمة للعباءة.</div>
-<div class="actions"><button id="auto">تشغيل الحالات تلقائيًا</button><button id="home">إعادة الوقفة</button></div>
-<p class="note">اسحب لتدوير النموذج، واستخدم عجلة الفأرة للتقريب. دقة العرض تتكيف مع الجهاز للحفاظ على السلاسة.</p>
+<div id="stateInfo" role="status">في انتظار ملف الشخصية والـ animation clips.</div>
+<div class="actions"><button id="home">إعادة الوقفة</button></div>
+<p class="note">الحالات الثمانية ستتحكم في مقاطع GLB المسماة في ملف الإعدادات. وضع 2D يستخدم طبقات منفصلة لحركة التنفس والرمش والعباءة والتاج والذراعين.</p>
 </aside>
 </main>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-const canvas=document.querySelector("#view");
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x08111e,9,19);
-const camera=new THREE.PerspectiveCamera(33,1,.1,60);camera.position.set(0,2.05,8.7);
-scene.add(new THREE.HemisphereLight(0xb8e9ff,0x21142e,2.15));
-const key=new THREE.DirectionalLight(0xffe6bd,3.4);key.position.set(4,7,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);
-const fill=new THREE.DirectionalLight(0x6bdfff,1.4);fill.position.set(-4,3,4);scene.add(fill);
-const rim=new THREE.PointLight(0x00cfff,38,13);rim.position.set(-3,3,1);scene.add(rim);
-const violet=new THREE.PointLight(0x873dff,25,11);violet.position.set(3,1,-2);scene.add(violet);
-const mat=(color,metalness=0,roughness=.4,extra={})=>new THREE.MeshStandardMaterial({color,metalness,roughness,...extra});
-const gold=mat(0xb98520,.9,.22),goldBright=mat(0xffd66b,.82,.19),silver=mat(0xc6d2df,.9,.23),silverDark=mat(0x53647a,.88,.28),purple=mat(0x421079,.52,.29),purpleLight=mat(0x782bb2,.42,.31);
-const glass=new THREE.MeshPhysicalMaterial({color:0x020713,metalness:.56,roughness:.075,clearcoat:1,clearcoatRoughness:.025});
-const cyan=new THREE.MeshStandardMaterial({color:0x54eaff,emissive:0x00c9ff,emissiveIntensity:3.5,metalness:.2,roughness:.15});
-const root=new THREE.Group();scene.add(root);
-function add(g,m,p,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function ball(p,m,x,y,z,sx,sy,sz){const o=add(new THREE.SphereGeometry(1,40,28),m,p,x,y,z);o.scale.set(sx,sy,sz);return o}
-function cyl(p,m,x,y,z,rt,rb,h,n=48){return add(new THREE.CylinderGeometry(rt,rb,h,n,1),m,p,x,y,z)}
-function ring(p,m,x,y,z,r,t,rx=Math.PI/2){const o=add(new THREE.TorusGeometry(r,t,14,64),m,p,x,y,z);o.rotation.x=rx;return o}
-const body=new THREE.Group();root.add(body);
-ball(body,silverDark,0,1.43,0,.68,.83,.4);
-ball(body,silver,0,1.48,.25,.68,.65,.27);
-ball(body,silverDark,0,1.5,.43,.55,.47,.08);
-ball(body,silver,0,1.52,.485,.47,.39,.055);
-const chestLight=ball(body,cyan,0,1.51,.55,.105,.15,.035);ring(body,goldBright,0,1.51,.52,.235,.027);
-for(const s of [-1,1]){
- const pauldron=ball(body,silver, s*.58,1.91,.01,.27,.3,.28);
- ball(body,gold,s*.6,1.94,.24,.15,.16,.07);
- ring(body,goldBright,s*.58,1.92,.08,.2,.025,.3);
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
+const labels={idle:"ساكت",think:"بيفكر",talk:"بيتكلم",hello:"بيرحب",happy:"سعيد",surprise:"متفاجئ",sorry:"بيعتذر",touch:"لما ألمسه"};
+const descriptions={idle:"تنفس هادئ ورمش خفيف.",think:"ميل الرأس وإيماءة التفكير.",talk:"حركة الفم وإيماءات الكلام.",hello:"تحية باليد.",happy:"حركة فرح وابتسامة.",surprise:"اتساع العينين ورد فعل مفاجئ.",sorry:"انحناءة اعتذار هادئة.",touch:"استجابة للمس ولمعة التاج."};
+const canvas=document.querySelector("#glbCanvas"),twoD=document.querySelector("#twoD"),notice=document.querySelector("#assetNotice");
+let mode="pending",mixer=null,actions={},activeAction=null,model=null,current="idle",renderer=null,camera=null,scene=null,raf=0;
+function setMode(m){mode=m;document.querySelector("#modePill").textContent=m==="glb"?"نموذج GLB":"وضع 2D";}
+function setState(s){
+ current=s;document.querySelector("#liveState").textContent=labels[s];document.querySelector("#stateInfo").textContent=descriptions[s];
+ document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state===s)));
+ twoD.dataset.state=s;
+ if(mode==="glb"){const next=actions[s];if(next){if(activeAction&&activeAction!==next){activeAction.fadeOut(.18)}next.reset().fadeIn(.18).play();activeAction=next;}else{document.querySelector("#stateInfo").textContent+=" (مقطع الحركة غير موجود في GLB؛ راجع ملف mimo-animations.json).";}}
 }
-cyl(body,gold,0,1.08,.2,.37,.34,.12);
-cyl(body,silverDark,0,2.17,0,.2,.23,.22);
-const head=new THREE.Group();head.position.set(0,2.48,0);root.add(head);
-ball(head,silverDark,0,0,0,.57,.62,.47);
-ball(head,glass,0,.015,.29,.515,.535,.235);
-const eyes=[];
-for(const s of [-1,1]){
- ball(head,silverDark,s*.205,.04,.48,.15,.19,.055);
- const eye=ball(head,cyan,s*.205,.045,.53,.095,.125,.04);eyes.push(eye);
- ball(head,mat(0xe7fcff,.1,.12),s*.205,.045,.565,.027,.04,.014);
- ring(head,goldBright,s*.205,.045,.525,.126,.012,0);
-}
-const browL=ball(head,goldBright,-.205,.255,.5,.15,.025,.024);browL.rotation.z=-.14;
-const browR=ball(head,goldBright,.205,.255,.5,.15,.025,.024);browR.rotation.z=.14;
-const mouth=ball(head,cyan,0,-.285,.52,.105,.018,.025);
-const crown=new THREE.Group();head.add(crown);crown.position.y=.49;
-cyl(crown,gold,0,.035,0,.51,.46,.14);
-ring(crown,goldBright,0,.11,0,.47,.04);
-for(let i=0;i<5;i++){
- const a=(i/4-.5)*Math.PI*.88;
- const horn=ball(crown,goldBright,Math.sin(a)*.36,.27+Math.cos(a)*.025,0,.09,.25,.085);
- horn.rotation.z=-a*.72;
- const tip=ball(crown,gold,Math.sin(a)*.43,.49,0,.055,.07,.055);
-}
-ball(crown,cyan,0,.55,.015,.095,.105,.095);
-for(const s of [-1,1]){
- const bell=ball(crown,goldBright,s*.47,-.025,0,.105,.11,.105);
- ring(crown,gold,s*.47,-.025,0,.112,.018,0);
-}
-const capeGroup=new THREE.Group();root.add(capeGroup);
-const capeGeo=new THREE.BufferGeometry(),verts=[],indices=[],cols=28,rows=22;
-for(let y=0;y<=rows;y++){const v=y/rows;for(let x=0;x<=cols;x++){const u=x/cols,w=.48+v*.69;verts.push((u-.5)*2*w,2.18-v*2.25,-.28-v*.18+Math.sin(u*Math.PI*4+v*3)*.035*v)}}
-for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const a=y*(cols+1)+x,b=a+cols+1;indices.push(a,b,a+1,b,b+1,a+1)}
-capeGeo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));capeGeo.setIndex(indices);capeGeo.computeVertexNormals();
-const capeMat=new THREE.MeshStandardMaterial({color:0x4a117f,metalness:.38,roughness:.3,side:THREE.DoubleSide});
-const cape=new THREE.Mesh(capeGeo,capeMat);cape.castShadow=true;capeGroup.add(cape);
-const capeEdgeMat=new THREE.MeshStandardMaterial({color:0xd6a52e,metalness:.86,roughness:.24});
-const capeEdges=[];
-for(const side of [-1,1]){const points=[];for(let i=0;i<=20;i++){const v=i/20;points.push(new THREE.Vector3(side*(.48+v*.69),2.18-v*2.25,-.3-v*.18))}const line=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),40,.018,8,false),capeEdgeMat,capeGroup);capeEdges.push(line)}
-const arms=[];
-for(const s of [-1,1]){
- const pivot=new THREE.Group();pivot.position.set(s*.69,1.91,0);root.add(pivot);arms.push(pivot);
- ball(pivot,silver,s*.0,-.25,0,.19,.34,.19);
- cyl(pivot,silverDark,0,-.52,0,.13,.15,.3);
- ring(pivot,goldBright,0,-.1,0,.18,.028,0);
- ball(pivot,goldBright,0,-.72,.035,.15,.15,.14);
- for(let i=0;i<3;i++)ball(pivot,gold, (i-1)*.07,-.82,.12,.035,.07,.04);
-}
-const legs=[];
-for(const s of [-1,1]){
- const leg=new THREE.Group();leg.position.set(s*.29,.83,0);root.add(leg);legs.push(leg);
- cyl(leg,silverDark,0,-.22,0,.16,.18,.44);
- ball(leg,silver,0,-.43,.02,.18,.16,.17);
- ball(leg,goldBright,0,-.57,.14,.22,.12,.32);
- ring(leg,gold,0,-.52,.015,.16,.022,0);
-}
-const floor=add(new THREE.CircleGeometry(5,80),mat(0x0a1422,.42,.48),scene,0,-.035,0);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
-const halo=ring(scene,new THREE.MeshBasicMaterial({color:0x13bde9,transparent:true,opacity:.34}),0,.012,0,1.48,.012);halo.rotation.x=Math.PI/2;
-const states={
- idle:{label:"ساكت",info:"تنفس هادئ، رمش خفيف، وحركة ناعمة للعباءة."},
- think:{label:"بيفكر",info:"يميل الرأس قليلًا ويرفع يده قرب الذقن."},
- talk:{label:"بيتكلم",info:"حركة فم نابضة مع إيماءات يدين خفيفة."},
- hello:{label:"بيرحب",info:"يرفع ذراعه اليمنى ويلوح بها بتحية متكررة."},
- happy:{label:"سعيد",info:"حركة فرح خفيفة مع رفع الذراعين ولمعان الصدر."},
- surprise:{label:"متفاجئ",info:"تتسع العينان ويرتفع الرأس والذراعان للحظة."},
- sorry:{label:"بيعتذر",info:"انحناءة هادئة للرأس والجذع مع ضم الذراعين."},
- touch:{label:"لما ألمسه",info:"استجابة فورية بارتداد لطيف ولمعة زرقاء."}
-};
-let state="idle",auto=false,autoTimer=0,yaw=0,drag=false,didDrag=false,lastX=0,zoom=8.7;
+document.querySelectorAll("[data-state]").forEach(b=>b.addEventListener("click",()=>setState(b.dataset.state)));
+document.querySelector("#home").onclick=()=>setState("idle");
+function startRender(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x3b3155,2));const key=new THREE.DirectionalLight(0xffe7c2,3);key.position.set(3,5,6);scene.add(key);const rim=new THREE.DirectionalLight(0x59dfff,1.8);rim.position.set(-4,2,-3);scene.add(rim);camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,1.55,6.8);const resize=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas);resize();const tick=()=>{raf=requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);renderer.render(scene,camera)};clock.start();tick();}
 const clock=new THREE.Clock();
-function setState(s){if(!states[s])return;state=s;document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state===s)));document.querySelector("#liveState").textContent=states[s].label;document.querySelector("#stateInfo").textContent=states[s].info}
-document.querySelectorAll("[data-state]").forEach(b=>b.addEventListener("click",()=>{auto=false;document.querySelector("#auto").textContent="تشغيل الحالات تلقائيًا";setState(b.dataset.state)}));
-document.querySelector("#auto").onclick=()=>{auto=!auto;autoTimer=0;document.querySelector("#auto").textContent=auto?"إيقاف التشغيل التلقائي":"تشغيل الحالات تلقائيًا"};
-document.querySelector("#home").onclick=()=>{yaw=0;zoom=8.7;camera.position.set(0,2.05,zoom);camera.lookAt(0,1.35,0);auto=false;document.querySelector("#auto").textContent="تشغيل الحالات تلقائيًا";setState("idle")};
-canvas.addEventListener("pointerdown",e=>{drag=true;didDrag=false;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener("pointerup",()=>{drag=false});canvas.addEventListener("pointercancel",()=>{drag=false});
-canvas.addEventListener("pointermove",e=>{if(drag){const dx=e.clientX-lastX;if(Math.abs(dx)>3)didDrag=true;yaw+=dx*.008;lastX=e.clientX}});
-canvas.addEventListener("wheel",e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,5.2,12);camera.position.z=zoom},{passive:true});
-canvas.addEventListener("click",()=>{if(!didDrag){auto=false;document.querySelector("#auto").textContent="تشغيل الحالات تلقائيًا";setState("touch")}didDrag=false});
-function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
-const observer=new ResizeObserver(resize);observer.observe(canvas);window.addEventListener("orientationchange",resize);resize();
-function animate(){
- requestAnimationFrame(animate);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.04);
- if(auto){autoTimer+=dt;if(autoTimer>3.2){autoTimer=0;const order=Object.keys(states);state=order[(order.indexOf(state)+1)%order.length];setState(state)}}
- root.rotation.y=THREE.MathUtils.lerp(root.rotation.y,yaw,.08);
- root.position.y=.025*Math.sin(t*2.1);
- body.rotation.set(0,0,0);head.rotation.set(0,0,0);arms.forEach(a=>a.rotation.set(0,0,0));legs.forEach(a=>a.rotation.set(0,0,0));
- const wave=Math.sin(t*2.4),pos=cape.geometry.attributes.position;
- for(let i=0;i<pos.count;i++){const x=i%(cols+1),y=Math.floor(i/(cols+1)),v=y/rows,u=x/cols;pos.setZ(i,-.28-v*.18+Math.sin(u*Math.PI*4+t*2.1+v*3)*.06*v)}
- pos.needsUpdate=true;cape.geometry.computeVertexNormals();
- mouth.scale.y=.018;eyes.forEach(e=>e.scale.y=.125);
- if(state==="think"){head.rotation.z=.15;head.rotation.x=-.06;arms[1].rotation.z=-.82;arms[1].rotation.x=-.2}
- if(state==="talk"){mouth.scale.y=.02+Math.abs(Math.sin(t*9))*.075;arms[0].rotation.z=-.12+wave*.16;arms[1].rotation.z=.12-wave*.16}
- if(state==="hello"){arms[1].rotation.z=-2.25+Math.sin(t*7)*.24;arms[1].rotation.x=-.24}
- if(state==="happy"){root.position.y=.08+Math.abs(Math.sin(t*5))*.12;arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.9+Math.sin(t*6)*.15));head.rotation.x=-.07}
- if(state==="surprise"){head.rotation.x=-.16;arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*1.15);mouth.scale.y=.11;eyes.forEach(e=>e.scale.y=.16)}
- if(state==="sorry"){body.rotation.x=.2;head.rotation.x=.32;arms.forEach(a=>a.rotation.z=0)}
- if(state==="touch"){root.position.y=.035+Math.max(0,Math.sin(t*12))*.09;chestLight.material.emissiveIntensity=4.5+Math.sin(t*12)*1.5}
- else chestLight.material.emissiveIntensity=3.5;
- renderer.render(scene,camera);
+async function loadConfig(){try{const r=await fetch("./assets/mimo/mimo-animations.json",{cache:"no-store"});if(r.ok)return await r.json()}catch{}return {clips:{idle:"Idle",think:"Think",talk:"Talk",hello:"Hello",happy:"Happy",surprise:"Surprise",sorry:"Sorry",touch:"Touch"}}}
+async function loadGLB(){
+ try{
+  const cfg=await loadConfig();startRender();
+  const gltf=await new GLTFLoader().loadAsync("./assets/mimo/mimo.glb");
+  model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);const scale=3.4/Math.max(size.y,.001);model.scale.setScalar(scale);model.position.y=-box.min.y*scale-1.45;
+  mixer=new THREE.AnimationMixer(model);for(const [state,name] of Object.entries(cfg.clips||{})){const clip=gltf.animations.find(a=>a.name===name);if(clip)actions[state]=mixer.clipAction(clip)}
+  if(!Object.keys(actions).length)throw new Error("GLB loaded but contains no mapped animation clips.");
+  canvas.classList.add("active");twoD.classList.remove("active");notice.hidden=true;setMode("glb");setState("idle");
+ }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="وضع 2D جاهز لطبقات PNG. ضع ملفات الطبقات المحددة في assets/mimo/2d/؛ لم يتم إنشاء مجسم بديل.";}
 }
-animate();
+const required=["cape","body","arm-left","arm-right","head","crown","eyes"];
+async function checkLayers(){const checks=await Promise.all(required.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src="./assets/mimo/2d/"+n+".png"})));return checks.every(Boolean)}
+loadGLB().then(async()=>{if(mode==="2D"&&await checkLayers()){notice.textContent="تم تحميل طبقات ميمو ثنائية الأبعاد. الحركات الأساسية جاهزة.";}}).catch(()=>{});
 </script>
 </body></html>
