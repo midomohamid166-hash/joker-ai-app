@@ -1,0 +1,91 @@
+/* Joker AI Supabase bridge. Uses only the public anon/publishable key; RLS protects every row. */
+(function () {
+  "use strict";
+  const CFG = "joker.supabase.config.v1";
+  const SESSION = "joker.supabase.session.v1";
+  const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k) || "null") || fallback; } catch (_) { return fallback; } };
+  const config = () => read(CFG, {});
+  const session = () => read(SESSION, null);
+  const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
+  const base = () => String(config().url || "").replace(/\/$/, "");
+  const key = () => String(config().anonKey || "");
+  async function request(path, options = {}, auth = true) {
+    if (!base() || !key()) throw new Error("أضف رابط Supabase والمفتاح العام في إعدادات Joker أولًا.");
+    const s = session();
+    const headers = Object.assign({ apikey: key(), "Content-Type": "application/json" }, options.headers || {});
+    headers.Authorization = "Bearer " + (auth && s && s.access_token ? s.access_token : key());
+    const response = await fetch(base() + path, Object.assign({}, options, { headers }));
+    const raw = await response.text();
+    let data = null; try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
+    if (!response.ok) throw new Error(data && (data.msg || data.message || data.error_description || data.error) || "Supabase HTTP " + response.status);
+    return data;
+  }
+  async function execute(action, p = {}) {
+    const s = session();
+    const userId = s && s.user && s.user.id;
+    switch (action) {
+      case "status": return { configured: !!(base() && key()), signedIn: !!userId, email: s?.user?.email || null };
+      case "signUp": {
+        const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } }) }, false);
+        if (d.access_token) saveSession(d);
+        return { user: d.user || null, needsEmailConfirmation: !d.access_token };
+      }
+      case "signIn": {
+        const d = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) }, false);
+        saveSession(d); return { user: d.user };
+      }
+      case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); return { ok: true };
+      case "getSession": return { user: s?.user || null };
+      case "listProducts": return request("/rest/v1/products?select=*&order=created_at.desc");
+      case "saveProduct": {
+        if (!userId) throw new Error("سجّل الدخول قبل حفظ المنتجات.");
+        const row = Object.assign({}, p.product || {}, { owner_id: userId });
+        return request("/rest/v1/products", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+      }
+      case "loadCart": return request("/rest/v1/cart_items?select=*&order=updated_at.desc");
+      case "saveCart": {
+        if (!userId) throw new Error("سجّل الدخول قبل حفظ السلة.");
+        const rows = (p.items || []).map(x => ({ owner_id: userId, product_id: x.product_id || null, item_data: x, quantity: Math.max(1, Number(x.quantity) || 1), updated_at: new Date().toISOString() }));
+        if (!rows.length) { await request("/rest/v1/cart_items?owner_id=eq." + encodeURIComponent(userId), { method: "DELETE" }); return []; }
+        return request("/rest/v1/cart_items?on_conflict=owner_id,product_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(rows) });
+      }
+      case "createOrder": {
+        if (!userId) throw new Error("سجّل الدخول قبل تسجيل الطلب.");
+        const items = Array.isArray(p.items) ? p.items : [];
+        const total = items.reduce((sum, x) => sum + (Number(x.price) || 0) * Math.max(1, Number(x.quantity) || 1), 0);
+        const created = await request("/rest/v1/orders", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ owner_id: userId, total, customer_data: p.customer || {} }) });
+        const order = Array.isArray(created) ? created[0] : created;
+        if (order && items.length) await request("/rest/v1/order_items", { method: "POST", body: JSON.stringify(items.map(x => ({ order_id: order.id, product_id: x.product_id || null, item_data: x, quantity: Math.max(1, Number(x.quantity) || 1), unit_price: Number(x.price) || 0 }))) });
+        return order;
+      }
+      case "listOrders": return request("/rest/v1/orders?select=*,order_items(*)&order=created_at.desc");
+      case "saveRecord": {
+        if (!userId) throw new Error("سجّل الدخول لحفظ بيانات التطبيق.");
+        return request("/rest/v1/app_records?on_conflict=owner_id,app_key,record_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ owner_id: userId, app_key: String(p.appKey || "default"), record_key: String(p.recordKey || "main"), data: p.data || {}, updated_at: new Date().toISOString() }) });
+      }
+      case "loadRecord": return request("/rest/v1/app_records?select=data&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");
+      default: throw new Error("عملية غير مدعومة: " + action);
+    }
+  }
+  window.JokerSupabase = {
+    configure(value) { if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام."); localStorage.setItem(CFG, JSON.stringify({ url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() })); },
+    getConfig: config, clearConfig() { localStorage.removeItem(CFG); saveSession(null); },
+    execute, request
+  };
+  window.addEventListener("message", async event => {
+    const frame = document.getElementById("creatorFrame");
+    if (!frame || event.source !== frame.contentWindow || event.data?.type !== "joker-supabase-request") return;
+    const { id, action, payload } = event.data;
+    try { const result = await execute(action, payload || {}); frame.contentWindow.postMessage({ type: "joker-supabase-response", id, ok: true, result }, "*"); }
+    catch (error) { frame.contentWindow.postMessage({ type: "joker-supabase-response", id, ok: false, error: error.message || String(error) }, "*"); }
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    const save = document.getElementById("supabaseSave"), test = document.getElementById("supabaseTest"), url = document.getElementById("supabaseUrl"), anon = document.getElementById("supabaseAnon"), status = document.getElementById("supabaseStatus");
+    if (!save || !test) return;
+    const cfg = config(); if (url) url.value = cfg.url || ""; if (anon) anon.value = cfg.anonKey || "";
+    const show = async () => { try { const s = await execute("status"); status.textContent = s.configured ? (s.signedIn ? "متصل — الحساب: " + s.email : "الإعدادات محفوظة؛ لم يتم تسجيل الدخول بعد.") : "أدخل بيانات مشروع Supabase."; } catch (e) { status.textContent = e.message; } };
+    save.onclick = () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); status.textContent = "تم حفظ إعدادات Supabase على هذا الجهاز."; } catch (e) { status.textContent = e.message; } };
+    test.onclick = async () => { try { await execute("request", {}); } catch (_) {} try { const r = await fetch((url.value.trim().replace(/\/$/, "")) + "/auth/v1/health", { headers: { apikey: anon.value.trim() } }); if (!r.ok) throw new Error("فشل الاتصال: HTTP " + r.status); status.textContent = "اتصال Supabase ناجح. جاهز لتسجيل الدخول والحفظ."; } catch (e) { status.textContent = "تعذر الاتصال: " + e.message; } };
+    show();
+  });
+})();
