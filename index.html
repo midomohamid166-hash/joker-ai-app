@@ -56,7 +56,8 @@ img{image-rendering:auto}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-\n/* Mimo cyan/black companion */
+
+/* Mimo cyan/black companion */
 .mimo-chip{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:6px 11px 6px 7px;border:1px solid #087fa5;border-radius:999px;background:linear-gradient(110deg,#050a12,#101c2a);color:#eafaff;box-shadow:0 0 16px #00bdf226;cursor:pointer}
 .mimo-chip:focus-visible{outline:2px solid #55ddff;outline-offset:3px}
 .mimo-face{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:radial-gradient(circle at 50% 45%,#17394b,#03070d 72%);border:1px solid #00bdf2;box-shadow:inset 0 0 12px #00bdf244,0 0 10px #00bdf244;color:#6ce8ff;font-size:16px;position:relative}
@@ -123,7 +124,7 @@ img{image-rendering:auto}
 <script src="./supabase/client.js" defer></script>
 <script>
 "use strict";
-const API="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/chat";
+const API="https://joker-ai-server-v2.vercel.app/api/chat";
 const HEALTH="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
 const $=id=>document.getElementById(id);
