@@ -6,6 +6,41 @@
 <style>
 :root{color-scheme:dark;--bg:#07111d;--panel:#0c1b2b;--panel2:#10243a;--line:#1b3d56;--cyan:#00c5f4;--text:#eaf7ff;--muted:#8ba9bc;--danger:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#10324a 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#10263a;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(135deg,#00bce9,#0877a5);border:0;color:#00121b;font-weight:800}.top{display:flex;align-items:center;justify-content:space-between;padding:15px max(16px,calc((100vw - 1250px)/2));border-bottom:1px solid var(--line);background:#07111ddd;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}.brand{font-weight:900;letter-spacing:.5px}.brand span{color:var(--cyan)}.wrap{max-width:1250px;margin:auto;padding:20px 16px 50px}.intro h1{font-size:clamp(23px,4vw,34px);margin:5px 0}.intro p{color:var(--muted);margin:0 0 20px}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:16px}.panel{background:linear-gradient(160deg,#0e2031,#091725);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 14px 40px #0003}.preview{min-height:280px;display:grid;place-items:center;background:#03080e;border:1px solid #183247;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}.preview canvas{width:100%;height:100%;object-fit:contain}.empty{color:#7896aa;text-align:center;padding:30px}.empty b{display:block;font-size:42px;color:var(--cyan);margin-bottom:8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tools{display:grid;gap:14px}.field{display:grid;gap:7px}.field label{font-size:13px;color:#b9d1df}.field input[type=text],.field select{width:100%;background:#071522;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);min-width:0}.field input[type=range]{width:100%;accent-color:var(--cyan)}.muted{color:var(--muted);font-size:12px;line-height:1.6}.timeline{margin-top:14px;padding:13px;background:#071522;border:1px solid var(--line);border-radius:13px}.timeline-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.clip{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #20455e;border-radius:11px;background:#0b1d2d}.clip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.status{min-height:24px;color:#9ac7da;font-size:13px;margin-top:9px}.status.error{color:var(--danger)}.progress{height:7px;background:#142b3c;border-radius:99px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00bde9,#7ceaff);transition:width .15s}.hidden{display:none!important}.range-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.preview-actions{justify-content:space-between;margin-top:12px}.pill{border:1px solid #22506b;border-radius:99px;padding:4px 9px;color:#8fe8ff;font-size:11px}@media(max-width:850px){.layout{grid-template-columns:1fr}.preview{min-height:210px}.top{padding:12px 14px}}@media(max-width:420px){.wrap{padding:14px 10px 35px}.panel{padding:12px}.range-pair{grid-template-columns:1fr}}
+
+/* Joker Studio redesign — presentation only; editor behavior and export logic unchanged. */
+:root{--bg:#070713;--panel:#111027;--panel2:#171533;--line:#393064;--cyan:#43d9ff;--text:#f7f4ff;--muted:#aaa4c7;--danger:#ff8299}
+body{background:radial-gradient(ellipse at 12% 0%,#40207866,transparent 36%),radial-gradient(ellipse at 90% 12%,#063d6a55,transparent 34%),linear-gradient(145deg,#070713,#0b1024 55%,#080817);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:#090817ef;border-bottom:1px solid #4b3479;box-shadow:0 12px 40px #03020b88;padding-top:17px;padding-bottom:17px}
+.brand{font-size:19px;letter-spacing:1.5px;text-shadow:0 0 22px #a855f766}.brand span{color:#5de1ff}
+.top .pill{border-color:#6a4a9e;background:#1c1535;color:#d8c5ff;padding:7px 12px}
+.top a{color:#8beaff!important}
+.wrap{max-width:1380px;padding-top:30px}
+.intro h1{font-size:clamp(28px,4.5vw,42px);letter-spacing:-.7px;background:linear-gradient(90deg,#fff,#c8a8ff 52%,#68e4ff);background-clip:text;color:transparent}
+.intro p{font-size:15px;color:#b5b0d2;margin-bottom:24px}
+.layout{gap:19px;grid-template-columns:minmax(0,1.5fr) minmax(300px,.82fr)}
+.panel{padding:20px;border-radius:24px;background:linear-gradient(145deg,#17132d,#0b1225 75%);border:1px solid #42356c;box-shadow:0 22px 55px #02020b99,inset 0 1px #ffffff12}
+.preview{border-radius:18px;border:1px solid #51417f;box-shadow:0 12px 38px #0008;background:radial-gradient(ellipse at center,#121a36,#030610 72%)}
+.empty{color:#aaa4c7;font-size:15px;line-height:1.8}.empty b{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 15px;border-radius:24px;background:linear-gradient(145deg,#713bd1,#087eae);color:white;box-shadow:0 0 34px #8b5cf655}
+.preview-actions{margin-top:15px}.preview-actions .pill{border-color:#355d8c;background:#101b36;color:#8deaff}
+button{border-radius:13px;border-color:#45366f;background:linear-gradient(145deg,#211a3d,#111a31);transition:transform .16s,border-color .16s,filter .16s}
+button:hover:not(:disabled){border-color:#9d70eb;filter:brightness(1.12);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid #67ddff;outline-offset:3px}
+.primary{background:linear-gradient(110deg,#9b4dff,#5d5cf6 55%,#20bde9);color:#fff;border:0;box-shadow:0 8px 24px #7946d455,inset 0 1px #ffffff55;padding:12px 18px}
+.timeline{margin-top:17px;padding:16px;border-radius:17px;background:#080d1e;border:1px solid #393064}
+.timeline-head strong,.tools>strong{font-size:16px;color:#f3edff}
+.clip{border-color:#51417f;background:linear-gradient(90deg,#211744,#101b33);border-radius:13px}
+.field label{font-size:13px;color:#c7bce8;font-weight:650}
+.field input[type=text],.field select{background:#080d1e;border:1px solid #44386c;border-radius:13px;padding:13px;color:#f6f3ff;outline:none;transition:border-color .18s,box-shadow .18s}
+.field input[type=text]:focus,.field select:focus{border-color:#56dfff;box-shadow:0 0 0 3px #39d9ff20}
+.field input[type=range]{accent-color:#a855f7}
+.tools{gap:17px}.tools>strong{padding-bottom:12px;border-bottom:1px solid #393064}
+.muted{color:#aaa4c7}
+.status{padding-top:8px}.status.error{color:#ff8299}
+.progress{height:8px;background:#1b1837;border-radius:99px}.progress>i{background:linear-gradient(90deg,#a855f7,#36d7ff);box-shadow:0 0 12px #48dfff88}
+#download{display:inline-flex;padding:10px 12px;border:1px solid #3e7192;border-radius:12px;background:#10223b}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{padding:15px}.wrap{padding-top:20px}}
+@media(max-width:420px){.top{align-items:flex-start;gap:10px}.top .row{justify-content:flex-end;flex-wrap:wrap}.intro p{font-size:14px}}
+
 </style></head>
 <body>
 <header class="top"><div class="brand">JOKER <span>VIDEO</span> STUDIO</div><div class="row"><span class="pill">تجريبي · يعمل داخل المتصفح</span><a href="./index.html" style="color:#8fe8ff;text-decoration:none;font-size:13px">العودة إلى Joker</a></div></header>
