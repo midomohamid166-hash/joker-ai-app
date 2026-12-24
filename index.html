@@ -212,6 +212,7 @@ $("creatorGenerate").onclick=async()=>{
  "أخرج مستند HTML واحدًا كاملًا فقط يبدأ بـ <!doctype html> ويحتوي html وhead وbody وCSS داخل style وJavaScript داخل script.",
  "ممنوع أي شرح أو مقدمة أو اعتذار أو أسئلة أو Markdown أو نص خارج مستند HTML. ممنوع أن يكون جسم الصفحة مقالًا أو درسًا أو قائمة خطوات.",
  "إذا كان الطلب لعبة، فيجب أن تكون لعبة قابلة للعب فعلًا: حلقة لعب وتحديث مستمر، تحكم لمس/لوحة مفاتيح، حركة وتصادمات، نقاط، حالة فوز/خسارة، وزر بدء/إعادة تشغيل. لا تكتفِ برسمة أو واجهة ثابتة.",
+ "النقاط لازم تزيد فعلًا أثناء اللعب: أضف أهدافًا أو عناصر تجمعها أو خصومًا أو مهامًا واضحة، وزد النتيجة عند نجاح اللاعب. لا تترك النتيجة صفرًا طوال اللعب، ولا تنه اللعبة فور الضغط على ابدأ. اعرض عداد النقاط بوضوح، واجعل إعادة اللعب تعيد النقاط للحالة الابتدائية.",
  "عند فتح اللعبة لأول مرة، ابدأ اللعب تلقائيًا أو اعرض شاشة بداية واضحة وزر ابدأ ظاهرًا وقابلًا للضغط. ممنوع إخفاء زر البدء الوحيد أو شاشة البداية بـ visibility:hidden أو display:none قبل ضغط المستخدم؛ أخفِ الشاشة فقط بعد بدء اللعب.",
  "لعبة السيارات يجب أن تعرض سيارة وطريقًا وعوائق/منافسين وتسمح بتحريك السيارة فعليًا وتسجيل النقاط مع تصادم وخسارة وإعادة اللعب. عرّف دالة التصادم isColliding قبل استدعائها، وتأكد أن كل دالة تستخدمها معرفة فعلًا.",
  "واجهة عربية RTL متجاوبة للهاتف، أزرار لمس كبيرة وواضحة.",
@@ -252,7 +253,7 @@ $("creatorGenerate").onclick=async()=>{
  };
 
  try{
-  let lastReason="",rateLimitRetries=0;
+  let lastReason="",rateLimitRetries=0,serverRetries=0;
   for(let attempt=1;attempt<=3;attempt++){
    $("creatorStatus").textContent=attempt===1?"جاري توليد كود اللعبة...":"الرد الأول لم يكن كودًا صالحًا؛ جاري إعادة المحاولة تلقائيًا...";
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
@@ -265,6 +266,12 @@ $("creatorGenerate").onclick=async()=>{
     $("creatorStatus").textContent="وصلنا مؤقتًا لحد Groq المجاني؛ جوكر هينتظر "+Math.ceil(waitMs/1000)+" ثانية ويعيد المحاولة تلقائيًا...";
     await new Promise(resolve=>setTimeout(resolve,waitMs));
     rateLimitRetries++;attempt--;continue;
+   }
+   if(response.status>=500&&serverRetries<2){
+    serverRetries++;
+    $("creatorStatus").textContent="مزود الذكاء الاصطناعي رجّع خطأ مؤقت؛ جوكر بيعيد المحاولة تلقائيًا...";
+    await new Promise(resolve=>setTimeout(resolve,8000));
+    attempt--;continue;
    }
    if(!response.ok||data.ok===false)throw Error(data.error||data.message||"فشل الاتصال بخدمة الذكاء الاصطناعي (HTTP "+response.status+").");
    const result=extract(data.reply||data.text||data.message);
