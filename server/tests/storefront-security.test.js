@@ -37,3 +37,12 @@ test("order policies are read-only for customers", () => {
     assert.doesNotMatch(sql, /create policy "order items owner access"[\s\S]*?for all/i);
   }
 });
+
+test("checkout validates JSON array type before jsonb_array_length", () => {
+  for (const sql of [schema, migration]) {
+    const nullGuard = sql.indexOf("if p_items is null then");
+    const typeGuard = sql.indexOf("if jsonb_typeof(p_items) is distinct from 'array' then");
+    const lengthRead = sql.indexOf("if jsonb_array_length(p_items) = 0 then");
+    assert.ok(nullGuard >= 0 && nullGuard < typeGuard && typeGuard < lengthRead);
+  }
+});
