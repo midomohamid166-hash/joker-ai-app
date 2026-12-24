@@ -10,7 +10,7 @@ const cors = (req, res) => {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 };
-const keys = (name) => [process.env[name], ...[1,2,3,4,5,6,7,8].map(i => process.env[`${name}_${i}`])].filter(Boolean);
+const keys = (name) => [...new Set([process.env[name], ...[1,2,3,4,5,6,7,8].map(i => process.env[`${name}_${i}`])].filter(Boolean))];
 
 export default async function handler(req, res) {
   cors(req, res);
@@ -20,13 +20,20 @@ export default async function handler(req, res) {
   const messages = Array.isArray(body.messages) ? body.messages : (typeof body.message === "string" ? [{ role: "user", content: body.message }] : []);
   if (!messages.length) return res.status(400).json({ error: "Send messages[] or message." });
   const errors = [];
+  let retryAfter = 0;
   for (const key of keys("GROQ_API_KEY")) {
     try {
-      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", messages, temperature: 0.7 }) });
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", messages, temperature: 0.7, max_tokens: 3000 }) });
       const d = await r.json().catch(() => ({}));
       const reply = d?.choices?.[0]?.message?.content;
       if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Groq", model: process.env.GROQ_MODEL || "openai/gpt-oss-120b" });
-      errors.push(d?.error?.message || `Groq ${r.status}`);
+      const message = d?.error?.message || `Groq ${r.status}`;
+      errors.push(message);
+      if (r.status === 429) {
+        const match = message.match(/try again in ([0-9.]+)s/i);
+        const header = Number(r.headers.get("retry-after"));
+        retryAfter = Math.max(retryAfter, Number.isFinite(header) && header > 0 ? header : (match ? Math.ceil(Number(match[1])) : 15));
+      }
     } catch (e) { errors.push(e.message); }
   }
   const contents = messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content || "") }] }));
@@ -38,6 +45,10 @@ export default async function handler(req, res) {
       if (r.ok && reply) return res.status(200).json({ reply, message: reply, provider: "Gemini", model: process.env.GEMINI_MODEL || "gemini-2.0-flash" });
       errors.push(d?.error?.message || `Gemini ${r.status}`);
     } catch (e) { errors.push(e.message); }
+  }
+  if (retryAfter) {
+    res.setHeader("Retry-After", String(retryAfter));
+    return res.status(429).json({ error: "Groq free-tier rate limit reached.", retryAfter, details: errors });
   }
   return res.status(500).json({ error: "No AI key worked.", details: errors });
 }
