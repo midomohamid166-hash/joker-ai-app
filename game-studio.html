@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>Joker Game Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#0d1d2d;--line:#1b4059;--cyan:#00c5f4;--text:#eaf7ff;--muted:#8caabc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#10334a,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#10283c;color:var(--text);cursor:pointer}.primary{background:linear-gradient(135deg,#00c5f4,#0876a4);border:0;color:#00121a;font-weight:900}.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px max(14px,calc((100vw - 1200px)/2));background:#07111ddd;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.brand{font-weight:900}.brand span{color:var(--cyan)}a{color:#8fe8ff;text-decoration:none}.wrap{max-width:1200px;margin:auto;padding:22px 15px 50px}h1{font-size:clamp(23px,4vw,34px);margin:5px 0}p,.muted{color:var(--muted);line-height:1.65}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.choice{padding:10px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#10263a,#091724);text-align:right}.choice[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 2px #00c5f433}.choice svg{display:block;width:100%;aspect-ratio:16/9;border-radius:11px;background:#030a11}.choice strong{display:block;margin:9px 2px 2px}.choice small{color:var(--muted)}.panel{padding:16px;border:1px solid var(--line);border-radius:18px;background:#0b1b2a}.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.field{display:grid;gap:7px}.field label{font-size:13px;color:#b6d0df}.field input,.field select{width:100%;background:#071522;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text)}.gamebox{display:none}.gamebox.active{display:block}.game-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.stage{background:#02080e;border:1px solid #1c4159;border-radius:14px;overflow:hidden;position:relative}.stage canvas{width:100%;height:auto;display:block;touch-action:none}.controls{display:flex;justify-content:center;gap:12px;margin-top:12px}.controls button{min-width:74px;touch-action:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.notice{padding:10px;border:1px solid #1b5068;background:#092033;border-radius:12px;color:#9deaff;margin:12px 0}.score{color:#8fe8ff;font-weight:800}@media(max-width:780px){.choices{grid-template-columns:1fr}.choice{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:10px}.choice svg{grid-row:span 2}.settings{grid-template-columns:1fr}.wrap{padding:16px 10px 35px}}
+</style></head><body>
+<header class="top"><div class="brand">JOKER <span>GAME</span> STUDIO</div><a href="./index.html">العودة إلى Joker</a></header>
+<main class="wrap">
+<h1>اختار شكل لعبتك الأول</h1><p>اختار منظور اللعبة بالصورة، وبعدها خصّصها وشغّل نموذجًا قابلًا للعب. تقدر كمان تصدّر اللعبة كملف HTML مستقل.</p>
+<div class="choices" id="choices">
+<button class="choice" data-type="top" aria-pressed="true"><svg viewBox="0 0 320 180" aria-label="سيارة من أعلى"><rect width="320" height="180" fill="#17432f"/><rect x="90" width="140" height="180" fill="#303c48"/><path d="M160 0V180" stroke="#e8edf0" stroke-width="4" stroke-dasharray="17 13"/><g transform="translate(160 95)"><rect x="-24" y="-39" width="48" height="78" rx="12" fill="#00c5f4" stroke="#d8f8ff" stroke-width="3"/><rect x="-18" y="-18" width="36" height="28" rx="6" fill="#102c42"/><circle cx="-27" cy="-23" r="6" fill="#101820"/><circle cx="27" cy="-23" r="6" fill="#101820"/><circle cx="-27" cy="23" r="6" fill="#101820"/><circle cx="27" cy="23" r="6" fill="#101820"/></g><circle cx="55" cy="35" r="14" fill="#f6c85f"/><circle cx="260" cy="140" r="12" fill="#e46d73"/></svg><strong>سباق من أعلى</strong><small>تشوف الطريق والسيارة من فوق وتتجنب العوائق.</small></button>
+<button class="choice" data-type="rear" aria-pressed="false"><svg viewBox="0 0 320 180" aria-label="سيارة من الخلف والطريق أمامها"><rect width="320" height="180" fill="#17432f"/><path d="M0 180L105 0H215L320 180Z" fill="#343d49"/><path d="M160 180L160 0" stroke="#fff" stroke-width="4" stroke-dasharray="16 13"/><path d="M132 180L145 0M188 180L175 0" stroke="#d9e2e8" stroke-width="2"/><path d="M112 158L125 135H195L208 158L202 178H118Z" fill="#00c5f4" stroke="#d8f8ff" stroke-width="3"/><rect x="133" y="145" width="54" height="16" rx="5" fill="#12324a"/><circle cx="130" cy="169" r="7" fill="#111"/><circle cx="190" cy="169" r="7" fill="#111"/><rect x="148" y="16" width="24" height="8" rx="4" fill="#fff" opacity=".6"/></svg><strong>من خلف السيارة</strong><small>منظور قيادة خلفي والطريق ظاهر قدامك.</small></button>
+<button class="choice" data-type="side" aria-pressed="false"><svg viewBox="0 0 320 180" aria-label="سباق سيارات من الجانب"><rect width="320" height="180" fill="#6aa6c5"/><circle cx="260" cy="35" r="20" fill="#ffd166"/><path d="M0 130H320V180H0Z" fill="#39434b"/><path d="M0 150H320" stroke="#fff" stroke-width="3" stroke-dasharray="20 14"/><g transform="translate(125 112)"><path d="M-66 15L-53 -10L-23 -22H27L51 -7L68 10L60 22H-60Z" fill="#00c5f4" stroke="#d8f8ff" stroke-width="3"/><path d="M-22 -18L-10 -35H20L38 -10Z" fill="#15344a"/><circle cx="-40" cy="20" r="13" fill="#101820" stroke="#9cb4c2" stroke-width="4"/><circle cx="42" cy="20" r="13" fill="#101820" stroke="#9cb4c2" stroke-width="4"/></g><path d="M0 75H320" stroke="#fff" opacity=".25"/></svg><strong>سباق من الجانب</strong><small>السيارات تتحرك أفقيًا في مسار سباق جانبي.</small></button>
+</div>
+<section class="panel" id="setup">
+<div class="settings">
+<div class="field"><label for="gameName">اسم اللعبة</label><input id="gameName" maxlength="40" value="سباق جوكر"></div>
+<div class="field"><label for="difficulty">الصعوبة</label><select id="difficulty"><option value="easy">سهل</option><option value="normal" selected>متوسط</option><option value="hard">صعب</option></select></div>
+<div class="field"><label for="carColor">لون السيارة</label><select id="carColor"><option value="#00c5f4">أزرق سماوي</option><option value="#ffcf56">ذهبي</option><option value="#f06a85">وردي</option><option value="#9b8cff">بنفسجي</option></select></div>
+</div>
+<div class="row"><button class="primary" id="create">🎮 أنشئ اللعبة وشغّلها</button><span class="muted">نموذج لعب قابل للتجربة · يعمل دون اتصال خارجي</span></div>
+</section>
+<section class="panel gamebox" id="gamebox" style="margin-top:16px">
+<div class="game-head"><strong id="gameTitle">سباق جوكر</strong><div class="row"><span class="score">النقاط: <b id="score">0</b></span><button id="restart">إعادة اللعب</button><button id="download" class="primary">تنزيل اللعبة HTML</button></div></div>
+<div class="stage"><canvas id="game" width="900" height="506" aria-label="لعبة سباق قابلة للعب"></canvas></div>
+<div class="controls"><button data-control="left">◀ يسار</button><button data-control="brake">فرامل</button><button data-control="right">يمين ▶</button></div>
+<div class="notice">التحكم: الأسهم أو A / D على الكمبيوتر، والأزرار أسفل اللعبة على الهاتف. تفادى السيارات والعوائق واجمع أعلى نقاط.</div>
+</section>
+</main>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);let type="top",game=null,raf=0,keys={left:false,right:false,brake:false},last=0;
+document.querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click",()=>{type=btn.dataset.type;document.querySelectorAll(".choice").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));}));
+const gameCode = (kind,name,color,difficulty)=>`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><style>body{margin:0;background:#07111d;color:#eaf7ff;font:16px system-ui;text-align:center}canvas{display:block;width:min(96vw,900px);margin:12px auto;background:#111;border-radius:12px}button{padding:12px;margin:4px;border-radius:10px;background:#12334a;color:white;border:1px solid #00c5f4}</style><h2>${name}</h2><p>الأسهم أو A/D للتحرك وتجنب العوائق</p><canvas id="g" width="900" height="506"></canvas><div><button onclick="location.reload()">إعادة اللعب</button></div><script>const c=document.getElementById('g'),x=c.getContext('2d');let p=0,score=0,obs=[],k={};onkeydown=e=>k[e.key]=1;onkeyup=e=>k[e.key]=0;function loop(){p+=1;score++;x.fillStyle='#17432f';x.fillRect(0,0,900,506);x.fillStyle='#343d49';x.fillRect(250,0,400,506);x.strokeStyle='white';x.setLineDash([22,18]);x.lineWidth=5;x.beginPath();x.moveTo(450,0);x.lineTo(450,506);x.stroke();x.setLineDash([]);if(p%70===0)obs.push({y:-30,x:310+Math.random()*280});let px=450+(k.ArrowRight||k.d?1:0)*170-(k.ArrowLeft||k.a?1:0)*170;obs.forEach(o=>{o.y+=${difficulty==="hard"?8:difficulty==="easy"?4:6};x.fillStyle='#f06a85';x.fillRect(o.x,o.y,42,60)});obs=obs.filter(o=>o.y<540);x.fillStyle='${color}';x.fillRect(px-25,400,50,80);x.fillStyle='white';x.font='22px system-ui';x.fillText('Score: '+score,25,35);requestAnimationFrame(loop)}loop();<\/script></html>`;
+function reset(){cancelAnimationFrame(raf);const c=$("game"),x=c.getContext("2d");game={x:410,y:395,score:0,obstacles:[],ticks:0,over:false};$("score").textContent="0";last=0;draw();}
+function draw(){
+ const c=$("game"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);
+ x.fillStyle="#17432f";x.fillRect(0,0,w,h);
+ if(type==="side"){
+  x.fillStyle="#39434b";x.fillRect(0,390,w,116);x.strokeStyle="#fff";x.setLineDash([24,18]);x.beginPath();x.moveTo(0,448);x.lineTo(w,448);x.stroke();x.setLineDash([]);
+ }else if(type==="rear"){
+  x.fillStyle="#343d49";x.beginPath();x.moveTo(300,0);x.lineTo(600,0);x.lineTo(850,h);x.lineTo(50,h);x.closePath();x.fill();
+  x.strokeStyle="#fff";x.setLineDash([25,18]);x.beginPath();x.moveTo(450,0);x.lineTo(450,h);x.stroke();x.setLineDash([]);
+ }else{
+  x.fillStyle="#343d49";x.fillRect(250,0,400,h);x.strokeStyle="#fff";x.setLineDash([25,18]);x.beginPath();x.moveTo(450,0);x.lineTo(450,h);x.stroke();x.setLineDash([]);
+ }
+ const color=$("carColor").value;
+ const car=(cx,cy,col,scale=1)=>{x.save();x.translate(cx,cy);x.scale(scale,scale);x.fillStyle=col;x.strokeStyle="#d8f8ff";x.lineWidth=3;x.beginPath();x.roundRect(-24,-40,48,80,11);x.fill();x.stroke();x.fillStyle="#12324a";x.fillRect(-17,-18,34,28);x.fillStyle="#111";x.fillRect(-29,-25,7,18);x.fillRect(22,-25,7,18);x.fillRect(-29,15,7,18);x.fillRect(22,15,7,18);x.restore();};
+ if(type==="side")car(game.x,410,color,1.2);else if(type==="rear")car(450,435,color,1.25);else car(game.x,410,color,1);
+ game.obstacles.forEach(o=>{if(type==="side"){x.fillStyle="#f06a85";x.fillRect(o.x,o.y,55,38);}else car(o.x,o.y,"#f06a85",.85);});
+ x.fillStyle="#eaf7ff";x.font="bold 22px system-ui";x.fillText("النقاط: "+game.score,25,34);
+ if(game.over){x.fillStyle="#000b";x.fillRect(0,0,w,h);x.fillStyle="#fff";x.textAlign="center";x.font="bold 44px system-ui";x.fillText("انتهت اللعبة",w/2,h/2);x.font="22px system-ui";x.fillText("اضغط إعادة اللعب",w/2,h/2+45);x.textAlign="start";}
+}
+function tick(ts){if(!game||game.over)return;const dt=Math.min(34,ts-(last||ts));last=ts;game.ticks+=dt;const speed=($("difficulty").value==="hard"?8:$("difficulty").value==="easy"?4:6)*(keys.brake?.55:1);
+ if(type==="side"){game.x=Math.max(40,Math.min(860,game.x+(keys.right?1:0)*speed*2-(keys.left?1:0)*speed*2));}
+ else{game.x=Math.max(275,Math.min(625,game.x+(keys.right?1:0)*speed*2-(keys.left?1:0)*speed*2));}
+ if(game.ticks>Math.max(500,1050-speed*55)){game.ticks=0;game.obstacles.push(type==="side"?{x:900,y:395}:{x:300+Math.random()*300,y:-60});}
+ game.obstacles.forEach(o=>{if(type==="side")o.x-=speed*1.5;else o.y+=speed*1.6;});
+ game.obstacles=game.obstacles.filter(o=>type==="side"?o.x>-70:o.y<560);
+ const hit=game.obstacles.some(o=>type==="side"?Math.abs(o.x-game.x)<60:Math.abs(o.x-game.x)<42&&Math.abs(o.y-410)<65);
+ if(hit){game.over=true;draw();return;}
+ game.score+=Math.max(1,Math.round(dt/20));$("score").textContent=game.score;draw();raf=requestAnimationFrame(tick);
+}
+$("create").onclick=()=>{$("setup").classList.add("hidden");$("gamebox").classList.add("active");$("gameTitle").textContent=$("gameName").value.trim()||"لعبتي";reset();raf=requestAnimationFrame(tick);};
+$("restart").onclick=()=>{reset();raf=requestAnimationFrame(tick);};
+window.addEventListener("keydown",e=>{if(["ArrowLeft","a","A"].includes(e.key))keys.left=true;if(["ArrowRight","d","D"].includes(e.key))keys.right=true;if(e.key===" ")keys.brake=true;});
+window.addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key))keys.left=false;if(["ArrowRight","d","D"].includes(e.key))keys.right=false;if(e.key===" ")keys.brake=false;});
+document.querySelectorAll("[data-control]").forEach(b=>{const k=b.dataset.control;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+$("download").onclick=()=>{const html=gameCode(type,$("gameName").value.trim()||"لعبتي",$("carColor").value,$("difficulty").value);const blob=new Blob([html],{type:"text/html"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="joker-game.html";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+})();
+</script></body></html>
