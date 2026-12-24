@@ -16,15 +16,16 @@ This is a working checklist, not a claim that any unverified feature is complete
 | Mimo | Main UI chip with eight state labels; no approved robot model or source image is present in the repository or retrievable Library files | Integrate the exact approved reference asset and genuine animation; verify all eight states and performance | Blocked on source asset |
 ## Latest development changes
 
-- Browser-supplied chat `system` messages are downgraded to ordinary user messages before either provider call; Gemini no longer receives client-controlled `systemInstruction`.
-- Added tests asserting the system-role downgrade for Groq and Gemini. The latest CI run on `dfa6473` passed all 18 tests (API/provider behavior, frontend syntax, creator/Game Studio/Video Studio checks, and static storefront security regressions).
+- Browser-supplied chat `system` messages are rejected. Persona selection is sent as a short ID and resolved against a server-owned allowlist; Groq and Gemini receive only server-owned system instructions.
+- Added tests asserting the system-role downgrade for Groq and Gemini. The latest CI run on `bf50387` passed all 20 tests (API/provider behavior, trusted persona allowlist/rejection, frontend syntax, creator/Game Studio/Video Studio checks, and static storefront security regressions).
 - Added local generated-project save/reopen/HTML export to the creator UI. It stores up to 10 projects in browser localStorage (1.2 MB per project); this is device/browser-local, not cloud storage. Browser-level testing remains pending.
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL now validates the item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
 - Video Studio now rejects files over 500 MB and cleans up media tracks/restores the export control if browser playback or recorder startup fails. Actual browser/device export and audio checks remain outstanding.
-- Latest CI run on `dfa6473` passed all 18 tests, including API/provider behavior, frontend syntax, and static storefront security regressions.
+- Latest CI run on `bf50387` passed all 20 tests with zero failures, including trusted persona handling and static storefront security regressions.
 - Enabled and verified a Vercel Firewall rule on the server project: POST `/api/chat` is limited to 30 requests per 60 seconds per client IP; excess requests are denied. This is a project-level rule, and live behavior still needs a request test. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
 - CI parses inline JavaScript in the main UI, Game Studio, Video Studio, and Supabase bridge; it does not replace real browser/device interaction tests.
+- Chat now rejects any client-supplied `system` role and ignores arbitrary persona text; only the five server-defined persona IDs are accepted. This removes the previous client-controlled system-prompt trust boundary.
 - Mimo cannot be faithfully integrated from the current repository state: the approved visual reference/model asset is absent from the repo and was not found in the accessible Library search. A generic substitute would violate the approved design.
 - The frontend still references a branch-specific API Preview deployment URL. It must be updated to the single final Preview deployment URL after the batch is complete; do not point it at a production alias without approval.
 
