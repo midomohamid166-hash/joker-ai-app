@@ -162,10 +162,11 @@ $("creatorGenerate").onclick=async()=>{
   const external=/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=|<iframe\b|<img\b[^>]*\bsrc\s*=\s*["']https?:/i.test(h);
   const visible=h.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/\s+/g," ").trim();
   const gameRequested=/لعبة|العاب|ألعاب|game|سباق|سيارات|عربيات/i.test(idea);
+  const carGameRequested=/سباق|سيارات|عربيات|racing|car game/i.test(idea);
   const hasScript=/<script[\s>][\s\S]*?<\/script>/i.test(h);
-  const signals=[/requestAnimationFrame|setInterval|setTimeout/i.test(h),/addEventListener|onkeydown|ontouch|onpointer|onmousedown/i.test(h),/canvas|getContext\s*\(/i.test(h),/score|نقاط|collision|تصادم|gameOver|gameState/i.test(h)];
-  const playable=hasScript&&signals.filter(Boolean).length>=2;
-  const tutorial=/\bUnity\b|خطوات\s+(?:إنشاء|عمل|صنع)|افتح\s+Unity|يمكنك\s+إنشاء\s+اللعبة|طريقة\s+(?:إنشاء|عمل)\s+اللعبة/i.test(visible);
+  const signals=[/requestAnimationFrame|setInterval/i.test(h),/addEventListener|onkeydown|ontouch|onpointer|onmousedown/i.test(h),/canvas|getContext\s*\(/i.test(h),/score|نقاط|collision|تصادم|gameOver|gameState/i.test(h)];
+  const playable=hasScript&&(carGameRequested?signals.every(Boolean):signals.filter(Boolean).length>=2);
+  const tutorial=/\bUnity\b|خطوات\s+(?:إنشاء|عمل|صنع)|افتح\s+Unity|يمكنك\s+إنشاء\s+اللعبة|طريقة\s+(?:إنشاء|عمل)\s+اللعبة|step\s*1|open\s+unity|create\s+a\s+project|how\s+to\s+(?:make|create)\s+(?:a\s+)?game/i.test(visible);
   let reason="";
   if(!structure)reason="الرد ليس مستند HTML كاملًا صالحًا.";
   else if(external)reason="الكود يعتمد على مورد خارجي ممنوع.";
