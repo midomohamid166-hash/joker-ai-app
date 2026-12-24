@@ -21,8 +21,21 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const body = req.body || {};
-  const messages = Array.isArray(body.messages) ? body.messages : (typeof body.message === "string" ? [{ role: "user", content: body.message }] : []);
-  if (!messages.length) return res.status(400).json({ error: "Send messages[] or message." });
+  const incoming = Array.isArray(body.messages) ? body.messages : (typeof body.message === "string" ? [{ role: "user", content: body.message }] : []);
+  if (!incoming.length) return res.status(400).json({ error: "Send messages[] or message." });
+  if (incoming.length > 60) return res.status(413).json({ error: "Too many messages. Keep the conversation to 60 messages or fewer." });
+  const allowedRoles = new Set(["system", "user", "assistant"]);
+  let totalChars = 0;
+  const messages = [];
+  for (const item of incoming) {
+    if (!item || typeof item !== "object" || !allowedRoles.has(item.role) || typeof item.content !== "string") {
+      return res.status(400).json({ error: "Each message must have a valid role and string content." });
+    }
+    if (item.content.length > 20000) return res.status(413).json({ error: "A message is too long (20,000 characters maximum)." });
+    totalChars += item.content.length;
+    if (totalChars > 100000) return res.status(413).json({ error: "The conversation is too large (100,000 characters maximum)." });
+    messages.push({ role: item.role, content: item.content });
+  }
   const errors = [];
   let retryAfter = 0;
   for (const key of keys("GROQ_API_KEY")) {
