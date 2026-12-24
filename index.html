@@ -207,7 +207,7 @@ $("creatorGenerate").onclick=async()=>{
  const rules=[
  "أنت محرك إنشاء ألعاب وبرامج. مهمتك إنتاج ملف HTML قابل للتشغيل، لا محادثة المستخدم أو تعليمه البرمجة.",
   "كل طلب وصل إلى هذه الواجهة هو طلب تنفيذ. لا تجب عن الفكرة بالكلام ولا تشرح كيف تُصنع؛ حوّل الوصف مباشرة إلى لعبة/تطبيق يعمل.",
-  "إذا وصف المستخدم فكرة لعبة بجملة قصيرة أو عامية أو أخطاء إملائية، استنتج التفاصيل الناقصة باختيارات افتراضية مناسبة ولا تسأل أسئلة. ابدأ التنفيذ فورًا.",
+  "إذا وصف المستخدم فكرة لعبة أو تطبيق بجملة قصيرة أو عامية أو أخطاء إملائية، استنتج التفاصيل الناقصة باختيارات افتراضية مناسبة ولا تسأل أسئلة. ابدأ التنفيذ فورًا.",
  "نفّذ طلب المستخدم كمنتج يعمل الآن. لا تشرح Unity أو أي محرك، ولا تعطِ خطوات أو نصائح أو وصفًا بدل التنفيذ.",
  "أخرج مستند HTML واحدًا كاملًا فقط يبدأ بـ <!doctype html> ويحتوي html وhead وbody وCSS داخل style وJavaScript داخل script.",
  "ممنوع أي شرح أو مقدمة أو اعتذار أو أسئلة أو Markdown أو نص خارج مستند HTML. ممنوع أن يكون جسم الصفحة مقالًا أو درسًا أو قائمة خطوات.",
@@ -215,11 +215,15 @@ $("creatorGenerate").onclick=async()=>{
  "عند فتح اللعبة لأول مرة، ابدأ اللعب تلقائيًا أو اعرض شاشة بداية واضحة وزر ابدأ ظاهرًا وقابلًا للضغط. ممنوع إخفاء زر البدء الوحيد أو شاشة البداية بـ visibility:hidden أو display:none قبل ضغط المستخدم؛ أخفِ الشاشة فقط بعد بدء اللعب.",
  "لعبة السيارات يجب أن تعرض سيارة وطريقًا وعوائق/منافسين وتسمح بتحريك السيارة فعليًا وتسجيل النقاط مع تصادم وخسارة وإعادة اللعب. عرّف دالة التصادم isColliding قبل استدعائها، وتأكد أن كل دالة تستخدمها معرفة فعلًا.",
  "واجهة عربية RTL متجاوبة للهاتف، أزرار لمس كبيرة وواضحة.",
+ "إذا كان المطلوب تطبيق شات: أنشئ حقل كتابة وزر إرسال يعملان فعليًا، وأضف الرسالة لقائمة المحادثة فور إرسالها.",
+ "إذا كان المطلوب متجرًا: اعرض منتجات فعلية وأزرار إضافة للسلة تعمل، مع عدّاد سلة وإجمالي يتغيران عند الإضافة.",
+ "إذا كان المطلوب تطبيقًا عاديًا: أنشئ وظيفة واضحة مرتبطة بطلب المستخدم، وحقولًا وأزرارًا تنفذ الوظيفة وتعرض النتيجة؛ لا تصنع صفحة شكلية فقط.",
  "استخدم HTML/CSS/Canvas/SVG وJavaScript مضمّنًا فقط. ممنوع المكتبات والصور والخطوط والملفات وiframes وطلبات الشبكة الخارجية، وممنوع script src أو stylesheet خارجي.",
  "الناتج مكتفٍ ذاتيًا ويعمل فورًا داخل iframe sandbox. لا تذكر Unity أو تعليمات إنشائها داخل الصفحة."
  ].join("\n");
  const selectedGenre=creatorGenres.find(g=>g.id===creatorGenre);
- const prompt="طلب المستخدم (نفّذه كبرنامج فعلي، لا تشرحه):\n"+idea+"\n\nنوع اللعبة المختار: "+(selectedGenre?.name||"يُستنتج من وصف المستخدم")+".\nالتصور البصري الذي اختاره المستخدم ويجب الالتزام به بدقة: "+(creatorModeDetails[creatorMode]||"التزم بالتصور المحدد.")+"\n\nتعليمات إلزامية:\n"+rules;
+ const selectedApp=creatorAppTypes.find(a=>a.id===creatorProjectType);
+ const prompt="طلب المستخدم (نفّذه كمنتج فعلي، لا تشرحه):\n"+idea+"\n\nنوع المشروع: "+(creatorProjectType==="game"?(selectedGenre?.name||"لعبة يحددها وصف المستخدم"):(selectedApp?.name||"تطبيق"))+".\nالتصور البصري: "+(creatorProjectType==="game"?(creatorModeDetails[creatorMode]||"التزم بالتصور المحدد."):"واجهة تطبيق مناسبة للهاتف، RTL، تفاعلية ومكتملة الوظائف.")+"\n\nتعليمات إلزامية:\n"+rules;
  const extract=(raw)=>{
   let h=String(raw||"").trim();
   const fence=String.fromCharCode(96,96,96);
@@ -228,19 +232,22 @@ $("creatorGenerate").onclick=async()=>{
   const structure=/<!doctype\s+html/i.test(h)&&/<html[\s>]/i.test(h)&&/<head[\s>]/i.test(h)&&/<body[\s>]/i.test(h)&&/<\/html\s*>/i.test(h)&&h.length>500;
   const external=/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=|<iframe\b|<img\b[^>]*\bsrc\s*=\s*["']https?:/i.test(h);
   const visible=h.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/\s+/g," ").trim();
-  const gameRequested=/لعبة|العاب|ألعاب|game|سباق|سيارات|عربيات/i.test(idea);
+  const gameRequested=creatorProjectType==="game"&&/لعبة|العاب|ألعاب|game|سباق|سيارات|عربيات/i.test(idea);
+  const appRequested=creatorProjectType!=="game";
   const carGameRequested=creatorGenre==="racing"||/سباق|سيارات|عربيات|racing|car game/i.test(idea);
   const hasScript=/<script[\s>][\s\S]*?<\/script>/i.test(h);
   const signals=[/requestAnimationFrame|setInterval/i.test(h),/addEventListener|onkeydown|ontouch|onpointer|onmousedown/i.test(h),/canvas|getContext\s*\(/i.test(h),/score|نقاط|collision|تصادم|gameOver|gameState/i.test(h)];
   const playable=hasScript&&(carGameRequested?signals.every(Boolean):signals.filter(Boolean).length>=2);
+  const appUsable=hasScript&&/<button\b/i.test(h)&&/<(?:input|textarea|form)\b/i.test(h)&&/addEventListener|onclick|onsubmit/i.test(h);
   const hiddenStart=/id=["'](?:startBtn|startButton|playBtn|playButton)["']/i.test(h)&&/#(?:uiOverlay|startOverlay|startScreen|startMenu)\s*\{[^}]*visibility\s*:\s*hidden/i.test(h);
   const tutorial=/\bUnity\b|خطوات\s+(?:إنشاء|عمل|صنع)|افتح\s+Unity|يمكنك\s+إنشاء\s+اللعبة|طريقة\s+(?:إنشاء|عمل)\s+اللعبة|step\s*1|open\s+unity|create\s+a\s+project|how\s+to\s+(?:make|create)\s+(?:a\s+)?game/i.test(visible);
   let reason="";
   if(!structure)reason="الرد ليس مستند HTML كاملًا صالحًا.";
   else if(external)reason="الكود يعتمد على مورد خارجي ممنوع.";
-  else if(gameRequested&&tutorial)reason="الرد يحتوي شرحًا أو خطوات Unity بدل تنفيذ اللعبة.";
+  else if(tutorial)reason="الرد يحتوي شرحًا أو خطوات بدل تنفيذ المشروع.";
   else if(gameRequested&&hiddenStart)reason="زر بدء اللعبة مخفي ولا يمكن للمستخدم بدء اللعب. أظهر شاشة بداية وزر ابدأ أو ابدأ اللعب تلقائيًا.";
   else if(gameRequested&&!playable)reason="صفحة HTML لا تحتوي على منطق لعب وتفاعل كافٍ لتكون لعبة قابلة للعب.";
+  else if(appRequested&&!appUsable)reason="صفحة HTML لا تحتوي على واجهة تطبيق تفاعلية بحقول وأزرار تعمل.";
   return {html:h,valid:!reason,reason};
  };
 
@@ -256,12 +263,10 @@ $("creatorGenerate").onclick=async()=>{
    if(!response.ok||data.ok===false)throw Error(data.error||data.message||"فشل الاتصال بخدمة الذكاء الاصطناعي (HTTP "+response.status+").");
    const result=extract(data.reply||data.text||data.message);
    if(result.valid){
-    if(/لعبة|العاب|ألعاب|game|سباق|سيارات|عربيات/i.test(idea)){
-     $("creatorStatus").textContent="الكود جاهز؛ جوكر بيشغّل اللعبة تلقائيًا وبيختبر البدء والحركة والأخطاء...";
-     const smoke=await smokeTestGame(result.html);
-     if(!smoke.ok){lastReason=smoke.reason;continue;}
-    }
-    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent="تم إنشاء اللعبة وتشغيل اختبار تلقائي للبدء والحركة دون أخطاء. جرّبها الآن.";return;
+    $("creatorStatus").textContent="الكود جاهز؛ جوكر بيشغّل المشروع تلقائيًا ويختبر التفاعل والأخطاء...";
+    const smoke=creatorProjectType==="game"?await smokeTestGame(result.html):await smokeTestApp(result.html,creatorProjectType);
+    if(!smoke.ok){lastReason=smoke.reason;continue;}
+    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent=creatorProjectType==="game"?"تم إنشاء اللعبة واجتازت اختبار البدء والحركة دون أخطاء. جرّبها الآن.":"تم إنشاء التطبيق واجتاز اختبار التفاعل الفعلي دون أخطاء. جرّبه الآن.";return;
    }
    lastReason=result.reason;
   }
