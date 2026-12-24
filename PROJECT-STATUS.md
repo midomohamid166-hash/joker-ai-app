@@ -11,19 +11,20 @@ This is a working checklist, not a claim that any unverified feature is complete
 | App creator | Prompt-driven HTML app generation; isolated iframe preview; retries and app/game smoke tests; local project save/reopen/HTML export added (10 projects, 1.2 MB per project cap) | Browser-test persistence and export; test representative outputs on mobile/desktop; strengthen generated-code safety and size limits | Partial |
 | Game creator | Prompt-driven HTML game generation; genre and camera choices; game smoke test for runtime errors and input response | Test genres and touch controls across devices; verify scoring/collision/win-loss/restart; add save/reopen/export; reject non-playable outputs | Partial |
 | Game Studio | Standalone Canvas driving game with three camera layouts, keyboard/touch controls, difficulty, pause/resume, and per-mode/difficulty best scores saved locally | Add genuinely different game genres/templates, test collision/scoring/restart on devices, and connect saved creator projects | Prototype |
-| Store | Product catalog, seller products, cart sync, and orders through Supabase bridge | Apply and verify SQL migrations; test auth/RLS and checkout end-to-end; ensure customers cannot mutate order totals/status; test stock and duplicate items | Partial |
-| Video Studio | Local video preview, trim controls, title overlay, format selection, and browser export | Test codec/browser compatibility, audio preservation, mobile behavior, export failure/recovery, and output quality | Prototype |
-| Mimo | Main UI chip with eight state labels | Integrate approved visual asset and genuine animated character; verify all eight states and performance | Not integrated |
+| Store | Product catalog, seller products, cart sync, atomic checkout RPC, read-only customer order policies; strict UUID/quantity validation, whitelisted product/cart fields, server-side checkout/customer validation | Apply and verify SQL migrations on a real Supabase project; test auth/RLS, cross-user isolation, stock races, and duplicate-item behavior | Partial |
+| Video Studio | Local video preview, trim controls, title overlay, format selection, WebM export, 500 MB input cap, and startup-failure cleanup | Test codec/browser compatibility, audio preservation, mobile behavior, export failure/recovery, and output quality on real devices | Prototype |
+| Mimo | Main UI chip with eight state labels; no approved robot model or source image is present in the repository or retrievable Library files | Integrate the exact approved reference asset and genuine animation; verify all eight states and performance | Blocked on source asset |
 ## Latest development changes
 
 - Browser-supplied chat `system` messages are downgraded to ordinary user messages before either provider call; Gemini no longer receives client-controlled `systemInstruction`.
-- Added tests asserting the system-role downgrade for Groq and Gemini. The latest CI run on `0d56713` passed all 13 tests (10 API/provider tests plus frontend and creator/Game Studio syntax/feature checks).
+- Added tests asserting the system-role downgrade for Groq and Gemini. The latest CI run on `dfa6473` passed all 18 tests (API/provider behavior, frontend syntax, creator/Game Studio/Video Studio checks, and static storefront security regressions).
 - Added local generated-project save/reopen/HTML export to the creator UI. It stores up to 10 projects in browser localStorage (1.2 MB per project); this is device/browser-local, not cloud storage. Browser-level testing remains pending.
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL now validates the item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
 - Video Studio now rejects files over 500 MB and cleans up media tracks/restores the export control if browser playback or recorder startup fails. Actual browser/device export and audio checks remain outstanding.
-- Latest CI run on `72ea394` passed all 18 tests, including API/provider behavior, frontend syntax, and static storefront security regressions. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
-- CI also parses the inline JavaScript in `index.html` and `game-studio.html`; it does not replace real browser/device interaction tests.
+- Latest CI run on `dfa6473` passed all 18 tests, including API/provider behavior, frontend syntax, and static storefront security regressions. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
+- CI parses inline JavaScript in the main UI, Game Studio, Video Studio, and Supabase bridge; it does not replace real browser/device interaction tests.
+- Mimo cannot be faithfully integrated from the current repository state: the approved visual reference/model asset is absent from the repo and was not found in the accessible Library search. A generic substitute would violate the approved design.
 - The frontend still references a branch-specific API Preview deployment URL. It must be updated to the single final Preview deployment URL after the batch is complete; do not point it at a production alias without approval.
 
 ## Required release checks
@@ -40,4 +41,6 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Generated creator projects run in an isolated iframe. Local save/reopen/export was added on the development branch; it is browser-persistent on the same device only, not cloud-synced, and still needs a real browser acceptance test.
 - The standalone Game Studio is a playable prototype, not a general-purpose game generator.
 - A code-level video export implementation does not prove codec support on every browser/device.
-- Supabase credentials and a live connected project were not verified during this review.
+- Supabase credentials and a live connected project were not verified during this review. The SQL is statically checked only; it has not been applied to the user's database.
+- The latest server Preview deployment is still built from commit `c9721c8`, older than the security/chat changes. No new Preview was created because the full release batch is not complete.
+- The chat endpoint still needs a reliable distributed rate limit and final origin/routing verification; CORS alone is not authentication or abuse protection.
