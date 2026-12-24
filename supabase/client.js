@@ -9,12 +9,39 @@
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
   const base = () => String(config().url || "").replace(/\/$/, "");
   const key = () => String(config().anonKey || "");
+  let refreshPromise = null;
+  async function refreshSession(current) {
+    if (!current || !current.refresh_token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+    if (!refreshPromise) {
+      refreshPromise = (async () => {
+        const response = await fetch(base() + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { apikey: key(), "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: current.refresh_token })
+        });
+        const raw = await response.text();
+        let data = null; try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
+        if (!response.ok || !data || !data.access_token) {
+          saveSession(null);
+          throw new Error(data && (data.msg || data.message || data.error_description || data.error) || "انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+        }
+        saveSession(data);
+        return data;
+      })().finally(() => { refreshPromise = null; });
+    }
+    return refreshPromise;
+  }
   async function request(path, options = {}, auth = true) {
     if (!base() || !key()) throw new Error("أضف رابط Supabase والمفتاح العام في إعدادات Joker أولًا.");
     const s = session();
     const headers = Object.assign({ apikey: key(), "Content-Type": "application/json" }, options.headers || {});
     headers.Authorization = "Bearer " + (auth && s && s.access_token ? s.access_token : key());
-    const response = await fetch(base() + path, Object.assign({}, options, { headers }));
+    let response = await fetch(base() + path, Object.assign({}, options, { headers }));
+    if (response.status === 401 && auth && s && s.refresh_token) {
+      const fresh = await refreshSession(s);
+      headers.Authorization = "Bearer " + fresh.access_token;
+      response = await fetch(base() + path, Object.assign({}, options, { headers }));
+    }
     const raw = await response.text();
     let data = null; try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
     if (!response.ok) throw new Error(data && (data.msg || data.message || data.error_description || data.error) || "Supabase HTTP " + response.status);
