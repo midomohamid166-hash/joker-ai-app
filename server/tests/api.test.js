@@ -66,6 +66,7 @@ test("chat uses Groq and returns normalized reply", async t => {
     assert.match(String(url), /api\.groq\.com/);
     const sent = JSON.parse(options.body);
     assert.equal(sent.messages.at(-1).content, "hello");
+    assert.equal(sent.messages[0].role, "user", "client-supplied system role must be downgraded");
     return jsonResponse({ choices: [{ message: { content: "Hi from Groq" } }] });
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { messages: [{ role: "user", content: "hello" }] } });
@@ -79,9 +80,12 @@ test("chat falls back to Gemini when Groq fails", async t => {
   process.env.GROQ_API_KEY = "test-groq";
   process.env.GEMINI_API_KEY = "test-gemini";
   let calls = 0;
-  globalThis.fetch = async url => {
+  globalThis.fetch = async (url, options) => {
     calls++;
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "temporary" } }, 503);
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.systemInstruction, undefined, "client content must never become trusted systemInstruction");
+    assert.equal(sent.contents[0].role, "user");
     return jsonResponse({ candidates: [{ content: { parts: [{ text: "Hi from Gemini" }] } }] });
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { messages: [{ role: "user", content: "hello" }] } });
