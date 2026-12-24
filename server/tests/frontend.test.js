@@ -50,3 +50,7 @@ test("browser sends only a persona ID and conversation turns", () => {
   assert.match(html, /JSON\.stringify\(\{persona:state\.settings\.persona,messages\}\)/);
   assert.doesNotMatch(html, /role:\s*["']system["']/);
 });
+
+test("Creator export preserves Unicode letters and digits in filenames", () => {
+  assert.match(html, /replace\(\/\[\^\\p\{L\}\\p\{N\}\._-\]\+\/gu/);
+});
