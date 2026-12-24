@@ -7,7 +7,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 
 | Module | Current implementation observed | Remaining acceptance gates | Status |
 |---|---|---|---|
-| Chat and API security | Browser chat history/settings; Groq with Gemini fallback; API handlers and persistent Node tests | Run full browser-to-API tests; verify production/preview origin and deployment routing; validate rate limits and secrets | In progress |
+| Chat and API security | Browser chat history/settings; Groq with Gemini fallback; API handlers and persistent Node tests | Run full browser-to-API tests; verify preview origin and deployment routing; validate secrets and test the deployed rate-limit behavior | In progress |
 | App creator | Prompt-driven HTML app generation; isolated iframe preview; retries and app/game smoke tests; local project save/reopen/HTML export added (10 projects, 1.2 MB per project cap) | Browser-test persistence and export; test representative outputs on mobile/desktop; strengthen generated-code safety and size limits | Partial |
 | Game creator | Prompt-driven HTML game generation; genre and camera choices; game smoke test for runtime errors and input response | Test genres and touch controls across devices; verify scoring/collision/win-loss/restart; add save/reopen/export; reject non-playable outputs | Partial |
 | Game Studio | Standalone Canvas driving game with three camera layouts, keyboard/touch controls, difficulty, pause/resume, and per-mode/difficulty best scores saved locally | Add genuinely different game genres/templates, test collision/scoring/restart on devices, and connect saved creator projects | Prototype |
@@ -22,7 +22,8 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL now validates the item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
 - Video Studio now rejects files over 500 MB and cleans up media tracks/restores the export control if browser playback or recorder startup fails. Actual browser/device export and audio checks remain outstanding.
-- Latest CI run on `dfa6473` passed all 18 tests, including API/provider behavior, frontend syntax, and static storefront security regressions. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
+- Latest CI run on `dfa6473` passed all 18 tests, including API/provider behavior, frontend syntax, and static storefront security regressions.
+- Enabled and verified a Vercel Firewall rule on the server project: POST `/api/chat` is limited to 30 requests per 60 seconds per client IP; excess requests are denied. This is a project-level rule, and live behavior still needs a request test. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
 - CI parses inline JavaScript in the main UI, Game Studio, Video Studio, and Supabase bridge; it does not replace real browser/device interaction tests.
 - Mimo cannot be faithfully integrated from the current repository state: the approved visual reference/model asset is absent from the repo and was not found in the accessible Library search. A generic substitute would violate the approved design.
 - The frontend still references a branch-specific API Preview deployment URL. It must be updated to the single final Preview deployment URL after the batch is complete; do not point it at a production alias without approval.
@@ -43,4 +44,4 @@ This is a working checklist, not a claim that any unverified feature is complete
 - A code-level video export implementation does not prove codec support on every browser/device.
 - Supabase credentials and a live connected project were not verified during this review. The SQL is statically checked only; it has not been applied to the user's database.
 - The latest server Preview deployment is still built from commit `c9721c8`, older than the security/chat changes. No new Preview was created because the full release batch is not complete.
-- The chat endpoint still needs a reliable distributed rate limit and final origin/routing verification; CORS alone is not authentication or abuse protection.
+- The chat endpoint now has Vercel Firewall rate limiting (30 POSTs/minute/IP). Final frontend Preview origin and API routing verification remain pending; CORS is not authentication.
