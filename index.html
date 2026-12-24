@@ -103,7 +103,25 @@ function typing(){const row=document.createElement("div");row.className="bubble-
 function removeTyping(){$("typing")?.remove();}
 function personaSystem(){return personas[state.settings.persona]||personas.helpful;}
 async function requestReply(prompt,regenerateMode=false){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();try{const messages=[{role:"system",content:personaSystem()},...c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}))];const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");setStatus("فشل الطلب: "+msg,false);addMessage("assistant","حصلت مشكلة: "+msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
-async function sendPrompt(text){text=text.trim();if(!text||state.busy)return;addMessage("user",text);$("prompt").value="";$("prompt").style.height="auto";await requestReply(text);}
+function isGameCreationRequest(text){
+ const game=/(?:لعبة|لعبه|ألعاب|العاب|\\bgames?\\b|سباق\\s*(?:سيارات|عربيات)|racing\\s*game)/i.test(text);
+ if(!game)return false;
+ if(/(?:ما\\s*هي|ايه\\s*(?:هي|أفضل)|ما\\s*افضل|رشح|اقترح|اشرح|شرح|كيف\\s*العب|ازاي\\s*العب|\\bwhat\\s+is\\b|\\bhow\\s+to\\s+play\\b|\\brecommend\\b|\\bbest\\s+game\\b)/i.test(text))return false;
+ return /(?:اعمل|أعمل|اصنع|صمم|صمّم|أنشئ|انشئ|ابني|برمج|طور|طوّر|نفذ|نفّذ|سوي|عايز|عاوز|محتاج|خلّي|خلي|اعملها|اصنعها|\\bmake\\b|\\bbuild\\b|\\bcreate\\b|\\bdevelop\\b|\\bcode\\b|\\bgenerate\\b|\\bimplement\\b|\\bi\\s+want\\b)/i.test(text)
+   || /^(?:لعبة|لعبه|game)\\b/i.test(text.trim());
+}
+async function sendPrompt(text){
+ text=text.trim();if(!text||state.busy)return;
+ $("prompt").value="";$("prompt").style.height="auto";
+ if(isGameCreationRequest(text)){
+  $("creatorPrompt").value=text;
+  $("creatorModal").classList.add("show");
+  $("creatorStatus").textContent="حوّلت طلبك تلقائيًا إلى صانع الألعاب. اختار شكل اللعبة من الصور، وبعدها اضغط إنشاء.";
+  $("creatorPrompt").focus();
+  return;
+ }
+ addMessage("user",text);await requestReply(text);
+}
 async function regenerate(){const c=active();if(!c||state.busy)return;let last=c.messages[c.messages.length-1];if(last?.role==="assistant")c.messages.pop();last=c.messages[c.messages.length-1];if(last?.role!=="user")return;save();renderChat();await requestReply(last.content,true);}
 function closeDrawer(){$("drawer").classList.remove("show");$("overlay").classList.remove("show");}
 function openSettings(){$("settingsModal").classList.add("show");}
@@ -142,7 +160,9 @@ $("creatorGenerate").onclick=async()=>{
  const btn=$("creatorGenerate");btn.disabled=true;$("creatorStatus").textContent="جاري إنشاء اللعبة...";
  $("creatorPlaceholder").hidden=false;$("creatorPlaceholder").textContent="⏳ جوكر بيكتب كود اللعبة وبيتحقق منه...";$("creatorFrame").hidden=true;
  const rules=[
- "أنت منفّذ ومبرمج للمشروع، ولست مساعدًا يشرح طريقة البرمجة.",
+ "أنت محرك إنشاء ألعاب وبرامج. مهمتك إنتاج ملف HTML قابل للتشغيل، لا محادثة المستخدم أو تعليمه البرمجة.",
+  "كل طلب وصل إلى هذه الواجهة هو طلب تنفيذ. لا تجب عن الفكرة بالكلام ولا تشرح كيف تُصنع؛ حوّل الوصف مباشرة إلى لعبة/تطبيق يعمل.",
+  "إذا وصف المستخدم فكرة لعبة بجملة قصيرة أو عامية أو أخطاء إملائية، استنتج التفاصيل الناقصة باختيارات افتراضية مناسبة ولا تسأل أسئلة. ابدأ التنفيذ فورًا.",
  "نفّذ طلب المستخدم كمنتج يعمل الآن. لا تشرح Unity أو أي محرك، ولا تعطِ خطوات أو نصائح أو وصفًا بدل التنفيذ.",
  "أخرج مستند HTML واحدًا كاملًا فقط يبدأ بـ <!doctype html> ويحتوي html وhead وbody وCSS داخل style وJavaScript داخل script.",
  "ممنوع أي شرح أو مقدمة أو اعتذار أو أسئلة أو Markdown أو نص خارج مستند HTML. ممنوع أن يكون جسم الصفحة مقالًا أو درسًا أو قائمة خطوات.",
