@@ -161,6 +161,23 @@ function prepareCreatorForIdea(idea){
 }
 $("creatorPrompt").addEventListener("change",()=>prepareCreatorForIdea($("creatorPrompt").value));
 $("creatorReset").onclick=()=>{$("creatorFrame").removeAttribute("srcdoc");$("creatorFrame").hidden=true;$("creatorPlaceholder").hidden=false;$("creatorStatus").textContent="تم مسح المعاينة.";};
+async function smokeTestGame(html){
+ const frame=$("creatorFrame");
+ return await new Promise(resolve=>{
+  let settled=false;
+  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener("message",onMessage);frame.hidden=true;frame.style.cssText="";resolve(result);};
+  const onMessage=e=>{if(e.source!==frame.contentWindow||e.data?.type!=="joker-game-smoke")return;
+   if(e.data.errors?.length)finish({ok:false,reason:"اختبار التشغيل رصد خطأ JavaScript: "+e.data.errors.join(" | ")});
+   else if(!e.data.changed)finish({ok:false,reason:"اللعبة لم تُظهر أي تحديث مرئي بعد البدء والتحكم."});
+   else finish({ok:true});
+  };
+  const timer=setTimeout(()=>finish({ok:false,reason:"انتهت مهلة اختبار تشغيل اللعبة دون استجابة."}),14000);
+  window.addEventListener("message",onMessage);
+  const probe='<script>(()=>{const errors=[];window.addEventListener("error",e=>errors.push(e.message||"runtime error"));window.addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));const snap=()=>({text:document.body.innerText,canvases:[...document.querySelectorAll("canvas")].map(c=>{try{return c.toDataURL()}catch(e){return ""}})});setTimeout(()=>{const b=[...document.querySelectorAll("button")].find(x=>/start|ابدأ|العب|play/i.test(x.innerText)&&getComputedStyle(x).display!=="none"&&getComputedStyle(x).visibility!=="hidden");if(b)b.click();const before=snap();window.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));setTimeout(()=>window.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",bubbles:true})),700);setTimeout(()=>{const after=snap();const changed=before.text!==after.text||before.canvases.some((v,i)=>v!==after.canvases[i]);parent.postMessage({type:"joker-game-smoke",errors,changed,started:!!b},"*")},9500)},350)})();</scr'+'ipt>';
+  frame.hidden=false;frame.style.cssText="position:fixed;left:-10000px;top:0;width:390px;height:700px;z-index:-1;opacity:0;pointer-events:none";
+  frame.srcdoc=html.replace(/<\\/body\\s*>/i,probe+"</body>");
+ });
+}
 $("creatorGenerate").onclick=async()=>{
  const idea=$("creatorPrompt").value.trim();
  if(!idea){$("creatorStatus").textContent="اكتب وصف اللعبة أو التطبيق الأول.";return;}
@@ -175,7 +192,7 @@ $("creatorGenerate").onclick=async()=>{
  "ممنوع أي شرح أو مقدمة أو اعتذار أو أسئلة أو Markdown أو نص خارج مستند HTML. ممنوع أن يكون جسم الصفحة مقالًا أو درسًا أو قائمة خطوات.",
  "إذا كان الطلب لعبة، فيجب أن تكون لعبة قابلة للعب فعلًا: حلقة لعب وتحديث مستمر، تحكم لمس/لوحة مفاتيح، حركة وتصادمات، نقاط، حالة فوز/خسارة، وزر بدء/إعادة تشغيل. لا تكتفِ برسمة أو واجهة ثابتة.",
  "عند فتح اللعبة لأول مرة، ابدأ اللعب تلقائيًا أو اعرض شاشة بداية واضحة وزر ابدأ ظاهرًا وقابلًا للضغط. ممنوع إخفاء زر البدء الوحيد أو شاشة البداية بـ visibility:hidden أو display:none قبل ضغط المستخدم؛ أخفِ الشاشة فقط بعد بدء اللعب.",
- "لعبة السيارات يجب أن تعرض سيارة وطريقًا وعوائق/منافسين وتسمح بتحريك السيارة فعليًا وتسجيل النقاط مع تصادم وخسارة وإعادة اللعب.",
+ "لعبة السيارات يجب أن تعرض سيارة وطريقًا وعوائق/منافسين وتسمح بتحريك السيارة فعليًا وتسجيل النقاط مع تصادم وخسارة وإعادة اللعب. عرّف دالة التصادم isColliding قبل استدعائها، وتأكد أن كل دالة تستخدمها معرفة فعلًا.",
  "واجهة عربية RTL متجاوبة للهاتف، أزرار لمس كبيرة وواضحة.",
  "استخدم HTML/CSS/Canvas/SVG وJavaScript مضمّنًا فقط. ممنوع المكتبات والصور والخطوط والملفات وiframes وطلبات الشبكة الخارجية، وممنوع script src أو stylesheet خارجي.",
  "الناتج مكتفٍ ذاتيًا ويعمل فورًا داخل iframe sandbox. لا تذكر Unity أو تعليمات إنشائها داخل الصفحة."
@@ -217,7 +234,14 @@ $("creatorGenerate").onclick=async()=>{
    data=await response.json().catch(()=>({}));
    if(!response.ok||data.ok===false)throw Error(data.error||data.message||"فشل الاتصال بخدمة الذكاء الاصطناعي (HTTP "+response.status+").");
    const result=extract(data.reply||data.text||data.message);
-   if(result.valid){$("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent="تم إنشاء كود HTML والتحقق منه وعرضه في المعاينة. جرّب اللعبة الآن.";return;}
+   if(result.valid){
+    if(/لعبة|العاب|ألعاب|game|سباق|سيارات|عربيات/i.test(idea)){
+     $("creatorStatus").textContent="الكود جاهز؛ جوكر بيشغّل اللعبة تلقائيًا وبيختبر البدء والحركة والأخطاء...";
+     const smoke=await smokeTestGame(result.html);
+     if(!smoke.ok){lastReason=smoke.reason;continue;}
+    }
+    $("creatorFrame").srcdoc=result.html;$("creatorFrame").hidden=false;$("creatorPlaceholder").hidden=true;$("creatorStatus").textContent="تم إنشاء اللعبة وتشغيل اختبار تلقائي للبدء والحركة دون أخطاء. جرّبها الآن.";return;
+   }
    lastReason=result.reason;
   }
   throw Error("حاول جوكر 3 مرات لكن لم يُرجع مشروعًا صالحًا قابلًا للتشغيل. لم يتم عرض الرد المرفوض.");
