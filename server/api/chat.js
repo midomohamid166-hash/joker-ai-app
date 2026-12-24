@@ -23,6 +23,14 @@ const keys = (name) => [...new Set([
   ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
 ].filter(Boolean))];
 
+const PERSONAS = {
+  helpful: "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",
+  expert: "أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",
+  teacher: "أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",
+  creative: "أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",
+  concise: "أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."
+};
+
 const MAX_MESSAGES = 60;
 const MAX_MESSAGE_CHARS = 20000;
 const MAX_TOTAL_CHARS = 100000;
@@ -39,7 +47,7 @@ function validateMessages(body) {
   for (const item of incoming) {
     // The client currently supplies a fixed persona prompt; treat it as user-controlled input.
     if (!item || typeof item !== "object" ||
-        !["system", "user", "assistant"].includes(item.role) ||
+        !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string") {
       return { error: "Each message must have a valid role and string content.", status: 400 };
     }
@@ -50,9 +58,10 @@ function validateMessages(body) {
     if (totalChars > MAX_TOTAL_CHARS) {
       return { error: "The conversation is too large.", status: 413 };
     }
-    messages.push({ role: item.role === "system" ? "user" : item.role, content: item.content });
+    messages.push({ role: item.role, content: item.content });
   }
-  return { messages };
+  const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona) ? body.persona : "helpful";
+  return { messages: [{ role: "system", content: PERSONAS[persona] }, ...messages] };
 }
 
 async function providerFetch(url, options) {
@@ -110,7 +119,8 @@ export default async function handler(req, res) {
     }
   }
 
-  const contents = messages.map(m => ({
+  const systemText = messages.find(m => m.role === "system")?.content || PERSONAS.helpful;
+  const contents = messages.filter(m => m.role !== "system").map(m => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }]
   }));
@@ -122,7 +132,7 @@ export default async function handler(req, res) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents })
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: systemText }] }, contents })
         }
       );
       const d = await r.json().catch(() => ({}));
