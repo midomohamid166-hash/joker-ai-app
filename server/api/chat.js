@@ -50,7 +50,7 @@ function validateMessages(body) {
     if (totalChars > MAX_TOTAL_CHARS) {
       return { error: "The conversation is too large.", status: 413 };
     }
-    messages.push({ role: item.role, content: item.content });
+    messages.push({ role: item.role === "system" ? "user" : item.role, content: item.content });
   }
   return { messages };
 }
@@ -110,8 +110,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const systemText = messages.filter(m => m.role === "system").map(m => m.content).join("\n\n");
-  const contents = messages.filter(m => m.role !== "system").map(m => ({
+  const contents = messages.map(m => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }]
   }));
@@ -123,7 +122,7 @@ export default async function handler(req, res) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...(systemText ? { systemInstruction: { parts: [{ text: systemText }] } } : {}), contents })
+          body: JSON.stringify({ contents })
         }
       );
       const d = await r.json().catch(() => ({}));
