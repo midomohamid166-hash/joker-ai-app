@@ -223,7 +223,7 @@ $("creatorGenerate").onclick=async()=>{
  ].join("\n");
  const selectedGenre=creatorGenres.find(g=>g.id===creatorGenre);
  const selectedApp=creatorAppTypes.find(x=>x.id===creatorProjectType);
- const prompt="طلب المستخدم (نفّذه كمنتج فعلي، لا تشرحه):\\n"+idea+"\\n\\nنوع المشروع المختار: "+(creatorProjectType==="game"?(selectedGenre?.name||"لعبة"):(selectedApp?.name||"تطبيق"))+".\\nالتصور البصري المختار: "+(creatorProjectType==="game"?(creatorModeDetails[creatorMode]||"التزم بمنظور اللعبة المحدد."):"واجهة تطبيق عربية RTL متجاوبة وتفاعلية.")+"\\n\\nتعليمات إلزامية:\\n"+rules;
+ const prompt="طلب المستخدم (نفّذه كمنتج فعلي، لا تشرحه):\\n"+idea+"\\n\\nنوع المشروع المختار: "+(creatorProjectType==="game"?(selectedGenre?.name||"لعبة"):(selectedApp?.name||"تطبيق"))+".\\nالتصور البصري المختار: "+(creatorProjectType==="game"?(creatorModeDetails[creatorMode]||"التزم بمنظور اللعبة المحدد."):"واجهة تطبيق عربية RTL متجاوبة وتفاعلية.");
  const extract=(raw)=>{
   let h=String(raw||"").trim();
   const fence=String.fromCharCode(96,96,96);
@@ -252,7 +252,7 @@ $("creatorGenerate").onclick=async()=>{
  };
 
  try{
-  let lastReason="";
+  let lastReason="",rateLimitRetries=0;
   for(let attempt=1;attempt<=3;attempt++){
    $("creatorStatus").textContent=attempt===1?"جاري توليد كود اللعبة...":"الرد الأول لم يكن كودًا صالحًا؛ جاري إعادة المحاولة تلقائيًا...";
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
@@ -260,6 +260,12 @@ $("creatorGenerate").onclick=async()=>{
    try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:rules},{role:"user",content:prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
    finally{clearTimeout(timer);}
    data=await response.json().catch(()=>({}));
+   if(response.status===429&&rateLimitRetries<2){
+    const waitMs=Math.min(60000,Math.max(1000,(Number(data.retryAfter)||15)*1000+1000));
+    $("creatorStatus").textContent="وصلنا مؤقتًا لحد Groq المجاني؛ جوكر هينتظر "+Math.ceil(waitMs/1000)+" ثانية ويعيد المحاولة تلقائيًا...";
+    await new Promise(resolve=>setTimeout(resolve,waitMs));
+    rateLimitRetries++;attempt--;continue;
+   }
    if(!response.ok||data.ok===false)throw Error(data.error||data.message||"فشل الاتصال بخدمة الذكاء الاصطناعي (HTTP "+response.status+").");
    const result=extract(data.reply||data.text||data.message);
    if(result.valid){
