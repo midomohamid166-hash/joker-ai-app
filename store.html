@@ -1,6 +1,29 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>Joker Store</title>
 <style>
 :root{color-scheme:dark;--bg:#07111d;--panel:#0d1e2e;--line:#1b4059;--cyan:#00c5f4;--text:#eaf7ff;--muted:#8caabc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#10334a,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}button,input,textarea{font:inherit}button{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#10283c;color:var(--text);cursor:pointer}.primary{background:linear-gradient(135deg,#00c5f4,#0876a4);border:0;color:#00121a;font-weight:900}.top{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:14px max(14px,calc((100vw - 1200px)/2));background:#07111ddd;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.brand{font-weight:900}.brand span{color:var(--cyan)}a{color:#8fe8ff;text-decoration:none}.wrap{max-width:1200px;margin:auto;padding:22px 15px 50px}h1{font-size:clamp(23px,4vw,34px);margin:5px 0}.muted{color:var(--muted);font-size:13px;line-height:1.6}.panel{background:#0b1b2a;border:1px solid var(--line);border-radius:17px;padding:16px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.product{overflow:hidden;background:#0d2030;border:1px solid #1c425b;border-radius:15px}.product img{width:100%;height:160px;object-fit:cover;background:#06111c}.product-body{padding:12px}.product h3{margin:0 0 5px;font-size:16px}.price{color:#8fe8ff;font-weight:900}.field{display:grid;gap:6px;margin:9px 0}.field label{color:#b6d0df;font-size:13px}.field input,.field textarea{width:100%;background:#071522;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}.field textarea{min-height:70px;resize:vertical}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:0 0 auto}.seller-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.status{margin:10px 0;color:#9deaff;min-height:22px}.status.bad{color:#ff899a}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #25485e;border-radius:12px}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #19384d}.cart-row:last-child{border:0}.hidden{display:none!important}.tag{border:1px solid #22516a;border-radius:99px;padding:4px 9px;color:#8fe8ff;font-size:11px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid,.seller-grid{grid-template-columns:1fr}.product img{height:190px}.wrap{padding:15px 10px 35px}.panel{padding:12px}}
+
+/* Store visual refinement — CSS only. */
+:root{--line:#28506b;--cyan:#38d3fa;--muted:#9bb5c8}
+body{background-image:radial-gradient(ellipse at 85% 5%,#16415a66,transparent 35%),radial-gradient(ellipse at 0% 95%,#25205244,transparent 38%),linear-gradient(145deg,#07111d,#091827 60%,#070d18)}
+.top{box-shadow:0 8px 28px #0003}
+.brand{letter-spacing:.8px}
+.wrap{padding-top:28px}
+.panel{background:linear-gradient(145deg,#0e2031f2,#0a1928f5);border-color:#25465f;box-shadow:0 12px 34px #0002,inset 0 1px #ffffff08}
+.product{background:linear-gradient(160deg,#10283a,#0b1a29);border-color:#28506a;box-shadow:0 7px 22px #0002;transition:transform .18s,border-color .18s,box-shadow .18s}
+.product:hover{transform:translateY(-3px);border-color:#45cdef;box-shadow:0 13px 30px #0004}
+.product img{background:radial-gradient(circle,#17344a,#06111c);object-fit:contain}
+.product-body{display:grid;gap:8px}
+.price{font-size:16px;color:#9cecff}
+button{transition:transform .16s,border-color .16s,box-shadow .16s}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:#49cfee;box-shadow:0 6px 18px #0003}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #69e5ff;outline-offset:3px}
+.primary{background:linear-gradient(120deg,#13c5ed,#0879b1 70%,#345cc4);color:#fff;box-shadow:0 6px 18px #00bde533}
+.field input:focus,.field textarea:focus{border-color:#38d3fa;outline:none;box-shadow:0 0 0 3px #00c5f422}
+.empty{background:#07152266;border-color:#31536a}
+.cart-row{align-items:center}
+.tag{background:#0b2638}
+@media(max-width:560px){.wrap{padding-top:16px}.top{padding-inline:12px}.product{border-radius:17px}.product img{height:210px}}
+
 </style></head><body>
 <header class="top"><div class="brand">JOKER <span>STORE</span></div><div class="row"><span class="tag">متجر تجريبي</span><a href="./index.html">العودة إلى Joker</a></div></header>
 <main class="wrap"><h1>متجر Joker</h1><p class="muted">تصفح المنتجات المنشورة، أضفها للسلة، وسجّل طلبك. إدارة المنتجات والطلبات تتطلب تسجيل الدخول في إعدادات Joker.</p>
