@@ -105,7 +105,7 @@ async function sendMessage(text){
     const response=await fetch(API,{
       method:"POST",
       headers:{
-        "Content-Type":"application/json"
+        "Content-Type":"text/plain;charset=UTF-8"
       },
       body:JSON.stringify({message:text})
     });
