@@ -20,6 +20,9 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Added tests asserting the system-role downgrade for Groq and Gemini. The latest CI run on `0d56713` passed all 13 tests (10 API/provider tests plus frontend and creator/Game Studio syntax/feature checks).
 - Added local generated-project save/reopen/HTML export to the creator UI. It stores up to 10 projects in browser localStorage (1.2 MB per project); this is device/browser-local, not cloud storage. Browser-level testing remains pending.
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
+- Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL now validates the item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
+- Video Studio now rejects files over 500 MB and cleans up media tracks/restores the export control if browser playback or recorder startup fails. Actual browser/device export and audio checks remain outstanding.
+- Latest CI run on `72ea394` passed all 18 tests, including API/provider behavior, frontend syntax, and static storefront security regressions. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
 - CI also parses the inline JavaScript in `index.html` and `game-studio.html`; it does not replace real browser/device interaction tests.
 - The frontend still references a branch-specific API Preview deployment URL. It must be updated to the single final Preview deployment URL after the batch is complete; do not point it at a production alias without approval.
 
