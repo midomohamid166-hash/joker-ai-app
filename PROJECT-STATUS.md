@@ -17,7 +17,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 ## Latest development changes
 
 - Browser-supplied chat `system` messages are rejected. Persona selection is sent as a short ID and resolved against a server-owned allowlist; Groq and Gemini receive only server-owned system instructions.
-- Added tests asserting the system-role downgrade for Groq and Gemini. The latest CI run on `bf50387` passed all 20 tests (API/provider behavior, trusted persona allowlist/rejection, frontend syntax, creator/Game Studio/Video Studio checks, and static storefront security regressions).
+- Added tests for trusted persona injection, rejection of browser-supplied system roles, and fallback to the default persona for unknown IDs. CI on `746d6b3` passed all 21 tests (API/provider behavior, frontend syntax, creator/Game Studio/Video Studio checks, and static storefront security regressions).
 - Added local generated-project save/reopen/HTML export to the creator UI. It stores up to 10 projects in browser localStorage (1.2 MB per project); this is device/browser-local, not cloud storage. Browser-level testing remains pending.
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL now validates the item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
