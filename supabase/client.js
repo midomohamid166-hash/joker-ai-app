@@ -36,10 +36,19 @@
       }
       case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); return { ok: true };
       case "getSession": return { user: s?.user || null };
-      case "listProducts": return request("/rest/v1/products?select=*&order=created_at.desc");
+      case "listProducts": return request("/rest/v1/products?select=*&is_published=eq.true&order=created_at.desc", {}, false);
+      case "listMyProducts": {
+        if (!userId) throw new Error("سجّل الدخول لإدارة منتجاتك.");
+        return request("/rest/v1/products?select=*&owner_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc");
+      }
+      case "deleteProduct": {
+        if (!userId) throw new Error("سجّل الدخول قبل حذف المنتجات.");
+        if (!p.id) throw new Error("معرّف المنتج غير موجود.");
+        return request("/rest/v1/products?id=eq." + encodeURIComponent(p.id) + "&owner_id=eq." + encodeURIComponent(userId), { method: "DELETE" });
+      }
       case "saveProduct": {
         if (!userId) throw new Error("سجّل الدخول قبل حفظ المنتجات.");
-        const row = Object.assign({}, p.product || {}, { owner_id: userId });
+        const row = Object.assign({}, p.product || {}, { owner_id: userId, is_published: !!(p.product && p.product.is_published) });
         return request("/rest/v1/products", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
       }
       case "loadCart": return request("/rest/v1/cart_items?select=*&order=updated_at.desc");
