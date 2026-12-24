@@ -83,9 +83,13 @@
       case "loadCart": return request("/rest/v1/cart_items?select=*&order=updated_at.desc");
       case "saveCart": {
         if (!userId) throw new Error("سجّل الدخول قبل حفظ السلة.");
-        const rows = (p.items || []).map(x => ({ owner_id: userId, product_id: x.product_id || null, item_data: x, quantity: Math.max(1, Number(x.quantity) || 1), updated_at: new Date().toISOString() }));
-        if (!rows.length) { await request("/rest/v1/cart_items?owner_id=eq." + encodeURIComponent(userId), { method: "DELETE" }); return []; }
-        return request("/rest/v1/cart_items?on_conflict=owner_id,product_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(rows) });
+        const rows = (Array.isArray(p.items) ? p.items : []).map(x => ({ owner_id: userId, product_id: x && (x.product_id || x.id), item_data: x, quantity: Math.max(1, Math.floor(Number(x && x.quantity) || 1)), updated_at: new Date().toISOString() })).filter(x => typeof x.product_id === "string" && x.product_id.length > 0);
+        const ownerFilter = "owner_id=eq." + encodeURIComponent(userId);
+        if (!rows.length) { await request("/rest/v1/cart_items?" + ownerFilter, { method: "DELETE" }); return []; }
+        const saved = await request("/rest/v1/cart_items?on_conflict=owner_id,product_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(rows) });
+        const keepIds = rows.map(x => x.product_id);
+        await request("/rest/v1/cart_items?" + ownerFilter + "&product_id=not.in.(" + keepIds.join(",") + ")", { method: "DELETE" });
+        return saved;
       }
       case "createOrder": {
         if (!userId) throw new Error("سجّل الدخول قبل تسجيل الطلب.");
