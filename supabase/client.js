@@ -11,6 +11,8 @@
   const key = () => String(config().anonKey || "");
   let refreshPromise = null;
   async function refreshSession(current) {
+    const latest = session();
+    if (latest && latest.access_token && current && latest.access_token !== current.access_token) return latest;
     if (!current || !current.refresh_token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
     if (!refreshPromise) {
       refreshPromise = (async () => {
