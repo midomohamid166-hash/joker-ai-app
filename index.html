@@ -175,7 +175,7 @@ async function smokeTestGame(html){
   window.addEventListener("message",onMessage);
   const probe='<script>(()=>{const errors=[];window.addEventListener("error",e=>errors.push(e.message||"runtime error"));window.addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));const snap=()=>({text:document.body.innerText,canvases:[...document.querySelectorAll("canvas")].map(c=>{try{return c.toDataURL()}catch(e){return ""}})});setTimeout(()=>{const b=[...document.querySelectorAll("button")].find(x=>/start|ابدأ|العب|play/i.test(x.innerText)&&getComputedStyle(x).display!=="none"&&getComputedStyle(x).visibility!=="hidden");if(b)b.click();const before=snap();window.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));setTimeout(()=>window.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight",bubbles:true})),700);setTimeout(()=>{const after=snap();const changed=before.text!==after.text||before.canvases.some((v,i)=>v!==after.canvases[i]);parent.postMessage({type:"joker-game-smoke",errors,changed,started:!!b},"*")},9500)},350)})();</scr'+'ipt>';
   frame.hidden=false;frame.style.cssText="position:fixed;left:-10000px;top:0;width:390px;height:700px;z-index:-1;opacity:0;pointer-events:none";
-  frame.srcdoc=html.replace(/<\\/body\\s*>/i,probe+"</body>");
+  frame.srcdoc=html.replace(/<\/body\s*>/i,probe+"</body>");
  });
 }
 $("creatorGenerate").onclick=async()=>{
