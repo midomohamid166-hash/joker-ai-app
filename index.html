@@ -29,7 +29,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <div class="side-actions"><button class="primary" id="newChat">＋ محادثة جديدة</button><button id="openSettings">⚙ الإعدادات</button></div>
  <div class="history-title"><span>المحادثات السابقة</span><button id="clearHistory" style="padding:4px 7px;font-size:11px">مسح الكل</button></div>
  <div class="history" id="history"></div>
- <div class="side-bottom"><button id="creatorBtn">🛠 وضع صانع المشاريع <small>قريبًا</small></button><div class="muted">المحادثات محفوظة محليًا على هذا الجهاز.</div></div>
+ <div class="side-bottom"><button id="creatorBtn">🛠 وضع صانع المشاريع</button><div class="muted">المحادثات محفوظة محليًا على هذا الجهاز.</div></div>
 </aside>
 <main class="main">
  <header class="topbar">
@@ -55,6 +55,7 @@ html[data-buttons="round"] button{border-radius:999px}html[data-buttons="square"
  <div style="display:flex;gap:8px;justify-content:space-between"><button id="resetSettings">استعادة الافتراضي</button><button class="primary" id="saveSettings">حفظ الإعدادات</button></div>
  <div class="muted">الإعدادات والمحادثات تُحفظ على هذا الجهاز فقط في هذه النسخة.</div>
 </section></div>
+<div class="creator-back" id="creatorModal"><section class="creator-panel"><header class="creator-head"><div><strong>🛠 صانع المشاريع</strong><div class="muted">اكتب فكرتك، وJoker هيبني نسخة قابلة للتجربة هنا</div></div><button class="icon" id="creatorClose" aria-label="إغلاق">×</button></header><div class="creator-body"><label for="creatorPrompt">وصف اللعبة أو التطبيق</label><textarea id="creatorPrompt" placeholder="مثال: اعمل لعبة سباق سيارات من منظور علوي، أتحكم بالأسهم أو اللمس، وأجمع العملات وأتجنب السيارات..."></textarea><div class="creator-actions"><button class="primary" id="creatorGenerate">ابنِ وشغّل المعاينة</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
 <script>
 "use strict";
 const API="https://joker-ai-server-v2.vercel.app/api/chat";
