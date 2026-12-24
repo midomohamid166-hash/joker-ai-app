@@ -222,8 +222,8 @@ $("creatorGenerate").onclick=async()=>{
  "الناتج مكتفٍ ذاتيًا ويعمل فورًا داخل iframe sandbox. لا تذكر Unity أو تعليمات إنشائها داخل الصفحة."
  ].join("\n");
  const selectedGenre=creatorGenres.find(g=>g.id===creatorGenre);
- const selectedApp=creatorAppTypes.find(a=>a.id===creatorProjectType);
- const prompt="طلب المستخدم (نفّذه كمنتج فعلي، لا تشرحه):\n"+idea+"\n\nنوع المشروع: "+(creatorProjectType==="game"?(selectedGenre?.name||"لعبة يحددها وصف المستخدم"):(selectedApp?.name||"تطبيق"))+".\nالتصور البصري: "+(creatorProjectType==="game"?(creatorModeDetails[creatorMode]||"التزم بالتصور المحدد."):"واجهة تطبيق مناسبة للهاتف، RTL، تفاعلية ومكتملة الوظائف.")+"\n\nتعليمات إلزامية:\n"+rules;
+ const selectedApp=creatorAppTypes.find(x=>x.id===creatorProjectType);
+ const prompt="طلب المستخدم (نفّذه كمنتج فعلي، لا تشرحه):\\n"+idea+"\\n\\nنوع المشروع المختار: "+(creatorProjectType==="game"?(selectedGenre?.name||"لعبة"):(selectedApp?.name||"تطبيق"))+".\\nالتصور البصري المختار: "+(creatorProjectType==="game"?(creatorModeDetails[creatorMode]||"التزم بمنظور اللعبة المحدد."):"واجهة تطبيق عربية RTL متجاوبة وتفاعلية.")+"\\n\\nتعليمات إلزامية:\\n"+rules;
  const extract=(raw)=>{
   let h=String(raw||"").trim();
   const fence=String.fromCharCode(96,96,96);
