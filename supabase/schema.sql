@@ -116,7 +116,7 @@ declare
   v_total numeric(12,2) := 0;
 begin
   if v_user is null then raise exception 'يجب تسجيل الدخول لإتمام الطلب.'; end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'السلة فارغة.';
   end if;
 
