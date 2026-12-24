@@ -26,20 +26,30 @@ declare
   v_product_id uuid;
   v_quantity integer;
   v_total numeric(12,2) := 0;
+  v_customer jsonb;
 begin
   if v_user is null then raise exception 'يجب تسجيل الدخول لإتمام الطلب.'; end if;
   if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'السلة فارغة.';
   end if;
 
+  if jsonb_array_length(p_items) > 50 then raise exception 'عدد المنتجات في الطلب أكبر من المسموح.'; end if;
+  if jsonb_typeof(coalesce(p_customer, '{}'::jsonb)) is distinct from 'object' then raise exception 'بيانات العميل غير صحيحة.'; end if;
+  if jsonb_typeof(p_customer->'name') is distinct from 'string' or length(trim(p_customer->>'name')) not between 1 and 120 then raise exception 'اسم العميل غير صحيح.'; end if;
+  if jsonb_typeof(p_customer->'phone') is distinct from 'string' or length(trim(p_customer->>'phone')) not between 7 and 32 then raise exception 'رقم الهاتف غير صحيح.'; end if;
+  if jsonb_typeof(p_customer->'address') is distinct from 'string' or length(trim(p_customer->>'address')) not between 1 and 500 then raise exception 'عنوان التوصيل غير صحيح.'; end if;
+  v_customer := jsonb_build_object('name', trim(p_customer->>'name'), 'phone', trim(p_customer->>'phone'), 'address', trim(p_customer->>'address'));
+
   insert into public.orders(owner_id, total, customer_data)
-  values (v_user, 0, coalesce(p_customer, '{}'::jsonb))
+  values (v_user, 0, v_customer)
   returning * into v_order;
 
   for v_item in select value from jsonb_array_elements(p_items) loop
+    if jsonb_typeof(v_item) is distinct from 'object' then raise exception 'عنصر السلة غير صحيح.'; end if;
+    if coalesce(v_item->>'product_id', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then raise exception 'معرّف المنتج غير صحيح.'; end if;
+    if coalesce(v_item->>'quantity', '') !~ '^[1-9][0-9]?$' then raise exception 'كمية المنتج غير صحيحة.'; end if;
     v_product_id := (v_item->>'product_id')::uuid;
     v_quantity := (v_item->>'quantity')::integer;
-    if v_quantity is null or v_quantity < 1 then raise exception 'كمية المنتج غير صحيحة.'; end if;
 
     select * into v_product
     from public.products
