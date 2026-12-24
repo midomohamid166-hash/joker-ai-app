@@ -63,7 +63,7 @@
         const d = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) }, false);
         saveSession(d); return { user: d.user };
       }
-      case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); return { ok: true };
+      case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); return { ok: true };
       case "getSession": return { user: s?.user || null };
       case "listProducts": return request("/rest/v1/products?select=*&is_published=eq.true&order=created_at.desc", {}, false);
       case "listMyProducts": {
