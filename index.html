@@ -259,8 +259,8 @@ $("creatorGenerate").onclick=async()=>{
    try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:rules},{role:"user",content:prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
    finally{clearTimeout(timer);}
    data=await response.json().catch(()=>({}));
-   if(response.status===429&&rateLimitRetries<2){
-    const waitMs=Math.min(60000,Math.max(1000,(Number(data.retryAfter)||15)*1000+1000));
+   if(response.status===429&&rateLimitRetries<4){
+    const waitMs=Math.min(120000,Math.max(15000,(Number(data.retryAfter)||60)*1000+3000));
     $("creatorStatus").textContent="وصلنا مؤقتًا لحد Groq المجاني؛ جوكر هينتظر "+Math.ceil(waitMs/1000)+" ثانية ويعيد المحاولة تلقائيًا...";
     await new Promise(resolve=>setTimeout(resolve,waitMs));
     rateLimitRetries++;attempt--;continue;
