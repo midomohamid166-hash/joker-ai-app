@@ -92,3 +92,9 @@ create policy "app records owner access" on public.app_records for all to authen
 create index if not exists products_owner_created_idx on public.products(owner_id, created_at desc);
 create index if not exists orders_owner_created_idx on public.orders(owner_id, created_at desc);
 create index if not exists app_records_lookup_idx on public.app_records(owner_id, app_key, record_key);
+
+-- Public storefront: sellers can publish products for anonymous/authenticated browsing.
+alter table public.products add column if not exists is_published boolean not null default false;
+drop policy if exists "public can view published products" on public.products;
+create policy "public can view published products" on public.products for select to anon, authenticated using (is_published = true);
+create index if not exists products_published_created_idx on public.products(is_published, created_at desc);
