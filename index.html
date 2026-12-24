@@ -102,6 +102,53 @@ button.primary{background:linear-gradient(120deg,#08a9d8,#4268d8 70%,#7158cf);bo
 }
 @media(prefers-reduced-motion:reduce){button,.nav-tool,.history-item,.creator-concept{transition:none}}
 
+
+/* Joker flagship interface system — presentation only; application behavior unchanged. */
+:root{--bg:#080713;--panel:#111027;--panel2:#191633;--text:#f8f5ff;--muted:#aaa4c7;--line:#3b3064;--accent:#a855f7;--accent2:#53ddff;--bot:#15142a;--user:#30265b;--radius:19px}
+body{background:radial-gradient(ellipse at 72% -8%,#55258b55,transparent 36%),radial-gradient(ellipse at 0% 100%,#0b5b8050,transparent 40%),linear-gradient(145deg,#070611,#0d0c20 58%,#070914)}
+.app{gap:clamp(12px,1vw,30px);padding:clamp(12px,1vw,30px)}
+.sidebar,.main{border-color:#40336a;background:linear-gradient(155deg,#15122bf5,#0b1020f7 75%);box-shadow:0 24px 70px #02010a99,inset 0 1px #ffffff12}
+.sidebar{padding:17px;gap:16px}.brand{font-size:23px;letter-spacing:1.1px;color:#fff}
+.logo{border-radius:15px;background:linear-gradient(140deg,#f0b84c,#a855f7 55%,#35c9f4);color:#130b26;box-shadow:0 0 28px #a855f755,inset 0 1px #ffffff88}
+.side-actions{gap:9px}.side-actions button,.side-bottom button{border-radius:13px;background:linear-gradient(145deg,#21183e,#111a30);border-color:#49376f}
+.history-title{font-weight:750;color:#c7bce8}.history-item{border-radius:13px;padding:12px}
+.history-item:hover,.history-item.active{background:linear-gradient(100deg,#281c4a,#14243b);border-color:#594486}
+.topbar{height:74px;padding-inline:22px;background:linear-gradient(90deg,#111027dd,#111b30bb);border-bottom-color:#3a2d60;backdrop-filter:blur(18px)}
+.top-title{font-size:16px;font-weight:800}.status{color:#b4adcf}.dot.ok{box-shadow:0 0 12px #22c55e}
+.mimo-chip{padding:7px 13px 7px 8px;border-radius:16px;border-color:#6a4b9b;background:linear-gradient(110deg,#100d22,#10243a);box-shadow:0 0 0 1px #a855f722,0 8px 26px #0006,0 0 22px #8b5cf622}
+.mimo-face{width:40px;height:40px;border-radius:13px;border-color:#53ddff;background:radial-gradient(circle at 50% 42%,#183b54,#03070d 72%);font-size:18px}
+.mimo-chip-label strong{font-size:13px;color:#fff}.mimo-chip-label small{font-size:10px;color:#9deaff}
+.feed{padding:clamp(18px,3vw,48px);gap:20px;scrollbar-color:#55417e transparent}
+.welcome{max-width:620px;padding:30px 24px;border:1px solid #45366d;border-radius:28px;background:radial-gradient(ellipse at 50% 0%,#6c35a333,transparent 62%),linear-gradient(145deg,#17132fdd,#0c1425ee);box-shadow:0 22px 70px #0007,inset 0 1px #ffffff12}
+.welcome .bot{width:106px;height:106px;border-radius:31px;margin-bottom:20px;background:radial-gradient(circle at 50% 35%,#183c55,#050811 72%);border:1px solid #45dfff;box-shadow:0 0 0 7px #a855f71a,0 0 42px #19cfff44;color:#7ceaff}
+.welcome h1{font-size:clamp(27px,4vw,39px);letter-spacing:-.6px;background:linear-gradient(90deg,#fff,#d8baff 50%,#72eaff);background-clip:text;color:transparent}
+.welcome p{font-size:15px;color:#b9b2d4;line-height:1.9}
+.bubble-row{max-width:min(920px,92%)}.bubble{padding:15px 18px;border-radius:21px;line-height:1.85;box-shadow:0 9px 28px #0003}
+.assistant .bubble{background:linear-gradient(145deg,#19162f,#111b2d);border-color:#39325d}
+.user .bubble{background:linear-gradient(145deg,#3a2865,#24385e);border-color:#51407f}
+.msg-tools button{background:#15142b;border-color:#403466}
+.composer-wrap{padding:16px clamp(16px,3vw,44px) max(15px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#0b102000,#0c0c1df2);border-top-color:#342b56}
+.composer{padding:9px 10px;border-radius:22px;background:linear-gradient(120deg,#191631,#111e33);border-color:#51417d;box-shadow:0 12px 36px #0005,inset 0 1px #ffffff10}
+.composer:focus-within{border-color:#6de5ff;box-shadow:0 0 0 3px #53ddff22,0 12px 36px #0005}
+.composer textarea{font-size:15px;min-width:0}.composer button.icon{border-radius:14px;background:linear-gradient(145deg,#28204b,#13263b);border-color:#51417d}
+.composer button.primary{background:linear-gradient(115deg,#a855f7,#6862f5 55%,#20c5e9);border:0;box-shadow:0 7px 24px #8b5cf655}
+.hint{color:#8f89ac}.nav-tool{border-color:#4c3a76;border-radius:14px;background:linear-gradient(110deg,#20163e,#10243a);color:#bfefff;padding:13px}
+.nav-tool:hover{border-color:#65dfff;background:linear-gradient(110deg,#302050,#12324a)}
+.modal,.creator-panel{border-color:#58427e;background:linear-gradient(145deg,#17132f,#0b1426);box-shadow:0 28px 90px #000b}
+.creator-head{border-bottom-color:#45366d}.creator-head strong{color:#f2eaff}
+.creator-body textarea{background:#090e20;border-color:#49396e}
+.creator-concept{border-color:#413465;background:linear-gradient(145deg,#21183e,#101b30);border-radius:17px}
+.creator-concept.selected{border-color:#64ddff;box-shadow:0 0 0 3px #53ddff24,0 12px 25px #0004}
+.creator-concept strong{color:#f6f0ff}.creator-concept small{color:#b3abc9}
+.field input,.field select{background:#0b1022;border-color:#49396e}
+.field input:focus,.field select:focus,.creator-body textarea:focus{border-color:#60ddff;box-shadow:0 0 0 3px #53ddff20}
+.drawer{background:linear-gradient(160deg,#17132f,#0b1426);border-right:1px solid #49376f;box-shadow:20px 0 60px #0009}
+button{transition:transform .17s,border-color .17s,box-shadow .17s,filter .17s}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:#8e68bd;filter:brightness(1.08);box-shadow:0 7px 20px #0004}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #65e2ff;outline-offset:3px}
+@media(max-width:760px){.app{padding:0;gap:0}.main{background:linear-gradient(180deg,#100e24,#080d19);border:0}.topbar{height:66px;padding-inline:12px;background:#100e24f2}.feed{padding:18px 12px}.welcome{padding:25px 17px;border-radius:24px}.welcome .bot{width:88px;height:88px}.composer-wrap{padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#0b0d1cf5}.composer{border-radius:18px}.mimo-chip{gap:7px;padding:5px 8px 5px 5px}.mimo-face{width:33px;height:33px}}
+@media(prefers-reduced-motion:reduce){button,.nav-tool,.history-item,.creator-concept{transition:none}}
+
 </style>
 </head>
 <body>
