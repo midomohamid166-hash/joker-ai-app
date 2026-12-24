@@ -74,11 +74,11 @@ const headPivot=new THREE.Group();headPivot.position.set(0,2.48,0);root.add(head
 sphere(headPivot,darkSilver,0,0,0,.57,.62,.48);
 sphere(headPivot,blackGlass,0,.02,.29,.51,.53,.24);
 for(const s of [-1,1]){
- const eye=sphere(headPivot,cyan,s*.205,.04,.51,.105,.145,.045);eye.name="eye";
+ const eye=sphere(headPivot,cyan,s*.205,.04,.51,.105,.145,.045);eye.name="eye";eyes.push(eye);
  sphere(headPivot,eyeWhite,s*.205,.04,.55,.035,.05,.018);
  torus(headPivot,gold,s*.205,.04,.515,.13,.014,0);
 }
-const browL=sphere(headPivot,goldLight,-.205,.29,.5,.15,.025,.025);browL.rotation.z=-.15;
+const eyes=[];\nconst browL=sphere(headPivot,goldLight,-.205,.29,.5,.15,.025,.025);browL.rotation.z=-.15;
 const browR=sphere(headPivot,goldLight,.205,.29,.5,.15,.025,.025);browR.rotation.z=.15;
 const mouth=sphere(headPivot,cyan,0,-.28,.515,.12,.018,.025);mouth.name="mouth";
 const crown=new THREE.Group();headPivot.add(crown);crown.position.y=.49;
@@ -121,20 +121,20 @@ const states={
  sorry:{label:"بيعتذر",info:"انحناءة هادئة للرأس والجذع مع ضم الذراعين."},
  touch:{label:"لما ألمسه",info:"استجابة فورية بارتداد لطيف ولمعة زرقاء."}
 };
-let state="idle",auto=false,autoTimer=0,clock=new THREE.Clock(),yaw=0,drag=false,lastX=0,zoom=8.8;
+let state="idle",auto=false,autoTimer=0,clock=new THREE.Clock(),yaw=0,drag=false,didDrag=false,lastX=0,zoom=8.8;
 function setState(s){state=s;document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state===s)));document.querySelector("#liveState").textContent=states[s].label;document.querySelector("#stateInfo").textContent=states[s].info;auto=false;document.querySelector("#auto").textContent="تشغيل الحالات تلقائيًا";if(s==="touch"){chestCore.material=cyan;}}
 document.querySelectorAll("[data-state]").forEach(b=>b.addEventListener("click",()=>setState(b.dataset.state)));
 document.querySelector("#auto").onclick=()=>{auto=!auto;autoTimer=0;document.querySelector("#auto").textContent=auto?"إيقاف التشغيل التلقائي":"تشغيل الحالات تلقائيًا"};
 document.querySelector("#home").onclick=()=>{yaw=0;camera.position.set(0,2.1,8.8);camera.lookAt(0,1.4,0);setState("idle")};
-canvas.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener("pointerup",()=>drag=false);canvas.addEventListener("pointermove",e=>{if(drag){yaw+=(e.clientX-lastX)*.008;lastX=e.clientX}});
+canvas.addEventListener("pointerdown",e=>{drag=true;didDrag=false;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener("pointerup",()=>{drag=false});canvas.addEventListener("pointercancel",()=>{drag=false});canvas.addEventListener("pointermove",e=>{if(drag){const dx=e.clientX-lastX;if(Math.abs(dx)>3)didDrag=true;yaw+=dx*.008;lastX=e.clientX}});
 canvas.addEventListener("wheel",e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,5.2,12);camera.position.z=zoom},{passive:true});
-canvas.addEventListener("click",e=>{if(Math.abs(e.clientX-lastX)<4)setState("touch")});
+canvas.addEventListener("click",()=>{if(!didDrag)setState("touch");didDrag=false});
 function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.04);if(auto){autoTimer+=dt;if(autoTimer>3.2){autoTimer=0;const order=Object.keys(states);setState(order[(order.indexOf(state)+1)%order.length]);auto=true;document.querySelector("#auto").textContent="إيقاف التشغيل التلقائي"}}
 root.rotation.y=THREE.MathUtils.lerp(root.rotation.y,yaw,.08);
 root.position.y=.035*Math.sin(t*2.1);torso.rotation.set(0,0,0);headPivot.rotation.set(0,0,0);arms.forEach(a=>a.rotation.set(0,0,0));legs.forEach(a=>a.rotation.set(0,0,0));
 const wave=Math.sin(t*2.4);
-capeMesh.geometry.attributes.position.array.forEach((v,i)=>{});const pos=capeMesh.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=i%(cols+1),y=Math.floor(i/(cols+1)),v=y/rows,u=x/cols;pos.setZ(i,-.27-v*.16+Math.sin(u*Math.PI*4+t*2.1+v*4)*.055*v)}pos.needsUpdate=true;capeMesh.geometry.computeVertexNormals();
+const pos=capeMesh.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=i%(cols+1),y=Math.floor(i/(cols+1)),v=y/rows,u=x/cols;pos.setZ(i,-.27-v*.16+Math.sin(u*Math.PI*4+t*2.1+v*4)*.055*v)}pos.needsUpdate=true;capeMesh.geometry.computeVertexNormals();
 mouth.scale.y=.018;
 if(state==="think"){headPivot.rotation.z=.16;headPivot.rotation.x=-.08;arms[1].rotation.z=-.8;arms[1].rotation.x=-.25}
 if(state==="talk"){mouth.scale.y=.02+Math.abs(Math.sin(t*9))*.075;arms[0].rotation.z=-.12+wave*.18;arms[1].rotation.z=.12-wave*.18}
