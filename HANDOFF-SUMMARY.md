@@ -1,7 +1,7 @@
 # Joker AI — Handoff Summary
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `e0882fd441acef8b9234a6f36c700960404fd00c`
+Latest verified code commit: `196466b12baeadb800c5a1321019626fb274f5a2`
 Repository: https://github.com/midomohamid166-hash/joker-ai-app
 
 ## Project contents
@@ -28,11 +28,10 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 The current Vercel environment inventory shows only one `GROQ_API_KEY` variable in each environment (Development, Preview, Production). No numbered Groq fallback keys or Gemini keys are configured yet. Values are masked and have not been validated. The API code supports up to nine keys for each provider, but additional fallback paths remain inactive until the corresponding variables are added in Vercel.
 
 ## Verified tests
-GitHub Actions run #82 on commit `e0882fd` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
+GitHub Actions run #85 on commit `196466b` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
 
 ## Mimo asset status — not complete yet
-The user supplied `mimo-rig-package.zip`. It contains seven full-canvas 1024×1536 RGBA PNGs:
-`background.png`, `cape-left.png`, `cape-right.png`, `body.png`, `arm-left.png`, `arm-right.png`, and `head.png`, plus a motion-preview GIF. The viewer now expects those exact filenames. The PNGs have not yet been committed under `assets/mimo/2d/`, so the live app cannot display the articulated character yet. The crown and face are included in the head layer; blinking is an eyelid overlay. No GLB model is present. The supplied 4K reference image is 2731×4096, but the separated rig layers are currently 1024×1536.
+The user supplied `mimo-rig-package.zip`, containing seven full-canvas 1024×1536 RGBA PNG layers/masks (`background`, `cape-left`, `cape-right`, `body`, `arm-left`, `arm-right`, `head`) and a motion-preview GIF. `mimo-assets.zip` contains a 2731×4096 4K reference. The viewer now expects seven aligned 4K WebP files named `background.webp`, `cape-left.webp`, `cape-right.webp`, `body.webp`, `arm-left.webp`, `arm-right.webp`, and `head.webp`. Those WebP files have not yet been generated or committed under `assets/mimo/2d/`, so the live app cannot display the articulated character yet. The crown and face are included in the head layer; blinking is an eyelid overlay. No GLB model is present.
 
 ## Remaining release gates
 - Commit the seven Mimo PNG assets, then verify all independent motions and eight states in the actual app.
