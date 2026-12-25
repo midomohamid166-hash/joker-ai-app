@@ -25,7 +25,7 @@ test("main and live chat frontend inline JavaScript parses", () => {
 
 test("generated game previews receive a no-network CSP before sandbox execution", () => {
   const start = gameStudio.indexOf("function safeHtml(raw){");
-  const end = gameStudio.indexOf("\\nfunction smoke(", start);
+  const end = gameStudio.indexOf("\nfunction smoke(", start);
   assert.ok(start >= 0 && end > start, "safeHtml function should exist");
   const safeHtml = vm.runInNewContext("(" + gameStudio.slice(start, end) + ")");
   const fixture = "<!doctype html><html><head></head><body><main>" +
