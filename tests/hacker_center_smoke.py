@@ -59,6 +59,10 @@ if re.search(r'\bfetch\s*\(', js):
 Path("/tmp/hacker-center-inline.js").write_text(js, encoding="utf-8")
 print("Hacker Center HTML smoke checks passed.")
 
+if not {"labInput", "labOutput", "labEscape"}.issubset(check.ids):
+    sys.exit("Safe input lab controls are missing")
+if not re.search(r'\$\("labOutput"\)\.textContent', js):
+    sys.exit("Safe input lab must render user input through textContent")
 if not re.search(r'localStorage\.setItem\("joker_hacker_reports"', js):
     sys.exit("Report persistence handler is missing")
 if not re.search(r'URL\.createObjectURL', js):
