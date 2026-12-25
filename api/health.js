@@ -17,6 +17,8 @@ module.exports = function handler(req, res) {
     ok: configured,
     provider: groq ? "Groq" : (gemini ? "Gemini" : "none"),
     configured,
-    providers: { groq, gemini }
+    providers: { groq, gemini },
+    fallbackConfigured: gemini,
+    serviceMode: groq ? (gemini ? "primary_with_fallback" : "primary_only") : (gemini ? "fallback_only" : "unconfigured")
   });
 };
