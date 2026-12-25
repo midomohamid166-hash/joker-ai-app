@@ -1,0 +1,64 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "studio-engine.js"), "utf8");
+const sandbox = {};
+vm.runInNewContext(source, sandbox, { filename: "studio-engine.js" });
+const studio = sandbox.JokerStudio;
+
+test("studio engine exposes its public builder API", () => {
+  assert.equal(typeof studio.validate, "function");
+  assert.equal(typeof studio.render, "function");
+  assert.equal(typeof studio.defaults, "function");
+});
+
+test("default app specification passes validation", () => {
+  const spec = studio.validate(studio.defaults());
+  assert.equal(spec.name, "تطبيقي");
+  assert.equal(spec.pages.length, 3);
+  assert.equal(spec.fields.length, 2);
+});
+
+test("validation rejects empty, duplicate, and oversized page definitions", () => {
+  assert.throws(() => studio.validate(null), /مواصفات غير صالحة/);
+  assert.throws(() => studio.validate({ ...studio.defaults(), pages: [] }), /مواصفات غير صالحة/);
+  assert.throws(() => studio.validate({ ...studio.defaults(), pages: ["الرئيسية", "الرئيسية"] }), /مواصفات غير صالحة/);
+  assert.throws(() => studio.validate({ ...studio.defaults(), pages: Array(13).fill(0).map((_, i) => "صفحة " + i) }), /مواصفات غير صالحة/);
+});
+
+test("validation rejects unsupported, duplicate, and oversized fields", () => {
+  const base = studio.defaults();
+  assert.throws(() => studio.validate({ ...base, fields: [{ name: "ملف", type: "file" }] }), /مواصفات غير صالحة/);
+  assert.throws(() => studio.validate({ ...base, fields: [{ name: "اسم", type: "text" }, { name: "اسم", type: "number" }] }), /مواصفات غير صالحة/);
+  assert.throws(() => studio.validate({ ...base, fields: Array(21).fill(0).map((_, i) => ({ name: "حقل " + i, type: "text" })) }), /مواصفات غير صالحة/);
+});
+
+test("renderer emits a standalone HTML app with the supplied pages and fields", () => {
+  const html = studio.render({
+    name: "إدارة المخزون",
+    pages: ["الرئيسية", "المخزون", "التقارير"],
+    fields: [{ name: "اسم المنتج", type: "text" }, { name: "الكمية", type: "number" }],
+    login: false
+  });
+  assert.match(html, /^<!doctype html>/i);
+  assert.match(html, /إدارة المخزون/);
+  assert.match(html, /المخزون/);
+  assert.match(html, /اسم المنتج/);
+  assert.match(html, /تصدير CSV/);
+});
+
+test("renderer escapes hostile project names before embedding them in HTML", () => {
+  const payload = '<img src=x onerror=alert(1)></script>';
+  const html = studio.render({
+    name: payload,
+    pages: ["الرئيسية"],
+    fields: [{ name: payload, type: "text" }],
+    login: false
+  });
+  assert.equal(html.includes("<img src=x onerror=alert(1)>"), false);
+  assert.match(html, /&lt;img/);
+  assert.match(html, /\\u003cimg/);
+});
