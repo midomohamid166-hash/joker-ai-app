@@ -147,19 +147,20 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (parsed.hasImage) {
-    if (retryAfter > 0) {
-      res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({ ok: false, error: "Groq vision rate limit reached", retryAfter });
+  // Gemini is the secondary provider for both text and image requests.
+  // Convert the already-validated data URL into Gemini's inlineData part.
+  const geminiModel = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const contents = parsed.messages.map(message => {
+    const parts = [{ text: message.content }];
+    if (message.image) {
+      const match = message.image.match(/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/);
+      if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
     }
-    return res.status(503).json({ ok: false, error: "Image understanding is temporarily unavailable through the free Groq model" });
-  }
-
-  const geminiModel = process.env.GEMINI_MODEL || "gemini-2.0-flash";
-  const contents = parsed.messages.map(message => ({
-    role: message.role === "assistant" ? "model" : "user",
-    parts: [{ text: message.content }]
-  }));
+    return {
+      role: message.role === "assistant" ? "model" : "user",
+      parts
+    };
+  });
   for (const key of geminiKeys) {
     try {
       const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
