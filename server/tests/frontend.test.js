@@ -104,44 +104,45 @@ test("Creator export preserves Unicode letters and digits in filenames", () => {
 
 const mimo3d = readFileSync(new URL("../../mimo-3d.html", import.meta.url), "utf8");
 
-test("Joker opens the dedicated interactive Mimo 3D experience", () => {
-  assert.match(html, /window\.location\.href="\.\/mimo-3d\.html"/);
-  assert.match(mimo3d, /three@0\.170\.0\/build\/three\.module\.js/);
-  assert.match(mimo3d, /new THREE\.WebGLRenderer/);
+test("Joker opens the dedicated interactive Mimo layered-rig experience", () => {
+  assert.match(html, /window\\.location\\.href="\\.\\/mimo-3d\\.html"/);
+  assert.match(mimo3d, /<canvas id="mimo"/);
+  assert.match(mimo3d, /getContext\\('2d'/);
+  assert.match(mimo3d, /requestAnimationFrame\\(frame\\)/);
+  assert.match(mimo3d, /new Image\\(\\)/);
 });
 
-test("Mimo 3D exposes all eight distinct states and state descriptions", () => {
-  const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch"];
+test("Mimo exposes twelve distinct states and matching descriptions", () => {
+  const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch", "cry", "sit", "bow", "love"];
   for (const key of keys) {
     assert.match(mimo3d, new RegExp('data-state="' + key + '"'));
-    assert.match(mimo3d, new RegExp(key + ':"[^"]+"'));
+    assert.match(mimo3d, new RegExp(key + ':[\'"][^\'"]+[\'"]'));
   }
-  assert.match(mimo3d, /const labels=\{/);
-  assert.match(mimo3d, /const descriptions=\{/);
-  assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 8);
+  assert.match(mimo3d, /const labels=\\{/);
+  assert.match(mimo3d, /const descriptions=\\{/);
+  assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 12);
 });
 
-test("Mimo viewer describes its expected WebP rig assets consistently", () => {
-  assert.match(mimo3d, /طبقات WebP الشفافة/);
-  assert.doesNotMatch(mimo3d, /طبقات PNG/);
-  for (const asset of ["background","cape-left","cape-right","body","arm-left","arm-right","head"]) {
-    assert.ok(mimo3d.includes("./assets/mimo/2d/" + asset + ".webp"));
+test("Mimo viewer embeds its WebP character layers without missing external asset paths", () => {
+  assert.match(mimo3d, /const A=\\{/);
+  const embeddedLayers = [...mimo3d.matchAll(/"([a-z-]+)":"data:image\\/webp;base64,/g)].map(match => match[1]);
+  for (const layer of ["base", "left-upper", "left-lower", "right-upper", "right-lower"]) {
+    assert.ok(embeddedLayers.includes(layer), "missing embedded rig layer: " + layer);
   }
+  assert.ok(embeddedLayers.length >= 10, "expected independently rendered character layers");
+  assert.doesNotMatch(mimo3d, /assets\\/mimo\\/2d\\//);
 });
 
-test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion hooks", () => {
-  assert.match(mimo3d, /new THREE\.AnimationMixer\(model\)/);
-  assert.match(mimo3d, /mixer\.clipAction\(clip\)/);
-  assert.match(mimo3d, /fadeOut\(\.18\)/);
-  assert.match(mimo3d, /fadeIn\(\.18\)\.play\(\)/);
-  assert.match(mimo3d, /\.layer\.arm-right/);
-  assert.match(mimo3d, /\.eyes/);
-  assert.match(mimo3d, /@keyframes capeSway/);
-  assert.match(mimo3d, /@keyframes blink/);
-  for (const asset of ["background","cape-left","cape-right","body","arm-left","arm-right","head"]) {
-    assert.ok(mimo3d.includes("assets/mimo/2d/" + asset + ".webp"), "missing 2D rig layer: " + asset);
-  }
-  assert.match(mimo3d, /mimo\.glb/);
+test("Mimo 2D rig animates independent limbs, eyes, blinking, and emotional effects", () => {
+  assert.match(mimo3d, /function arm\\(/);
+  assert.match(mimo3d, /function leg\\(/);
+  assert.match(mimo3d, /function joint\\(/);
+  assert.match(mimo3d, /ctx\\.drawImage\\(imgs\\[n\\]/);
+  assert.match(mimo3d, /function drawEyes\\(/);
+  assert.match(mimo3d, /function targets\\(/);
+  assert.match(mimo3d, /nextBlink/);
+  assert.match(mimo3d, /tear\\(/);
+  assert.match(mimo3d, /requestAnimationFrame\\(frame\\)/);
 });
 
 test("Media Studio inline JavaScript parses and exposes local image editing and AI SVG creation", () => {
