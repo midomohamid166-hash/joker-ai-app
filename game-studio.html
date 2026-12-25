@@ -22,7 +22,7 @@
 </div></div>
 <div class="row"><button class="primary" id="build">ابنِ لعبتي بالذكاء الاصطناعي ▶</button><button id="clear">مسح الوصف</button></div>
 <div class="status" id="status" role="status">اكتب فكرتك، وسأحوّلها إلى مشروع لعبة. قد يستغرق التوليد وقتًا حسب حجم الطلب وحدود مزوّد AI.</div>
-<div class="saved"><select id="saved"><option value="">مشاريعي المحفوظة على هذا الجهاز</option></select><button id="open">فتح</button><button id="save">حفظ اللعبة</button><button id="export">تصدير HTML</button></div>
+<section id="saved-projects" aria-label="مشاريع الألعاب المحفوظة"><h2>مشاريع الألعاب المحفوظة</h2><div class="saved"><select id="saved"><option value="">مشاريعي المحفوظة على هذا الجهاز</option></select><button id="open">فتح</button><button id="save">حفظ اللعبة</button><button id="export">تصدير HTML</button></div></section>
 <div class="report" id="report">تقرير الفحص سيظهر هنا بعد إنشاء اللعبة.</div></section>
 <section class="panel"><div class="row" style="justify-content:space-between"><div><h2>🕹️ معاينة اللعبة</h2><div class="muted small">التشغيل داخل إطار معزول؛ لا يتم نشر اللعبة تلقائيًا.</div></div><button id="fullscreen" disabled>ملء الشاشة</button></div><div class="stage" id="stage"><div class="placeholder" id="placeholder">🎮<br>هنا هتظهر لعبتك بعد إنشائها<br><small>لن نعرض لعبة صغيرة جاهزة بدل فكرتك.</small></div><iframe id="frame" class="frame" title="معاينة لعبتك" sandbox="allow-scripts" allowfullscreen referrerpolicy="no-referrer" hidden></iframe></div></section>
 </div>
