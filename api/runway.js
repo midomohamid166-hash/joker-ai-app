@@ -60,8 +60,9 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return send(res, 405, { ok: false, error: "Method not allowed" });
   }
-  const origin = req.headers.origin;
-  const host = req.headers.host;
+  const headers = req.headers || {};
+  const origin = headers.origin;
+  const host = headers.host;
   if (origin && host) {
     try { if (new URL(origin).host !== host) return send(res, 403, { ok: false, error: "Origin not allowed" }); }
     catch { return send(res, 403, { ok: false, error: "Origin not allowed" }); }
