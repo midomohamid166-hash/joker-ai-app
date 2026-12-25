@@ -1,0 +1,37 @@
+name: Mobile browser smoke
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Check studio pages on mobile
+        run: |
+          python3 -m http.server 8765 &
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            for(const path of ['index.html','game-studio.html','media-studio.html','store.html']){
+              const res=await page.goto('http://127.0.0.1:8765/'+path);
+              if(!res.ok()) throw Error(path+' HTTP '+res.status());
+              if(!await page.locator('body').innerText()) throw Error(path+' empty');
+              const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+              if(overflow) throw Error(path+' horizontal overflow');
+              console.log('Loaded '+path);
+            }
+            await browser.close();
+            if(errors.length) throw Error(errors.join('; '));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
