@@ -492,8 +492,8 @@ $("wallpaper").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(fi
 $("voiceBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus("الإملاء الصوتي غير مدعوم في هذا المتصفح",false);return;}const rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.onresult=e=>{$("prompt").value=($("prompt").value+" "+e.results[0][0].transcript).trim();$("prompt").focus();};rec.onerror=e=>setStatus("تعذر استخدام الميكروفون: "+(e.error||"غير معروف"),false);try{rec.start();setStatus("اسمعك دلوقتي...",null);}catch(e){setStatus("تعذر تشغيل الميكروفون",false);}};
 $("readBtn").onclick=()=>{const c=active(),last=[...(c?.messages||[])].reverse().find(m=>m.role==="assistant");if(!last){setStatus("مفيش رد لقراءته",false);return;}if(!("speechSynthesis"in window)){setStatus("قراءة الصوت غير مدعومة",false);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last.content);u.lang="ar-EG";speechSynthesis.speak(u);};
 $("menuBtn").onclick=()=>{$("drawer").classList.add("show");$("overlay").classList.add("show");};$("overlay").onclick=closeDrawer;
-$("creatorBtn").onclick=()=>{closeDrawer();prepareCreatorForIdea($("creatorPrompt").value);$("creatorModal").classList.add("show");$("creatorPrompt").focus();};
-$("drawerCreatorBtn").onclick=()=>{closeDrawer();prepareCreatorForIdea($("creatorPrompt").value);$("creatorModal").classList.add("show");$("creatorPrompt").focus();};
+$("creatorBtn").onclick=()=>{closeDrawer();location.href="./program-studio.html";};
+$("drawerCreatorBtn").onclick=()=>{closeDrawer();location.href="./program-studio.html";};
 $("creatorClose").onclick=()=>$("creatorModal").classList.remove("show");
 $("creatorModal").addEventListener("click",e=>{if(e.target===$("creatorModal"))$("creatorModal").classList.remove("show");});
 let creatorMode=null,creatorGenre=null,creatorProjectType="game";
