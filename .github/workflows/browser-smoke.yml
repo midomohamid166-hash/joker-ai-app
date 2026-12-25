@@ -55,12 +55,16 @@ jobs:
               await page.locator('#backHome').click();
               await page.waitForTimeout(250);
             }
+            await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments.'}]})}));
             await page.goto('http://127.0.0.1:8765/discovery-lab.html');
             await page.locator('#problem').fill('أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون');
             await page.locator('#audience').fill('أصحاب المتاجر الصغيرة');
+            await page.locator('#research').click();
+            await page.waitForSelector('#researchResults button');
+            await page.locator('#researchResults button').filter({hasText:'أضف للمصادر'}).click();
             await page.locator('#add').click();
             await page.waitForFunction(()=>document.querySelector('#items')?.innerText.includes('أصحاب المتاجر الصغيرة'));
-            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('فرضية غير موثقة'))) throw Error('Discovery opportunity score or evidence label missing');
+            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('مصادر مضافة'))) throw Error('Discovery opportunity score or evidence label missing');
             await page.locator('#items button').filter({hasText:'researching'}).click();
             if(!await page.locator('#items').innerText().then(t=>t.includes('researching'))) throw Error('Discovery workflow transition failed');
             console.log('PASS discovery lab: record, score, evidence label, and workflow transition');
