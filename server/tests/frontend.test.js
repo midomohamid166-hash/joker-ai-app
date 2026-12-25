@@ -75,6 +75,14 @@ test("Mimo 3D exposes all eight distinct states and state descriptions", () => {
   assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 8);
 });
 
+test("Mimo viewer describes its expected WebP rig assets consistently", () => {
+  assert.match(mimo3d, /طبقات WebP الشفافة/);
+  assert.doesNotMatch(mimo3d, /طبقات PNG/);
+  for (const asset of ["background","cape-left","cape-right","body","arm-left","arm-right","head"]) {
+    assert.ok(mimo3d.includes("./assets/mimo/2d/" + asset + ".webp"));
+  }
+});
+
 test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion hooks", () => {
   assert.match(mimo3d, /new THREE\.AnimationMixer\(model\)/);
   assert.match(mimo3d, /mixer\.clipAction\(clip\)/);

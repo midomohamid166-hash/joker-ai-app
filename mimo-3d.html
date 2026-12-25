@@ -72,7 +72,7 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
  </div>
 </div>
 <div class="hud"><span class="pill" id="modePill">تحميل نموذج GLB</span><span class="pill" id="liveState">ساكت</span></div>
-<div id="assetNotice">لم يتم وضع ملفات ميمو بعد. أضف النموذج إلى assets/mimo/mimo.glb أو طبقات PNG إلى assets/mimo/2d/.</div>
+<div id="assetNotice">لم يتم وضع ملفات ميمو بعد. أضف النموذج إلى assets/mimo/mimo.glb أو طبقات WebP الشفافة إلى assets/mimo/2d/.</div>
 </section>
 <aside class="panel">
 <h1>ميمو — ملفات الشخصية المعتمدة</h1>
@@ -116,7 +116,7 @@ async function loadGLB(){
   if(!Object.keys(actions).length)throw new Error("GLB loaded but contains no mapped animation clips.");
   startRender();scene.add(model);
   canvas.classList.add("active");twoD.classList.remove("active");notice.hidden=true;setMode("glb");setState("idle");
- }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="ملف GLB غير متاح. يتم تحميل Rig ميمو ثنائي الأبعاد من طبقات PNG الأصلية؛ لم يتم إنشاء شخصية بديلة.";}
+ }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="ملف GLB غير متاح. يتم تحميل Rig ميمو ثنائي الأبعاد من طبقات WebP الشفافة؛ لم يتم إنشاء شخصية بديلة.";}
 }
 const required=["background","cape-left","cape-right","body","arm-left","arm-right","head"];
 async function checkLayers(){const checks=await Promise.all(required.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src="./assets/mimo/2d/"+n+".webp"})));return checks.every(Boolean)}

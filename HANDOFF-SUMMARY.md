@@ -1,7 +1,7 @@
 # Joker AI — Handoff Summary
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `196466b12baeadb800c5a1321019626fb274f5a2`
+Latest verified code commit: `db96db80ac2768dbc018bbd4474c96f1695e53fa`
 Repository: https://github.com/midomohamid166-hash/joker-ai-app
 
 ## Project contents
@@ -28,13 +28,13 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 The current Vercel environment inventory shows only one `GROQ_API_KEY` variable in each environment (Development, Preview, Production). No numbered Groq fallback keys or Gemini keys are configured yet. Values are masked and have not been validated. The API code supports up to nine keys for each provider, but additional fallback paths remain inactive until the corresponding variables are added in Vercel.
 
 ## Verified tests
-GitHub Actions run #85 on commit `196466b` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
+GitHub Actions run #86 on commit `db96db8` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
 
 ## Mimo asset status — not complete yet
 The user supplied `mimo-rig-package.zip`, containing seven full-canvas 1024×1536 RGBA PNG layers/masks (`background`, `cape-left`, `cape-right`, `body`, `arm-left`, `arm-right`, `head`) and a motion-preview GIF. `mimo-assets.zip` contains a 2731×4096 4K reference. The viewer now expects seven aligned 4K WebP files named `background.webp`, `cape-left.webp`, `cape-right.webp`, `body.webp`, `arm-left.webp`, `arm-right.webp`, and `head.webp`. Those WebP files have not yet been generated or committed under `assets/mimo/2d/`, so the live app cannot display the articulated character yet. The crown and face are included in the head layer; blinking is an eyelid overlay. No GLB model is present.
 
 ## Remaining release gates
-- Commit the seven Mimo PNG assets, then verify all independent motions and eight states in the actual app.
+- Generate and commit the seven aligned 4K WebP rig assets, then verify all independent motions and eight states in the actual app.
 - Run a real browser-to-API test on a new Preview and confirm a live provider reply (not just unit tests).
 - Test creator save/reopen/export and representative generated app/game projects on desktop and mobile.
 - Apply and test Supabase migrations against the real project, including RLS, cross-user isolation, stock races, and duplicate-item behavior.

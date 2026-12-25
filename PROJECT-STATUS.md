@@ -1,7 +1,7 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `196466b12baeadb800c5a1321019626fb274f5a2`
+Latest verified code commit: `db96db80ac2768dbc018bbd4474c96f1695e53fa`
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
@@ -24,7 +24,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL validates the JSON array type before calling `jsonb_array_length`, validates item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
 - Video Studio now rejects files over 500 MB and cleans up media tracks/restores the export control if browser playback or recorder startup fails. Actual browser/device export and audio checks remain outstanding.
-- Latest CI run on `196466b` (GitHub Actions run `51711493150`, run #85) passed all 36 tests with zero failures. Coverage includes same-origin root API routes, nine-slot Groq key rotation, Gemini fallback, Mimo's eight state controls and 2D rig layer mapping, frontend syntax, creator/Game Studio/Video Studio checks, and storefront security regressions.
+- Latest CI run on `db96db8` (GitHub Actions run `51711573856`, run #86) passed all 36 tests with zero failures. Coverage includes same-origin root API routes, nine-slot Groq key rotation, Gemini fallback, Mimo's eight state controls and 2D rig layer mapping, frontend syntax, creator/Game Studio/Video Studio checks, and storefront security regressions.
 - Enabled and verified a Vercel Firewall rule on the server project: POST `/api/chat` is limited to 30 requests per 60 seconds per client IP; excess requests are denied. This is a project-level rule, and live behavior still needs a request test. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
 - CI parses inline JavaScript in the main UI, Game Studio, Video Studio, and Supabase bridge; it does not replace real browser/device interaction tests.
 - Chat now rejects any client-supplied `system` role and ignores arbitrary persona text; only the five server-defined persona IDs are accepted. The app/game creator now sends its generation rules as ordinary user content so its requests remain compatible with this boundary. This removes the previous client-controlled system-prompt trust boundary.
