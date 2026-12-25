@@ -87,3 +87,9 @@ test("preview uses project-scoped local bridge while export stays standalone", (
   assert.match(cloud, /loadRecord/);
   assert.match(cloud, /saveRecord/);
 });
+
+test("failed local bridge saves are not reported as successful", () => {
+  const html = studio.render(studio.defaults(), "", "project-123");
+  assert.match(html, /if\\(!cloudKey&&!localKey&&window\\.parent!==window\\)/);
+  assert.match(html, /فشل الحفظ/);
+});
