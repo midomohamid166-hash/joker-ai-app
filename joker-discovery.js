@@ -36,5 +36,44 @@
   function summarize(item){
     return {id:item.id,score:item.score,evidence:item.evidence,status:item.status,problem:item.problem,audience:item.audience,sources:(item.sources||[]).length};
   }
-  root.JokerDiscovery=Object.freeze({create,normalize,rank,transition,summarize,MAX_ITEMS});
+
+  const STOP=new Set(["في","من","على","الى","إلى","عن","مع","هذا","هذه","ذلك","التي","الذي","هو","هي","كان","تكون","يكون","عند","لدى","كل","بعد","قبل","بين","او","أو","و","the","and","for","with","from","that","this","are","is","to","of","in","on","a","an"]);
+  function terms(value){
+    return clean(value).toLowerCase()
+      .replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+      .match(/[\\p{L}\\p{N}]+/gu)||[];
+  }
+  function similarity(a,b){
+    const A=new Set(terms(a).filter(t=>t.length>1&&!STOP.has(t)));
+    const B=new Set(terms(b).filter(t=>t.length>1&&!STOP.has(t)));
+    if(!A.size||!B.size)return 0;
+    let common=0;for(const t of A)if(B.has(t))common++;
+    return common/(A.size+B.size-common);
+  }
+  function analyzePatterns(items,threshold=0.35){
+    if(!Array.isArray(items))return [];
+    const safeThreshold=Math.max(0.2,Math.min(0.8,Number(threshold)||0.35));
+    const ordered=items.filter(x=>x&&typeof x.problem==="string").slice(0,MAX_ITEMS)
+      .sort((a,b)=>String(a.id||a.problem).localeCompare(String(b.id||b.problem)));
+    const clusters=[];
+    for(const item of ordered){
+      let best=null,bestScore=0;
+      for(const group of clusters){
+        const score=Math.max(...group.items.map(member=>similarity(item.problem,member.problem)));
+        if(score>=safeThreshold&&score>bestScore){best=group;bestScore=score;}
+      }
+      if(best)best.items.push(item);
+      else clusters.push({items:[item]});
+    }
+    return clusters.filter(g=>g.items.length>1).map(g=>{
+      const count=g.items.length;
+      const avg=Math.round(g.items.reduce((n,x)=>n+(Number(x.score)||0),0)/count);
+      const sources=g.items.reduce((n,x)=>n+(Array.isArray(x.sources)?x.sources.length:0),0);
+      const evidenceCount=g.items.filter(x=>x.evidence==="sources-added"||(x.sources||[]).length>0).length;
+      return {problem:g.items[0].problem,count,averageScore:avg,sourceCount:sources,evidenceCount,
+        evidenceLabel:evidenceCount?"توجد مصادر مضافة وتحتاج مراجعة":"فرضيات غير موثقة",
+        items:g.items.map(summarize)};
+    }).sort((a,b)=>b.count-a.count||b.averageScore-a.averageScore);
+  }
+  root.JokerDiscovery=Object.freeze({create,normalize,rank,transition,summarize,analyzePatterns,similarity,MAX_ITEMS});
 })(globalThis);
