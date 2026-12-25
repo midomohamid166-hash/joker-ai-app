@@ -410,7 +410,7 @@ function buildChatPayload(history){
   const m=recent[i],content=m.content.slice(0,30000);
   if(chars+content.length>100000)break;
   const item={role:m.role,content};chars+=content.length;
-  if(m.role==="user"&&typeof m.image==="string"&&m.image.length<=3500000&&images<3&&imageChars+m.image.length<=3500000&&/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(m.image)){
+  if(m.role==="user"&&typeof m.image==="string"&&m.image.length<=3500000&&images<3&&imageChars+m.image.length<=3500000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(m.image)){
    item.image=m.image;images++;imageChars+=m.image.length;
   }
   out.unshift(item);
