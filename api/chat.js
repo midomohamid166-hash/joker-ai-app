@@ -145,7 +145,10 @@ module.exports = async function handler(req, res) {
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
       }
-      if (upstream.status === 429) retryAfter = Math.max(retryAfter, retrySeconds(upstream, data));
+      if (upstream.status === 429) {
+        const wait = retrySeconds(upstream, data);
+        if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
+      }
     } catch {
       // Try the next configured key, then the secondary provider.
     }
