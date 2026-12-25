@@ -46,11 +46,11 @@ test("Creator does not claim local save succeeded when storage fails", () => {
   assert.match(html, /لكن تعذّر حفظه محليًا/);
 });
 
-test("GPT supervisor mode is selectable and reports API readiness", () => {
+test("GPT supervisor mode is selectable and reports Groq readiness", () => {
   assert.match(html, /<option value="gpt">GPT — المساعد الرئيسي<\/option>/);
   assert.match(html, /id="gptProviderStatus"/);
   assert.match(html, /d\.providers\?\.openai/);
-  assert.match(html, /OPENAI_API_KEY/);
+  assert.match(html, /GROQ_API_KEY/);
 });
 
 test("GPT replies can be handed to Joker with the original request and GPT guidance", () => {
