@@ -12,7 +12,10 @@
     if(!text) return { id:"general", label:"مساعد عام", guide:"افهم الهدف واسأل سؤالًا واحدًا فقط إذا غابت معلومة أساسية." };
     const designIntent=/\b(?:ui|ux|design|layout|responsive|accessibility)\b|صمم|تصميم|شكل|ألوان|واجهة|تجربة المستخدم|موبايل|متجاوب/i.test(text);
     const codingIntent=/\b(?:code|coding|debug|refactor|javascript|typescript|python|html|css|sql|git)\b|برمج|كود|شفرة|خطأ|باگ|ديباج|إصلاح|اصلح/i.test(text);
-    if(designIntent&&!codingIntent){const rule=RULES.find(item=>item.id==="design");return {id:rule.id,label:rule.label,guide:rule.guide};}
+    const gameIntent=/\b(?:game|gameplay|level|unity|godot|unreal)\b|لعبة|ألعاب|مراحل|شخصية|تحكم|جيم/i.test(text);
+    const securityIntent=/\b(?:security|vulnerability|xss|cors|csp|csrf|auth|penetration)\b|أمان|حماية|ثغرة|اختراق|صلاحيات|تسجيل الدخول|كلمة المرور/i.test(text);
+    const researchIntent=/\b(?:research|compare|sources|latest|evaluate|investigate)\b|ابحث|قارن|مصادر|آخر|حديث|حلل|حلّل|تقييم|دراسة/i.test(text);
+    if(designIntent&&!codingIntent&&!gameIntent&&!securityIntent&&!researchIntent){const rule=RULES.find(item=>item.id==="design");return {id:rule.id,label:rule.label,guide:rule.guide};}
     let best=null, bestScore=0;
     for(const rule of RULES){
       let score=0;
