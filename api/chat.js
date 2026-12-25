@@ -25,13 +25,18 @@ function validate(body) {
     if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() ||
         item.content.length > MAX_MESSAGE_CHARS) return null;
+    if (item.image !== undefined) {
+      if (item.role !== "user" || typeof item.image !== "string" ||
+          item.image.length > 5_000_000 ||
+          !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) return null;
+    }
     total += item.content.length;
     if (total > MAX_TOTAL_CHARS) return null;
   }
   if (messages[messages.length - 1].role !== "user") return null;
   const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona)
     ? body.persona : "helpful";
-  return { persona: PERSONAS[persona], personaId: persona, messages };
+  return { persona: PERSONAS[persona], personaId: persona, messages, hasImage: messages.some(item => !!item.image) };
 }
 
 function retrySeconds(response, data) {
@@ -69,9 +74,20 @@ module.exports = async function handler(req, res) {
   }
 
   const deadline = Date.now() + 75000;
-  const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  const groqModel = parsed.hasImage
+    ? "qwen/qwen3.8-27b"
+    : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
   let retryAfter = 0;
-  const groqMessages = [{ role: "system", content: parsed.persona }, ...parsed.messages];
+  const groqMessages = [
+    { role: "system", content: parsed.persona },
+    ...parsed.messages.map(message => message.image ? {
+      role: message.role,
+      content: [
+        { type: "text", text: message.content },
+        { type: "image_url", image_url: { url: message.image } }
+      ]
+    } : { role: message.role, content: message.content })
+  ];
 
   for (const key of groqKeys) {
     try {
@@ -89,6 +105,14 @@ module.exports = async function handler(req, res) {
     } catch {
       // Try the next configured key, then the secondary provider.
     }
+  }
+
+  if (parsed.hasImage) {
+    if (retryAfter > 0) {
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ ok: false, error: "Groq vision rate limit reached", retryAfter });
+    }
+    return res.status(503).json({ ok: false, error: "Image understanding is temporarily unavailable through the free Groq model" });
   }
 
   const geminiModel = process.env.GEMINI_MODEL || "gemini-2.0-flash";
