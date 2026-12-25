@@ -105,7 +105,12 @@ jobs:
             await generatedApp.locator('#record input[name="f1"]').fill('17');
             await generatedApp.locator('#record button:first-of-type').click();
             await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
-            if(!await generatedApp.locator('#notice').innerText().then(v=>v.includes('مؤقت'))) throw Error('Sandboxed preview did not clearly disclose session-only storage');
+            if(!await generatedApp.locator('#notice').innerText().then(v=>v.includes('تم الحفظ المحلي'))) throw Error('Local preview save failed');
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
             await generatedApp.locator('#search').fill('منتج تجريبي');
             if(!await generatedApp.locator('#records').innerText().then(v=>v.includes('17'))) throw Error('Generated app record search/read failed');
             const csvDownload=page.waitForEvent('download');
