@@ -69,6 +69,16 @@ test("recovers safely from corrupt storage", () => {
   assert.equal(memory.remember("معلومة جديدة").text, "معلومة جديدة");
 });
 
+test("remains safe when browser storage is blocked", () => {
+  const context = { Math, Date, Set, JSON, Object, String, Error };
+  Object.defineProperty(context, "localStorage", { get() { throw new Error("blocked"); } });
+  context.globalThis = context;
+  vm.runInNewContext(source, context, { filename: "joker-memory.js" });
+  const memory = context.JokerMemory.create();
+  assert.equal(JSON.stringify(memory.list()), "[]");
+  assert.equal(memory.remember("معلومة محلية"), null);
+});
+
 test("supports deleting one item and clearing memory", () => {
   const { memory } = makeMemory();
   const a = memory.remember("معلومة أولى");
