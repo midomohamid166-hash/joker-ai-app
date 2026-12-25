@@ -87,3 +87,13 @@ test("dev task endpoint rejects malformed model output", async t => {
   const r = await call({ task: "change", files: [{ path: "index.html", content: "safe" }] });
   assert.equal(r.code, 502);
 });
+
+test("development workbench frontend script parses and is loaded by the app", async () => {
+  const { readFileSync } = await import("node:fs");
+  const ui = readFileSync(new URL("../../dev-workbench.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new Function(ui));
+  assert.ok(html.includes('<script src="./dev-workbench.js" defer></script>'));
+  assert.ok(ui.includes("pending_human_review"));
+  assert.ok(ui.includes("لا يكتب في GitHub ولا يشغّل أوامر ولا ينشر"));
+});

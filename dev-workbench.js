@@ -112,7 +112,13 @@
       card.append(list);
     }
     (item.changes || []).forEach(change => {
-      card.append($("h3", {}, "تغيير مقترح: " + change.path));
+      const original = (item.files || []).find(file => file.path === change.path);
+      card.append($("h3", {}, "مقارنة الملف: " + change.path));
+      card.append($("strong", {}, "المحتوى الحالي"));
+      const before = $("pre");
+      before.textContent = original?.content || "لم يتم حفظ النسخة الأصلية مع هذا الاقتراح.";
+      card.append(before);
+      card.append($("strong", {}, "المحتوى المقترح"));
       const pre = $("pre");
       pre.textContent = change.content;
       card.append(pre);
@@ -148,7 +154,7 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || "فشل إعداد الاقتراح.");
-      const item = { ...data, task, createdAt: new Date().toISOString() };
+      const item = { ...data, task, files, createdAt: new Date().toISOString() };
       const history = [item, ...read()].slice(0, 12);
       save(history);
       const output = panel.querySelector("#jokerDevOutput");
