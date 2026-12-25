@@ -24,6 +24,9 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - Video Studio has local preview, trimming/title controls, and WebM export handling; real device/codec/audio acceptance remains outstanding.
 - Mimo viewer maps seven separate 2D source layers and an eyelid overlay; 8 state buttons and state descriptions are present.
 
+## Provider key configuration
+The current Vercel environment inventory shows only one `GROQ_API_KEY` variable in each environment (Development, Preview, Production). No numbered Groq fallback keys or Gemini keys are configured yet. Values are masked and have not been validated. The API code supports up to nine keys for each provider, but additional fallback paths remain inactive until the corresponding variables are added in Vercel.
+
 ## Verified tests
 GitHub Actions run #82 on commit `e0882fd` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
 
