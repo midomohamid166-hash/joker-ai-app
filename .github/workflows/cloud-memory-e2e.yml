@@ -29,7 +29,7 @@ jobs:
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             page.on('pageerror', error => console.log('BROWSER_PAGE_ERROR ' + error.message));
-            const response = await page.goto(process.env.BASE_URL.replace(/\\/$/, '') + '/chat.html?chat=1', { waitUntil: 'domcontentloaded', timeout: 45000 });
+            const response = await page.goto(process.env.BASE_URL.replace(/\/+$/, '') + '/chat.html?chat=1', { waitUntil: 'domcontentloaded', timeout: 45000 });
             if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
             await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
             const health = await page.evaluate(async () => {
