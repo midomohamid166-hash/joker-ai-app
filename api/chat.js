@@ -74,7 +74,9 @@ function validate(body) {
   if (messages[messages.length - 1].role !== "user") return null;
   const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona)
     ? body.persona : "helpful";
-  return { persona: PERSONAS[persona], personaId: persona, messages, hasImage: messages.some(item => !!item.image) };
+  const requestedTokens = Number(body.max_tokens);
+  const maxTokens = Number.isInteger(requestedTokens) ? Math.min(10000, Math.max(1000, requestedTokens)) : 3000;
+  return { persona: PERSONAS[persona], personaId: persona, messages, hasImage: messages.some(item => !!item.image), maxTokens };
 }
 
 function retrySeconds(response, data) {
@@ -132,7 +134,7 @@ module.exports = async function handler(req, res) {
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: groqModel, messages: groqMessages, temperature: 0.7, max_tokens: 3000 })
+        body: JSON.stringify({ model: groqModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
       }, deadline);
       const data = await upstream.json().catch(() => ({}));
       const reply = data?.choices?.[0]?.message?.content;
