@@ -54,6 +54,6 @@ test("groups recurring problem descriptions without presenting them as proven de
 test("pattern analysis is bounded and ignores unrelated singletons",()=>{
  const a=discovery.create(base);
  const b=discovery.create({...base,problem:"الطقس والمناخ وتوقعات الأمطار للمزارعين"});
- assert.deepEqual(discovery.analyzePatterns([a,b]),[]);
+ assert.equal(discovery.analyzePatterns([a,b]).length,0);
  assert.equal(discovery.analyzePatterns("invalid").length,0);
 });
