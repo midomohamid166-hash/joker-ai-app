@@ -144,9 +144,11 @@
           if (Array.isArray(rows) && rows[0] && validDraft(rows[0].data)) draft = rows[0].data;
         } catch (_) {}
       }
-      if (!draft) {
-        try { const local = JSON.parse(localStorage.getItem(storageKey) || "null"); if (validDraft(local)) draft = local; } catch (_) {}
-      }
+      // Prefer the newest valid draft, including a local save made while cloud sync was unavailable.
+      try {
+        const local = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (validDraft(local) && (!draft || (Date.parse(local.savedAt) || 0) >= (Date.parse(draft.savedAt) || 0))) draft = local;
+      } catch (_) {}
       if (!draft) return status("لا توجد مهمة محفوظة لاستعادتها.");
       state.task = draft.task;
       state.files = draft.files.map(file => ({ path: file.path, content: file.content }));
