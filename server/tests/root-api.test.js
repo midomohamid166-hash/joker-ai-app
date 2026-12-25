@@ -186,6 +186,31 @@ test("same-origin chat preserves retry timing after provider rate limits", async
 });
 
 
+test("same-origin chat falls back to Gemini after a Groq 429 when Gemini is configured", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  process.env.GROQ_API_KEY = "groq-rate-limited-key";
+  process.env.GEMINI_API_KEY = "gemini-fallback-key";
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    if (String(url).includes("api.groq.com")) {
+      return jsonResponse({ error: { message: "rate limited" } }, 429, { "retry-after": "864" });
+    }
+    return jsonResponse({ candidates: [{ content: { parts: [{ text: "Gemini fallback reply" }] } }] });
+  };
+  const r = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "hello" }]
+  } });
+  assert.equal(seen.length, 2);
+  assert.match(seen[1], /generativelanguage\.googleapis\.com/);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.provider, "Gemini");
+  assert.equal(r.payload.reply, "Gemini fallback reply");
+  assert.equal(r.headers["retry-after"], undefined);
+});
+
 test("image messages route to Groq's free Qwen vision model", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
