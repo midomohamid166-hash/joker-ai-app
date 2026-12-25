@@ -14,10 +14,12 @@ const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)
   .map(match => match[1])
   .filter(source => source.trim());
 
-test("main frontend inline JavaScript parses", () => {
-  const scripts = inlineScripts(html);
-  assert.ok(scripts.length > 0, "expected an inline application script");
-  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+test("main and live chat frontend inline JavaScript parses", () => {
+  for (const [name, page] of [["index", html], ["chat", chatHtml]]) {
+    const scripts = inlineScripts(page);
+    assert.ok(scripts.length > 0, "expected an inline application script in " + name);
+    for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  }
 });
 
 test("Live chat route loads local memory and automatically recalls only relevant notes", () => {
