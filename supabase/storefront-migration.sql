@@ -1,4 +1,5 @@
 -- Joker public storefront migration
+-- After this migration, run supabase/store-seller-orders-migration.sql to enable seller order fulfillment.
 -- Run after supabase/schema.sql in the Supabase SQL Editor.
 alter table public.products
   add column if not exists is_published boolean not null default false;
