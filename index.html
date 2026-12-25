@@ -694,7 +694,13 @@ async function jokerAccount(action){
  else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول: "+email);
  return result;
 }
-async function jokerGuestSignIn(){\n const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");\n const result=await api.execute("signInAnonymously");\n cloudStatus(result.isAnonymous?"تم إنشاء جلسة زائر. يمكنك الآن حفظ المحادثات واسترجاعها على هذا الجهاز.":"أنت مسجل الدخول بالفعل.");\n return result;\n}\nasync function jokerCloudSave(){
+async function jokerGuestSignIn(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const result=await api.execute("signInAnonymously");
+ cloudStatus(result.isAnonymous?"تم إنشاء جلسة زائر. يمكنك الآن حفظ المحادثات واسترجاعها على هذا الجهاز.":"أنت مسجل الدخول بالفعل.");
+ return result;
+}
+async function jokerCloudSave(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
  await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});
