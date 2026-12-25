@@ -20,17 +20,17 @@ If the clips use different names, edit `mimo-animations.json` so each state maps
 
 ## 2D fallback (same approved reference image)
 
-The supplied articulated 2D rig uses seven full-canvas PNGs in `assets/mimo/2d/`:
+The articulated 2D rig is prepared as seven full-canvas **4K WebP** layers in `assets/mimo/2d/`:
 
-- `background.png`
-- `cape-left.png`
-- `cape-right.png`
-- `body.png`
-- `arm-left.png`
-- `arm-right.png`
-- `head.png`
+- `background.webp`
+- `cape-left.webp`
+- `cape-right.webp`
+- `body.webp`
+- `arm-left.webp`
+- `arm-right.webp`
+- `head.webp`
 
-All seven images use the same 1024×1536 canvas and registration point. The crown and face are part of the head layer; eye blinking is a separate CSS eyelid overlay, not a missing PNG. Keep both cape halves and both arms as separate layers so their motion remains independent.
+Each layer is 2731×4096 and shares the same registration point. The six character-part layers use the alpha masks from the supplied rig package applied to the supplied 4K source image; transparent WebP is lossless. The background is upscaled separately. The crown and face are part of the head layer; eye blinking is a separate CSS eyelid overlay. Keep both cape halves and both arms as separate layers so their motion remains independent.
 
 ## Current state
 

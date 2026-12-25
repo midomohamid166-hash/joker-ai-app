@@ -85,7 +85,7 @@ test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion 
   assert.match(mimo3d, /@keyframes capeSway/);
   assert.match(mimo3d, /@keyframes blink/);
   for (const asset of ["background","cape-left","cape-right","body","arm-left","arm-right","head"]) {
-    assert.ok(mimo3d.includes("assets/mimo/2d/" + asset + ".png"), "missing 2D rig layer: " + asset);
+    assert.ok(mimo3d.includes("assets/mimo/2d/" + asset + ".webp"), "missing 2D rig layer: " + asset);
   }
   assert.match(mimo3d, /mimo\.glb/);
 });

@@ -61,13 +61,13 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 <canvas id="glbCanvas"></canvas>
 <div id="twoD" aria-label="ميمو ثنائية الأبعاد">
  <div class="layered" id="puppet">
-  <img class="layer background" src="./assets/mimo/2d/background.png" alt="">
-  <img class="layer cape-left" src="./assets/mimo/2d/cape-left.png" alt="">
-  <img class="layer cape-right" src="./assets/mimo/2d/cape-right.png" alt="">
-  <img class="layer body" src="./assets/mimo/2d/body.png" alt="">
-  <img class="layer arm-left" src="./assets/mimo/2d/arm-left.png" alt="">
-  <img class="layer arm-right" src="./assets/mimo/2d/arm-right.png" alt="">
-  <img class="layer head" src="./assets/mimo/2d/head.png" alt="">
+  <img class="layer background" src="./assets/mimo/2d/background.webp" alt="">
+  <img class="layer cape-left" src="./assets/mimo/2d/cape-left.webp" alt="">
+  <img class="layer cape-right" src="./assets/mimo/2d/cape-right.webp" alt="">
+  <img class="layer body" src="./assets/mimo/2d/body.webp" alt="">
+  <img class="layer arm-left" src="./assets/mimo/2d/arm-left.webp" alt="">
+  <img class="layer arm-right" src="./assets/mimo/2d/arm-right.webp" alt="">
+  <img class="layer head" src="./assets/mimo/2d/head.webp" alt="">
   <div class="eyes" aria-hidden="true"></div>
  </div>
 </div>
@@ -119,7 +119,7 @@ async function loadGLB(){
  }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="ملف GLB غير متاح. يتم تحميل Rig ميمو ثنائي الأبعاد من طبقات PNG الأصلية؛ لم يتم إنشاء شخصية بديلة.";}
 }
 const required=["background","cape-left","cape-right","body","arm-left","arm-right","head"];
-async function checkLayers(){const checks=await Promise.all(required.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src="./assets/mimo/2d/"+n+".png"})));return checks.every(Boolean)}
+async function checkLayers(){const checks=await Promise.all(required.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src="./assets/mimo/2d/"+n+".webp"})));return checks.every(Boolean)}
 loadGLB().then(async()=>{if(mode==="2D"&&await checkLayers()){notice.hidden=true;setMode("2D");setState("idle");}}).catch(()=>{});
 </script>
 </body></html>
