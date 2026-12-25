@@ -116,8 +116,8 @@ test("Mimo exposes twelve distinct states and matching descriptions", () => {
   const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch", "cry", "sit", "bow", "love"];
   for (const key of keys) {
     assert.ok(mimo3d.includes('data-state="' + key + '"'), "missing state button: " + key);
-    assert.ok(mimo3d.includes(key + ":'"), "missing state label: " + key);
-    assert.ok(mimo3d.includes(key + ":'"), "missing state description: " + key);
+    assert.ok(new RegExp("const labels=\\\\{[^}]*\\\\b" + key + ":'").test(mimo3d), "missing state label: " + key);
+    assert.ok(new RegExp("const descriptions=\\\\{[^}]*\\\\b" + key + ":'").test(mimo3d), "missing state description: " + key);
   }
   assert.ok(mimo3d.includes("const labels={"));
   assert.ok(mimo3d.includes("const descriptions={"));
