@@ -247,6 +247,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: joker-mobile-walkthrough
-          path: |\n            test-results/videos/*.webm\n            test-results/mimo-preview.png
+          path: |
+            test-results/videos/*.webm
+            test-results/mimo-preview.png
           if-no-files-found: warn
           retention-days: 7
