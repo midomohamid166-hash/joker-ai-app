@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/joker-full-upgrade
+      - feature/joker-visual-polish
   pull_request:
     branches:
       - feature/joker-full-upgrade

@@ -484,6 +484,7 @@ $("creatorClose").onclick=()=>$("creatorModal").classList.remove("show");
 $("creatorModal").addEventListener("click",e=>{if(e.target===$("creatorModal"))$("creatorModal").classList.remove("show");});
 let creatorMode=null,creatorGenre=null,creatorProjectType="game";
 const creatorAppTypes=[
+{id:"website",name:"موقع إلكتروني",icon:"🌐",keys:/موقع|ويب سايت|website|web site|landing page|portfolio/i,desc:"موقع متجاوب بأقسام وروابط ونموذج تواصل تفاعلي."},
 {id:"chatapp",name:"تطبيق شات ومراسلة",icon:"💬",keys:/شات|دردشة|محادث|مراسلة|chat|messag/i,desc:"محادثات ورسائل وإرسال واستقبال داخل واجهة تفاعلية."},
 {id:"storeapp",name:"متجر إلكتروني",icon:"🛍️",keys:/متجر|تسوق|بيع|منتجات|سلة مشتريات|e.?commerce|online store|shop|store/i,desc:"منتجات وسلة مشتريات وأزرار إضافة وتحديث الإجمالي."},
 {id:"normalapp",name:"تطبيق عادي",icon:"📱",keys:/تطبيق|برنامج|أداة|حاسبة|مهام|ملاحظات|منظم|dashboard|calculator|to.?do|notes|app/i,desc:"تطبيق عملي بواجهة وأزرار وحقول تنفّذ وظائف حقيقية."}
@@ -556,7 +557,7 @@ async function smokeTestApp(html,type){
 $("creatorGenerate").onclick=async()=>{
  const idea=$("creatorPrompt").value.trim();
  if(!idea){$("creatorStatus").textContent="اكتب وصف اللعبة أو التطبيق الأول.";return;}
- const btn=$("creatorGenerate");btn.disabled=true;$("creatorStatus").textContent="جاري إنشاء اللعبة...";
+ const btn=$("creatorGenerate");btn.disabled=true;$("creatorStatus").textContent=creatorProjectType==="game"?"جاري إنشاء اللعبة...":"جاري إنشاء التطبيق...";
  $("creatorPlaceholder").hidden=false;$("creatorPlaceholder").textContent="⏳ جوكر بيكتب كود اللعبة وبيتحقق منه...";$("creatorFrame").hidden=true;
  const rules=[
  "أنت محرك إنشاء ألعاب وبرامج. مهمتك إنتاج ملف HTML قابل للتشغيل، لا محادثة المستخدم أو تعليمه البرمجة.",
@@ -616,7 +617,7 @@ $("creatorGenerate").onclick=async()=>{
    $("creatorStatus").textContent=attempt===1?"جاري توليد كود اللعبة...":"الرد الأول لم يكن كودًا صالحًا؛ جاري إعادة المحاولة تلقائيًا...";
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
    let response,data;
-   try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages:[{role:"user",content:rules+"\n\n"+prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
+   try{response=await fetch("/api/create-project",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:rules+"\n\n"+prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}),signal:controller.signal});}
    finally{clearTimeout(timer);}
    data=await response.json().catch(()=>({}));
    if(response.status===429&&rateLimitRetries<2){

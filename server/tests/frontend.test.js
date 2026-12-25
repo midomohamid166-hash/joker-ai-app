@@ -6,6 +6,7 @@ import vm from "node:vm";
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.url), "utf8");
 const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.url), "utf8");
+const store = readFileSync(new URL("../../store.html", import.meta.url), "utf8");
 const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
@@ -111,4 +112,18 @@ test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion 
     assert.ok(mimo3d.includes("assets/mimo/2d/" + asset + ".webp"), "missing 2D rig layer: " + asset);
   }
   assert.match(mimo3d, /mimo\.glb/);
+});
+
+test("creator uses a dedicated long-output generation endpoint", () => {
+  assert.match(html, /fetch\("\/api\/create-project"/);
+  assert.match(html, /id:"website",name:"موقع إلكتروني"/);
+});
+test("store loads Supabase before its inline startup and has a local demo fallback", () => {
+  assert.match(store, /<script src="\.\/supabase\/client\.js"><\/script>/);
+  assert.doesNotMatch(store, /<script src="\.\/supabase\/client\.js" defer>/);
+  assert.match(store, /joker\.store\.demo\.products\.v1/);
+  assert.match(store, /loadProducts\(\);syncCloudCart\(\)/);
+  assert.match(store, /طلب تجريبي على هذا الجهاز فقط/);
+  const scripts = inlineScripts(store);
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
 });
