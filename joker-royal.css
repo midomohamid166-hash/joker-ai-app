@@ -1,0 +1,11 @@
+/* Joker royal visual system */
+:root:not([data-theme="light"]){--bg:#090611;--panel:#151026;--panel2:#211737;--line:#4b3269;--text:#f6efff;--muted:#b9accd;--cyan:#7edfff;--violet:#b268ff;--accent:#a54dff;--accent2:#e2a3ff}
+html:not([data-theme="light"]) body{background:radial-gradient(ellipse at 8% 0%,#3b195d 0,transparent 38%),radial-gradient(ellipse at 95% 20%,#142e52 0,transparent 38%),#090611;color:#f6efff}
+html:not([data-theme="light"]) .top,html:not([data-theme="light"]) header.top{background:#100a20ed;border-color:#654183}
+html:not([data-theme="light"]) .hero,html:not([data-theme="light"]) .sidebar,html:not([data-theme="light"]) .main{border-color:#543578;box-shadow:0 8px 32px #0004}
+html:not([data-theme="light"]) .hero{background:linear-gradient(125deg,#30174c,#14142e 65%,#102740)}
+html:not([data-theme="light"]) .brand{color:#f5cf78;text-shadow:0 0 16px #e8ae4140}
+html:not([data-theme="light"]) .primary{background:linear-gradient(125deg,#7927df,#ae36f4 65%,#e5a94a);color:white;box-shadow:0 3px 16px #9e40ff44}
+html:not([data-theme="light"]) button:focus-visible,html:not([data-theme="light"]) a:focus-visible{outline:2px solid #f3c875;outline-offset:3px}
+html:not([data-theme="light"]) .nav-tool{border-color:#59367c;background:linear-gradient(120deg,#211437,#15152b);color:#f1e7ff}
+.joker-home-link{display:inline-flex;align-items:center;gap:6px;border:1px solid #79539d;border-radius:12px;padding:8px 12px;color:#f6d180!important;background:#211331;text-decoration:none;font:700 14px system-ui}
