@@ -107,6 +107,26 @@ jobs:
             await page.waitForSelector('#idea');
             if(!await page.locator('#idea').inputValue().then(v=>v.includes('حلقة لعب')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery game specification handoff failed');
             console.log('PASS discovery app/game specifications, acceptance criteria, and studio handoff');
+            // Exercise a generated game end-to-end with a deterministic local AI fixture.
+            const playableGame='<!doctype html><html><head><meta charset="utf-8"><title>لعبة اختبار جوكر</title><style>body{font:18px sans-serif;background:#111;color:white}canvas{display:block;width:320px;height:180px;background:#222}button{padding:12px}</style></head><body><main><h1>لعبة اختبار جوكر</h1><canvas id="game" width="320" height="180"></canvas><button id="play">ابدأ اللعب</button><p>'+('مستويات ومهام ونظام تقدم ومكافآت وتحكم باللمس ولوحة نتائج وحفظ تقدم. ').repeat(30)+'</p></main><script>document.querySelector("#play").addEventListener("click",()=>document.body.dataset.playing="yes");<\\/script></body></html>';
+            await page.route('**/api/chat',async route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:playableGame})}));
+            await page.goto('http://127.0.0.1:8765/game-studio.html');
+            await page.locator('#idea').fill('لعبة مغامرة بمراحل ومهام ونظام مكافآت وتحكم باللمس');
+            await page.locator('#build').click();
+            await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            await page.frameLocator('#frame').locator('#play').click();
+            const playing=await page.frameLocator('#frame').locator('body').getAttribute('data-playing');
+            if(playing!=='yes') throw Error('Generated game control did not respond to touch/click input');
+            await page.locator('#save').click();
+            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.game.projects.v2')||'[]').length)) throw Error('Game Studio local save failed');
+            await page.locator('#saved').selectOption({index:1});
+            await page.locator('#open').click();
+            await page.frameLocator('#frame').locator('#play').click();
+            if(await page.frameLocator('#frame').locator('body').getAttribute('data-playing')!=='yes') throw Error('Saved game did not reopen as an interactive game');
+            const gameDownload=page.waitForEvent('download');
+            await page.locator('#export').click();
+            if(!(await gameDownload).suggestedFilename().endsWith('.html')) throw Error('Game Studio HTML export failed');
+            console.log('PASS generated game: runtime probe, interactive control, local save/reopen, and HTML export');
             await page.goto('http://127.0.0.1:8765/chat.html?chat=1');
             await page.waitForSelector('#prompt');
             await page.waitForFunction(()=>!!window.JokerMemory);
