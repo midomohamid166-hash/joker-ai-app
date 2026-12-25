@@ -31,6 +31,7 @@ test("generated game previews receive a no-network CSP before sandbox execution"
   const fixture = "<!doctype html><html><head></head><body><main>" +
     "A fully playable game with a visible arena, clear instructions, controls, score, levels, rewards, pause and restart. " +
     "Explore the world, complete missions, collect items and unlock new areas. " +
+    "Detailed game content, characters, environments, controls, objectives and progression. ".repeat(30) +
     "</main><script>document.body.dataset.ready='yes';</script></body></html>";
   const output = safeHtml(fixture);
   assert.match(output, /Content-Security-Policy/);
