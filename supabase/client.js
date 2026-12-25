@@ -128,7 +128,10 @@
         if (!userId) throw new Error("سجّل الدخول لحفظ بيانات التطبيق.");
         return request("/rest/v1/app_records?on_conflict=owner_id,app_key,record_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ owner_id: userId, app_key: String(p.appKey || "default"), record_key: String(p.recordKey || "main"), data: p.data || {}, updated_at: new Date().toISOString() }) });
       }
-      case "loadRecord": {\n        if (!userId) throw new Error("سجّل الدخول أو تابع كزائر لاسترجاع بياناتك.");\n        return request("/rest/v1/app_records?select=data&owner_id=eq." + encodeURIComponent(userId) + "&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");\n      }
+      case "loadRecord": {
+        if (!userId) throw new Error("سجّل الدخول أو تابع كزائر لاسترجاع بياناتك.");
+        return request("/rest/v1/app_records?select=data&owner_id=eq." + encodeURIComponent(userId) + "&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");
+      }
       default: throw new Error("عملية غير مدعومة: " + action);
     }
   }
