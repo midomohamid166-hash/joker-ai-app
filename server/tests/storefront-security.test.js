@@ -70,11 +70,21 @@ test("seller fulfillment updates cannot change price, quantity, or product owner
 });
 
 test("storefront seller order controls are syntactically valid and safely rendered", () => {
-  const inlineScripts = [...storePage.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
-    .map(match => match[1]).filter(source => source.trim());
+  const inlineScripts = [];
+  let cursor = 0;
+  while (true) {
+    const open = storePage.indexOf("<script", cursor);
+    if (open < 0) break;
+    const contentStart = storePage.indexOf(">", open) + 1;
+    const close = storePage.indexOf("</script>", contentStart);
+    if (contentStart === 0 || close < 0) break;
+    const source = storePage.slice(contentStart, close);
+    if (source.trim()) inlineScripts.push(source);
+    cursor = close + "</script>".length;
+  }
   assert.ok(inlineScripts.length > 0, "expected inline store controller");
   for (const source of inlineScripts) assert.doesNotThrow(() => new vm.Script(source));
   assert.ok(storePage.includes('id="sellerOrdersList"'));
-  assert.ok(storePage.includes('textContent="العميل: "'));
+  assert.ok(storePage.includes('details.textContent="العميل: "'));
   assert.ok(storePage.includes('setAttribute("aria-label","حالة تجهيز المنتج")'));
 });
