@@ -53,7 +53,7 @@ jobs:
               await page.locator('#backHome').click();
               await page.waitForTimeout(250);
             }
-            await page.goto('http://127.0.0.1:8765/index.html?chat=1');
+            await page.goto('http://127.0.0.1:8765/chat.html?chat=1');
             await page.waitForSelector('#prompt');
             await page.waitForFunction(()=>!!window.JokerMemory);
             await context.setOffline(true);
