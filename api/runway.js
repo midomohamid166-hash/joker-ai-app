@@ -21,7 +21,7 @@ function validImageData(value) {
     /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value);
 }
 function rateLimited(req) {
-  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  const ip = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
   const now = Date.now();
   const recent = (starts.get(ip) || []).filter(t => now - t < 60_000);
   if (recent.length >= 3) return true;
