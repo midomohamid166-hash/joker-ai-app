@@ -121,7 +121,7 @@
         if (!userId) throw new Error("سجّل الدخول لحفظ بيانات التطبيق.");
         return request("/rest/v1/app_records?on_conflict=owner_id,app_key,record_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ owner_id: userId, app_key: String(p.appKey || "default"), record_key: String(p.recordKey || "main"), data: p.data || {}, updated_at: new Date().toISOString() }) });
       }
-      case "loadRecord": return request("/rest/v1/app_records?select=data&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");
+      case "loadRecord": {\n        if (!userId) throw new Error("سجّل الدخول أو تابع كزائر لاسترجاع بياناتك.");\n        return request("/rest/v1/app_records?select=data&owner_id=eq." + encodeURIComponent(userId) + "&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");\n      }
       default: throw new Error("عملية غير مدعومة: " + action);
     }
   }
@@ -141,7 +141,7 @@
     const save = document.getElementById("supabaseSave"), test = document.getElementById("supabaseTest"), url = document.getElementById("supabaseUrl"), anon = document.getElementById("supabaseAnon"), status = document.getElementById("supabaseStatus");
     if (!save || !test) return;
     const cfg = config(); if (url) url.value = cfg.url || ""; if (anon) anon.value = cfg.anonKey || "";
-    const show = async () => { try { const s = await execute("status"); status.textContent = s.configured ? (s.signedIn ? "متصل — الحساب: " + s.email : "الإعدادات محفوظة؛ لم يتم تسجيل الدخول بعد.") : "أدخل بيانات مشروع Supabase."; } catch (e) { status.textContent = e.message; } };
+    const show = async () => { try { const s = await execute("status"); status.textContent = s.configured ? (s.signedIn ? (s.isAnonymous ? "متصل — جلسة زائر." : "متصل — الحساب: " + s.email) : "الإعدادات محفوظة؛ لم يتم تسجيل الدخول بعد.") : "أدخل بيانات مشروع Supabase."; } catch (e) { status.textContent = e.message; } };
     save.onclick = () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); status.textContent = "تم حفظ إعدادات Supabase على هذا الجهاز."; } catch (e) { status.textContent = e.message; } };
     test.onclick = async () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); const r = await fetch((url.value.trim().replace(/\/$/, "")) + "/auth/v1/health", { headers: { apikey: anon.value.trim() } }); if (!r.ok) throw new Error("فشل الاتصال: HTTP " + r.status); status.textContent = "اتصال Supabase ناجح وتم حفظ الإعدادات على هذا الجهاز."; } catch (e) { status.textContent = "تعذر الاتصال: " + e.message; } };
     show();
