@@ -249,7 +249,7 @@ test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit
       assert.equal(sent.model, "qwen/qwen3.8-27b");
       return jsonResponse({ error: { message: "vision rate limited" } }, 429, { "retry-after": "120" });
     }
-    assert.match(String(url), /models\/gemini-3\.5-flash-lite:generateContent/);
+    assert.match(String(url), /models\/gemini-2\.5-flash-lite:generateContent/);
     const sent = JSON.parse(options.body);
     assert.equal(sent.contents[0].role, "user");
     assert.deepEqual(sent.contents[0].parts, [
@@ -265,7 +265,7 @@ test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit
   assert.match(seen[1], /generativelanguage\.googleapis\.com/);
   assert.equal(r.code, 200);
   assert.equal(r.payload.provider, "Gemini");
-  assert.equal(r.payload.model, "gemini-3.5-flash-lite");
+  assert.equal(r.payload.model, "gemini-2.5-flash-lite");
   assert.equal(r.payload.reply, "A cat.");
   assert.equal(r.headers["retry-after"], undefined);
 });
