@@ -19,13 +19,15 @@ test("main frontend inline JavaScript parses", () => {
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
 });
 
-test("Joker chat loads explicit local memory and only injects matches on request", () => {
+test("Joker chat loads local memory and automatically recalls only relevant notes", () => {
   assert.ok(html.includes('<script src="./joker-memory.js"></script>'));
   assert.ok(html.includes('const jokerMemory=window.JokerMemory?.create();'));
   assert.ok(html.includes('handleJokerMemoryCommand'));
   assert.ok(html.includes('requestReply(prompt,regenerateMode=false,memoryContext=""'));
-  assert.ok(html.includes('if(memoryContext&&messages.length)'));
+  assert.ok(html.includes('if(messages.length)'));
+  assert.ok(html.includes('jokerMemory?.contextFor(prompt,3)'));
   assert.ok(html.includes('اسأل ذاكرتي'));
+  assert.ok(html.includes('حتى 3 ملاحظات مطابقة'));
   assert.ok(html.includes('لا تحفظ كلمات مرور أو مفاتيح API'));
   assert.match(jokerMemory, /localStorage/);
   assert.match(jokerMemory, /MAX_ITEMS = 100/);
