@@ -2,6 +2,7 @@
   "use strict";
   if (window.JokerDevWorkbench) return;
   const STORAGE = "joker.dev.workbench.v1";
+  const DRAFT_STORAGE = "joker.dev.workbench.draft.v1";
   const $ = (tag, attrs = {}, text = "") => {
     const node = document.createElement(tag);
     for (const [key, value] of Object.entries(attrs)) {
@@ -38,7 +39,7 @@
   const panel = $("section", { id: "jokerDevPanel", role: "dialog", "aria-modal": "true", "aria-label": "ورشة تطوير جوكر" });
   overlay.append(panel);
   document.body.append(launch, overlay);
-  const state = { files: [] };
+  const state = { files: [], task: "", draftLoaded: false };
   const close = () => overlay.classList.remove("open");
   function renderShell() {
     panel.replaceChildren();
@@ -54,6 +55,8 @@
     const taskLabel = $("label", {}, "المهمة المحددة");
     const task = $("textarea", { id: "jokerDevTask", rows: "3", placeholder: "مثال: أضف زرًا لفتح سجل المشاريع المحفوظة، دون تغيير نظام المحادثات." });
     task.maxLength = 4000;
+    task.value = state.task;
+    task.addEventListener("input", () => { state.task = task.value; });
     panel.append(taskLabel, task);
     panel.append($("h3", {}, "الملفات المسموح بها فقط"));
     panel.append($("p", { className: "dev-muted" }, "أدخل مسار كل ملف ومحتواه الحالي. مسارات API والسيرفر والإعدادات والاعتمادات محظورة في هذه المرحلة. حد أقصى 5 ملفات."));
@@ -62,7 +65,9 @@
     const add = $("button", { type: "button", onclick: () => addFile() }, "+ إضافة ملف");
     const submit = $("button", { type: "button", className: "primary", onclick: () => propose(task.value, submit) }, "اطلب اقتراح جوكر");
     const actions = $("div", { className: "dev-row" });
-    actions.append(add, submit);
+    const saveDraftButton = $("button", { type: "button", onclick: () => saveDraft(task.value, saveDraftButton) }, "احفظ المهمة");
+    const restoreDraftButton = $("button", { type: "button", onclick: () => restoreDraft(restoreDraftButton) }, "استعد آخر مهمة");
+    actions.append(add, saveDraftButton, restoreDraftButton, submit);
     panel.append(actions);
     const status = $("div", { className: "dev-status", id: "jokerDevStatus", role: "status" });
     panel.append(status);
@@ -100,6 +105,48 @@
   function status(message) {
     const el = panel.querySelector("#jokerDevStatus");
     if (el) el.textContent = message;
+  }
+  function validDraft(value) {
+    return !!value && typeof value === "object" && typeof value.task === "string" && value.task.length <= 4000 && Array.isArray(value.files) && value.files.length <= 5 && value.files.every(file => file && typeof file.path === "string" && typeof file.content === "string" && file.path.length <= 180 && file.content.length <= 30000);
+  }
+  async function saveDraft(taskText, button) {
+    const draft = { task: String(taskText || "").trim(), files: state.files.map(file => ({ path: String(file.path || "").trim(), content: String(file.content || "") })), savedAt: new Date().toISOString() };
+    if (!draft.task) return status("اكتب المهمة قبل حفظها.");
+    if (!draft.files.length || draft.files.some(file => !file.path || !file.content.trim())) return status("أدخل الملفات ومحتواها قبل حفظ المهمة.");
+    if (!validDraft(draft) || draft.files.reduce((sum, file) => sum + file.content.length, draft.task.length) > 90000) return status("المهمة أكبر من الحد المسموح أو تحتوي بيانات غير صالحة.");
+    button.disabled = true;
+    try {
+      localStorage.setItem(DRAFT_STORAGE, JSON.stringify(draft));
+      if (window.JokerSupabase) {
+        try {
+          await window.JokerSupabase.execute("saveRecord", { appKey: "joker.agent", recordKey: "draft", data: draft });
+          status("تم حفظ المهمة على هذا الجهاز وحساب Joker.");
+        } catch (_) { status("تم حفظ المهمة على هذا الجهاز فقط. سجّل الدخول لمزامنتها سحابيًا."); }
+      } else status("تم حفظ المهمة على هذا الجهاز فقط.");
+    } catch (_) { status("تعذر حفظ المهمة على هذا الجهاز."); }
+    finally { button.disabled = false; }
+  }
+  async function restoreDraft(button) {
+    button.disabled = true;
+    try {
+      let draft = null;
+      if (window.JokerSupabase) {
+        try {
+          const rows = await window.JokerSupabase.execute("loadRecord", { appKey: "joker.agent", recordKey: "draft" });
+          if (Array.isArray(rows) && rows[0] && validDraft(rows[0].data)) draft = rows[0].data;
+        } catch (_) {}
+      }
+      if (!draft) {
+        try { const local = JSON.parse(localStorage.getItem(DRAFT_STORAGE) || "null"); if (validDraft(local)) draft = local; } catch (_) {}
+      }
+      if (!draft) return status("لا توجد مهمة محفوظة لاستعادتها.");
+      state.task = draft.task;
+      state.files = draft.files.map(file => ({ path: file.path, content: file.content }));
+      const taskInput = panel.querySelector("#jokerDevTask");
+      if (taskInput) taskInput.value = state.task;
+      renderFiles();
+      status("تمت استعادة المهمة المحفوظة" + (draft.savedAt ? " · " + new Date(draft.savedAt).toLocaleString("ar-EG") : "") + ". لم يبدأ تنفيذها تلقائيًا.");
+    } finally { button.disabled = false; }
   }
   function renderProposal(item, parent) {
     const card = $("div", { className: "dev-card" });
@@ -169,7 +216,7 @@
       button.disabled = false;
     }
   }
-  launch.addEventListener("click", () => { state.files = []; renderShell(); overlay.classList.add("open"); });
+  launch.addEventListener("click", () => { renderShell(); overlay.classList.add("open"); if (!state.draftLoaded) { state.draftLoaded = true; const restore = panel.querySelector("#jokerDevPanel button:nth-of-type(3)"); if (restore) restoreDraft(restore); } });
   overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
   window.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
   window.JokerDevWorkbench = Object.freeze({ open: () => launch.click() });
