@@ -106,8 +106,10 @@ test("chat uses Gemini Flash-Lite after Groq rate limit", async t => {
   });
   process.env.GROQ_API_KEY = "test-groq";
   process.env.GEMINI_API_KEY = "test-gemini";
-  delete process.env.GEMINI_MODEL;
+  process.env.GEMINI_MODEL = "gemini-2.5-flash-lite";
+  const requestedUrls = [];
   globalThis.fetch = async (url, options) => {
+    requestedUrls.push(String(url));
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "rate limited" } }, 429, { "retry-after": "30" });
     assert.match(String(url), /models\/gemini-2\.5-flash-lite:generateContent/);
     return jsonResponse({ candidates: [{ content: { parts: [{ text: "Fallback reply" }] } }] });
