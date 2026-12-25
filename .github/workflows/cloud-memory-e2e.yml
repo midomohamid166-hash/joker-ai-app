@@ -1,0 +1,67 @@
+name: Cloud memory E2E (independent of AI provider)
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Exact Preview URL to test
+        required: false
+        default: https://joker-ai-oaxfutwjk-joker-994d.vercel.app
+jobs:
+  cloud-memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-oaxfutwjk-joker-994d.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify anonymous sign-in and cloud record round-trip
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+            page.on('pageerror', error => console.log('BROWSER_PAGE_ERROR ' + error.message));
+            const response = await page.goto(process.env.BASE_URL.replace(/\\/$/, '') + '/chat.html?chat=1', { waitUntil: 'domcontentloaded', timeout: 45000 });
+            if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
+            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
+            const health = await page.evaluate(async () => {
+              const r = await fetch('/api/health', { cache: 'no-store' });
+              return { status: r.status, body: await r.json() };
+            });
+            if (health.status !== 200 || !health.body.ok) throw new Error('Same-origin API health failed: ' + JSON.stringify(health));
+            const result = await page.evaluate(async () => {
+              const api = window.JokerSupabase;
+              const signed = await api.execute('signInAnonymously');
+              const status = await api.execute('status');
+              if (!signed.user?.id || !status.signedIn || !status.isAnonymous) throw new Error('Anonymous session was not established.');
+              const appKey = 'joker-ai-e2e';
+              const recordKey = 'cloud-roundtrip-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+              const marker = 'joker-cloud-check-' + recordKey;
+              const data = { marker, chats: [{ id: 'test-chat', messages: [{ role: 'user', content: 'cloud persistence probe' }] }], savedAt: new Date().toISOString() };
+              await api.execute('saveRecord', { appKey, recordKey, data });
+              const rows = await api.execute('loadRecord', { appKey, recordKey });
+              if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.data?.marker !== marker ||
+                  rows[0]?.data?.chats?.[0]?.messages?.[0]?.content !== 'cloud persistence probe') {
+                throw new Error('Cloud round-trip mismatch: ' + JSON.stringify(rows));
+              }
+              const deleted = await api.request('/rest/v1/app_records?owner_id=eq.' + encodeURIComponent(status.userId) +
+                '&app_key=eq.' + encodeURIComponent(appKey) + '&record_key=eq.' + encodeURIComponent(recordKey), { method: 'DELETE' });
+              const afterDelete = await api.execute('loadRecord', { appKey, recordKey });
+              if (Array.isArray(afterDelete) && afterDelete.length) throw new Error('Isolated test record cleanup failed.');
+              await api.execute('signOut');
+              const signedOut = !(await api.execute('status')).signedIn;
+              if (!signedOut) throw new Error('Anonymous test session did not sign out.');
+              return { anonymousSignIn: true, saved: true, restored: true, cleanup: true, signedOut };
+            });
+            console.log('CLOUD_MEMORY_E2E_RESULT ' + JSON.stringify(result));
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
