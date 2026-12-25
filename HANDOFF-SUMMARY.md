@@ -13,7 +13,8 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - `game-studio.html`: prompt-driven AI game-production workspace with sandboxed preview and local export.
 - `video-studio.html`: browser-based video preview, trim, title, and WebM export.
 - `media-studio.html`: local image editing/export, AI-generated SVG artwork, real Runway image generation/reference editing, Runway Seedance 2.5 text/image-to-video with 4K ratios and audio, and AI storyboard generation.
-- `cyber-lab.html`: local defensive cybersecurity toolkit and same-origin security-header audit.\n- `vercel.json`: baseline HSTS, nosniff, referrer, frame, permissions, and API no-store headers.
+- `cyber-lab.html`: local defensive cybersecurity toolkit and same-origin security-header audit.
+- `vercel.json`: baseline HSTS, nosniff, referrer, frame, permissions, and API no-store headers.
 - `.github/workflows/server-tests.yml`: CI workflow.
 - `PROJECT-STATUS.md`: current module status and release gates.
 
