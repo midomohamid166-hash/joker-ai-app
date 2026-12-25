@@ -74,6 +74,7 @@ module.exports = async function handler(req, res) {
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
         body: JSON.stringify({
           model,
+          reasoning: { effort: "medium" },
           instructions: parsed.persona,
           input: parsed.messages,
           max_output_tokens: 3000
