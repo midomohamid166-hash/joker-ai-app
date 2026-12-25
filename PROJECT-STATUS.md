@@ -1,14 +1,14 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `4019724c92b8e5b66605bd858dc740e8c9b7aa35`
+Latest verified code commit: `e0882fd441acef8b9234a6f36c700960404fd00c`
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
 
 | Module | Current implementation observed | Remaining acceptance gates | Status |
 |---|---|---|---|
-| Chat and API security | Browser chat history/settings; same-origin root `/api/chat` and `/api/health`; Groq with three-key failover; server-owned persona allowlist; automated tests for both root and server handlers | Test the current branch Preview end-to-end from browser through `/api/chat`; verify live provider credentials and rate-limit behavior | In progress |
+| Chat and API security | Browser chat history/settings; same-origin root `/api/chat` and `/api/health`; up to nine Groq keys with Gemini fallback/key pool; server-owned persona allowlist; automated tests for both root and server handlers | Test the current branch Preview end-to-end from browser through `/api/chat`; verify live provider credentials and rate-limit behavior | In progress |
 | App creator | Prompt-driven HTML app generation; isolated iframe preview; retries and app/game smoke tests; local project save/reopen/HTML export added (10 projects, 1.2 MB per project cap) | Browser-test persistence and export; test representative outputs on mobile/desktop; strengthen generated-code safety and size limits | Partial |
 | Game creator | Prompt-driven HTML game generation; genre and camera choices; game smoke test for runtime errors and input response; local save/reopen/export shared with app creator | Test genres and touch controls across devices; verify scoring/collision/win-loss/restart; reject non-playable outputs | Partial |
 | Game Studio | Standalone Canvas driving game with three camera layouts, keyboard/touch controls, difficulty, pause/resume, and per-mode/difficulty best scores saved locally | Add genuinely different game genres/templates, test collision/scoring/restart on devices, and connect saved creator projects | Prototype |
@@ -24,13 +24,13 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Game Studio now has pause/resume and locally persisted best scores by camera mode and difficulty. It remains one driving-game prototype with three camera layouts, not three different game genres.
 - Storefront client now validates UUIDs and integer quantities, whitelists product/cart fields, and rejects malformed cart rows rather than silently treating them as an empty cart. Checkout SQL validates the JSON array type before calling `jsonb_array_length`, validates item count, UUID/quantity formats, and customer fields server-side, and stores only name/phone/address.
 - Video Studio now rejects files over 500 MB and cleans up media tracks/restores the export control if browser playback or recorder startup fails. Actual browser/device export and audio checks remain outstanding.
-- Latest CI run on `4019724` (GitHub Actions run `51710721844`, run #80) passed all 34 tests with zero failures. Coverage includes the same-origin root API routes, Groq key failover, Mimo's eight state controls and 2D rig layer mapping, frontend syntax, creator/Game Studio/Video Studio checks, and storefront security regressions.
+- Latest CI run on `e0882fd` (GitHub Actions run `51711069077`, run #82) passed all 36 tests with zero failures. Coverage includes same-origin root API routes, nine-slot Groq key rotation, Gemini fallback, Mimo's eight state controls and 2D rig layer mapping, frontend syntax, creator/Game Studio/Video Studio checks, and storefront security regressions.
 - Enabled and verified a Vercel Firewall rule on the server project: POST `/api/chat` is limited to 30 requests per 60 seconds per client IP; excess requests are denied. This is a project-level rule, and live behavior still needs a request test. SQL was statically inspected by CI; no live Supabase database migration or transaction test was run.
 - CI parses inline JavaScript in the main UI, Game Studio, Video Studio, and Supabase bridge; it does not replace real browser/device interaction tests.
 - Chat now rejects any client-supplied `system` role and ignores arbitrary persona text; only the five server-defined persona IDs are accepted. The app/game creator now sends its generation rules as ordinary user content so its requests remain compatible with this boundary. This removes the previous client-controlled system-prompt trust boundary.
 - Fixed the generated project export filename sanitizer to preserve Arabic and other Unicode letters/digits.
 - The user supplied `mimo-rig-package.zip`, containing seven 1024×1536 RGBA layers (`background`, `cape-left`, `cape-right`, `body`, `arm-left`, `arm-right`, `head`) and a motion-preview GIF. The viewer now maps to those exact layer names; the binary PNGs are not yet committed in the repository. The GIF is only a preview and is not used instead of independent part animation. No GLB model was supplied.
-- The main frontend's exact API paths are same-origin: `const API="/api/chat"` and `const HEALTH="/api/health"` in `index.html`. The deployed frontend project serves the root `api/chat.js` and `api/health.js` handlers; the separate `server/api/` project is not the URL used by the current frontend. Do not switch the frontend to an external server alias. The last recorded Preview for this branch still predates the current code; no new Preview has been created.
+- The main frontend's exact API paths are same-origin: `const API="/api/chat"` and `const HEALTH="/api/health"` in `index.html`. The root `api/chat.js` handler rotates through `GROQ_API_KEY` plus `_1`…`_8`, then falls back to `GEMINI_API_KEY` plus `_1`…`_8`; health checks both pools without exposing values. The separate `server/api/` project is not the URL used by the current frontend. Do not switch the frontend to an external server alias. The latest recorded frontend Preview for this branch is still commit `65817a1`, older than this code; no current-code Preview has been verified.
 
 ## Required release checks
 
@@ -47,5 +47,5 @@ This is a working checklist, not a claim that any unverified feature is complete
 - The standalone Game Studio is a playable prototype, not a general-purpose game generator.
 - A code-level video export implementation does not prove codec support on every browser/device.
 - Supabase credentials and a live connected project were not verified during this review. The SQL is statically checked only; it has not been applied to the user's database.
-- The latest recorded frontend Preview for this branch is still older than the current code. No new Preview was created because the binary Mimo layers and real browser/mobile acceptance gates are still outstanding.
-- The chat endpoint has a Vercel Firewall rule limiting POST `/api/chat` to 30 requests per 60 seconds per client IP. The unit tests mock Groq responses; they do not prove the live secret values or a successful browser-to-provider request. Final verification must use one consolidated Preview after the remaining gates pass.
+- The latest recorded frontend Preview for this branch is still commit `65817a1`. No Preview has been created for the current code because the binary Mimo layers and real browser/mobile acceptance gates are still outstanding.
+- The chat endpoint has a Vercel Firewall rule limiting POST `/api/chat` to 30 requests per 60 seconds per client IP. The unit tests mock Groq/Gemini responses; they do not prove the live secret values or a successful browser-to-provider request. Final verification must use one consolidated Preview after the remaining gates pass.

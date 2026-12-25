@@ -1,7 +1,7 @@
 # Joker AI — Handoff Summary
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `4019724c92b8e5b66605bd858dc740e8c9b7aa35`
+Latest verified code commit: `e0882fd441acef8b9234a6f36c700960404fd00c`
 Repository: https://github.com/midomohamid166-hash/joker-ai-app
 
 ## Project contents
@@ -16,7 +16,7 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - `PROJECT-STATUS.md`: current module status and release gates.
 
 ## Implemented at code level
-- Chat uses same-origin `/api/chat` and health checks use `/api/health`; root API keeps Groq keys server-side, rotates through up to three configured keys, and resolves persona IDs through a server-owned allowlist.
+- Chat uses same-origin `/api/chat` and health checks use `/api/health`; root API keeps credentials server-side, rotates through up to nine Groq keys, falls back through up to nine Gemini keys, and resolves persona IDs through a server-owned allowlist.
 - Chat conversation switching and response rendering preserve the conversation that initiated each request.
 - App/game creator supports generated HTML, isolated iframe preview, retries/smoke checks, local save/reopen, and HTML export.
 - Game Studio has a driving-game prototype with three camera layouts, touch/keyboard controls, pause/resume, and local best scores.
@@ -25,7 +25,7 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - Mimo viewer maps seven separate 2D source layers and an eyelid overlay; 8 state buttons and state descriptions are present.
 
 ## Verified tests
-GitHub Actions run #80 on commit `4019724` passed **34/34 tests**. This covers mocked root API behavior and key failover, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
+GitHub Actions run #82 on commit `e0882fd` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
 
 ## Mimo asset status — not complete yet
 The user supplied `mimo-rig-package.zip`. It contains seven full-canvas 1024×1536 RGBA PNGs:
