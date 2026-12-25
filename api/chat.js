@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
           lastStatus = 502;
           continue;
         }
-        return res.status(502).json({ok:false,error:"AI provider rejected request"});
+        return res.status(502).json({ok:false,error:"AI provider rejected request",upstreamStatus:upstream.status});
       }
       const data = await upstream.json();
       const reply = data.choices?.[0]?.message?.content;
