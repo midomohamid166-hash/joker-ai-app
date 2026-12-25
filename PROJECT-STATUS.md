@@ -1,7 +1,7 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `b41b5eb3f81116f9a5836db766710d198fde293e`
+Latest verified code commit: `157fa3ba7ddd5860fe860f077de24d2acf7e3d87`
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
@@ -9,21 +9,26 @@ This is a working checklist, not a claim that any unverified feature is complete
 | Module | Current implementation observed | Remaining acceptance gates | Status |
 |---|---|---|---|
 | Chat and API security | Browser chat history/settings; same-origin root `/api/chat` and `/api/health`; up to nine Groq keys with Gemini fallback/key pool; server-owned persona allowlist; automated tests for both root and server handlers | Test the current branch Preview end-to-end from browser through `/api/chat`; verify live provider credentials and rate-limit behavior | In progress |
-| Image Studio | Local image adjustments (brightness, contrast, saturation, blur, rotation, flips, text overlay), PNG/JPG export, AI-generated sanitized SVG illustrations via Joker chat | Test generated SVG quality/sanitization on devices; connect a true raster image model for photorealistic image generation and advanced AI edits | Partial |
+| Image Studio | Local image adjustments and export; AI SVG illustration; Runway `nano_banana_3` text-to-image and reference-image editing with server-side task polling, PNG output up to the model's 2K profile | Add `RUNWAYML_API_SECRET` to Vercel; verify a real paid/credited generation, reference edits, and mobile download | Blocked on provider key |
 | Cyber Lab | Defensive local tools: secure password generation, heuristic strength meter, SHA-256, URL-structure warnings, Base64, and authorized-site security checklist | Add a controlled, authenticated audit service for domains the user owns; current tools intentionally do not perform remote scanning or exploitation | In progress |
 | App creator | Prompt-driven HTML app generation; isolated iframe preview; retries and app/game smoke tests; local project save/reopen/HTML export added (10 projects, 1.2 MB per project cap). Home screen now has a module launcher | Browser-test persistence and export; test representative outputs on mobile/desktop; strengthen generated-code safety and size limits | Partial |
 | Game creator | Prompt-driven HTML game generation; genre and camera choices; game smoke test for runtime errors and input response; local save/reopen/export shared with app creator | Test genres and touch controls across devices; verify scoring/collision/win-loss/restart; reject non-playable outputs | Partial |
 | Game Studio | Replaced the forced driving demo with an AI game-production workspace: user-defined idea, genre, camera, scale, visual direction, feature selection, sandboxed HTML preview, initial runtime probe, local project save/open, and HTML export | Verify generated games across representative genres, validate full play loops/controls/progression, improve output size beyond the chat response cap, and run mobile browser acceptance | In progress |
 | Store | Multi-seller product catalog, seller products/orders, cart sync, atomic checkout RPC, strict UUID/quantity validation, search, sorting, and locally saved favorites | Apply and verify SQL migrations on a real Supabase project; test auth/RLS, cross-user isolation, stock races, duplicate-item behavior, and connect a payment provider | Partial |
-| Video Studio | Local video preview, trim controls, title overlay, format selection, WebM export, 500 MB input cap, and startup-failure cleanup. New Media Studio adds AI storyboard/script generation and JSON/TXT export | Connect a real video-generation provider (Runway/Veo or equivalent), configure server-side credentials, and test codec/audio/mobile export | Partial |
+| Video Studio | Local video preview, trim controls, title overlay, format selection, WebM export, 500 MB input cap, and startup-failure cleanup. Media Studio now supports Runway Seedance 2.5 text-to-video and image-to-video, 4K ratios, audio, task polling, plus AI storyboards | Add `RUNWAYML_API_SECRET` to Vercel; verify real generation/4K output/audio and mobile download | Blocked on provider key |
 | Mimo | Viewer is configured for seven aligned 4K WebP layers: background, two cape halves, body, two arms and head; separate eyelid overlay; eight state controls | Generate the 4K WebP layers from the supplied 1024×1536 masks and 2731×4096 reference, commit them under `assets/mimo/2d/`, then test the live rig on mobile | Blocked on 4K binary assets |
+## Deployment and provider blockers
+- Vercel rejected the Preview deployment request with HTTP 402: the team's free daily deployment quota is over 100 deployments; the API advised retrying after 24 hours. No Preview was created by this batch, and Production was not touched.
+- Vercel environment inventory currently contains only `GROQ_API_KEY` across Development/Preview/Production. No `RUNWAYML_API_SECRET` or `RUNWAY_API_KEY` is configured. The Runway endpoint is implemented and mock-tested, but live image/video generation remains blocked until the key is supplied securely through Vercel Environment Variables.
+
 ## Latest development changes
 
 - Added `cyber-lab.html` with local defensive security tools; it does not scan or exploit third-party systems.
-- Added `media-studio.html`: local image editing/export, AI-generated sanitized SVG illustrations through `/api/chat`, and AI storyboard/shot-list generation with TXT/JSON export. True AI video rendering and photorealistic raster image generation are not yet connected; the UI states this explicitly.
+- Added `media-studio.html`: local image editing/export, AI-generated sanitized SVG illustrations through `/api/chat`, Runway Nano Banana image generation/reference edits, Seedance 2.5 video generation (text or first-frame), 4K ratio options, audio, task polling, and AI storyboard/shot-list export. Runway API credentials are not currently configured in Vercel, so real media jobs correctly report provider-not-connected until the secret is added.
 - Replaced the standalone Game Studio driving demo with a user-directed AI game builder. It generates a standalone HTML game, previews it in a sandboxed iframe, runs a basic runtime probe, and supports local save/open/export. Real device and genre-level acceptance remains pending.
 - Expanded the home screen and desktop/mobile navigation to expose all major studios.
 - Store catalog now supports text search, price/name sorting, and device-local favorites; payments remain unconfigured and checkout currently records orders only.
+- Added `api/runway.js`, which keeps `RUNWAYML_API_SECRET` server-side, validates generation requests, enforces a best-effort per-instance generation throttle, and polls Runway tasks without exposing credentials.
 
 
 - Browser-supplied chat `system` messages are rejected. Persona selection is sent as a short ID and resolved against a server-owned allowlist; Groq and Gemini receive only server-owned system instructions.
