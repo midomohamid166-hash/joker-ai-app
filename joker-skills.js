@@ -10,7 +10,7 @@
   function classify(value) {
     const text=String(value||"").trim();
     if(!text) return { id:"general", label:"مساعد عام", guide:"افهم الهدف واسأل سؤالًا واحدًا فقط إذا غابت معلومة أساسية." };
-    const designIntent=/\b(?:ui|ux|design|layout|responsive|accessibility)\b|صمم|تصميم|شكل|ألوان|واجهة|تجربة المستخدم|موبايل|متجاوب/i.test(text);
+    const designIntent=/\b(?:ui|ux|design|layout|responsive|accessibility)\b|تصميم|شكل|ألوان|واجهة|تجربة المستخدم|موبايل|متجاوب/i.test(text);
     const codingIntent=/\b(?:code|coding|debug|refactor|javascript|typescript|python|html|css|sql|git)\b|برمج|كود|شفرة|خطأ|باگ|ديباج|إصلاح|اصلح/i.test(text);
     const gameIntent=/\b(?:game|gameplay|level|unity|godot|unreal)\b|لعبة|ألعاب|مراحل|شخصية|تحكم|جيم/i.test(text);
     const securityIntent=/\b(?:security|vulnerability|xss|cors|csp|csrf|auth|penetration)\b|أمان|حماية|ثغرة|اختراق|صلاحيات|تسجيل الدخول|كلمة المرور/i.test(text);
