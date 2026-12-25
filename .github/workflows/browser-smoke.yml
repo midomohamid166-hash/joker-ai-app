@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
+          node tests/storefront-ui.test.cjs
           node <<'NODE'
           const {chromium}=require('playwright');
           (async()=>{
