@@ -1,13 +1,14 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `d76c0fad71e844efb17e85b3d2dd0a524825b868`
+Latest verified code commit: `6665c3da292b31507b063acb36dd57f76d175719`
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
 
 | Module | Current implementation observed | Remaining acceptance gates | Status |
 |---|---|---|---|
+| Joker local memory | Explicit-consent, device-local memory with save/list/search/ask commands, ranked recall, bounded storage, deduplication, deletion API, and graceful storage-failure handling | Current Preview deployment and real-device acceptance; cloud sync is intentionally not enabled for memory | Implemented and CI-tested |
 | Chat and API security | Browser chat history/settings; same-origin root `/api/chat` and `/api/health`; up to nine Groq keys with Gemini fallback/key pool; server-owned persona allowlist; automated tests for both root and server handlers | Test the current branch Preview end-to-end from browser through `/api/chat`; verify live provider credentials and rate-limit behavior | In progress |
 | Image Studio | Local image adjustments and export; AI SVG illustration; Runway `nano_banana_3` text-to-image and reference-image editing with server-side task polling, PNG output up to the model's 2K profile; requires verified Supabase sign-in | Add `RUNWAYML_API_SECRET` to Vercel; verify a real paid/credited generation, reference edits, and mobile download | Blocked on provider key |
 | Cyber Lab | Defensive local tools: secure password generation, heuristic strength meter, SHA-256, URL-structure warnings, Base64, authorized-site checklist, and a real same-origin security-header audit; global baseline response headers configured in `vercel.json` | Add a controlled, authenticated audit service for domains the user owns; current tools intentionally do not perform remote scanning or exploitation | In progress |
@@ -22,6 +23,9 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Vercel environment inventory currently contains only `GROQ_API_KEY` across Development/Preview/Production. No `RUNWAYML_API_SECRET` or `RUNWAY_API_KEY` is configured. The Runway endpoint is implemented and mock-tested, but live image/video generation remains blocked until the key is supplied securely through Vercel Environment Variables. The media page also requires the user to configure Supabase in Joker settings and sign in; the API verifies the session before starting any paid task.
 
 ## Latest development changes
+
+- Added `joker-memory.js` and integrated it into the main chat. Users can explicitly save notes with `احفظ في ذاكرة جوكر: ...`, list/search them locally, or use `اسأل ذاكرتي: ...` to send only matching notes with that question to the AI provider. Memory remains on the current browser/device, stores at most 100 notes of up to 2,000 characters each, deduplicates repeated notes, and never saves automatically. Passwords and API keys are explicitly discouraged.
+- Added unit coverage for local memory behavior and browser automation that disables the network, saves a note, lists/searches it, reloads the app, and confirms persistence offline. GitHub Actions run #266 passed 80/80 tests; mobile browser run #76 passed offline memory save/search/reload and opened all eight home sections. No new Vercel Preview was deployed.
 
 - Added `cyber-lab.html` with local defensive security tools; it does not scan or exploit third-party systems.
 - Added `media-studio.html`: local image editing/export, AI-generated sanitized SVG illustrations through `/api/chat`, Runway Nano Banana image generation/reference edits, Seedance 2.5 video generation (text or first-frame), 4K ratio options, audio, task polling, and AI storyboard/shot-list export. Runway API credentials are not currently configured in Vercel, so real media jobs correctly report provider-not-connected until the secret is added.
