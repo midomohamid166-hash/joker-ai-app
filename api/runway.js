@@ -17,7 +17,7 @@ function parseBody(body) {
 }
 function validImageData(value) {
   return typeof value === "string" &&
-    value.length <= 4_000_000 &&
+    value.length <= 4_300_000 &&
     /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value);
 }
 function rateLimited(req) {
