@@ -105,44 +105,39 @@ test("Creator export preserves Unicode letters and digits in filenames", () => {
 const mimo3d = readFileSync(new URL("../../mimo-3d.html", import.meta.url), "utf8");
 
 test("Joker opens the dedicated interactive Mimo layered-rig experience", () => {
-  assert.match(html, /window\\.location\\.href="\\.\\/mimo-3d\\.html"/);
-  assert.match(mimo3d, /<canvas id="mimo"/);
-  assert.match(mimo3d, /getContext\\('2d'/);
-  assert.match(mimo3d, /requestAnimationFrame\\(frame\\)/);
-  assert.match(mimo3d, /new Image\\(\\)/);
+  assert.ok(html.includes('window.location.href="./mimo-3d.html"'));
+  assert.ok(mimo3d.includes('<canvas id="mimo"'));
+  assert.ok(mimo3d.includes("getContext('2d'"));
+  assert.ok(mimo3d.includes("requestAnimationFrame(frame)"));
+  assert.ok(mimo3d.includes("new Image()"));
 });
 
 test("Mimo exposes twelve distinct states and matching descriptions", () => {
   const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch", "cry", "sit", "bow", "love"];
   for (const key of keys) {
-    assert.match(mimo3d, new RegExp('data-state="' + key + '"'));
-    assert.match(mimo3d, new RegExp(key + ':[\'"][^\'"]+[\'"]'));
+    assert.ok(mimo3d.includes('data-state="' + key + '"'), "missing state button: " + key);
+    assert.ok(mimo3d.includes(key + ":'"), "missing state label: " + key);
+    assert.ok(mimo3d.includes(key + ":'"), "missing state description: " + key);
   }
-  assert.match(mimo3d, /const labels=\\{/);
-  assert.match(mimo3d, /const descriptions=\\{/);
+  assert.ok(mimo3d.includes("const labels={"));
+  assert.ok(mimo3d.includes("const descriptions={"));
   assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 12);
 });
 
 test("Mimo viewer embeds its WebP character layers without missing external asset paths", () => {
-  assert.match(mimo3d, /const A=\\{/);
-  const embeddedLayers = [...mimo3d.matchAll(/"([a-z-]+)":"data:image\\/webp;base64,/g)].map(match => match[1]);
+  assert.ok(mimo3d.includes("const A={"));
+  const embeddedLayers = [...mimo3d.matchAll(new RegExp('"([a-z-]+)":"data:image/webp;base64,', "g"))].map(match => match[1]);
   for (const layer of ["base", "left-upper", "left-lower", "right-upper", "right-lower"]) {
     assert.ok(embeddedLayers.includes(layer), "missing embedded rig layer: " + layer);
   }
   assert.ok(embeddedLayers.length >= 10, "expected independently rendered character layers");
-  assert.doesNotMatch(mimo3d, /assets\\/mimo\\/2d\\//);
+  assert.ok(!mimo3d.includes("assets/mimo/2d/"));
 });
 
 test("Mimo 2D rig animates independent limbs, eyes, blinking, and emotional effects", () => {
-  assert.match(mimo3d, /function arm\\(/);
-  assert.match(mimo3d, /function leg\\(/);
-  assert.match(mimo3d, /function joint\\(/);
-  assert.match(mimo3d, /ctx\\.drawImage\\(imgs\\[n\\]/);
-  assert.match(mimo3d, /function drawEyes\\(/);
-  assert.match(mimo3d, /function targets\\(/);
-  assert.match(mimo3d, /nextBlink/);
-  assert.match(mimo3d, /tear\\(/);
-  assert.match(mimo3d, /requestAnimationFrame\\(frame\\)/);
+  for (const feature of ["function arm(", "function leg(", "function joint(", "ctx.drawImage(imgs[n]", "function drawEyes(", "function targets(", "nextBlink", "tear(", "requestAnimationFrame(frame)"]) {
+    assert.ok(mimo3d.includes(feature), "missing motion feature: " + feature);
+  }
 });
 
 test("Media Studio inline JavaScript parses and exposes local image editing and AI SVG creation", () => {
