@@ -9,6 +9,17 @@ alter table public.order_items
 create index if not exists order_items_product_order_idx
   on public.order_items(product_id, order_id);
 
+-- Keep products that already have order history so sellers can still fulfill it.
+drop policy if exists "protect products with order history" on public.products;
+create policy "protect products with order history"
+on public.products as restrictive for delete to authenticated
+using (
+  not exists (
+    select 1 from public.order_items oi
+    where oi.product_id = public.products.id
+  )
+);
+
 drop policy if exists "seller can read own order items" on public.order_items;
 create policy "seller can read own order items"
 on public.order_items for select to authenticated
