@@ -1,0 +1,115 @@
+name: Live chat and cloud-memory E2E
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Exact Preview URL to test
+        required: false
+        default: https://joker-ai-oaxfutwjk-joker-994d.vercel.app
+jobs:
+  live-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-oaxfutwjk-joker-994d.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test live chat, anonymous login, cloud save and restore on mobile
+        run: |
+          mkdir -p test-results/live-e2e
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({
+              viewport: { width: 390, height: 844 },
+              isMobile: true,
+              hasTouch: true,
+              recordVideo: { dir: 'test-results/live-e2e', size: { width: 390, height: 844 } }
+            });
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const base = process.env.BASE_URL.replace(/\/$/, '');
+            const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
+            if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
+            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', { timeout: 15000 });
+            const health = await page.evaluate(async () => {
+              const r = await fetch('/api/health', { cache: 'no-store' });
+              return { status: r.status, body: await r.json() };
+            });
+            if (health.status !== 200 || !health.body.ok) throw new Error('Live API health failed: ' + JSON.stringify(health));
+            console.log('PASS live preview and same-origin API health');
+            await page.locator('#jokerGuestSignIn').click();
+            await page.waitForFunction(async () => (await window.JokerSupabase.execute('status')).signedIn, { timeout: 20000 });
+            const testKey = 'e2e-' + Date.now();
+            const appKey = 'joker-ai-e2e';
+            const installIsolatedRecordKey = () => page.evaluate(({ appKey, testKey }) => {
+              const api = window.JokerSupabase;
+              const original = api.execute.bind(api);
+              api.execute = (action, payload = {}) => {
+                if (action === 'saveRecord' || action === 'loadRecord') {
+                  return original(action, { ...payload, appKey, recordKey: testKey });
+                }
+                return original(action, payload);
+              };
+            }, { appKey, testKey });
+            await installIsolatedRecordKey();
+            console.log('PASS anonymous Supabase sign-in');
+            const prompt = 'اختبار مباشر ' + testKey + ': رد بكلمة وصل فقط.';
+            await page.locator('#prompt').fill(prompt);
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(() => {
+              const items = [...document.querySelectorAll('.bubble-row.assistant .bubble')];
+              return items.some(item => item.innerText.trim().length > 0);
+            }, { timeout: 90000 });
+            const reply = await page.locator('.bubble-row.assistant .bubble').last().innerText();
+            if (!reply.trim()) throw new Error('Assistant reply was empty');
+            console.log('PASS live assistant reply: ' + reply.slice(0, 160));
+            await page.locator('#jokerCloudSave').click();
+            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم حفظ المحادثات'), { timeout: 20000 });
+            console.log('PASS cloud save from the interface');
+            await page.evaluate(() => localStorage.removeItem('joker.local.v1'));
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
+            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', { timeout: 15000 });
+            await installIsolatedRecordKey();
+            await page.locator('#jokerCloudLoad').click();
+            await page.waitForFunction((expected) => {
+              const users = [...document.querySelectorAll('.bubble-row.user .bubble')];
+              const assistants = [...document.querySelectorAll('.bubble-row.assistant .bubble')];
+              return users.some(item => item.innerText.includes(expected)) && assistants.some(item => item.innerText.trim().length > 0);
+            }, prompt, { timeout: 25000 });
+            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم استرجاع'), { timeout: 10000 });
+            console.log('PASS cloud restore after clearing local conversation cache');
+            const cleanup = await page.evaluate(async ({ appKey, testKey }) => {
+              const api = window.JokerSupabase;
+              const status = await api.execute('status');
+              await api.request('/rest/v1/app_records?owner_id=eq.' + encodeURIComponent(status.userId) +
+                '&app_key=eq.' + encodeURIComponent(appKey) +
+                '&record_key=eq.' + encodeURIComponent(testKey), { method: 'DELETE' });
+              await api.execute('signOut');
+              return { cleaned: true, signedOut: !(await api.execute('status')).signedIn };
+            }, { appKey, testKey });
+            if (!cleanup.cleaned || !cleanup.signedOut) throw new Error('Test data cleanup or sign-out failed');
+            console.log('PASS isolated cloud test record cleanup and sign-out');
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join('; '));
+            console.log('PASS no uncaught browser JavaScript errors');
+            await context.close();
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+      - name: Upload live E2E video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-live-chat-e2e
+          path: test-results/live-e2e/*.webm
+          if-no-files-found: warn
+          retention-days: 7
