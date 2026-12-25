@@ -84,17 +84,28 @@ jobs:
             await page.locator('#closeSettings').click();
             const prompt = 'اختبار مباشر ' + testKey + ': رد بكلمة وصل فقط.';
             await page.locator('#prompt').fill(prompt);
+            const chatResponsePromise = page.waitForResponse(response =>
+              new URL(response.url()).pathname === '/api/chat' && response.request().method() === 'POST',
+              { timeout: 90000 }
+            );
             await page.locator('#sendBtn').click();
-            await page.waitForFunction(() => {
+            const chatResponse = await chatResponsePromise;
+            let chatPayload = null;
+            try { chatPayload = await chatResponse.json(); } catch (_) {}
+            if (!chatResponse.ok() || chatPayload?.ok !== true ||
+                typeof chatPayload?.reply !== 'string' || !chatPayload.reply.trim()) {
+              const detail = chatPayload?.error || chatPayload?.message || 'empty or invalid API response';
+              throw new Error('LIVE_CHAT_PROVIDER_FAILURE HTTP ' + chatResponse.status() + ': ' + detail +
+                (chatPayload?.retryAfter ? ' (retry after ' + chatPayload.retryAfter + 's)' : ''));
+            }
+            if (!chatPayload.provider) throw new Error('Live chat response did not identify the successful provider.');
+            await page.waitForFunction(expected => {
               const items = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
-              return !document.querySelector('#typing') && items.some(item => {
-                const text = item.innerText.trim();
-                return text.length > 0 && !/فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(text);
-              });
-            }, undefined, { timeout: 90000 });
+              return !document.querySelector('#typing') && items.some(item => item.innerText.trim() === expected);
+            }, chatPayload.reply.trim(), { timeout: 20000 });
             const reply = await page.locator('.bubble-row.assistant .bubble').last().innerText();
-            if (!reply.trim() || /فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(reply)) throw new Error('Assistant did not return a successful reply: ' + reply);
-            console.log('PASS live assistant reply: ' + reply.slice(0, 160));
+            if (reply.trim() !== chatPayload.reply.trim()) throw new Error('Rendered assistant reply differs from the successful API response.');
+            console.log('PASS live assistant reply via ' + chatPayload.provider + ': ' + reply.slice(0, 160));
             await page.locator('#menuBtn').click();
             await page.locator('#drawerSettings').click();
             await page.locator('#jokerCloudSave').click();
