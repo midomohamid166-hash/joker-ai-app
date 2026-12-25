@@ -210,6 +210,7 @@
     status("جوكر بيحلل المهمة والملفات المحددة...");
     try {
       if (!window.JokerSupabase) throw new Error("اتصال الحساب غير متاح.");
+      const ownerKey = STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1);
       const auth = await window.JokerSupabase.execute("getAuthContext");
       const response = await fetch("/api/dev-task", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -218,7 +219,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || "فشل إعداد الاقتراح.");
       const item = { ...data, task, files, createdAt: new Date().toISOString() };
-      const ownerKey = STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1);
+      if (ownerKey !== STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1)) throw new Error("تغير الحساب أثناء الطلب. أعد المحاولة.");
       const history = [item, ...read(ownerKey)].slice(0, 12);
       save(ownerKey, history);
       const output = panel.querySelector("#jokerDevOutput");
