@@ -103,7 +103,7 @@ jobs:
             await generatedApp.locator('#add').click();
             await generatedApp.locator('#record input[name="f0"]').fill('منتج تجريبي');
             await generatedApp.locator('#record input[name="f1"]').fill('17');
-            await generatedApp.locator('#record button[type="submit"]').click();
+            await generatedApp.locator('#record button:first-of-type').click();
             await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
             if(!await generatedApp.locator('#notice').innerText().then(v=>v.includes('مؤقت'))) throw Error('Sandboxed preview did not clearly disclose session-only storage');
             await generatedApp.locator('#search').fill('منتج تجريبي');
