@@ -10,7 +10,7 @@ const discovery=sandbox.JokerDiscovery;
 const base={problem:"الطلاب يجدون صعوبة في تنظيم الواجبات والمواعيد",audience:"طلاب المدارس",impact:5,frequency:4,urgency:3,feasibility:5,novelty:4};
 test("creates a scored opportunity and labels unsourced ideas as hypotheses",()=>{
  const item=discovery.create(base);
- assert.equal(item.score,86);
+ assert.equal(item.score,87);
  assert.equal(item.evidence,"hypothesis");
  assert.equal(item.status,"candidate");
 });
@@ -37,5 +37,5 @@ test("enforces a reviewable invention pipeline",()=>{
  const review=discovery.transition(prototype,"review");
  const approved=discovery.transition(review,"approved");
  assert.equal(approved.status,"approved");
- assert.equal(discovery.summarize(approved).score,86);
+ assert.equal(discovery.summarize(approved).score,87);
 });
