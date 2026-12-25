@@ -20,18 +20,18 @@ If the clips use different names, edit `mimo-animations.json` so each state maps
 
 ## 2D fallback (same approved reference image)
 
-Place seven transparent PNG layers in `assets/mimo/2d/`:
+The supplied articulated 2D rig uses seven full-canvas PNGs in `assets/mimo/2d/`:
 
-- `cape.png`
+- `background.png`
+- `cape-left.png`
+- `cape-right.png`
 - `body.png`
 - `arm-left.png`
 - `arm-right.png`
 - `head.png`
-- `crown.png`
-- `eyes.png`
 
-All layers must use the same canvas dimensions and registration point so they align without offsets. Export each layer with transparency from the approved original image; do not redraw or substitute the character. The viewer already includes CSS motion for breathing, cape sway, crown shimmer, blinking, greeting, happy bounce, thinking, apology, surprise and touch response.
+All seven images use the same 1024×1536 canvas and registration point. The crown and face are part of the head layer; eye blinking is a separate CSS eyelid overlay, not a missing PNG. Keep both cape halves and both arms as separate layers so their motion remains independent.
 
 ## Current state
 
-The loader and state mapping are in place. The actual GLB and separated transparent PNG layers are not bundled yet; do not mistake the loader scaffolding for a finished character asset. The approved reference artwork is required to make the 2D layers faithful.
+The GLB model is not bundled. The user supplied a 2D rig archive containing the seven PNG layers and a motion-preview GIF; the viewer now maps to those exact layer names. The PNGs still need to be committed under this folder before the live app can display the rig. The GIF is only a visual reference, not a replacement for independently animated layers.

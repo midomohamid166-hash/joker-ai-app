@@ -24,29 +24,32 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 #twoD.active{display:flex}
 .layered{position:relative;width:min(80%,560px);height:92%;animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 65%}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.layer.cape{animation:capeSway 4.5s ease-in-out infinite;transform-origin:50% 24%}
-.layer.crown{animation:crownGlow 3.2s ease-in-out infinite}
-.layer.head{animation:headFloat 3.8s ease-in-out infinite;transform-origin:50% 30%}
-.layer.arm-left{animation:armLeft 3.4s ease-in-out infinite;transform-origin:25% 45%}
-.layer.arm-right{animation:armRight 3.4s ease-in-out infinite;transform-origin:75% 45%}
-.layer.eyes{animation:blink 5s infinite}
+.layer.background{z-index:0}
+.layer.cape-left{z-index:1;animation:capeSwayLeft 4.5s ease-in-out infinite;transform-origin:28% 54%}
+.layer.cape-right{z-index:1;animation:capeSwayRight 4.7s ease-in-out infinite;transform-origin:72% 54%}
+.layer.body{z-index:2}
+.layer.arm-left{z-index:3;animation:armLeft 3.8s ease-in-out infinite;transform-origin:32% 43%}
+.layer.arm-right{z-index:3;animation:armRight 4.1s ease-in-out infinite;transform-origin:68% 43%}
+.layer.head{z-index:4;animation:headFloat 5.1s ease-in-out infinite;transform-origin:50% 39%}
+.eyes{position:absolute;z-index:5;left:39.2%;top:22.8%;width:21.6%;height:7%;border-radius:50%;pointer-events:none;overflow:hidden}
+.eyes::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#080d22 0 48%,transparent 50%);transform:scaleY(0);transform-origin:top;animation:blink 5.3s infinite}
 #twoD[data-state="think"] .layer.head{transform:rotate(-4deg)}
 #twoD[data-state="hello"] .layer.arm-right{animation:wave .8s ease-in-out infinite alternate}
 #twoD[data-state="happy"] .layered{animation:happyBounce .55s ease-in-out infinite alternate}
 #twoD[data-state="sorry"] .layer.head{transform:rotate(7deg) translateY(8px)}
-#twoD[data-state="touch"] .layer.crown{filter:drop-shadow(0 0 24px #60eaff)}
-#twoD[data-state="talk"] .layer.eyes{filter:drop-shadow(0 0 12px #00d9ff)}
+#twoD[data-state="touch"] .layer.head{filter:drop-shadow(0 0 18px #60eaff)}
+#twoD[data-state="talk"] .eyes{filter:drop-shadow(0 0 12px #00d9ff)}
 #twoD[data-state="surprise"] .layer.head{transform:scale(1.035)}
-#assetNotice{position:absolute;z-index:3;inset:auto 12px 12px;padding:10px;background:#101a29e8;border:1px solid #35506b;border-radius:12px;color:#b8cadb;font-size:12px;text-align:center;max-width:95%;margin:auto}
+#assetNotice{position:absolute;z-index:6;inset:auto 12px 12px;padding:10px;background:#101a29e8;border:1px solid #35506b;border-radius:12px;color:#b8cadb;font-size:12px;text-align:center;max-width:95%;margin:auto}
 @keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -8px}}
-@keyframes capeSway{0%,100%{rotate:-1deg}50%{rotate:1.6deg}}
-@keyframes crownGlow{0%,100%{filter:drop-shadow(0 0 5px #e6ad44)}50%{filter:drop-shadow(0 0 17px #ffd66c)}}
-@keyframes headFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
-@keyframes armLeft{0%,100%{rotate:0}50%{rotate:-2deg}}
-@keyframes armRight{0%,100%{rotate:0}50%{rotate:2deg}}
+@keyframes capeSwayLeft{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+@keyframes capeSwayRight{0%,100%{rotate:0deg}50%{rotate:2deg}}
+@keyframes headFloat{0%,100%{translate:0 0}25%{rotate:-4deg}55%{rotate:3deg}75%{rotate:-1deg}}
+@keyframes armLeft{0%,100%{rotate:0deg}30%{rotate:-9deg}55%{rotate:3deg}75%{rotate:-5deg}}
+@keyframes armRight{0%,100%{rotate:0deg}25%{rotate:7deg}50%{rotate:-3deg}75%{rotate:5deg}}
 @keyframes wave{from{rotate:-4deg}to{rotate:24deg}}
 @keyframes happyBounce{from{translate:0 0}to{translate:0 -12px}}
-@keyframes blink{0%,45%,48%,100%{opacity:1}46%,47%{opacity:.25}}
+@keyframes blink{0%,42%,46%,100%{transform:scaleY(0)}44%,45%{transform:scaleY(1)}}
 @media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage{height:58vh;min-height:390px}.panel{order:2}.state-list{grid-template-columns:repeat(4,1fr)}button{padding:9px 5px;font-size:12px}}
 @media(max-width:480px){.stage{height:52vh;min-height:340px}.state-list{grid-template-columns:repeat(2,1fr)}header{height:56px;padding:0 12px}}
 </style>
@@ -57,14 +60,15 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 <section class="stage" aria-label="معاينة ميمو">
 <canvas id="glbCanvas"></canvas>
 <div id="twoD" aria-label="ميمو ثنائية الأبعاد">
- <div class="layered">
-  <img class="layer cape" src="./assets/mimo/2d/cape.png" alt="">
+ <div class="layered" id="puppet">
+  <img class="layer background" src="./assets/mimo/2d/background.png" alt="">
+  <img class="layer cape-left" src="./assets/mimo/2d/cape-left.png" alt="">
+  <img class="layer cape-right" src="./assets/mimo/2d/cape-right.png" alt="">
   <img class="layer body" src="./assets/mimo/2d/body.png" alt="">
   <img class="layer arm-left" src="./assets/mimo/2d/arm-left.png" alt="">
   <img class="layer arm-right" src="./assets/mimo/2d/arm-right.png" alt="">
   <img class="layer head" src="./assets/mimo/2d/head.png" alt="">
-  <img class="layer crown" src="./assets/mimo/2d/crown.png" alt="">
-  <img class="layer eyes" src="./assets/mimo/2d/eyes.png" alt="">
+  <div class="eyes" aria-hidden="true"></div>
  </div>
 </div>
 <div class="hud"><span class="pill" id="modePill">تحميل نموذج GLB</span><span class="pill" id="liveState">ساكت</span></div>
@@ -105,16 +109,17 @@ const clock=new THREE.Clock();
 async function loadConfig(){try{const r=await fetch("./assets/mimo/mimo-animations.json",{cache:"no-store"});if(r.ok)return await r.json()}catch{}return {clips:{idle:"Idle",think:"Think",talk:"Talk",hello:"Hello",happy:"Happy",surprise:"Surprise",sorry:"Sorry",touch:"Touch"}}}
 async function loadGLB(){
  try{
-  const cfg=await loadConfig();startRender();
+  const cfg=await loadConfig();
   const gltf=await new GLTFLoader().loadAsync("./assets/mimo/mimo.glb");
+  startRender();
   model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);const scale=3.4/Math.max(size.y,.001);model.scale.setScalar(scale);model.position.y=-box.min.y*scale-1.45;
   mixer=new THREE.AnimationMixer(model);for(const [state,name] of Object.entries(cfg.clips||{})){const clip=gltf.animations.find(a=>a.name===name);if(clip)actions[state]=mixer.clipAction(clip)}
   if(!Object.keys(actions).length)throw new Error("GLB loaded but contains no mapped animation clips.");
   canvas.classList.add("active");twoD.classList.remove("active");notice.hidden=true;setMode("glb");setState("idle");
- }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="وضع 2D جاهز لطبقات PNG. ضع ملفات الطبقات المحددة في assets/mimo/2d/؛ لم يتم إنشاء مجسم بديل.";}
+ }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="ملف GLB غير متاح. يتم تحميل Rig ميمو ثنائي الأبعاد من طبقات PNG الأصلية؛ لم يتم إنشاء شخصية بديلة.";}
 }
-const required=["cape","body","arm-left","arm-right","head","crown","eyes"];
+const required=["background","cape-left","cape-right","body","arm-left","arm-right","head"];
 async function checkLayers(){const checks=await Promise.all(required.map(n=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src="./assets/mimo/2d/"+n+".png"})));return checks.every(Boolean)}
-loadGLB().then(async()=>{if(mode==="2D"&&await checkLayers()){notice.textContent="تم تحميل طبقات ميمو ثنائية الأبعاد. الحركات الأساسية جاهزة.";}}).catch(()=>{});
+loadGLB().then(async()=>{if(mode==="2D"&&await checkLayers()){notice.hidden=true;setMode("2D");setState("idle");}}).catch(()=>{});
 </script>
 </body></html>

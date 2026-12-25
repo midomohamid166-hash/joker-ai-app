@@ -81,7 +81,7 @@ test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion 
   assert.match(mimo3d, /fadeOut\(\.18\)/);
   assert.match(mimo3d, /fadeIn\(\.18\)\.play\(\)/);
   assert.match(mimo3d, /\.layer\.arm-right/);
-  assert.match(mimo3d, /\.layer\.eyes/);
+  assert.match(mimo3d, /\.eyes/);
   assert.match(mimo3d, /@keyframes capeSway/);
   assert.match(mimo3d, /@keyframes blink/);
   assert.match(mimo3d, /assets\/mimo\/2d\//);
