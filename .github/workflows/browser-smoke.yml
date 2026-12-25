@@ -95,6 +95,22 @@ jobs:
             if(!await page.locator('#discoveryReturn').count()) throw Error('Program Studio return-to-discovery link missing');
             await page.locator('#save').click();
             if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.studio.v2')||'[]').length)) throw Error('Program Studio local save regressed');
+            // Exercise the generated app itself, not only its studio preview/save controls.
+            const generatedApp=page.frameLocator('#preview');
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#add').click();
+            await generatedApp.locator('#record input[name="f0"]').fill('منتج تجريبي');
+            await generatedApp.locator('#record input[name="f1"]').fill('17');
+            await generatedApp.locator('#record button[type="submit"]').click();
+            await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
+            await generatedApp.locator('#search').fill('منتج تجريبي');
+            if(!await generatedApp.locator('#records').innerText().then(v=>v.includes('17'))) throw Error('Generated app record search/read failed');
+            const csvDownload=page.waitForEvent('download');
+            await generatedApp.locator('#csv').click();
+            if(!(await csvDownload).suggestedFilename().endsWith('.csv')) throw Error('Generated app CSV export failed');
+            console.log('PASS generated app runtime: demo login, page navigation, create/read/search record, and CSV export');
             const programDownload=page.waitForEvent('download');
             await page.locator('#export').click();
             if(!(await programDownload).suggestedFilename().endsWith('.html')) throw Error('Program Studio HTML export regressed');
