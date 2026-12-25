@@ -46,6 +46,13 @@ test("Creator does not claim local save succeeded when storage fails", () => {
   assert.match(html, /لكن تعذّر حفظه محليًا/);
 });
 
+test("GPT supervisor mode is selectable and reports API readiness", () => {
+  assert.match(html, /<option value="gpt">GPT — المساعد الرئيسي<\/option>/);
+  assert.match(html, /id="gptProviderStatus"/);
+  assert.match(html, /d\.providers\?\.openai/);
+  assert.match(html, /OPENAI_API_KEY/);
+});
+
 test("browser sends only a persona ID and conversation turns", () => {
   assert.match(html, /JSON\.stringify\(\{persona:state\.settings\.persona,messages\}\)/);
   assert.doesNotMatch(html, /role:\s*["']system["']/);
