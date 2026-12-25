@@ -344,7 +344,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
   <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
@@ -694,7 +694,7 @@ async function jokerAccount(action){
  else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول: "+email);
  return result;
 }
-async function jokerCloudSave(){
+async function jokerGuestSignIn(){\n const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");\n const result=await api.execute("signInAnonymously");\n cloudStatus(result.isAnonymous?"تم إنشاء جلسة زائر. يمكنك الآن حفظ المحادثات واسترجاعها على هذا الجهاز.":"أنت مسجل الدخول بالفعل.");\n return result;\n}\nasync function jokerCloudSave(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
  await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});
@@ -712,7 +712,7 @@ async function jokerCloudLoad(){
 }
 function wireJokerCloud(){
  const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
- bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+ bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
 }
 
 load();checkHealth();setInterval(checkHealth,60000);
