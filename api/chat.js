@@ -149,7 +149,7 @@ module.exports = async function handler(req, res) {
 
   // Gemini is the secondary provider for both text and image requests.
   // Convert the already-validated data URL into Gemini's inlineData part.
-  const geminiModel = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const contents = parsed.messages.map(message => {
     const parts = [{ text: message.content }];
     if (message.image) {
