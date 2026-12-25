@@ -52,29 +52,52 @@ function validate(body) {
   const messages = Array.isArray(body?.messages)
     ? body.messages
     : (typeof body?.message === "string" ? [{ role: "user", content: body.message }] : []);
-  if (!messages.length || messages.length > MAX_MESSAGES) return null;
+  if (!messages.length) return { error: "Invalid messages", status: 400 };
+  if (messages.length > MAX_MESSAGES) return { error: "Too many messages", status: 413 };
+
   let total = 0;
   let imageCount = 0;
   let imageTotal = 0;
   for (const item of messages) {
     if (!item || !["user", "assistant"].includes(item.role) ||
-        typeof item.content !== "string" || !item.content.trim() ||
-        item.content.length > MAX_MESSAGE_CHARS) return null;
+        typeof item.content !== "string" || !item.content.trim()) {
+      return { error: "Invalid messages", status: 400 };
+    }
+    if (item.content.length > MAX_MESSAGE_CHARS) {
+      return { error: "A message is too long", status: 413 };
+    }
     if (item.image !== undefined) {
       if (item.role !== "user" || typeof item.image !== "string" ||
           item.image.length > 3_500_000 ||
-          !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) return null;
+          !/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(item.image)) {
+        return { error: "Invalid image data URL", status: 400 };
+      }
+      const encoded = item.image.slice(item.image.indexOf(",") + 1);
+      if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+        return { error: "Invalid image base64 data", status: 400 };
+      }
       imageCount += 1;
       imageTotal += item.image.length;
-      if (imageCount > 3 || imageTotal > 3_500_000) return null;
+      if (imageCount > 3 || imageTotal > 3_500_000) {
+        return { error: "Image attachments exceed the allowed conversation limit", status: 413 };
+      }
     }
     total += item.content.length;
-    if (total > MAX_TOTAL_CHARS) return null;
+    if (total > MAX_TOTAL_CHARS) return { error: "The conversation is too large", status: 413 };
   }
-  if (messages[messages.length - 1].role !== "user") return null;
+  if (messages[messages.length - 1].role !== "user") {
+    return { error: "The latest message must be from the user", status: 400 };
+  }
   const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona)
     ? body.persona : "helpful";
-  return { persona: PERSONAS[persona], personaId: persona, messages, hasImage: messages.some(item => !!item.image) };
+  return {
+    parsed: {
+      persona: PERSONAS[persona],
+      personaId: persona,
+      messages,
+      hasImage: messages.some(item => !!item.image)
+    }
+  };
 }
 
 function retrySeconds(response, data) {
@@ -102,8 +125,11 @@ module.exports = async function handler(req, res) {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ ok: false, error: "Invalid JSON" }); }
   }
-  const parsed = validate(body || {});
-  if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
+  const validation = validate(body || {});
+  if (validation.error) {
+    return res.status(validation.status).json({ ok: false, error: validation.error });
+  }
+  const parsed = validation.parsed;
 
   const groqKeys = providerKeys("GROQ_API_KEY");
   const geminiKeys = providerKeys("GEMINI_API_KEY");
