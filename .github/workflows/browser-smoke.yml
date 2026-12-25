@@ -77,7 +77,7 @@ jobs:
             await page.goto('http://127.0.0.1:8765/discovery-lab.html');
             await page.locator('#items button').filter({hasText:'جهّز مواصفات لعبة'}).click();
             await page.waitForSelector('#items .spec');
-            if(!await page.locator('#items .spec').innerText().then(v=>v.includes('حلقة لعب')&&v.includes('اختبارات'))) throw Error('Game prototype specification missing game loop or tests');
+            if(!await page.locator('#items .spec').innerText().then(v=>v.includes('حلقة لعب')&&v.includes('خطة الاختبار'))) throw Error('Game prototype specification missing game loop or tests');
             await page.locator('#items .spec button').click();
             await page.waitForSelector('#idea');
             if(!await page.locator('#idea').inputValue().then(v=>v.includes('حلقة لعب')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery game specification handoff failed');
