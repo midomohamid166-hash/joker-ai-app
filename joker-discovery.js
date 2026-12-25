@@ -41,7 +41,7 @@
   function terms(value){
     return clean(value).toLowerCase()
       .replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
-      .match(/[\\p{L}\\p{N}]+/gu)||[];
+      .match(/[\p{L}\p{N}]+/gu)||[];
   }
   function similarity(a,b){
     const A=new Set(terms(a).filter(t=>t.length>1&&!STOP.has(t)));
