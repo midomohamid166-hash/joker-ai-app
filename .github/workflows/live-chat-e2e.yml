@@ -47,6 +47,7 @@ jobs:
             });
             if (health.status !== 200 || !health.body.ok) throw new Error('Live API health failed: ' + JSON.stringify(health));
             console.log('PASS live preview and same-origin API health');
+            await page.locator('#openSettings').click();
             await page.locator('#jokerGuestSignIn').click();
             await page.waitForFunction(async () => (await window.JokerSupabase.execute('status')).signedIn, undefined, { timeout: 20000 });
             const testKey = 'e2e-' + Date.now();
@@ -83,6 +84,7 @@ jobs:
             await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
             await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
             await installIsolatedRecordKey();
+            await page.locator('#openSettings').click();
             await page.locator('#jokerCloudLoad').click();
             await page.waitForFunction((expected) => {
               const users = [...document.querySelectorAll('.bubble-row.user .bubble')];
