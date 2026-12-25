@@ -55,5 +55,5 @@ test("pattern analysis is bounded and ignores unrelated singletons",()=>{
  const a=discovery.create(base);
  const b=discovery.create({...base,problem:"الطقس والمناخ وتوقعات الأمطار للمزارعين"});
  assert.deepEqual(discovery.analyzePatterns([a,b]),[]);
- assert.deepEqual(discovery.analyzePatterns("invalid"),[]);
+ assert.equal(discovery.analyzePatterns("invalid").length,0);
 });
