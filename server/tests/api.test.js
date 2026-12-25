@@ -114,7 +114,7 @@ test("chat uses Gemini Flash-Lite after Groq rate limit", async t => {
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { messages: [{ role: "user", content: "hello" }] } });
   assert.equal(requestedUrls.length, 2, requestedUrls.join("\\n"));
-  assert.match(requestedUrls[1], /models\\/gemini-2\\.5-flash-lite:generateContent/);
+  assert.ok(requestedUrls[1].includes("/models/gemini-2.5-flash-lite:generateContent"), requestedUrls[1]);
   assert.equal(r.code, 200);
   assert.equal(r.payload.provider, "Gemini");
   assert.equal(r.payload.model, "gemini-2.5-flash-lite");
