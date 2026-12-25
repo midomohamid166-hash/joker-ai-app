@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import handler from "../../api/dev-task.js";
+
+function response() {
+  return {
+    code: 200, headers: {}, payload: null,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.code = code; return this; },
+    json(value) { this.payload = value; return this; }
+  };
+}
+async function call(body, method = "POST") {
+  const res = response();
+  await handler({ method, body }, res);
+  return res;
+}
+function jsonResponse(content, status = 200, headers = {}) {
+  return { ok: status >= 200 && status < 300, status,
+    headers: { get: name => headers[name.toLowerCase()] || null },
+    json: async () => ({ choices: [{ message: { content } }] }) };
+}
+const proposal = changes => JSON.stringify({
+  summary: "Add a scoped feature",
+  plan: ["Inspect current behavior", "Prepare a minimal change"],
+  risks: ["Review edge cases"],
+  tests: ["Run unit tests"],
+  changes
+});
+
+test("dev task endpoint rejects unsupported methods", async () => {
+  const r = await call({}, "GET");
+  assert.equal(r.code, 405);
+  assert.equal(r.headers.allow, "POST");
+});
+
+test("dev task endpoint rejects missing or invalid scope", async () => {
+  assert.equal((await call({ task: "change" })).code, 400);
+  assert.equal((await call({ task: "change", files: [{ path: "../main.js", content: "" }] })).code, 400);
+  assert.equal((await call({ task: "change", files: [{ path: "api/chat.js", content: "" }] })).code, 400);
+  assert.equal((await call({ task: "change", files: [{ path: "index.html", content: "" }, { path: "index.html", content: "" }] })).code, 400);
+});
+
+test("dev task endpoint never returns a fabricated proposal without a key", async t => {
+  const old = process.env.GROQ_API_KEY;
+  delete process.env.GROQ_API_KEY;
+  t.after(() => { if (old === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = old; });
+  const r = await call({ task: "Add a button", files: [{ path: "index.html", content: "<main></main>" }] });
+  assert.equal(r.code, 503);
+  assert.equal(r.payload.ok, false);
+});
+
+test("dev task endpoint returns bounded proposal and explicitly does not apply it", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async (_url, options) => {
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.messages[0].role, "system");
+    assert.match(sent.messages[0].content, /do NOT execute code/i);
+    assert.deepEqual(JSON.parse(sent.messages[1].content).allowedFiles, ["index.html"]);
+    return jsonResponse(proposal([{ path: "index.html", content: "<main>Updated</main>" }]));
+  };
+  const r = await call({ task: "Add a small feature", files: [{ path: "index.html", content: "<main></main>" }] });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.status, "pending_human_review");
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
+  assert.deepEqual(r.payload.changes, [{ path: "index.html", content: "<main>Updated</main>" }]);
+});
+
+test("dev task endpoint rejects model output that escapes the exact allowed file list", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async () => jsonResponse(proposal([{ path: "main.js", content: "danger" }]));
+  const r = await call({ task: "change", files: [{ path: "index.html", content: "safe" }] });
+  assert.equal(r.code, 502);
+  assert.equal(r.payload.ok, false);
+});
+
+test("dev task endpoint rejects malformed model output", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async () => jsonResponse("not json");
+  const r = await call({ task: "change", files: [{ path: "index.html", content: "safe" }] });
+  assert.equal(r.code, 502);
+});

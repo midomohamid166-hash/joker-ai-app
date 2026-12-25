@@ -1,0 +1,168 @@
+(() => {
+  "use strict";
+  if (window.JokerDevWorkbench) return;
+  const STORAGE = "joker.dev.workbench.v1";
+  const $ = (tag, attrs = {}, text = "") => {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (key === "className") node.className = value;
+      else if (key === "type" || key === "placeholder" || key === "rows" || key === "maxLength" || key === "ariaLabel") node[key === "ariaLabel" ? "aria-label" : key] = value;
+      else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2).toLowerCase(), value);
+      else node.setAttribute(key, value);
+    }
+    if (text) node.textContent = text;
+    return node;
+  };
+  const read = () => { try { const v = JSON.parse(localStorage.getItem(STORAGE) || "[]"); return Array.isArray(v) ? v.slice(0, 12) : []; } catch { return []; } };
+  const save = list => { try { localStorage.setItem(STORAGE, JSON.stringify(list.slice(0, 12))); } catch {} };
+  const style = document.createElement("style");
+  style.textContent = `
+  #jokerDevLaunch{position:fixed;right:16px;bottom:88px;z-index:9000;border:1px solid #7656c9;background:#211a37;color:#fff;border-radius:999px;padding:11px 15px;font:600 13px system-ui;box-shadow:0 8px 28px #0005}
+  #jokerDevOverlay{position:fixed;inset:0;z-index:9100;background:#070910eF;display:none;align-items:center;justify-content:center;padding:12px}
+  #jokerDevOverlay.open{display:flex}
+  #jokerDevPanel{width:min(920px,100%);max-height:94dvh;overflow:auto;background:#111725;color:#eef2ff;border:1px solid #39445b;border-radius:18px;padding:16px;font:14px/1.55 system-ui}
+  #jokerDevPanel *{box-sizing:border-box}#jokerDevPanel h2{margin:0;font-size:20px}#jokerDevPanel h3{font-size:15px;margin:16px 0 8px}
+  #jokerDevPanel p{color:#b9c3d7;margin:6px 0 12px}#jokerDevPanel label{display:block;font-weight:600;margin:10px 0 5px}
+  #jokerDevPanel textarea,#jokerDevPanel input{width:100%;background:#0b101b;color:#f2f5ff;border:1px solid #46516a;border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,monospace}
+  #jokerDevPanel textarea{min-height:110px;resize:vertical}#jokerDevPanel .dev-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #jokerDevPanel button{border:1px solid #53617a;background:#222d40;color:#fff;border-radius:10px;padding:9px 12px;font-weight:600}
+  #jokerDevPanel button.primary{background:#6546ad;border-color:#8868d0}#jokerDevPanel button:disabled{opacity:.5}
+  #jokerDevPanel .dev-card{background:#0c1220;border:1px solid #303c52;border-radius:12px;padding:12px;margin-top:10px}
+  #jokerDevPanel .dev-warn{border-color:#8b6835;color:#ffdc9b}#jokerDevPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#080d16;padding:10px;border-radius:8px;font-size:12px}
+  #jokerDevPanel .dev-status{min-height:24px;color:#a9c8ff}#jokerDevPanel .dev-muted{font-size:12px;color:#9daac0}
+  @media(max-width:600px){#jokerDevPanel{padding:12px;border-radius:14px}#jokerDevLaunch{right:10px;bottom:78px}}
+  `;
+  document.head.append(style);
+  const launch = $("button", { id: "jokerDevLaunch", type: "button" }, "🛠️ ورشة تطوير جوكر");
+  const overlay = $("div", { id: "jokerDevOverlay" });
+  const panel = $("section", { id: "jokerDevPanel", role: "dialog", "aria-modal": "true", "aria-label": "ورشة تطوير جوكر" });
+  overlay.append(panel);
+  document.body.append(launch, overlay);
+  const state = { files: [] };
+  const close = () => overlay.classList.remove("open");
+  function renderShell() {
+    panel.replaceChildren();
+    const head = $("div", { className: "dev-row" });
+    head.append($("h2", {}, "ورشة تطوير جوكر"), $("span", { className: "dev-muted" }, "مهمة محددة · اقتراح فقط · مراجعة إلزامية"));
+    const closeBtn = $("button", { type: "button", onclick: close }, "إغلاق");
+    closeBtn.style.marginInlineStart = "auto";
+    head.append(closeBtn);
+    panel.append(head);
+    panel.append($("p", {}, "جوكر يجهّز خطة وتعديلات مقترحة للملفات التي تحددها أنت. لا يكتب في GitHub ولا يشغّل أوامر ولا ينشر. أي تغيير يظل معلّقًا حتى تراجعه وتعتمده خارج هذه الورشة."));
+    const warning = $("div", { className: "dev-card dev-warn" }, "حماية ثابتة: لا main، لا Production، لا تعديل تلقائي. لا تضع أسرارًا أو ملفات .env أو مفاتيح API هنا.");
+    panel.append(warning);
+    const taskLabel = $("label", {}, "المهمة المحددة");
+    const task = $("textarea", { id: "jokerDevTask", rows: "3", placeholder: "مثال: أضف زرًا لفتح سجل المشاريع المحفوظة، دون تغيير نظام المحادثات." });
+    task.maxLength = 4000;
+    panel.append(taskLabel, task);
+    panel.append($("h3", {}, "الملفات المسموح بها فقط"));
+    panel.append($("p", { className: "dev-muted" }, "أدخل مسار كل ملف ومحتواه الحالي. مسارات API والسيرفر والإعدادات والاعتمادات محظورة في هذه المرحلة. حد أقصى 5 ملفات."));
+    const fileWrap = $("div", { id: "jokerDevFiles" });
+    panel.append(fileWrap);
+    const add = $("button", { type: "button", onclick: () => addFile() }, "+ إضافة ملف");
+    const submit = $("button", { type: "button", className: "primary", onclick: () => propose(task.value, submit) }, "اطلب اقتراح جوكر");
+    const actions = $("div", { className: "dev-row" });
+    actions.append(add, submit);
+    panel.append(actions);
+    const status = $("div", { className: "dev-status", id: "jokerDevStatus", role: "status" });
+    panel.append(status);
+    const output = $("div", { id: "jokerDevOutput" });
+    panel.append(output);
+    renderFiles();
+    renderHistory();
+  }
+  function addFile(path = "", content = "") {
+    if (state.files.length >= 5) return;
+    state.files.push({ path, content });
+    renderFiles();
+  }
+  function renderFiles() {
+    const wrap = panel.querySelector("#jokerDevFiles");
+    if (!wrap) return;
+    wrap.replaceChildren();
+    state.files.forEach((file, index) => {
+      const card = $("div", { className: "dev-card" });
+      const top = $("div", { className: "dev-row" });
+      top.append($("strong", {}, "ملف " + (index + 1)));
+      const remove = $("button", { type: "button", onclick: () => { state.files.splice(index, 1); renderFiles(); } }, "حذف");
+      remove.style.marginInlineStart = "auto";
+      top.append(remove);
+      const path = $("input", { type: "text", placeholder: "مثال: index.html", value: file.path });
+      path.value = file.path;
+      path.addEventListener("input", () => { file.path = path.value; });
+      const content = $("textarea", { rows: "7", placeholder: "الصق محتوى الملف الحالي هنا" });
+      content.value = file.content;
+      content.addEventListener("input", () => { file.content = content.value; });
+      card.append(top, $("label", {}, "المسار"), path, $("label", {}, "المحتوى الحالي"), content);
+      wrap.append(card);
+    });
+  }
+  function status(message) {
+    const el = panel.querySelector("#jokerDevStatus");
+    if (el) el.textContent = message;
+  }
+  function renderProposal(item, parent) {
+    const card = $("div", { className: "dev-card" });
+    card.append($("strong", {}, item.summary || "اقتراح جوكر"));
+    card.append($("p", {}, "الحالة: " + (item.status === "pending_human_review" ? "بانتظار مراجعة ChatGPT" : item.status)));
+    for (const [title, entries] of [["الخطة", item.plan], ["المخاطر", item.risks], ["الاختبارات المقترحة", item.tests]]) {
+      card.append($("h3", {}, title));
+      const list = $("ul");
+      (entries || []).forEach(entry => list.append($("li", {}, entry)));
+      card.append(list);
+    }
+    (item.changes || []).forEach(change => {
+      card.append($("h3", {}, "تغيير مقترح: " + change.path));
+      const pre = $("pre");
+      pre.textContent = change.content;
+      card.append(pre);
+      const copy = $("button", { type: "button", onclick: () => {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(change.content).then(() => status("تم نسخ محتوى " + change.path)).catch(() => status("تعذر النسخ التلقائي."));
+      } }, "نسخ المحتوى المقترح");
+      card.append(copy);
+    });
+    card.append($("p", { className: "dev-muted" }, "لم يتم تطبيق أي تغيير. لم يتم تشغيل اختبارات. يلزم أن يراجع ChatGPT كل ملف ويقارن النسخة المقترحة بالأصل قبل أي اعتماد."));
+    parent.append(card);
+  }
+  function renderHistory() {
+    const host = panel.querySelector("#jokerDevOutput");
+    if (!host) return;
+    host.replaceChildren();
+    const history = read();
+    if (!history.length) return;
+    host.append($("h3", {}, "المقترحات المحفوظة على هذا الجهاز"));
+    history.forEach(item => renderProposal(item, host));
+  }
+  async function propose(taskText, button) {
+    const task = taskText.trim();
+    const files = state.files.map(f => ({ path: f.path.trim(), content: f.content }));
+    if (!task) return status("اكتب المهمة أولًا.");
+    if (!files.length || files.some(f => !f.path || !f.content.trim())) return status("أدخل مسار ومحتوى كل ملف مسموح به.");
+    if (files.reduce((n, f) => n + f.content.length, task.length) > 90000) return status("حجم الملفات أكبر من الحد المسموح.");
+    button.disabled = true;
+    status("جوكر بيحلل المهمة والملفات المحددة...");
+    try {
+      const response = await fetch("/api/dev-task", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, files })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || "فشل إعداد الاقتراح.");
+      const item = { ...data, task, createdAt: new Date().toISOString() };
+      const history = [item, ...read()].slice(0, 12);
+      save(history);
+      const output = panel.querySelector("#jokerDevOutput");
+      output.replaceChildren();
+      renderProposal(item, output);
+      status("وصل اقتراح جوكر. الحالة: بانتظار المراجعة. لم يُكتب أي ملف.");
+    } catch (error) {
+      status(error.message || "تعذر الاتصال بخدمة الاقتراح.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+  launch.addEventListener("click", () => { state.files = []; renderShell(); overlay.classList.add("open"); });
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  window.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+  window.JokerDevWorkbench = Object.freeze({ open: () => launch.click() });
+})();
