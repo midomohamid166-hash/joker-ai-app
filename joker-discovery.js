@@ -104,7 +104,7 @@
       "اختبارات إلزامية: "+tests.join("؛ "),
       "الخصوصية والأمان: لا تجمع بيانات شخصية غير ضرورية، لا تطلب أسرارًا، لا تنفذ اتصالات خارجية أو مدفوعات تلقائيًا، واستخدم بيانات تجريبية.",
       "الأدلة: "+evidenceNote,
-      "اعرض ما اكتمل وما لم يكتمل بصدق. لا تدّع نجاح اختبار لم يُنفذ. اجعل الكود مناسبًا للموبايل والأجهزة الضعيفة."].join("\\n");
+      "اعرض ما اكتمل وما لم يكتمل بصدق. لا تدّع نجاح اختبار لم يُنفذ. اجعل الكود مناسبًا للموبايل والأجهزة الضعيفة."].join("\n");
     return {version:1,type,title:"نموذج أولي: "+problem.slice(0,72),problem,audience,goal:isGame?"اختبار حلقة لعب أولية مرتبطة بالمشكلة":"اختبار أصغر مسار عملي لمعالجة المشكلة",features,flow,acceptance,tests,evidence,evidenceNote,priority:Number(item.score)||0,prompt};
   }
   root.JokerDiscovery=Object.freeze({create,normalize,rank,transition,summarize,analyzePatterns,similarity,buildPrototypeSpec,MAX_ITEMS});
