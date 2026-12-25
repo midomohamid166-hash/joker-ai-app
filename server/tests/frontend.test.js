@@ -233,3 +233,18 @@ test("Workbench draft restoration is account scoped and prefers the latest valid
   assert.match(source, /Date\.parse\(draft\.savedAt\)/);
   assert.match(source, /validDraft\(local\)/);
 });
+
+test("Video Studio connects its AI generation panel to authenticated Runway tasks", () => {
+  const scripts = inlineScripts(videoStudio);
+  assert.ok(scripts.length > 0, "expected Video Studio controller");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  assert.match(videoStudio, /src="\.\/supabase\/client\.js"/);
+  for (const id of ["aiPrompt","aiDuration","aiRatio","aiAudio","aiGenerate","aiStatus","aiResult","aiDownload"]) {
+    assert.match(videoStudio, new RegExp('id="' + id + '"'));
+  }
+  assert.match(videoStudio, /JokerSupabase\.execute\("getAuthContext"\)/);
+  assert.match(videoStudio, /fetch\("\/api\/runway"/);
+  assert.match(videoStudio, /aiRequest\("video"/);
+  assert.match(videoStudio, /aiRequest\("status"/);
+  assert.match(videoStudio, /Runway/);
+});
