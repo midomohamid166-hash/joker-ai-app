@@ -55,6 +55,15 @@ jobs:
               await page.locator('#backHome').click();
               await page.waitForTimeout(250);
             }
+            await page.goto('http://127.0.0.1:8765/discovery-lab.html');
+            await page.locator('#problem').fill('أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون');
+            await page.locator('#audience').fill('أصحاب المتاجر الصغيرة');
+            await page.locator('#add').click();
+            await page.waitForFunction(()=>document.querySelector('#items')?.innerText.includes('أصحاب المتاجر الصغيرة'));
+            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('فرضية غير موثقة'))) throw Error('Discovery opportunity score or evidence label missing');
+            await page.locator('#items button').filter({hasText:'researching'}).click();
+            if(!await page.locator('#items').innerText().then(t=>t.includes('researching'))) throw Error('Discovery workflow transition failed');
+            console.log('PASS discovery lab: record, score, evidence label, and workflow transition');
             await page.goto('http://127.0.0.1:8765/chat.html?chat=1');
             await page.waitForSelector('#prompt');
             await page.waitForFunction(()=>!!window.JokerMemory);
