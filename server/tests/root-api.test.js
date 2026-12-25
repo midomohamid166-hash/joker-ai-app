@@ -136,6 +136,7 @@ test("GPT persona uses OpenAI Responses API and never silently falls back to Gro
     assert.equal(options.headers.Authorization, "Bearer openai-test-key");
     const sent = JSON.parse(options.body);
     assert.equal(sent.model, "gpt-6.2-sol");
+    assert.deepEqual(sent.reasoning, { effort: "medium" });
     assert.match(sent.instructions, /المساعد الرئيسي داخل تطبيق Joker/);
     assert.equal(sent.input.at(-1).content, "build a game");
     return jsonResponse({ output: [{ type: "message", content: [{ type: "output_text", text: "GPT plan for Joker" }] }] });
