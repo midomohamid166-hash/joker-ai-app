@@ -224,3 +224,12 @@ test("frontend exposes a local image picker and keeps the original image in the 
   assert.match(html, /id="imageBtn"/);
   assert.match(html, /m\.image\?\{image:m\.image\}/);
 });
+
+
+test("settings clearly distinguish free capabilities from disabled paid services", () => {
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  assert.match(html, /المميزات المجانية داخل Joker/);
+  assert.match(html, /غير مفعّلة لضمان عدم وجود أي تكلفة/);
+  assert.match(html, /GPT-6 عبر OpenAI API/);
+  assert.match(html, /البحث المباشر عبر الويب وتشغيل Code Interpreter/);
+});
