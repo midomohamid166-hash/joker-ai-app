@@ -181,3 +181,46 @@ test("same-origin chat preserves retry timing after provider rate limits", async
   assert.equal(r.headers["retry-after"], "9");
   assert.equal(r.payload.retryAfter, 9);
 });
+
+
+test("image messages route to Groq's free Qwen vision model", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  process.env.GROQ_API_KEY = "groq-test-key";
+  const image = "data:image/jpeg;base64,ZmFrZQ==";
+  globalThis.fetch = async (url, options) => {
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.model, "qwen/qwen3.8-27b");
+    assert.deepEqual(sent.messages.at(-1).content, [
+      { type: "text", text: "What is in this picture?" },
+      { type: "image_url", image_url: { url: image } }
+    ]);
+    return jsonResponse({ choices: [{ message: { content: "A test image." } }] });
+  };
+  const r = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "What is in this picture?", image }]
+  }});
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.model, "qwen/qwen3.8-27b");
+  assert.equal(r.payload.reply, "A test image.");
+});
+
+test("image messages reject unsafe data URLs and oversized images", async t => {
+  isolateKeys(t);
+  const unsafe = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "inspect", image: "https://example.com/image.jpg" }]
+  }});
+  assert.equal(unsafe.code, 400);
+  const oversized = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "inspect", image: "data:image/jpeg;base64," + "A".repeat(5_000_001) }]
+  }});
+  assert.equal(oversized.code, 400);
+});
+
+test("frontend exposes a local image picker and keeps the original image in the message history", () => {
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  assert.match(html, /id="imageInput" type="file"/);
+  assert.match(html, /qwen\/qwen3\.8-27b/);
+  assert.match(html, /image\?\{image\}/);
+});
