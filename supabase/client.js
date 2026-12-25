@@ -4,7 +4,8 @@
   const CFG = "joker.supabase.config.v1";
   const SESSION = "joker.supabase.session.v1";
   const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k) || "null") || fallback; } catch (_) { return fallback; } };
-  const config = () => read(CFG, {});
+  const defaults = { url: "https://ctwwrjpgijqtlcukhkde.supabase.co", anonKey: "sb_publishable_cSvb1FdOVmGEikwqgw-ynA_xgfSxeDD" };
+  const config = () => read(CFG, defaults);
   const session = () => read(SESSION, null);
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
   const base = () => String(config().url || "").replace(/\/$/, "");
