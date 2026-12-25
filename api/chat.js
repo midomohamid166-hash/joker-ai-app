@@ -21,14 +21,19 @@ function validate(body) {
     : (typeof body?.message === "string" ? [{ role: "user", content: body.message }] : []);
   if (!messages.length || messages.length > MAX_MESSAGES) return null;
   let total = 0;
+  let imageCount = 0;
+  let imageTotal = 0;
   for (const item of messages) {
     if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() ||
         item.content.length > MAX_MESSAGE_CHARS) return null;
     if (item.image !== undefined) {
       if (item.role !== "user" || typeof item.image !== "string" ||
-          item.image.length > 5_000_000 ||
+          item.image.length > 3_500_000 ||
           !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) return null;
+      imageCount += 1;
+      imageTotal += item.image.length;
+      if (imageCount > 3 || imageTotal > 3_500_000) return null;
     }
     total += item.content.length;
     if (total > MAX_TOTAL_CHARS) return null;
