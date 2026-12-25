@@ -32,6 +32,19 @@ function validate(body) {
   return { task: body.task.trim(), files };
 }
 
+function validateAuth(value) {
+  if (!value || typeof value !== "object" ||
+      typeof value.url !== "string" || typeof value.anonKey !== "string" ||
+      typeof value.accessToken !== "string" || value.anonKey.length > 2048 ||
+      value.accessToken.length < 20 || value.accessToken.length > 8192) return null;
+  try {
+    const url = new URL(value.url);
+    if (url.protocol !== "https:" || !url.hostname.endsWith(".supabase.co") ||
+        url.username || url.password || url.pathname !== "/" || url.search || url.hash) return null;
+    return { url: url.origin, anonKey: value.anonKey, accessToken: value.accessToken };
+  } catch { return null; }
+}
+
 function parseModelJson(content) {
   if (typeof content !== "string") return null;
   const text = content.trim().replace(/^\uFEFF/, "").replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
@@ -51,6 +64,21 @@ module.exports = async function handler(req, res) {
   }
   const input = validate(body);
   if (!input) return res.status(400).json({ ok: false, error: "Invalid task or file scope" });
+  const auth = validateAuth(body?.auth);
+  if (!auth) return res.status(401).json({ ok: false, error: "Sign in to Joker before requesting a development proposal" });
+  try {
+    const identity = await fetch(auth.url + "/auth/v1/user", {
+      method: "GET",
+      headers: { apikey: auth.anonKey, Authorization: "Bearer " + auth.accessToken },
+      signal: AbortSignal.timeout(10000)
+    });
+    const user = await identity.json().catch(() => ({}));
+    if (!identity.ok || typeof user?.id !== "string") {
+      return res.status(401).json({ ok: false, error: "Your Joker session is invalid or expired. Sign in again." });
+    }
+  } catch {
+    return res.status(503).json({ ok: false, error: "Could not verify your Joker sign-in session" });
+  }
   const key = (process.env.GROQ_API_KEY || "").trim();
   if (!key) return res.status(503).json({ ok: false, error: "GROQ_API_KEY is not configured" });
 

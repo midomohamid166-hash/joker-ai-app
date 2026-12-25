@@ -66,6 +66,13 @@
       }
       case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); return { ok: true };
       case "getSession": return { user: s?.user || null };
+      case "getAuthContext": {
+        if (!s || !s.access_token) throw new Error("سجّل الدخول إلى حساب Joker أولًا.");
+        let current = s;
+        if (s.expires_at && Number(s.expires_at) * 1000 < Date.now() + 60000) current = await refreshSession(s);
+        if (!base() || !key()) throw new Error("إعدادات Supabase غير مكتملة.");
+        return { url: base(), anonKey: key(), accessToken: current.access_token };
+      }
       case "listProducts": return request("/rest/v1/products?select=*&is_published=eq.true&order=created_at.desc", {}, false);
       case "listMyProducts": {
         if (!userId) throw new Error("سجّل الدخول لإدارة منتجاتك.");

@@ -48,7 +48,7 @@
     closeBtn.style.marginInlineStart = "auto";
     head.append(closeBtn);
     panel.append(head);
-    panel.append($("p", {}, "جوكر يجهّز خطة وتعديلات مقترحة للملفات التي تحددها أنت. لا يكتب في GitHub ولا يشغّل أوامر ولا ينشر. أي تغيير يظل معلّقًا حتى تراجعه وتعتمده خارج هذه الورشة."));
+    panel.append($("p", {}, "سجّل الدخول إلى حساب Joker أولًا. جوكر يجهّز خطة وتعديلات مقترحة للملفات التي تحددها أنت. لا يكتب في GitHub ولا يشغّل أوامر ولا ينشر. أي تغيير يظل معلّقًا حتى تراجعه وتعتمده خارج هذه الورشة."));
     const warning = $("div", { className: "dev-card dev-warn" }, "حماية ثابتة: لا main، لا Production، لا تعديل تلقائي. لا تضع أسرارًا أو ملفات .env أو مفاتيح API هنا.");
     panel.append(warning);
     const taskLabel = $("label", {}, "المهمة المحددة");
@@ -148,9 +148,11 @@
     button.disabled = true;
     status("جوكر بيحلل المهمة والملفات المحددة...");
     try {
+      if (!window.JokerSupabase) throw new Error("اتصال الحساب غير متاح.");
+      const auth = await window.JokerSupabase.execute("getAuthContext");
       const response = await fetch("/api/dev-task", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task, files })
+        body: JSON.stringify({ task, files, auth })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || "فشل إعداد الاقتراح.");
