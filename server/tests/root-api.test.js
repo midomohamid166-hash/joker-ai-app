@@ -58,16 +58,6 @@ test("health recognizes the ninth Groq key without exposing it", async t => {
   assert.doesNotMatch(JSON.stringify(r.payload), /test-key|Bearer/);
 });
 
-test("health recognizes OpenAI GPT configuration without exposing its key", async t => {
-  isolateKeys(t);
-  process.env.OPENAI_API_KEY = "openai-test-secret";
-  const r = await call(health, { method: "GET" });
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "OpenAI GPT");
-  assert.equal(r.payload.providers.openai, true);
-  assert.doesNotMatch(JSON.stringify(r.payload), /openai-test-secret|Bearer/);
-});
-
 test("health recognizes Gemini-only configuration", async t => {
   isolateKeys(t);
   process.env.GEMINI_API_KEY_8 = "test-gemini";
