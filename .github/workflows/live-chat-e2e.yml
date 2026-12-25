@@ -81,6 +81,7 @@ jobs:
             }, { appKey, testKey });
             await installIsolatedRecordKey();
             console.log('PASS anonymous Supabase sign-in');
+            await page.locator('#closeSettings').click();
             const prompt = 'اختبار مباشر ' + testKey + ': رد بكلمة وصل فقط.';
             await page.locator('#prompt').fill(prompt);
             await page.locator('#sendBtn').click();
@@ -94,6 +95,8 @@ jobs:
             const reply = await page.locator('.bubble-row.assistant .bubble').last().innerText();
             if (!reply.trim() || /فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(reply)) throw new Error('Assistant did not return a successful reply: ' + reply);
             console.log('PASS live assistant reply: ' + reply.slice(0, 160));
+            await page.locator('#menuBtn').click();
+            await page.locator('#drawerSettings').click();
             await page.locator('#jokerCloudSave').click();
             await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم حفظ المحادثات'), undefined, { timeout: 20000 });
             console.log('PASS cloud save from the interface');
