@@ -1,7 +1,7 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `6665c3da292b31507b063acb36dd57f76d175719`
+Latest verified code commit: `43696ea7b220c2fa1a128583f1719460a36690d0`
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
@@ -24,7 +24,8 @@ This is a working checklist, not a claim that any unverified feature is complete
 
 ## Latest development changes
 
-- Added `joker-memory.js` and integrated it into the main chat. Users can explicitly save notes with `احفظ في ذاكرة جوكر: ...`, list/search them locally, or use `اسأل ذاكرتي: ...` to request a recall. During normal chat, Joker automatically adds at most three relevant saved notes to the provider request; the UI discloses this. The full memory stays on the current browser/device, stores at most 100 notes of up to 2,000 characters each, deduplicates repeated notes, and never saves automatically. Passwords and API keys are explicitly discouraged.
+- Added `joker-memory.js` to both the live `chat.html` route and the alternate `index.html` route. Users can explicitly save notes with `احفظ في ذاكرة جوكر: ...`, list/search them locally, or use `اسأل ذاكرتي: ...`. Normal chat automatically adds at most three relevant saved notes to the provider request, with an explicit UI disclosure. The full memory stays on the current browser/device, stores at most 100 notes of up to 2,000 characters each, deduplicates repeated notes, and never saves automatically. Passwords and API keys are explicitly discouraged.
+- Added `joker-skills.js`, a local task router for defensive security, software engineering, game design, UI/UX design, research, and general requests. It appends short task guidance to the live chat prompt; it is not a separate agent and does not itself execute tools. The ambiguous UI/coding keyword overlap was found by a failing test and corrected.
 - Added unit coverage for local memory behavior and browser automation that disables the network, saves a note, lists/searches it, reloads the app, and confirms persistence offline. GitHub Actions run #266 passed 80/80 tests; mobile browser run #76 passed offline memory save/search/reload and opened all eight home sections. No new Vercel Preview was deployed.
 
 - Added `cyber-lab.html` with local defensive security tools; it does not scan or exploit third-party systems.
