@@ -1,0 +1,60 @@
+name: Supabase integration smoke test
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: [.github/workflows/supabase-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test Supabase auth and project storage
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, uuid, secrets, sys
+          base = "https://ctwwrjpgijqtlcukhkde.supabase.co"
+          key = "sb_publishable_cSvb1FdOVmGEikwqgw-ynA_xgfSxeDD"
+          token = None
+          def call(path, method="GET", data=None, prefer=None):
+              headers = {"apikey":key,"Content-Type":"application/json"}
+              if token: headers["Authorization"]="Bearer "+token
+              if prefer: headers["Prefer"]=prefer
+              req=urllib.request.Request(base+path, data=None if data is None else json.dumps(data).encode(), headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as res:
+                      raw=res.read()
+                      return json.loads(raw) if raw else None
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("HTTP "+str(e.code)) from None
+          def check(name, fn):
+              try:
+                  result=fn()
+                  print(name+": PASS", flush=True)
+                  return result
+              except Exception as e:
+                  print(name+": FAIL ("+str(e)+")", flush=True)
+                  raise
+          try:
+              check("Connection", lambda: call("/auth/v1/health"))
+              email="joker-test-"+uuid.uuid4().hex+"@example.com"
+              password=secrets.token_urlsafe(32)+"aA1!"
+              signup=check("Create test account", lambda: call("/auth/v1/signup","POST",{"email":email,"password":password}))
+              if not signup.get("access_token"):
+                  print("Login: BLOCKED (email confirmation required; no mailbox available)",flush=True)
+                  sys.exit(1)
+              login=check("Password login",lambda: call("/auth/v1/token?grant_type=password","POST",{"email":email,"password":password}))
+              token=login["access_token"]
+              uid=login["user"]["id"]
+              record=uuid.uuid4().hex
+              data={"title":"Joker smoke test","marker":record}
+              check("Save project",lambda: call("/rest/v1/app_records","POST",{"owner_id":uid,"app_key":"smoke-test","record_key":record,"data":data},"return=representation"))
+              rows=check("Read project",lambda: call("/rest/v1/app_records?select=data&app_key=eq.smoke-test&record_key=eq."+record))
+              if not rows or rows[0]["data"]!=data: raise RuntimeError("Project mismatch")
+              print("Project content verification: PASS",flush=True)
+              check("Remove test record",lambda: call("/rest/v1/app_records?app_key=eq.smoke-test&record_key=eq."+record,"DELETE"))
+          except Exception:
+              sys.exit(1)
+          PY
