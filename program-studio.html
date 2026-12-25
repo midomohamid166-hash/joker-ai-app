@@ -12,6 +12,7 @@ $('build').onclick=()=>generate(false);$('modify').onclick=()=>generate(true);
 $('save').onclick=()=>{if(!spec)return status('لا يوجد مشروع.');try{id=id||'p-'+Date.now();localStorage.setItem(key,JSON.stringify([{id,spec},...list().filter(p=>p.id!==id)]));refresh();status('تم الحفظ محليًا.')}catch{status('تعذر الحفظ.')}};
 $('open').onclick=()=>{let p=list().find(p=>p.id===$('saved').value);if(!p)return status('اختر مشروعًا.');try{spec=JokerStudio.validate(p.spec);id=p.id;show();status('تم فتح المشروع.')}catch{status('المشروع غير صالح.')}};
 $('export').onclick=()=>{if(!html)return status('لا يوجد مشروع.');let u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='joker-program.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);status('بدأ تصدير HTML.')};refresh();
+const ideaFromDiscovery=new URLSearchParams(location.search).get("idea");if(ideaFromDiscovery){$("idea").value=ideaFromDiscovery;status("تم استيراد فكرة مختبر الاكتشاف. راجعها ثم اضغط إنشاء جديد.");}
 const sb=window.JokerSupabase;
 async function account(){let a=await sb.execute('status');$('account').textContent=a.signedIn?'مسجل: '+a.email:'غير مسجل';return a}
 let cfg=sb.getConfig();$('sbUrl').value=cfg.url||'';$('sbKey').value=cfg.anonKey||'';account();
