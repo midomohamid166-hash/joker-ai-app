@@ -220,6 +220,35 @@ test("image messages reject unsafe data URLs and oversized images", async t => {
   assert.equal(oversized.code, 400);
 });
 
+test("image payloads enforce an aggregate conversation budget and valid base64", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  const image = "data:image/jpeg;base64," + "A".repeat(2_600_000);
+  const overBudget = await call(chat, { method: "POST", body: {
+    messages: [
+      { role: "user", content: "first", image },
+      { role: "user", content: "second", image }
+    ]
+  }});
+  assert.equal(overBudget.code, 413);
+  const invalid = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "inspect", image: "data:image/jpeg;base64,not-base64?" }]
+  }});
+  assert.equal(invalid.code, 400);
+});
+
+test("chat rejects more than three image attachments", async t => {
+  isolateKeys(t);
+  const image = "data:image/jpeg;base64,ZmFrZQ==";
+  const r = await call(chat, { method: "POST", body: {
+    messages: Array.from({ length: 4 }, (_, i) => ({
+      role: "user", content: "image " + i, image
+    }))
+  }});
+  assert.equal(r.code, 413);
+});
+
 test("frontend exposes a local image picker and keeps the original image in the message history", () => {
   const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
   assert.match(html, /id="imageInput" type="file"/);

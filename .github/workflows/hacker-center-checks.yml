@@ -1,0 +1,31 @@
+name: Hacker Center checks
+
+on:
+  push:
+    branches: [feature/hacker-center]
+    paths:
+      - "hacker-center.html"
+      - "tests/hacker_center_smoke.py"
+      - ".github/workflows/hacker-center-checks.yml"
+  pull_request:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - "hacker-center.html"
+      - "tests/hacker_center_smoke.py"
+      - ".github/workflows/hacker-center-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  hacker-center:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check HTML structure and local UI wiring
+        run: python3 tests/hacker_center_smoke.py
+      - name: Parse inline JavaScript
+        run: node --check /tmp/hacker-center-inline.js

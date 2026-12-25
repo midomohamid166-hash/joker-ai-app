@@ -295,7 +295,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <div class="side-actions"><button class="primary" id="newChat">＋ محادثة جديدة</button><button id="openSettings">⚙ الإعدادات</button></div>
  <div class="history-title"><span>المحادثات السابقة</span><button id="clearHistory" style="padding:4px 7px;font-size:11px">مسح الكل</button></div>
  <div class="history" id="history"></div>
- <div class="side-bottom"><button id="creatorBtn">🛠 وضع صانع المشاريع</button><a class="nav-tool" href="./video-studio.html">🎬 صانع الفيديو</a><a class="nav-tool" href="./store.html">🛍 المتجر</a><a class="nav-tool" href="./game-studio.html">🎮 صانع الألعاب</a><div class="muted">المحادثات محفوظة محليًا على هذا الجهاز.</div></div>
+ <div class="side-bottom"><button id="creatorBtn">🛠 وضع صانع المشاريع</button><a class="nav-tool" href="./hacker-center.html">⌘ HACKER CENTER</a><a class="nav-tool" href="./video-studio.html">🎬 صانع الفيديو</a><a class="nav-tool" href="./store.html">🛍 المتجر</a><a class="nav-tool" href="./game-studio.html">🎮 صانع الألعاب</a><div class="muted">المحادثات محفوظة محليًا على هذا الجهاز.</div></div>
 </aside>
 <main class="main">
  <header class="topbar">
@@ -307,7 +307,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><button type="button" class="icon" id="imageBtn" title="إرفاق صورة لفهمها مجانًا عبر Groq">🖼</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div id="imagePreview" class="muted" hidden></div><div class="hint">ارفق صورة PNG أو JPG أو WebP (حتى 3.5MB) ليساعدك جوكر في فهمها. الاستخدام يخضع لحدود Groq المجانية.</div><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div></div>
 </main>
 </div>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><button id="drawerCreatorBtn">🛠 صانع المشاريع</button><a class="nav-tool" href="./video-studio.html">🎬 صانع الفيديو</a><a class="nav-tool" href="./game-studio.html">🎮 صانع الألعاب</a><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><button id="drawerCreatorBtn">🛠 صانع المشاريع</button><a class="nav-tool" href="./hacker-center.html">⌘ HACKER CENTER</a><a class="nav-tool" href="./video-studio.html">🎬 صانع الفيديو</a><a class="nav-tool" href="./game-studio.html">🎮 صانع الألعاب</a><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
 <div class="modal-back" id="settingsModal"><section class="modal">
  <div class="modal-head"><strong>إعدادات Joker</strong><button class="icon" id="closeSettings">×</button></div>
  <div class="settings-grid">
@@ -409,9 +409,9 @@ function buildChatPayload(history){
  for(let i=recent.length-1;i>=0;i--){
   const m=recent[i],content=m.content.slice(0,30000);
   if(chars+content.length>100000)break;
-  const item={role:m.role,content};chars+=content.length;
+  const item={role:m.role,content,...(m.image?{image:m.image}:{})};chars+=content.length;
   if(m.role==="user"&&typeof m.image==="string"&&m.image.length<=3500000&&images<3&&imageChars+m.image.length<=3500000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(m.image)){
-   item.image=m.image;images++;imageChars+=m.image.length;
+   images++;imageChars+=m.image.length;
   }
   out.unshift(item);
  }

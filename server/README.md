@@ -15,6 +15,6 @@ Configure secrets in Vercel Project Settings; never commit or paste secret value
 ## Endpoints
 
 - `GET /api/health` — returns server health.
-- `POST /api/chat` — accepts `{"message":"..."}` or `{"messages":[{"role":"user","content":"..."}]}`.
+- `POST /api/chat` — accepts `{"message":"..."}` or `{"messages":[{"role":"user","content":"..."}]}`. User messages may include an optional PNG/JPEG/WebP base64 data URL in `image`; up to three images and 5 MB combined are accepted.
 
 A successful chat response contains `reply`, `message`, `provider`, and `model`. If no configured provider key works, the API returns an error; it does not fabricate a reply.
