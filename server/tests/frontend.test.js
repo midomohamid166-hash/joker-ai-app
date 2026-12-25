@@ -72,7 +72,7 @@ test("Mimo 3D exposes all eight distinct states and state descriptions", () => {
   }
   assert.match(mimo3d, /const labels=\{/);
   assert.match(mimo3d, /const descriptions=\{/);
-  assert.equal((mimo3d.match(/data-state="/g) || []).length, 8);
+  assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 8);
 });
 
 test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion hooks", () => {
