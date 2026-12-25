@@ -42,7 +42,7 @@ jobs:
             page.on('response', response => {
               if (response.url().includes('/supabase/client.js')) console.log('SUPABASE_SCRIPT_HTTP ' + response.status());
             });
-            const base = process.env.BASE_URL.replace(/\/$/, '') + '/index.html';
+            const base = process.env.BASE_URL.replace(/\/$/, '') + '/chat.html?chat=1';
             const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
             if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
             await page.waitForTimeout(1500);
@@ -99,6 +99,7 @@ jobs:
             await page.evaluate(() => localStorage.removeItem('joker.local.v1'));
             await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
             await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
+            await page.evaluate(() => { if (typeof jokerCloudTimer !== 'undefined') clearTimeout(jokerCloudTimer); });
             await installIsolatedRecordKey();
             await page.locator('#openSettings').click();
             await page.locator('#jokerCloudLoad').click();
