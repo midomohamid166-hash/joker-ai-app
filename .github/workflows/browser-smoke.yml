@@ -13,6 +13,8 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - name: Test local memory and skill routing
+        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs
       - name: Check studio pages and record mobile navigation
         run: |
           mkdir -p test-results/videos
