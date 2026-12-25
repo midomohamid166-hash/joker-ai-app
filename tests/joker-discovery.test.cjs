@@ -39,3 +39,21 @@ test("enforces a reviewable invention pipeline",()=>{
  assert.equal(approved.status,"approved");
  assert.equal(discovery.summarize(approved).score,87);
 });
+
+test("groups recurring problem descriptions without presenting them as proven demand",()=>{
+ const a=discovery.create({...base,problem:"أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون"});
+ const b=discovery.create({...base,problem:"المتاجر الصغيرة تعاني من صعوبة متابعة المخزون",sources:[{title:"نقاش عام",url:"https://example.com/discussion"}]});
+ const c=discovery.create({...base,problem:"الطلاب يجدون صعوبة في تنظيم الواجبات والمواعيد",audience:"طلاب المدارس"});
+ const groups=discovery.analyzePatterns([a,b,c]);
+ assert.equal(groups.length,1);
+ assert.equal(groups[0].count,2);
+ assert.equal(groups[0].evidenceCount,1);
+ assert.equal(groups[0].sourceCount,1);
+ assert.match(groups[0].evidenceLabel,/تحتاج مراجعة/);
+});
+test("pattern analysis is bounded and ignores unrelated singletons",()=>{
+ const a=discovery.create(base);
+ const b=discovery.create({...base,problem:"الطقس والمناخ وتوقعات الأمطار للمزارعين"});
+ assert.deepEqual(discovery.analyzePatterns([a,b]),[]);
+ assert.deepEqual(discovery.analyzePatterns("invalid"),[]);
+});
