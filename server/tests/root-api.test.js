@@ -4,7 +4,10 @@ import chat from "../../api/chat.js";
 import health from "../../api/health.js";
 import { readFileSync } from "node:fs";
 
-const envNames = ["GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3"];
+const envNames = [
+  "GROQ_API_KEY", ...Array.from({ length: 8 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
+  "GEMINI_API_KEY", ...Array.from({ length: 8 }, (_, i) => `GEMINI_API_KEY_${i + 1}`)
+];
 function isolateKeys(t) {
   const previous = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
   t.after(() => {
@@ -43,13 +46,24 @@ test("main frontend calls the same-origin API routes", () => {
   assert.match(html, /const HEALTH="\/api\/health"/);
 });
 
-test("deployed same-origin health handler recognizes any configured Groq key", async t => {
+test("health recognizes the ninth Groq key without exposing it", async t => {
   isolateKeys(t);
-  process.env.GROQ_API_KEY_3 = "test-key";
+  process.env.GROQ_API_KEY_8 = "test-key";
   const r = await call(health, { method: "GET" });
   assert.equal(r.code, 200);
   assert.equal(r.payload.ok, true);
-  assert.equal(r.payload.configured, true);
+  assert.equal(r.payload.providers.groq, true);
+  assert.equal(r.payload.providers.gemini, false);
+  assert.doesNotMatch(JSON.stringify(r.payload), /test-key|Bearer/);
+});
+
+test("health recognizes Gemini-only configuration", async t => {
+  isolateKeys(t);
+  process.env.GEMINI_API_KEY_8 = "test-gemini";
+  const r = await call(health, { method: "GET" });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.provider, "Gemini");
+  assert.equal(r.payload.providers.gemini, true);
 });
 
 test("same-origin health handler rejects unsupported methods", async () => {
@@ -73,19 +87,20 @@ test("same-origin chat reports missing provider configuration without leaking se
   assert.doesNotMatch(JSON.stringify(r.payload), /test-key|Bearer/);
 });
 
-test("same-origin chat fails over to the next Groq key and returns a normalized reply", async t => {
+test("same-origin chat tries all configured Groq keys before returning", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "first-key";
-  process.env.GROQ_API_KEY_2 = "second-key";
+  process.env.GROQ_API_KEY_8 = "ninth-key";
   const seen = [];
   globalThis.fetch = async (url, options) => {
     seen.push(options.headers.Authorization);
     if (seen.length === 1) return jsonResponse({ error: { message: "invalid key" } }, 401);
     const sent = JSON.parse(options.body);
+    assert.equal(sent.model, "openai/gpt-oss-120b");
     assert.equal(sent.messages[0].role, "system");
-    assert.equal(sent.messages[0].content, "أنت جوكر، مساعد ودود وواضح. أجب بلغة المستخدم.");
+    assert.equal(sent.messages[0].content, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
     assert.equal(sent.messages.at(-1).content, "hello");
     return jsonResponse({ choices: [{ message: { content: "Joker reply" } }] });
   };
@@ -93,12 +108,35 @@ test("same-origin chat fails over to the next Groq key and returns a normalized 
     method: "POST",
     body: { persona: "unknown-user-instructions", messages: [{ role: "user", content: "hello" }] }
   });
-  assert.deepEqual(seen, ["Bearer first-key", "Bearer second-key"]);
+  assert.deepEqual(seen, ["Bearer first-key", "Bearer ninth-key"]);
   assert.equal(r.code, 200);
-  assert.deepEqual(r.payload, { ok: true, reply: "Joker reply", provider: "Groq" });
+  assert.equal(r.payload.reply, "Joker reply");
+  assert.equal(r.payload.provider, "Groq");
 });
 
-test("same-origin chat preserves provider retry timing after all keys are rate limited", async t => {
+test("same-origin chat falls back to Gemini when all Groq keys fail", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  process.env.GROQ_API_KEY = "groq-key";
+  process.env.GEMINI_API_KEY = "gemini-key";
+  const seen = [];
+  globalThis.fetch = async (url, options) => {
+    seen.push(String(url));
+    if (String(url).includes("api.groq.com")) return jsonResponse({ error: { message: "temporary" } }, 503);
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.systemInstruction.parts[0].text, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
+    assert.equal(sent.contents[0].role, "user");
+    return jsonResponse({ candidates: [{ content: { parts: [{ text: "Hi from Gemini" }] } }] });
+  };
+  const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
+  assert.equal(seen.length, 2);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.provider, "Gemini");
+  assert.equal(r.payload.reply, "Hi from Gemini");
+});
+
+test("same-origin chat preserves retry timing after provider rate limits", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
