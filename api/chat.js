@@ -62,44 +62,6 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  if (parsed.personaId === "gpt") {
-    const key = (process.env.OPENAI_API_KEY || "").trim();
-    if (!key) {
-      return res.status(503).json({ ok: false, error: "GPT mode needs OPENAI_API_KEY in the Vercel environment." });
-    }
-    const model = process.env.OPENAI_MODEL || "gpt-6.2-sol";
-    try {
-      const upstream = await providerFetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model,
-          reasoning: { effort: "medium" },
-          instructions: parsed.persona,
-          input: parsed.messages,
-          max_output_tokens: 3000
-        })
-      }, Date.now() + 75000);
-      const data = await upstream.json().catch(() => ({}));
-      const reply = typeof data.output_text === "string" ? data.output_text :
-        (Array.isArray(data.output) ? data.output.flatMap(item =>
-          item?.type === "message" && Array.isArray(item.content) ? item.content : []
-        ).filter(part => part?.type === "output_text" && typeof part.text === "string")
-          .map(part => part.text).join("\n") : "");
-      if (upstream.ok && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenAI GPT", model });
-      }
-      if (upstream.status === 429) {
-        const wait = retrySeconds(upstream, data);
-        if (wait) res.setHeader("Retry-After", String(wait));
-        return res.status(429).json({ ok: false, error: "OpenAI GPT rate limit reached", retryAfter: wait || null });
-      }
-      return res.status(503).json({ ok: false, error: "OpenAI GPT request failed. Check the API key, model access, and API billing." });
-    } catch {
-      return res.status(503).json({ ok: false, error: "OpenAI GPT service is temporarily unavailable." });
-    }
-  }
-
   const groqKeys = providerKeys("GROQ_API_KEY");
   const geminiKeys = providerKeys("GEMINI_API_KEY");
   if (!groqKeys.length && !geminiKeys.length) {
