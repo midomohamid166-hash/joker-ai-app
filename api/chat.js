@@ -15,24 +15,43 @@ module.exports = async function handler(req, res) {
   if (!Array.isArray(messages) || !messages.length || messages.length > 24 ||
       messages.some(m => !m || !["user","assistant"].includes(m.role) || typeof m.content !== "string" || !m.content.trim() || m.content.length > 30000) ||
       messages[messages.length-1].role !== "user") return res.status(400).json({ok:false,error:"Invalid messages"});
-  if (!process.env.GROQ_API_KEY) return res.status(503).json({ok:false,error:"GROQ_API_KEY is not configured"});
+  const keys = [...new Set([process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2, process.env.GROQ_API_KEY_3].map(k => (k || "").trim()).filter(Boolean))];
+  if (!keys.length) return res.status(503).json({ok:false,error:"Groq keys are not configured"});
   const persona = Object.prototype.hasOwnProperty.call(personas, body.persona) ? personas[body.persona] : personas.helpful;
-  try {
-    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method:"POST", headers:{"Authorization":"Bearer "+process.env.GROQ_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({model:process.env.GROQ_MODEL || "llama-3.3-70b-versatile",messages:[{role:"system",content:persona},...messages],temperature:0.7}),
-      signal:AbortSignal.timeout(80000)
-    });
-    if (!upstream.ok) {
-      const retry = upstream.headers.get("retry-after");
-      if (retry) res.setHeader("Retry-After",retry);
-      return res.status(upstream.status === 429 ? 429 : 502).json({ok:false,error:"AI provider request failed",retryAfter:retry ? Number(retry) || undefined : undefined});
+  // Try configured keys in order; never expose credentials or provider error bodies.
+  let lastStatus = 502;
+  let retryAfter;
+  const deadline = Date.now() + 75000;
+  for (const key of keys) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    try {
+      const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method:"POST", headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+        body:JSON.stringify({model:process.env.GROQ_MODEL || "llama-3.3-70b-versatile",messages:[{role:"system",content:persona},...messages],temperature:0.7}),
+        signal:AbortSignal.timeout(Math.min(25000, remaining))
+      });
+      if (!upstream.ok) {
+        if (upstream.status === 429) {
+          lastStatus = 429;
+          const retry = upstream.headers.get("retry-after");
+          if (retry && /^\d+$/.test(retry)) retryAfter = Math.max(retryAfter || 0, Number(retry));
+          continue;
+        }
+        if (upstream.status === 401 || upstream.status === 403 || upstream.status >= 500) {
+          lastStatus = 502;
+          continue;
+        }
+        return res.status(502).json({ok:false,error:"AI provider rejected request"});
+      }
+      const data = await upstream.json();
+      const reply = data.choices?.[0]?.message?.content;
+      if (typeof reply !== "string" || !reply.trim()) { lastStatus = 502; continue; }
+      return res.status(200).json({ok:true,reply:reply.trim(),provider:"Groq"});
+    } catch {
+      lastStatus = 502;
     }
-    const data = await upstream.json();
-    const reply = data.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) return res.status(502).json({ok:false,error:"Empty AI response"});
-    return res.status(200).json({ok:true,reply:reply.trim(),provider:"Groq"});
-  } catch (err) {
-    return res.status(err.name === "TimeoutError" ? 504 : 502).json({ok:false,error:"AI provider unavailable"});
   }
+  if (retryAfter && lastStatus === 429) res.setHeader("Retry-After", String(retryAfter));
+  return res.status(lastStatus).json({ok:false,error:lastStatus === 429 ? "AI provider rate limit reached" : "AI provider unavailable", ...(retryAfter && lastStatus === 429 ? {retryAfter} : {})});
 };
