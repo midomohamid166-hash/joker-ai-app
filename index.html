@@ -230,6 +230,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mimo-chip{visibility:visible;opacity:1}
 .mimo-chip:focus-visible{outline:2px solid #55ddff;outline-offset:2px}
 </style>
+<style id="mimo-mobile-fixes">
+@media(max-width:760px){.app,.main{min-height:0;height:100dvh}.topbar{position:relative;min-height:0;flex-shrink:0}.topbar:after{pointer-events:none}.feed{min-height:0;overscroll-behavior:contain}.composer-wrap{flex-shrink:0}.composer textarea{font-size:16px}}
+.mimo-chip{visibility:visible;opacity:1}
+</style>
 </head>
 <body>
 <div class="app">
