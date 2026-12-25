@@ -124,6 +124,23 @@
         return request("/rest/v1/rpc/create_store_order", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ p_items: items, p_customer: { name, phone, address } }) });
       }
       case "listOrders": return request("/rest/v1/orders?select=*,order_items(*)&order=created_at.desc");
+      case "listSellerOrders": {
+        if (!userId) throw new Error("سجّل الدخول لعرض طلبات منتجاتك.");
+        return request("/rest/v1/rpc/list_seller_orders", { method: "POST", body: JSON.stringify({}) });
+      }
+      case "updateSellerOrderItem": {
+        if (!userId) throw new Error("سجّل الدخول لتحديث حالة الطلب.");
+        const itemId = p.id;
+        const allowed = ["pending", "accepted", "preparing", "shipped", "delivered", "cancelled"];
+        if (!isUuid(itemId) || !allowed.includes(p.status)) throw new Error("بيانات تحديث الطلب غير صحيحة.");
+        const rows = await request("/rest/v1/order_items?id=eq." + encodeURIComponent(itemId) + "&select=id,fulfillment_status", {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ fulfillment_status: p.status })
+        });
+        if (!Array.isArray(rows) || !rows.length) throw new Error("لم يتم تحديث الطلب؛ تأكد أنك بائع المنتج.");
+        return rows[0];
+      }
       case "saveRecord": {
         if (!userId) throw new Error("سجّل الدخول لحفظ بيانات التطبيق.");
         return request("/rest/v1/app_records?on_conflict=owner_id,app_key,record_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ owner_id: userId, app_key: String(p.appKey || "default"), record_key: String(p.recordKey || "main"), data: p.data || {}, updated_at: new Date().toISOString() }) });
