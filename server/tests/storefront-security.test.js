@@ -68,3 +68,13 @@ test("seller fulfillment updates cannot change price, quantity, or product owner
   assert.ok(sellerMigration.includes("with check"));
   assert.ok(sellerMigration.includes("p.owner_id = auth.uid()"));
 });
+
+test("storefront seller order controls are syntactically valid and safely rendered", () => {
+  const inlineScripts = [...storePage.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+  assert.ok(inlineScripts.length > 0, "expected inline store controller");
+  for (const source of inlineScripts) assert.doesNotThrow(() => new vm.Script(source));
+  assert.ok(storePage.includes('id="sellerOrdersList"'));
+  assert.ok(storePage.includes('textContent="العميل: "'));
+  assert.ok(storePage.includes('setAttribute("aria-label","حالة تجهيز المنتج")'));
+});
