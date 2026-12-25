@@ -87,3 +87,31 @@ test("parses only explicit memory commands", () => {
   assert.equal(JSON.stringify(memory.parseCommand("اعرض ذاكرة جوكر")), JSON.stringify({ type: "list" }));
   assert.equal(memory.parseCommand("خلي بالك من الموضوع"), null);
 });
+
+
+test("local memory commands work with networking unavailable", () => {
+  const data = new Map();
+  const storage = {
+    getItem(key) { return data.has(key) ? data.get(key) : null; },
+    setItem(key, value) { data.set(key, value); }
+  };
+  let networkAttempts = 0;
+  const context = {
+    localStorage: storage, Math, Date, Set, JSON, Object, String, Error,
+    fetch() { networkAttempts++; throw new Error("offline"); }
+  };
+  context.globalThis = context;
+  vm.runInNewContext(source, context, { filename: "joker-memory-offline.js" });
+  const firstSession = context.JokerMemory.create({ storage, now: () => 1700000000000 });
+  firstSession.remember("مشروع جوكر يجب أن يعمل بذاكرة محلية دون إنترنت");
+  assert.match(firstSession.contextFor("ذاكرة محلية"), /دون إنترنت/);
+  const secondSession = context.JokerMemory.create({ storage, now: () => 1700000001000 });
+  assert.equal(secondSession.list().length, 1);
+  assert.equal(networkAttempts, 0);
+});
+
+test("memory commands are explicit and never store credentials implicitly", () => {
+  const { memory } = makeMemory();
+  assert.equal(memory.parseCommand("المفتاح السري هو abc123"), null);
+  assert.equal(memory.list().length, 0);
+});
