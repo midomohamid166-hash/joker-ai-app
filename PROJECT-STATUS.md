@@ -1,13 +1,14 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `43696ea7b220c2fa1a128583f1719460a36690d0`
+Latest verified code commit: `b827b2046da2b49e8e1ba3fe7a73b8ecf888585b`
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
 
 | Module | Current implementation observed | Remaining acceptance gates | Status |
 |---|---|---|---|
+| Joker Skills Router | Local intent routing for defensive security, software engineering, game design, UI/UX, research, and general prompts; adds task guidance without claiming separate agents | More intent coverage and conflict-resolution tests as new skills are added | Implemented and CI-tested |
 | Joker local memory | Explicit-consent, device-local memory with save/list/search/ask commands, ranked recall, bounded storage, deduplication, deletion API, and graceful storage-failure handling | Current Preview deployment and real-device acceptance; cloud sync is intentionally not enabled for memory | Implemented and CI-tested |
 | Chat and API security | Browser chat history/settings; same-origin root `/api/chat` and `/api/health`; up to nine Groq keys with Gemini fallback/key pool; server-owned persona allowlist; automated tests for both root and server handlers | Test the current branch Preview end-to-end from browser through `/api/chat`; verify live provider credentials and rate-limit behavior | In progress |
 | Image Studio | Local image adjustments and export; AI SVG illustration; Runway `nano_banana_3` text-to-image and reference-image editing with server-side task polling, PNG output up to the model's 2K profile; requires verified Supabase sign-in | Add `RUNWAYML_API_SECRET` to Vercel; verify a real paid/credited generation, reference edits, and mobile download | Blocked on provider key |
@@ -26,7 +27,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 
 - Added `joker-memory.js` to both the live `chat.html` route and the alternate `index.html` route. Users can explicitly save notes with `احفظ في ذاكرة جوكر: ...`, list/search them locally, or use `اسأل ذاكرتي: ...`. Normal chat automatically adds at most three relevant saved notes to the provider request, with an explicit UI disclosure. The full memory stays on the current browser/device, stores at most 100 notes of up to 2,000 characters each, deduplicates repeated notes, and never saves automatically. Passwords and API keys are explicitly discouraged.
 - Added `joker-skills.js`, a local task router for defensive security, software engineering, game design, UI/UX design, research, and general requests. It appends short task guidance to the live chat prompt; it is not a separate agent and does not itself execute tools. The ambiguous UI/coding keyword overlap was found by a failing test and corrected.
-- Added unit coverage for local memory behavior and browser automation that disables the network, saves a note, lists/searches it, reloads the app, and confirms persistence offline. GitHub Actions run #266 passed 80/80 tests; mobile browser run #76 passed offline memory save/search/reload and opened all eight home sections. No new Vercel Preview was deployed.
+- Added unit coverage for local memory behavior and browser automation that disables the network, saves a note, lists/searches it, reloads the app, and confirms persistence offline. GitHub Actions server test run #289 passed 80/80 tests; specialist memory/skill tests in mobile browser run #99 passed 12/12; the same browser run verified offline save/search/reload, relevant-only automatic recall to a mocked AI endpoint, and opening all eight home sections. No new Vercel Preview was deployed.
 
 - Added `cyber-lab.html` with local defensive security tools; it does not scan or exploit third-party systems.
 - Added `media-studio.html`: local image editing/export, AI-generated sanitized SVG illustrations through `/api/chat`, Runway Nano Banana image generation/reference edits, Seedance 2.5 video generation (text or first-frame), 4K ratio options, audio, task polling, and AI storyboard/shot-list export. Runway API credentials are not currently configured in Vercel, so real media jobs correctly report provider-not-connected until the secret is added.
