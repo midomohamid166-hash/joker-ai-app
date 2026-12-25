@@ -170,3 +170,14 @@ test("App Builder includes dedicated website, dashboard, and business-system pro
   assert.match(html, /إذا كان المطلوب لوحة تحكم/);
   assert.match(html, /إذا كان المطلوب نظام إدارة أعمال/);
 });
+
+test("Cyber Lab audits real same-origin security headers", () => {
+  assert.match(cyberLab, /id="checkHeaders"/);
+  assert.match(cyberLab, /fetch\("\/api\/health"/);
+  const config = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+  const headers = config.headers.find(x => x.source === "/(.*)").headers;
+  const names = headers.map(x => x.key.toLowerCase());
+  for (const name of ["strict-transport-security","x-content-type-options","referrer-policy","x-frame-options","permissions-policy"]) {
+    assert.ok(names.includes(name), "missing " + name);
+  }
+});
