@@ -1,0 +1,41 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const vm=require("node:vm");
+const fs=require("node:fs");
+const path=require("node:path");
+const sandbox={URL,Date,Math,Object,Array,String,Number,Error};
+sandbox.globalThis=sandbox;
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-discovery.js"),"utf8"),sandbox);
+const discovery=sandbox.JokerDiscovery;
+const base={problem:"الطلاب يجدون صعوبة في تنظيم الواجبات والمواعيد",audience:"طلاب المدارس",impact:5,frequency:4,urgency:3,feasibility:5,novelty:4};
+test("creates a scored opportunity and labels unsourced ideas as hypotheses",()=>{
+ const item=discovery.create(base);
+ assert.equal(item.score,86);
+ assert.equal(item.evidence,"hypothesis");
+ assert.equal(item.status,"candidate");
+});
+test("accepts only HTTP(S) evidence links and requires a source title",()=>{
+ assert.throws(()=>discovery.create({...base,sources:[{title:"مصدر",url:"javascript:alert(1)"}]}),/رابط المصدر/);
+ assert.throws(()=>discovery.create({...base,sources:[{title:"",url:"https://example.com"}]}),/عنوانًا ورابطًا/);
+ const item=discovery.create({...base,sources:[{title:"استبيان منشور",url:"https://example.com/report",notes:"ملاحظة"}]});
+ assert.equal(item.evidence,"sources-added");
+});
+test("rejects vague problem statements and missing audiences",()=>{
+ assert.throws(()=>discovery.create({...base,problem:"مشكلة"}),/تفصيل/);
+ assert.throws(()=>discovery.create({...base,audience:""}),/الفئة/);
+});
+test("ranks opportunities by transparent weighted score",()=>{
+ const low=discovery.create({...base,impact:1,frequency:1,urgency:1,feasibility:1,novelty:1});
+ const high=discovery.create(base);
+ assert.equal(discovery.rank([low,high])[0].id,high.id);
+});
+test("enforces a reviewable invention pipeline",()=>{
+ const item=discovery.create(base);
+ assert.throws(()=>discovery.transition(item,"approved"),/غير مسموح/);
+ const researching=discovery.transition(item,"researching");
+ const prototype=discovery.transition(researching,"prototype");
+ const review=discovery.transition(prototype,"review");
+ const approved=discovery.transition(review,"approved");
+ assert.equal(approved.status,"approved");
+ assert.equal(discovery.summarize(approved).score,86);
+});
