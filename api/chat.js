@@ -118,6 +118,7 @@ module.exports = async function handler(req, res) {
     ? "qwen/qwen3.8-27b"
     : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
   let retryAfter = 0;
+  const providerAttempts = [];
   const groqMessages = [
     { role: "system", content: parsed.persona },
     ...parsed.messages.map(message => message.image ? {
