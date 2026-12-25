@@ -50,6 +50,18 @@ test("renderer emits a standalone HTML app with the supplied pages and fields", 
   assert.match(html, /تصدير CSV/);
 });
 
+test("sandboxed previews keep working without granting same-origin access", () => {
+  const html = studio.render({
+    name: "معاينة آمنة",
+    pages: ["الرئيسية", "البيانات"],
+    fields: [{ name: "الاسم", type: "text" }],
+    login: false
+  });
+  assert.match(html, /window\.parent!==window/);
+  assert.match(html, /بيانات هذه الجلسة مؤقتة/);
+  assert.match(html, /صدّر التطبيق لتفعيل الحفظ المحلي الدائم/);
+});
+
 test("renderer escapes hostile project names before embedding them in HTML", () => {
   const payload = '<img src=x onerror=alert(1)></script>';
   const html = studio.render({
