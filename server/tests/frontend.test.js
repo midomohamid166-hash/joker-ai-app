@@ -204,3 +204,14 @@ test("Cyber Lab audits real same-origin security headers", () => {
     assert.ok(names.includes(name), "missing " + name);
   }
 });
+
+test("Workbench draft restoration is account scoped and prefers the latest valid save", () => {
+  const source = readFileSync(new URL("../../dev-workbench.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(source));
+  assert.match(source, /account\.signedIn/);
+  assert.match(source, /account\.userId/);
+  assert.match(source, /DRAFT_STORAGE \+ "\\." \+ account\.userId/);
+  assert.match(source, /Date\.parse\(local\.savedAt\)/);
+  assert.match(source, /Date\.parse\(draft\.savedAt\)/);
+  assert.match(source, /validDraft\(local\)/);
+});
