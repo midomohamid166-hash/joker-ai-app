@@ -125,40 +125,37 @@ test("same-origin chat tries all configured Groq keys before returning", async t
   assert.equal(r.payload.provider, "Groq");
 });
 
-test("GPT persona uses OpenAI Responses API and never silently falls back to Groq", async t => {
+test("GPT persona uses the configured Groq model without an OpenAI key", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
-  process.env.OPENAI_API_KEY = "openai-test-key";
-  process.env.GROQ_API_KEY = "groq-should-not-be-used";
+  process.env.GROQ_API_KEY = "groq-test-key";
   globalThis.fetch = async (url, options) => {
-    assert.equal(String(url), "https://api.openai.com/v1/responses");
-    assert.equal(options.headers.Authorization, "Bearer openai-test-key");
+    assert.equal(String(url), "https://api.groq.com/openai/v1/chat/completions");
+    assert.equal(options.headers.Authorization, "Bearer groq-test-key");
     const sent = JSON.parse(options.body);
-    assert.equal(sent.model, "gpt-6.2-sol");
-    assert.deepEqual(sent.reasoning, { effort: "medium" });
-    assert.match(sent.instructions, /المساعد الرئيسي داخل تطبيق Joker/);
-    assert.equal(sent.input.at(-1).content, "build a game");
-    return jsonResponse({ output: [{ type: "message", content: [{ type: "output_text", text: "GPT plan for Joker" }] }] });
+    assert.equal(sent.model, "openai/gpt-oss-120b");
+    assert.match(sent.messages[0].content, /المساعد الرئيسي داخل تطبيق Joker/);
+    assert.equal(sent.messages.at(-1).content, "build a game");
+    return jsonResponse({ choices: [{ message: { content: "Joker guidance from Groq" } }] });
   };
   const r = await call(chat, { method: "POST", body: {
     persona: "gpt",
     messages: [{ role: "user", content: "build a game" }]
   }});
   assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "OpenAI GPT");
-  assert.equal(r.payload.reply, "GPT plan for Joker");
+  assert.equal(r.payload.provider, "Groq");
+  assert.equal(r.payload.reply, "Joker guidance from Groq");
 });
 
-test("GPT mode reports its missing key instead of using another provider", async t => {
+test("GPT mode reports missing providers without requiring an OpenAI key", async t => {
   isolateKeys(t);
-  process.env.GROQ_API_KEY = "groq-test-key";
   const r = await call(chat, { method: "POST", body: {
     persona: "gpt",
     messages: [{ role: "user", content: "hello" }]
   }});
   assert.equal(r.code, 503);
-  assert.match(r.payload.error, /OPENAI_API_KEY/);
+  assert.match(r.payload.error, /keys are not configured/i);
 });
 
 test("same-origin chat falls back to Gemini when all Groq keys fail", async t => {
