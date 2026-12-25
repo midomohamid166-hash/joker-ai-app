@@ -234,6 +234,42 @@ test("image messages route to Groq's free Qwen vision model", async t => {
   assert.equal(r.payload.reply, "A test image.");
 });
 
+test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  process.env.GROQ_API_KEY = "groq-vision-rate-limited";
+  process.env.GEMINI_API_KEY = "gemini-vision-fallback";
+  const image = "data:image/jpeg;base64,ZmFrZQ==";
+  const seen = [];
+  globalThis.fetch = async (url, options) => {
+    seen.push(String(url));
+    if (String(url).includes("api.groq.com")) {
+      const sent = JSON.parse(options.body);
+      assert.equal(sent.model, "qwen/qwen3.8-27b");
+      return jsonResponse({ error: { message: "vision rate limited" } }, 429, { "retry-after": "120" });
+    }
+    assert.match(String(url), /models\/gemini-3\.5-flash-lite:generateContent/);
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.contents[0].role, "user");
+    assert.deepEqual(sent.contents[0].parts, [
+      { text: "What is in this picture?" },
+      { inlineData: { mimeType: "image/jpeg", data: "ZmFrZQ==" } }
+    ]);
+    return jsonResponse({ candidates: [{ content: { parts: [{ text: "A cat." }] } }] });
+  };
+  const r = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "What is in this picture?", image }]
+  } });
+  assert.equal(seen.length, 2);
+  assert.match(seen[1], /generativelanguage\.googleapis\.com/);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.provider, "Gemini");
+  assert.equal(r.payload.model, "gemini-3.5-flash-lite");
+  assert.equal(r.payload.reply, "A cat.");
+  assert.equal(r.headers["retry-after"], undefined);
+});
+
 test("image messages reject unsafe data URLs and oversized images", async t => {
   isolateKeys(t);
   const unsafe = await call(chat, { method: "POST", body: {
