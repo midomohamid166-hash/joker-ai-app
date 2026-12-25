@@ -98,7 +98,7 @@ function draw(){
  }
  const color=$("carColor").value;
  const car=(cx,cy,col,scale=1)=>{x.save();x.translate(cx,cy);x.scale(scale,scale);x.fillStyle=col;x.strokeStyle="#d8f8ff";x.lineWidth=3;x.beginPath();x.roundRect(-24,-40,48,80,11);x.fill();x.stroke();x.fillStyle="#12324a";x.fillRect(-17,-18,34,28);x.fillStyle="#111";x.fillRect(-29,-25,7,18);x.fillRect(22,-25,7,18);x.fillRect(-29,15,7,18);x.fillRect(22,15,7,18);x.restore();};
- if(type==="side")car(game.x,410,color,1.2);else if(type==="rear")car(450,435,color,1.25);else car(game.x,410,color,1);
+ if(type==="side")car(game.x,410,color,1.2);else if(type==="rear")car(game.x,435,color,1.25);else car(game.x,410,color,1);
  game.obstacles.forEach(o=>{if(type==="side"){x.fillStyle="#f06a85";x.fillRect(o.x,o.y,55,38);}else car(o.x,o.y,"#f06a85",.85);});
  x.fillStyle="#eaf7ff";x.font="bold 22px system-ui";x.fillText("النقاط: "+game.score,25,34);
  if(game.over){x.fillStyle="#000b";x.fillRect(0,0,w,h);x.fillStyle="#fff";x.textAlign="center";x.font="bold 44px system-ui";x.fillText("انتهت اللعبة",w/2,h/2);x.font="22px system-ui";x.fillText("اضغط إعادة اللعب",w/2,h/2+45);x.textAlign="start";}
