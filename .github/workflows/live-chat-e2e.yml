@@ -91,7 +91,7 @@ jobs:
                 const text = item.innerText.trim();
                 return text.length > 0 && !/فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(text);
               });
-            }, { timeout: 90000 });
+            }, undefined, { timeout: 90000 });
             const reply = await page.locator('.bubble-row.assistant .bubble').last().innerText();
             if (!reply.trim() || /فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(reply)) throw new Error('Assistant did not return a successful reply: ' + reply);
             console.log('PASS live assistant reply: ' + reply.slice(0, 160));
