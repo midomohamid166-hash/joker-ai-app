@@ -718,7 +718,7 @@ function wireJokerCloud(){
 load();checkHealth();setInterval(checkHealth,60000);
 wireJokerCloud();
 const royalParams=new URLSearchParams(location.search);
-if(royalParams.has("creator")) $("creatorBtn").click();
+if(royalParams.has("creator")) location.replace("./program-studio.html");
 if(royalParams.has("settings")) $("openSettings").click();
 </script>
 <script src="./dev-workbench.js" defer></script>
