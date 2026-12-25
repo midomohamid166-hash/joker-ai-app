@@ -334,6 +334,20 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
   <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
+ <section class="free-capabilities" aria-labelledby="freeCapabilitiesTitle" style="display:grid;gap:9px;margin-top:14px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
+  <strong id="freeCapabilitiesTitle">✨ المميزات المجانية داخل Joker</strong>
+  <div class="muted">مفعّلة أو متاحة بدون مفتاح مدفوع:</div>
+  <div class="muted">✓ المحادثة والشرح والكتابة والبرمجة عبر Groq GPT-OSS (بحصة مجانية محدودة).</div>
+  <div class="muted">✓ فهم الصور عبر Qwen Vision من Groq؛ حد الخطة المجانية الحالي 10 طلبات/دقيقة و100 طلب/يوم لكل نموذج، وقد تختلف حدود حسابك.</div>
+  <div class="muted">✓ الإملاء الصوتي وقراءة الرد بصوت الجهاز، حسب دعم المتصفح وأذونات الميكروفون.</div>
+  <div class="muted">✓ حفظ المحادثات والمشاريع وتصدير HTML محليًا على جهازك.</div>
+  <div class="muted">✓ إنشاء التطبيقات والألعاب، وأدوات الفيديو المحلية الموجودة في التطبيق؛ بعض هذه الاستوديوهات ما زالت تحتاج اختبارات أجهزة حقيقية.</div>
+  <div class="muted" style="margin-top:4px">غير مفعّلة لضمان عدم وجود أي تكلفة:</div>
+  <div class="muted">— تشغيل نموذج ChatGPT الأصلي GPT-6 عبر OpenAI API؛ اشتراك ChatGPT لا يشمل API.</div>
+  <div class="muted">— توليد الصور والفيديو السحابي، والمحادثة الصوتية الحية الكاملة؛ تحتاج خدمات توليد/صوت خارجية ولم أفعّلها.</div>
+  <div class="muted">— البحث المباشر عبر الويب وتشغيل Code Interpreter من أدوات Groq؛ لن أفعّلهما قبل التأكد من عدم وجود رسوم منفصلة لحسابك.</div>
+  <div class="muted">— المزامنة السحابية والمتجر والدفع الحقيقي؛ تحتاج إعداد خدمات خارجية، والمزامنة غير مهيأة حاليًا.</div>
+ </section>
  <div class="muted">المحادثات تُحفظ محليًا تلقائيًا. المزامنة السحابية متاحة بعد إعداد Supabase وتسجيل الدخول.</div>
 </section></div>
 <div class="creator-back" id="creatorModal"><section class="creator-panel"><header class="creator-head"><div><strong>🛠 صانع المشاريع</strong><div class="muted">اكتب فكرتك، وJoker هيبني نسخة قابلة للتجربة هنا</div></div><button class="icon" id="creatorClose" aria-label="إغلاق">×</button></header><div class="creator-body"><label for="creatorPrompt">وصف اللعبة أو التطبيق</label><textarea id="creatorPrompt" placeholder="مثال: اعمل لعبة سباق سيارات، أتحكم باللمس وأتفادى السيارات وأجمع النقاط..."></textarea>
