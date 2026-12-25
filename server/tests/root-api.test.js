@@ -127,7 +127,7 @@ test("GPT persona uses the configured Groq model without an OpenAI key", async t
     assert.equal(options.headers.Authorization, "Bearer groq-test-key");
     const sent = JSON.parse(options.body);
     assert.equal(sent.model, "openai/gpt-oss-120b");
-    assert.match(sent.messages[0].content, /المساعد الرئيسي داخل تطبيق Joker/);
+    assert.match(sent.messages[0].content, /المساعد الذكي الرئيسي داخل تطبيق Joker/);
     assert.equal(sent.messages.at(-1).content, "build a game");
     return jsonResponse({ choices: [{ message: { content: "Joker guidance from Groq" } }] });
   };
