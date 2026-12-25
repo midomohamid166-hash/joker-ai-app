@@ -153,7 +153,7 @@ module.exports = async function handler(req, res) {
   const contents = parsed.messages.map(message => {
     const parts = [{ text: message.content }];
     if (message.image) {
-      const match = message.image.match(/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/);
+      const match = message.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/);
       if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
     }
     return {
