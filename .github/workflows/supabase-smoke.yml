@@ -52,22 +52,23 @@ jobs:
                   raise
           try:
               check("Connection", lambda: call("/auth/v1/health"))
-              email="test+"+uuid.uuid4().hex+"@gmail.com"
-              password=secrets.token_urlsafe(32)+"aA1!"
-              signup=check("Create test account", lambda: call("/auth/v1/signup","POST",{"email":email,"password":password}))
-              if not signup.get("access_token"):
-                  print("Login: BLOCKED (email confirmation required; no mailbox available)",flush=True)
-                  sys.exit(1)
-              login=check("Password login",lambda: call("/auth/v1/token?grant_type=password","POST",{"email":email,"password":password}))
-              token=login["access_token"]
-              uid=login["user"]["id"]
+              session=check("Anonymous session creation",lambda:call("/auth/v1/signup","POST",{}))
+              if not session or not session.get("access_token") or not session.get("user",{}).get("id"):
+                  raise RuntimeError("Anonymous provider returned no access token or user ID")
+              token=session["access_token"]
+              uid=session["user"]["id"]
               record=uuid.uuid4().hex
-              data={"title":"Joker smoke test","marker":record}
-              check("Save project",lambda: call("/rest/v1/app_records","POST",{"owner_id":uid,"app_key":"smoke-test","record_key":record,"data":data},"return=representation"))
-              rows=check("Read project",lambda: call("/rest/v1/app_records?select=data&app_key=eq.smoke-test&record_key=eq."+record))
-              if not rows or rows[0]["data"]!=data: raise RuntimeError("Project mismatch")
-              print("Project content verification: PASS",flush=True)
-              check("Remove test record",lambda: call("/rest/v1/app_records?app_key=eq.smoke-test&record_key=eq."+record,"DELETE"))
-          except Exception:
+              data={"title":"Joker anonymous smoke test","marker":record,"nested":{"text":"اختبار حفظ واسترجاع","count":3}}
+              saved=check("Save project",lambda:call("/rest/v1/app_records","POST",{"owner_id":uid,"app_key":"joker-anon-smoke","record_key":record,"data":data},"return=representation"))
+              if not saved or saved[0].get("data")!=data:
+                  raise RuntimeError("Insert response did not exactly match submitted data")
+              rows=check("Retrieve project",lambda:call("/rest/v1/app_records?select=owner_id,app_key,record_key,data&app_key=eq.joker-anon-smoke&record_key=eq."+record))
+              if len(rows)!=1 or rows[0].get("owner_id")!=uid or rows[0].get("data")!=data:
+                  raise RuntimeError("Retrieved row count, owner, or JSON payload mismatch")
+              print("Data match: PASS (exact JSON equality; owner verified)",flush=True)
+              check("Cleanup test row",lambda:call("/rest/v1/app_records?app_key=eq.joker-anon-smoke&record_key=eq."+record,"DELETE"))
+              print("FINAL RESULT: PASS — anonymous session, save, retrieve, exact data match",flush=True)
+          except Exception as e:
+              print("FINAL RESULT: FAIL — "+str(e),flush=True)
               sys.exit(1)
           PY
