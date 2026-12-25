@@ -46,6 +46,10 @@ jobs:
               await button.click();
               await page.waitForFunction(()=>{const f=document.querySelector('#sectionFrame');return !!f&&f.contentWindow&&f.contentWindow.location.href!=='about:blank'&&f.contentDocument&&f.contentDocument.readyState==='complete';},{timeout:10000}).catch(()=>{throw Error('Section did not open: '+label)});
               console.log('Opened section: '+label);
+              if(label.includes('💬')||label.includes('الشات')){
+                await page.waitForFunction(()=>{const f=document.querySelector('#sectionFrame');return !!f&&!!f.contentDocument?.querySelector('#composer');},undefined,{timeout:15000});
+                console.log('Verified chat composer inside the home dashboard');
+              }
               await page.locator('#backHome').click();
               await page.waitForTimeout(250);
             }
