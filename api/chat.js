@@ -129,22 +129,28 @@ module.exports = async function handler(req, res) {
     } : { role: message.role, content: message.content })
   ];
 
+  // A smaller text-only model can remain available when the primary model is rate limited.
+  // Never send images to a text-only fallback.
+  const groqModels = [...new Set([groqModel, ...(!parsed.hasImage ? ["llama-3.1-8b-instant"] : [])])];
+  for (const model of groqModels) {
   for (const key of groqKeys) {
     try {
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: groqModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
+        body: JSON.stringify({ model, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
       }, deadline);
       const data = await upstream.json().catch(() => ({}));
       const reply = data?.choices?.[0]?.message?.content;
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model: groqModel });
+        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
       }
       if (upstream.status === 429) retryAfter = Math.max(retryAfter, retrySeconds(upstream, data));
     } catch {
       // Try the next configured key, then the secondary provider.
     }
+  }
+
   }
 
   // Gemini is the secondary provider for both text and image requests.
