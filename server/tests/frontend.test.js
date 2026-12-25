@@ -47,7 +47,7 @@ test("Creator does not claim local save succeeded when storage fails", () => {
 });
 
 test("GPT supervisor mode is selectable and reports Groq readiness", () => {
-  assert.match(html, /<option value="gpt">GPT — المساعد الرئيسي<\/option>/);
+  assert.match(html, /<option value="gpt">المساعد الرئيسي — Groq<\/option>/);
   assert.match(html, /id="gptProviderStatus"/);
   assert.match(html, /d\.providers\?\.groq/);
   assert.match(html, /GROQ_API_KEY/);
