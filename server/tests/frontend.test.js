@@ -160,3 +160,13 @@ test("Store catalog exposes search, sorting, and local favorites", () => {
   assert.match(store, /id="showFavorites"/);
   assert.match(store, /لا تستقبل مدفوعات إلكترونية/);
 });
+
+test("App Builder includes dedicated website, dashboard, and business-system profiles", () => {
+  assert.match(html, /id:"website"/);
+  assert.match(html, /id:"dashboard"/);
+  assert.match(html, /id:"businessapp"/);
+  assert.match(html, /id:"portfolio"/);
+  assert.match(html, /إذا كان المطلوب موقع ويب/);
+  assert.match(html, /إذا كان المطلوب لوحة تحكم/);
+  assert.match(html, /إذا كان المطلوب نظام إدارة أعمال/);
+});
