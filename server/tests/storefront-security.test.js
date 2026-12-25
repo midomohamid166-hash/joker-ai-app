@@ -64,6 +64,7 @@ test("seller orders are scoped to the seller's own products and expose only fulf
   assert.ok(storePage.includes("listSellerOrders"));
   assert.ok(storePage.includes("updateSellerOrderItem"));
   assert.ok(storePage.includes("تعديل المنتج"));
+  assert.ok(storePage.includes('priceText=$("productPrice").value.trim()'));
   assert.ok(storePage.includes('execute("updateProduct"'));
 });
 
