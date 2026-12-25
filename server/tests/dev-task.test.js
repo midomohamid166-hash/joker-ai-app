@@ -110,3 +110,35 @@ test("dev task endpoint requires a verified Supabase user session", async () => 
   const invalidUrl = await call({ task: "change", files: [{ path: "index.html", content: "safe" }], auth: { url: "https://attacker.example", anonKey: "anon", accessToken: "test-access-token-long-enough-for-validation" } });
   assert.equal(invalidUrl.code, 401);
 });
+
+
+test("dev task endpoint falls back to Gemini when Groq is rate-limited", async t => {
+  const oldGroq = process.env.GROQ_API_KEY, oldGemini = process.env.GEMINI_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "groq-test-only";
+  process.env.GEMINI_API_KEY = "gemini-test-only";
+  t.after(() => {
+    if (oldGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldGroq;
+    if (oldGemini === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = oldGemini;
+    globalThis.fetch = oldFetch;
+  });
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
+    if (String(url).includes("api.groq.com")) return {
+      ok: false, status: 429, headers: { get: name => name === "retry-after" ? "30" : null },
+      json: async () => ({ error: { message: "rate limited" } })
+    };
+    assert.match(String(url), /generativelanguage.googleapis.com/);
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.generationConfig.responseMimeType, "application/json");
+    return {
+      ok: true, status: 200, headers: { get: () => null },
+      json: async () => ({ candidates: [{ content: { parts: [{ text: proposal([{ path: "index.html", content: "<main>Gemini proposal</main>" }]) }] } }] })
+    };
+  };
+  const r = await call({ task: "Add a small feature", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.status, "pending_human_review");
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
+  assert.equal(r.payload.changes[0].content, "<main>Gemini proposal</main>");
+});
