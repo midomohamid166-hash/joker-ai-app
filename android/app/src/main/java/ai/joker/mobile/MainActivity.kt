@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -15,8 +16,16 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingAudioPermissionRequest: PermissionRequest? = null
     private val appHost = "joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app"
     private val startUrl = "https://$appHost"
+
+    private fun isTrustedAudioRequest(request: PermissionRequest): Boolean {
+        val origin = request.origin
+        return origin.scheme == "https" &&
+            origin.host == appHost &&
+            request.resources?.toSet() == setOf(WebChromeClient.RESOURCE_AUDIO_CAPTURE)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +77,26 @@ class MainActivity : Activity() {
                     false
                 }
             }
+
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    if (!isTrustedAudioRequest(request)) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        pendingAudioPermissionRequest?.deny()
+                        pendingAudioPermissionRequest = request
+                        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 4103)
+                    }
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                if (pendingAudioPermissionRequest === request) pendingAudioPermissionRequest = null
+            }
         }
 
         web.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
@@ -98,6 +127,21 @@ class MainActivity : Activity() {
     }
 
     @Deprecated("Deprecated in Android")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 4103) {
+            val request = pendingAudioPermissionRequest
+            pendingAudioPermissionRequest = null
+            if (request != null && isTrustedAudioRequest(request) &&
+                grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                request.grant(arrayOf(WebChromeClient.RESOURCE_AUDIO_CAPTURE))
+            } else {
+                request?.deny()
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 4102) {
@@ -118,6 +162,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingAudioPermissionRequest?.deny()
+        pendingAudioPermissionRequest = null
         if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
