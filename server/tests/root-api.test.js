@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import chat from "../../api/chat.js";
-import health from "../../api/health.js";\nimport runway from "../../api/runway.js";
+import health from "../../api/health.js";
+import runway from "../../api/runway.js";
 import { readFileSync } from "node:fs";
 
 const envNames = [
@@ -27,9 +28,9 @@ function response() {
     json(value) { this.payload = value; return this; }
   };
 }
-async function call(handler, { method = "GET", body } = {}) {
+async function call(handler, { method = "GET", body, headers = {} } = {}) {
   const res = response();
-  await handler({ method, body }, res);
+  await handler({ method, body, headers }, res);
   return res;
 }
 function jsonResponse(data, status = 200, headers = {}) {
