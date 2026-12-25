@@ -264,6 +264,8 @@ test("all Joker personas share truthful, context-aware base instructions", async
   }
 });
 
+const testAuth = { url: "https://joker-test.supabase.co", anonKey: "public-anon-key", accessToken: "test-access-token" };
+
 test("Runway status exposes configuration without exposing credentials", async t => {
   isolateKeys(t);
   const r = await call(runway, { method: "GET" });
@@ -280,13 +282,18 @@ test("Runway generation requires a server-side secret", async t => {
   assert.doesNotMatch(JSON.stringify(r.payload), /Bearer|secret-value/);
 });
 
-test("Runway image generation keeps credentials server-side and supports an uploaded reference", async t => {
+test("Runway image generation verifies Supabase and keeps provider credentials server-side", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.RUNWAYML_API_SECRET = "runway-test-secret";
   let sent;
   globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) {
+      assert.equal(options.headers.apikey, "public-anon-key");
+      assert.equal(options.headers.Authorization, "Bearer test-access-token");
+      return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    }
     assert.equal(String(url), "https://api.dev.runwayml.com/v1/text_to_image");
     assert.equal(options.headers.Authorization, "Bearer runway-test-secret");
     assert.equal(options.headers["X-Runway-Version"], "2024-11-06");
@@ -294,7 +301,7 @@ test("Runway image generation keeps credentials server-side and supports an uplo
     return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174000", status: "PENDING" });
   };
   const r = await call(runway, { method: "POST", body: {
-    action: "image", prompt: "A detailed futuristic city", ratio: "1920:1080",
+    action: "image", prompt: "A detailed futuristic city", ratio: "1920:1080", auth: testAuth,
     referenceImage: "data:image/png;base64," + "A".repeat(64)
   }});
   assert.equal(r.code, 200);
@@ -312,12 +319,13 @@ test("Runway video generation accepts the bounded 4K Seedance profile", async t 
   process.env.RUNWAY_API_KEY = "runway-video-secret";
   let sent;
   globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
     assert.equal(String(url), "https://api.dev.runwayml.com/v1/text_to_video");
     sent = JSON.parse(options.body);
     return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174001" });
   };
   const r = await call(runway, { method: "POST", body: {
-    action: "video", prompt: "A cinematic desert sunrise", ratio: "3840:2160", duration: 10, audio: true
+    action: "video", prompt: "A cinematic desert sunrise", ratio: "3840:2160", duration: 10, audio: true, auth: testAuth
   }});
   assert.equal(r.code, 200);
   assert.equal(sent.model, "seedance2_5");
@@ -326,17 +334,18 @@ test("Runway video generation accepts the bounded 4K Seedance profile", async t 
   assert.equal(sent.audio, true);
 });
 
-test("Runway task status returns only provider output URLs", async t => {
+test("Runway task status returns only provider output URLs after Supabase verification", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.RUNWAYML_API_SECRET = "runway-status-secret";
   globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
     assert.equal(String(url), "https://api.dev.runwayml.com/v1/tasks/123e4567-e89b-42d3-a456-426614174002");
     assert.equal(options.headers.Authorization, "Bearer runway-status-secret");
     return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174002", status: "SUCCEEDED", output: ["https://cdn.example.com/media.mp4", "javascript:alert(1)"] });
   };
-  const r = await call(runway, { method: "POST", body: { action: "status", taskId: "123e4567-e89b-42d3-a456-426614174002" } });
+  const r = await call(runway, { method: "POST", body: { action: "status", taskId: "123e4567-e89b-42d3-a456-426614174002", auth: testAuth } });
   assert.equal(r.code, 200);
   assert.equal(r.payload.status, "SUCCEEDED");
   assert.deepEqual(r.payload.output, ["https://cdn.example.com/media.mp4"]);
@@ -347,6 +356,23 @@ test("Runway rejects cross-origin requests and invalid image data", async t => {
   process.env.RUNWAYML_API_SECRET = "runway-secret";
   const origin = await call(runway, { method: "POST", headers: { origin: "https://attacker.example", host: "joker.example" }, body: { action: "image", prompt: "test" } });
   assert.equal(origin.code, 403);
-  const image = await call(runway, { method: "POST", body: { action: "image", prompt: "test", referenceImage: "https://attacker.example/image.png" } });
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  globalThis.fetch = async url => String(url).endsWith("/auth/v1/user")
+    ? jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" })
+    : jsonResponse({}, 500);
+  const image = await call(runway, { method: "POST", body: { action: "image", prompt: "test", referenceImage: "https://attacker.example/image.png", auth: testAuth } });
   assert.equal(image.code, 400);
+});
+
+test("Runway rejects unauthenticated users before starting paid jobs", async t => {
+  isolateKeys(t);
+  process.env.RUNWAYML_API_SECRET = "runway-secret";
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; return jsonResponse({}, 401); };
+  const r = await call(runway, { method: "POST", body: { action: "video", prompt: "test" } });
+  assert.equal(r.code, 401);
+  assert.equal(providerCalled, true);
 });
