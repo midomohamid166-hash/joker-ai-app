@@ -35,7 +35,7 @@ test("Game Studio inline JavaScript parses and builds games from the user's idea
   assert.match(gameStudio, /id="frame"/);
   assert.match(gameStudio, /joker\.game\.projects\.v2/);
   assert.match(gameStudio, /ليست صفحة تعريفية أو نموذجًا صغيرًا/);
-  assert.match(gameStudio, /querySelectorAll\\("main,\\[role=application\\],\\.game,\\.stage"\\)/);
+  assert.ok(gameStudio.includes('querySelectorAll("main,[role=application],.game,.stage")'));
   assert.doesNotMatch(gameStudio, /id="pause"/);
 });
 
@@ -130,7 +130,7 @@ test("Media Studio inline JavaScript parses and exposes local image editing and 
   }
   assert.match(mediaStudio, /cleanSvg/);
   assert.match(mediaStudio, /script,style,foreignObject/);
-  assert.match(mediaStudio, /v\\.startsWith\\("#"\\)/);
+  assert.ok(mediaStudio.includes('v.startsWith("#")'));
   assert.match(mediaStudio, /\/api\/chat/);
   assert.match(mediaStudio, /توليد الفيديو الفعلي غير مفعّل حاليًا/);
 });
