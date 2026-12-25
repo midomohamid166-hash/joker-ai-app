@@ -238,6 +238,17 @@ test("image payloads enforce an aggregate conversation budget and valid base64",
   assert.equal(invalid.code, 400);
 });
 
+test("chat rejects more than three image attachments", async t => {
+  isolateKeys(t);
+  const image = "data:image/jpeg;base64,ZmFrZQ==";
+  const r = await call(chat, { method: "POST", body: {
+    messages: Array.from({ length: 4 }, (_, i) => ({
+      role: "user", content: "image " + i, image
+    }))
+  }});
+  assert.equal(r.code, 413);
+});
+
 test("frontend exposes a local image picker and keeps the original image in the message history", () => {
   const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
   assert.match(html, /id="imageInput" type="file"/);
