@@ -10,6 +10,7 @@ const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.
 const mediaStudio = readFileSync(new URL("../../media-studio.html", import.meta.url), "utf8");
 const cyberLab = readFileSync(new URL("../../cyber-lab.html", import.meta.url), "utf8");
 const jokerMemory = readFileSync(new URL("../../joker-memory.js", import.meta.url), "utf8");
+const jokerSkills = readFileSync(new URL("../../joker-skills.js", import.meta.url), "utf8");
 const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
@@ -24,6 +25,11 @@ test("main and live chat frontend inline JavaScript parses", () => {
 
 test("Live chat route loads local memory and automatically recalls only relevant notes", () => {
   assert.ok(chatHtml.includes('<script src="./joker-memory.js"></script>'));
+  assert.ok(chatHtml.includes('<script src="./joker-skills.js"></script>'));
+  assert.ok(chatHtml.includes('const jokerSkills=window.JokerSkills;'));
+  assert.ok(chatHtml.includes('jokerSkills?.contextFor(prompt)'));
+  assert.match(jokerSkills, /مراجع أمان/);
+  assert.match(jokerSkills, /مصمم ألعاب/);
   assert.ok(chatHtml.includes('const jokerMemory=window.JokerMemory?.create();'));
   assert.ok(chatHtml.includes('handleJokerMemoryCommand'));
   assert.ok(chatHtml.includes('requestReply(prompt,regenerateMode=false,memoryContext=""'));
