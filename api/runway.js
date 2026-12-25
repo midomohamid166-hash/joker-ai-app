@@ -32,6 +32,24 @@ function rateLimited(req) {
   }
   return false;
 }
+async function verifySupabaseUser(auth) {
+  if (!auth || typeof auth.url !== "string" || typeof auth.anonKey !== "string" ||
+      typeof auth.accessToken !== "string" || auth.anonKey.length > 2048 || auth.accessToken.length > 4096) return false;
+  let base;
+  try {
+    const parsed = new URL(auth.url);
+    if (parsed.protocol !== "https:" || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(parsed.hostname) || parsed.username || parsed.password) return false;
+    base = parsed.origin;
+  } catch { return false; }
+  try {
+    const response = await fetch(base + "/auth/v1/user", {
+      headers: { apikey: auth.anonKey, Authorization: "Bearer " + auth.accessToken },
+      signal: AbortSignal.timeout(10_000)
+    });
+    const user = await response.json().catch(() => ({}));
+    return response.ok && typeof user.id === "string" && TASK_ID.test(user.id);
+  } catch { return false; }
+}
 async function runway(path, key, options = {}) {
   const response = await fetch(BASE + path, {
     ...options,
@@ -71,6 +89,7 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body.action !== "string") return send(res, 400, { ok: false, error: "Invalid request" });
   const key = (process.env.RUNWAYML_API_SECRET || process.env.RUNWAY_API_KEY || "").trim();
   if (!key) return send(res, 503, { ok: false, error: "Runway is not connected. Configure RUNWAYML_API_SECRET in the server environment." });
+  if (!(await verifySupabaseUser(body.auth))) return send(res, 401, { ok: false, error: "Sign in to Joker with a connected Supabase account before using media generation." });
 
   if (body.action === "status") {
     const id = String(body.taskId || "");
