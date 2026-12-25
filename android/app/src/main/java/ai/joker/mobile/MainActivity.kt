@@ -1,11 +1,13 @@
 package ai.joker.mobile
 
 import android.app.Activity
+import android.app.DownloadManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.webkit.*
-import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -13,7 +15,8 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
-    private val startUrl = "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app"
+    private val appHost = "joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app"
+    private val startUrl = "https://$appHost"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,8 +40,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                val host = uri.host ?: return true
-                if (uri.scheme == "https" && (host == "joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app" || host.endsWith(".vercel.app"))) return false
+                if (uri.scheme == "https" && uri.host == appHost) return false
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     true
@@ -67,10 +69,30 @@ class MainActivity : Activity() {
                 }
             }
         }
-        web.setDownloadListener { url, _, _, _, _ ->
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            catch (_: Exception) { Toast.makeText(this, "تعذر فتح رابط التنزيل", Toast.LENGTH_SHORT).show() }
+
+        web.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            try {
+                val request = DownloadManager.Request(Uri.parse(url))
+                    .setMimeType(mimeType)
+                    .setTitle(URLUtil.guessFileName(url, contentDisposition, mimeType))
+                    .setDescription("Joker AI download")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(
+                        Environment.DIRECTORY_DOWNLOADS,
+                        URLUtil.guessFileName(url, contentDisposition, mimeType)
+                    )
+                    .addRequestHeader("User-Agent", userAgent)
+                CookieManager.getInstance().getCookie(url)?.let {
+                    request.addRequestHeader("Cookie", it)
+                }
+                val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                manager.enqueue(request)
+                Toast.makeText(this, "بدأ التنزيل — ستجده في مجلد Downloads", Toast.LENGTH_LONG).show()
+            } catch (_: Exception) {
+                Toast.makeText(this, "تعذر بدء التنزيل", Toast.LENGTH_SHORT).show()
+            }
         }
+
         setContentView(FrameLayout(this).apply { addView(web, FrameLayout.LayoutParams(-1, -1)) })
         if (savedInstanceState == null) web.loadUrl(startUrl) else web.restoreState(savedInstanceState)
     }
@@ -96,9 +118,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::web.isInitialized) {
-            web.destroy()
-        }
+        if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
 }
