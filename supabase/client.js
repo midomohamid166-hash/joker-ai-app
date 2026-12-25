@@ -55,7 +55,14 @@
     const s = session();
     const userId = s && s.user && s.user.id;
     switch (action) {
-      case "status": return { configured: !!(base() && key()), signedIn: !!userId, userId: userId || null, email: s?.user?.email || null, isAnonymous: !!s?.user?.is_anonymous };\n      case "signInAnonymously": {\n        if (s && s.access_token && userId) return { user: s.user, alreadySignedIn: true, isAnonymous: !!s.user.is_anonymous };\n        const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({}) }, false);\n        if (!d || !d.access_token || !d.user || !d.user.id) throw new Error("Supabase لم يُرجع جلسة زائر صالحة. تحقق من تفعيل Anonymous Sign-Ins.");\n        saveSession(d);\n        return { user: d.user, isAnonymous: !!d.user.is_anonymous };\n      }
+      case "status": return { configured: !!(base() && key()), signedIn: !!userId, userId: userId || null, email: s?.user?.email || null, isAnonymous: !!s?.user?.is_anonymous };
+      case "signInAnonymously": {
+        if (s && s.access_token && userId) return { user: s.user, alreadySignedIn: true, isAnonymous: !!s.user.is_anonymous };
+        const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({}) }, false);
+        if (!d || !d.access_token || !d.user || !d.user.id) throw new Error("Supabase لم يُرجع جلسة زائر صالحة. تحقق من تفعيل Anonymous Sign-Ins.");
+        saveSession(d);
+        return { user: d.user, isAnonymous: !!d.user.is_anonymous };
+      }
       case "signUp": {
         const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } }) }, false);
         if (d.access_token) saveSession(d);
