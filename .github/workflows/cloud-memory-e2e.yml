@@ -7,13 +7,13 @@ on:
       base_url:
         description: Exact Preview URL to test
         required: false
-        default: https://joker-ai-oaxfutwjk-joker-994d.vercel.app
+        default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
 jobs:
   cloud-memory:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-oaxfutwjk-joker-994d.vercel.app' }}
+      BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
