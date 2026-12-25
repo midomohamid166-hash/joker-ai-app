@@ -55,16 +55,18 @@ jobs:
               await page.locator('#backHome').click();
               await page.waitForTimeout(250);
             }
-            await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments.'}]})}));
+            await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments. Public discussion signal, not proof of market demand.'}]})}));
             await page.goto('http://127.0.0.1:8765/discovery-lab.html');
             await page.locator('#problem').fill('أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون');
             await page.locator('#audience').fill('أصحاب المتاجر الصغيرة');
             await page.locator('#research').click();
             await page.waitForSelector('#researchResults button');
+            const sourceText=await page.locator('#researchResults').innerText();
+            if(!sourceText.includes('هاكر نيوز')||!sourceText.includes('التقييم: 12 نقطة')||sourceText.includes('points')||sourceText.includes('comments')) throw Error('Research source metadata was not localized to Arabic: '+sourceText);
             await page.locator('#researchResults button').filter({hasText:'أضف للمصادر'}).click();
             await page.locator('#add').click();
             await page.waitForFunction(()=>document.querySelector('#items')?.innerText.includes('أصحاب المتاجر الصغيرة'));
-            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('مصادر مضافة'))) throw Error('Discovery opportunity score or evidence label missing');
+            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('مصادر مضافة')&&t.includes('التقييم: 12 نقطة')&&!t.includes('points')&&!t.includes('comments'))) throw Error('Discovery opportunity score, evidence label, or localized saved source notes missing');
             const clickStatus=async(label)=>{const button=page.locator('#items button').filter({hasText:label}).first();await button.click();await page.waitForTimeout(80);if(!await page.locator('#items').innerText().then(t=>t.includes(label)))throw Error('Arabic status label missing: '+label);};
             const storedStatus=async(expected)=>{const status=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.discovery.v1')||'[]')[0]?.status);if(status!==expected)throw Error('Internal status changed: expected '+expected+', got '+status);};
             if(!await page.locator('#items').innerText().then(t=>t.includes('مرشحة'))) throw Error('Candidate status not rendered in Arabic');
