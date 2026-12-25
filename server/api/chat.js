@@ -34,6 +34,8 @@ const PERSONAS = {
 const MAX_MESSAGES = 60;
 const MAX_MESSAGE_CHARS = 20000;
 const MAX_TOTAL_CHARS = 100000;
+const MAX_IMAGE_CHARS = 5_000_000;
+const MAX_IMAGES = 3;
 
 function validateMessages(body) {
   const incoming = Array.isArray(body.messages)
@@ -43,6 +45,8 @@ function validateMessages(body) {
   if (incoming.length > MAX_MESSAGES) return { error: "Too many messages.", status: 413 };
 
   let totalChars = 0;
+  let totalImageChars = 0;
+  let imageCount = 0;
   const messages = [];
   for (const item of incoming) {
     // Only conversation turns are accepted from the browser; persona instructions are server-owned.
@@ -57,10 +61,20 @@ function validateMessages(body) {
     let image;
     if (item.image !== undefined) {
       if (item.role !== "user" || typeof item.image !== "string" ||
-          item.image.length > 5_000_000 ||
+          item.image.length > MAX_IMAGE_CHARS ||
           !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(item.image)) {
         return { error: "Image must be a supported, valid data URL under 5 MB on a user message.", status: 400 };
       }
+      const encoded = item.image.slice(item.image.indexOf(",") + 1);
+      const decoded = Buffer.from(encoded, "base64");
+      if (!decoded.length || decoded.toString("base64") !== encoded) {
+        return { error: "Image data is not valid base64.", status: 400 };
+      }
+      if (imageCount >= MAX_IMAGES || totalImageChars + item.image.length > MAX_IMAGE_CHARS) {
+        return { error: "The conversation may contain up to three images and 5 MB of image data.", status: 413 };
+      }
+      imageCount++;
+      totalImageChars += item.image.length;
       image = item.image;
     }
     totalChars += item.content.length;
