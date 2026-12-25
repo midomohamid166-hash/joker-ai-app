@@ -21,10 +21,10 @@ test("main frontend inline JavaScript parses", () => {
 
 test("Joker chat loads explicit local memory and only injects matches on request", () => {
   assert.match(html, /<script src="\\.\\/joker-memory\\.js"><\\/script>/);
-  assert.match(html, /const jokerMemory=window\\.JokerMemory\\?\\.create\\(\\)/);
+  assert.match(html, /const jokerMemory=window\\.JokerMemory\?\\.create\(\)/);
   assert.match(html, /handleJokerMemoryCommand/);
-  assert.match(html, /requestReply\\(prompt,regenerateMode=false,memoryContext=""/);
-  assert.match(html, /if\\(memoryContext&&messages\\.length\\)/);
+  assert.match(html, /requestReply\(prompt,regenerateMode=false,memoryContext=""/);
+  assert.match(html, /if\(memoryContext&&messages\\.length\)/);
   assert.match(html, /اسأل ذاكرتي/);
   assert.match(html, /لا تحفظ كلمات مرور أو مفاتيح API/);
   assert.match(jokerMemory, /localStorage/);
