@@ -3,6 +3,12 @@
   if (window.JokerDevWorkbench) return;
   const STORAGE = "joker.dev.workbench.v1";
   const DRAFT_STORAGE = "joker.dev.workbench.draft.v1";
+  async function draftOwner() {
+    if (!window.JokerSupabase) throw new Error("سجّل الدخول لحفظ المهمة.");
+    const account = await window.JokerSupabase.execute("status");
+    if (!account.signedIn || !account.userId) throw new Error("سجّل الدخول لحفظ المهمة.");
+    return DRAFT_STORAGE + "." + account.userId;
+  }
   const $ = (tag, attrs = {}, text = "") => {
     const node = document.createElement(tag);
     for (const [key, value] of Object.entries(attrs)) {
@@ -116,19 +122,21 @@
     if (!validDraft(draft) || draft.files.reduce((sum, file) => sum + file.content.length, draft.task.length) > 90000) return status("المهمة أكبر من الحد المسموح أو تحتوي بيانات غير صالحة.");
     button.disabled = true;
     try {
-      localStorage.setItem(DRAFT_STORAGE, JSON.stringify(draft));
+      const storageKey = await draftOwner();
+      localStorage.setItem(storageKey, JSON.stringify(draft));
       if (window.JokerSupabase) {
         try {
           await window.JokerSupabase.execute("saveRecord", { appKey: "joker.agent", recordKey: "draft", data: draft });
           status("تم حفظ المهمة على هذا الجهاز وحساب Joker.");
         } catch (_) { status("تم حفظ المهمة على هذا الجهاز فقط. سجّل الدخول لمزامنتها سحابيًا."); }
       } else status("تم حفظ المهمة على هذا الجهاز فقط.");
-    } catch (_) { status("تعذر حفظ المهمة على هذا الجهاز."); }
+    } catch (error) { status(error.message || "تعذر حفظ المهمة على هذا الجهاز."); }
     finally { button.disabled = false; }
   }
   async function restoreDraft(button) {
     button.disabled = true;
     try {
+      const storageKey = await draftOwner();
       let draft = null;
       if (window.JokerSupabase) {
         try {
@@ -137,7 +145,7 @@
         } catch (_) {}
       }
       if (!draft) {
-        try { const local = JSON.parse(localStorage.getItem(DRAFT_STORAGE) || "null"); if (validDraft(local)) draft = local; } catch (_) {}
+        try { const local = JSON.parse(localStorage.getItem(storageKey) || "null"); if (validDraft(local)) draft = local; } catch (_) {}
       }
       if (!draft) return status("لا توجد مهمة محفوظة لاستعادتها.");
       state.task = draft.task;
@@ -146,7 +154,8 @@
       if (taskInput) taskInput.value = state.task;
       renderFiles();
       status("تمت استعادة المهمة المحفوظة" + (draft.savedAt ? " · " + new Date(draft.savedAt).toLocaleString("ar-EG") : "") + ". لم يبدأ تنفيذها تلقائيًا.");
-    } finally { button.disabled = false; }
+    } catch (error) { status(error.message || "تعذر استعادة المهمة."); }
+    finally { button.disabled = false; }
   }
   function renderProposal(item, parent) {
     const card = $("div", { className: "dev-card" });
