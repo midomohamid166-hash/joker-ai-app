@@ -194,11 +194,59 @@ jobs:
             if(errors.length) throw Error(errors.join('; '));
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Verify Mimo rig and capture visual preview
+        run: |
+          mkdir -p test-results/videos
+          python3 -m http.server 8766 >/tmp/mimo-http.log 2>&1 &
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const context=await browser.newContext({
+              viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+              recordVideo:{dir:'test-results/videos',size:{width:390,height:844}}
+            });
+            const page=await context.newPage();
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            const response=await page.goto('http://127.0.0.1:8766/mimo-3d.html');
+            if(!response || !response.ok()) throw Error('Mimo page HTTP failure');
+            await page.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('تم تحميل طبقات ميمو'),undefined,{timeout:20000});
+            const states=page.locator('#states [data-state]');
+            const count=await states.count();
+            if(count!==12) throw Error('Expected 12 Mimo states, found '+count);
+            const pixels=await page.locator('#mimo').evaluate(canvas=>{
+              const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+              let visible=0;
+              for(let i=3;i<data.length;i+=4) if(data[i]>0) visible++;
+              return visible;
+            });
+            if(pixels<1000) throw Error('Mimo rig canvas appears blank; visible pixels='+pixels);
+            for(let i=0;i<count;i++){
+              const button=states.nth(i);
+              const state=await button.getAttribute('data-state');
+              await button.click();
+              if(await button.getAttribute('aria-pressed')!=='true') throw Error('State did not activate: '+state);
+              await page.waitForTimeout(180);
+            }
+            await page.locator('#auto').click();
+            await page.waitForTimeout(500);
+            if(!await page.locator('#auto').innerText().then(t=>t.includes('إيقاف'))) throw Error('Auto animation control did not start');
+            await page.locator('#reset').click();
+            if(await page.locator('[data-state="idle"]').getAttribute('aria-pressed')!=='true') throw Error('Reset did not restore idle state');
+            await page.waitForTimeout(900);
+            await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS Mimo visual smoke: layers loaded, canvas rendered '+pixels+' visible pixels, 12 states activated, auto cycle and reset verified.');
+            await context.close();
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
       - name: Upload mobile walkthrough video
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: joker-mobile-walkthrough
-          path: test-results/videos/*.webm
+          path: |\n            test-results/videos/*.webm\n            test-results/mimo-preview.png
           if-no-files-found: warn
           retention-days: 7
