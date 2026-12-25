@@ -38,7 +38,7 @@ async function verifySupabaseUser(auth) {
   let base;
   try {
     const parsed = new URL(auth.url);
-    if (parsed.protocol !== "https:" || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(parsed.hostname) || parsed.username || parsed.password) return false;
+    if (parsed.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname) || parsed.username || parsed.password) return false;
     base = parsed.origin;
   } catch { return false; }
   try {
