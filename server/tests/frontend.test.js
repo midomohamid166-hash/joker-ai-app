@@ -53,6 +53,14 @@ test("GPT supervisor mode is selectable and reports API readiness", () => {
   assert.match(html, /OPENAI_API_KEY/);
 });
 
+test("GPT replies can be handed to Joker with the original request and GPT guidance", () => {
+  assert.match(html, /إرسال لجوكر للتنفيذ/);
+  assert.match(html, /طلب المستخدم الأصلي:/);
+  assert.match(html, /توجيه GPT ومراجعته:/);
+  assert.match(html, /prepareCreatorForIdea\(original\.content\)/);
+  assert.match(html, /راجع النوع والاختيارات ثم اضغط إنشاء/);
+});
+
 test("browser sends only a persona ID and conversation turns", () => {
   assert.match(html, /JSON\.stringify\(\{persona:state\.settings\.persona,messages\}\)/);
   assert.doesNotMatch(html, /role:\s*["']system["']/);
