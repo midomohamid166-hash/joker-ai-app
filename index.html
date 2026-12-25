@@ -217,6 +217,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @keyframes mimoSpeaking{to{transform:scale(1.09);filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){.mimo-chip[data-state="بيفكر"] .mimo-face,.mimo-chip[data-state="بيتكلم"] .mimo-face{animation:none!important}}
 
+
+/* Mimo visual refresh: cyan on near-black; presentation only. */
+html[data-theme="dark"]{--bg:#070e17;--panel:#0e1a28;--panel2:#142638;--text:#edf8ff;--muted:#9bb1c5;--line:#294356;--accent:#29c9f5;--accent2:#7de6ff;--bot:#102131;--user:#153e59}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 80% 0%,#12364b 0,transparent 40%),#070e17}
+html[data-theme="dark"] .sidebar,html[data-theme="dark"] .main{background:linear-gradient(160deg,#101f2e,#080f1a 70%);border-color:#294356}
+html[data-theme="dark"] .topbar{background:#0c1927;border-color:#294356;box-shadow:0 5px 22px #0003}
+html[data-theme="dark"] .topbar:after{background:linear-gradient(90deg,#14708e,#55dfff,#14708e)}
+html[data-theme="dark"] .mimo-chip{background:linear-gradient(110deg,#0b1724,#102b3c);border-color:#28647e;box-shadow:inset 0 1px #ffffff0d}
+html[data-theme="dark"] .mimo-chip-label small{color:#9edff0}
+html[data-theme="dark"] .welcome{background:radial-gradient(ellipse at 50% 0%,#123b50,#0d1a29 70%);border-color:#294c60}
+html[data-theme="dark"] .welcome h1{background:none;color:#e4f8ff}
+html[data-theme="dark"] .welcome p{color:#a9c2d4}
+html[data-theme="dark"] .assistant .bubble{background:#102131;border-color:#294356;color:#edf8ff}
+html[data-theme="dark"] .user .bubble{background:linear-gradient(130deg,#17435d,#16334d);border-color:#30617b;color:#f0fbff}
+html[data-theme="dark"] .composer-wrap{background:#0b1623;border-color:#294356}
+html[data-theme="dark"] .composer{background:#122435;border-color:#31556b;box-shadow:0 5px 20px #0003}
+html[data-theme="dark"] .composer button.icon,html[data-theme="dark"] .topbar .icon{background:#172c3e;border-color:#31536b;color:#b9edff}
+html[data-theme="dark"] .composer button.primary,html[data-theme="dark"] button.primary{background:linear-gradient(135deg,#087da8,#19b8e3);color:white}
+html[data-theme="dark"] .hint{color:#92a8ba}
+@media(max-width:760px){
+ .app,.main{min-height:0}
+ .topbar{min-height:100px;grid-template-rows:40px 46px;gap:5px 8px;padding:6px 10px 8px}
+ .topbar .mimo-chip{min-height:44px;padding:4px 9px}
+ .topbar .mimo-face{width:32px;height:32px;flex-basis:32px}
+ .feed{padding:14px 12px;gap:12px}
+ .bubble{box-shadow:none}
+ .composer-wrap{padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+ .composer{padding:6px;gap:4px}
+ .composer button.icon{width:36px;height:38px;flex:0 0 36px}
+ .composer textarea{font-size:16px}
+ .hint{font-size:10px}
+}
+
 </style>
 </head>
 <body>
