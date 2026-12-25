@@ -24,7 +24,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 
 ## Latest development changes
 
-- Added `joker-memory.js` and integrated it into the main chat. Users can explicitly save notes with `احفظ في ذاكرة جوكر: ...`, list/search them locally, or use `اسأل ذاكرتي: ...` to send only matching notes with that question to the AI provider. Memory remains on the current browser/device, stores at most 100 notes of up to 2,000 characters each, deduplicates repeated notes, and never saves automatically. Passwords and API keys are explicitly discouraged.
+- Added `joker-memory.js` and integrated it into the main chat. Users can explicitly save notes with `احفظ في ذاكرة جوكر: ...`, list/search them locally, or use `اسأل ذاكرتي: ...` to request a recall. During normal chat, Joker automatically adds at most three relevant saved notes to the provider request; the UI discloses this. The full memory stays on the current browser/device, stores at most 100 notes of up to 2,000 characters each, deduplicates repeated notes, and never saves automatically. Passwords and API keys are explicitly discouraged.
 - Added unit coverage for local memory behavior and browser automation that disables the network, saves a note, lists/searches it, reloads the app, and confirms persistence offline. GitHub Actions run #266 passed 80/80 tests; mobile browser run #76 passed offline memory save/search/reload and opened all eight home sections. No new Vercel Preview was deployed.
 
 - Added `cyber-lab.html` with local defensive security tools; it does not scan or exploit third-party systems.
