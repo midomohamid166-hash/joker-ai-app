@@ -57,3 +57,23 @@ test("pattern analysis is bounded and ignores unrelated singletons",()=>{
  assert.equal(discovery.analyzePatterns([a,b]).length,0);
  assert.equal(discovery.analyzePatterns("invalid").length,0);
 });
+
+test("builds an app prototype specification with measurable acceptance and safe boundaries",()=>{
+ const item=discovery.create({...base,sources:[{title:"نقاش عام",url:"https://example.com/topic"}]});
+ const spec=discovery.buildPrototypeSpec(item,"app");
+ assert.equal(spec.type,"app");
+ assert.equal(spec.audience,"طلاب المدارس");
+ assert.ok(spec.features.length>=3);
+ assert.ok(spec.acceptance.some(x=>x.includes("هاتف")));
+ assert.match(spec.prompt,/لا تجمع بيانات شخصية/);
+ assert.equal(spec.evidence.length,1);
+});
+test("builds a playable game-loop specification and rejects invalid inputs",()=>{
+ const spec=discovery.buildPrototypeSpec(discovery.create(base),"game");
+ assert.equal(spec.type,"game");
+ assert.ok(spec.flow.some(x=>x.includes("جولة")));
+ assert.ok(spec.tests.some(x=>x.includes("اللمس")));
+ assert.match(spec.evidenceNote,/فرضية/);
+ assert.throws(()=>discovery.buildPrototypeSpec(null,"app"),/مواصفات/);
+ assert.throws(()=>discovery.buildPrototypeSpec(discovery.create(base),"website"),/غير مدعوم/);
+});
