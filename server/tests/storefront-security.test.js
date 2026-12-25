@@ -56,6 +56,8 @@ test("seller orders are scoped to the seller's own products and expose only fulf
   assert.ok(sellerMigration.includes("create or replace function public.list_seller_orders()"));
   assert.ok(sellerMigration.includes("security definer"));
   assert.ok(sellerMigration.includes("p.owner_id = v_user"));
+  assert.ok(sellerMigration.includes('create policy "protect products with order history"'));
+  assert.ok(sellerMigration.includes("as restrictive for delete to authenticated"));
   assert.ok(sellerMigration.includes("grant execute on function public.list_seller_orders() to authenticated"));
   assert.ok(sellerMigration.includes('create policy "seller can read own order items"'));
   assert.ok(sellerMigration.includes('create policy "seller can update own order item fulfillment"'));
