@@ -402,7 +402,7 @@ async function sendPrompt(text,image=pendingImage){
  text=text.trim();if((!text&&!image)||state.busy)return;
  if(!text&&image)text="حلّل الصورة المرفقة واشرح ما يظهر فيها.";
  $("prompt").value="";$("prompt").style.height="auto";
- if(isProjectCreationRequest(text)){
+ if(!image&&isProjectCreationRequest(text)){
   $("creatorPrompt").value=text;
   prepareCreatorForIdea(text);
   $("creatorModal").classList.add("show");
@@ -421,7 +421,17 @@ $("imageInput").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>3_500_000){setStatus("اختر PNG أو JPG أو WebP بحجم لا يتجاوز 3.5MB",false);e.target.value="";return;}
  const reader=new FileReader();
- reader.onload=()=>{pendingImage=String(reader.result||"");const preview=$("imagePreview");preview.hidden=false;preview.replaceChildren();const label=document.createElement("span");label.textContent="صورة جاهزة للإرسال · ";const remove=document.createElement("button");remove.type="button";remove.textContent="إزالة الصورة";remove.onclick=()=>{pendingImage=null;$("imageInput").value="";preview.hidden=true;preview.replaceChildren();};preview.append(label,remove);setStatus("الصورة جاهزة. اكتب سؤالك واضغط إرسال.",true);};
+ reader.onload=()=>{
+  const source=new Image();
+  source.onload=()=>{
+   const scale=Math.min(1,1280/Math.max(source.naturalWidth,source.naturalHeight));
+   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.naturalWidth*scale));canvas.height=Math.max(1,Math.round(source.naturalHeight*scale));
+   const context=canvas.getContext("2d");if(!context){setStatus("تعذر تجهيز الصورة",false);return;}
+   context.drawImage(source,0,0,canvas.width,canvas.height);pendingImage=canvas.toDataURL("image/jpeg",.82);
+   const preview=$("imagePreview");preview.hidden=false;preview.replaceChildren();const label=document.createElement("span");label.textContent="صورة جاهزة للإرسال · ";const remove=document.createElement("button");remove.type="button";remove.textContent="إزالة الصورة";remove.onclick=()=>{pendingImage=null;$("imageInput").value="";preview.hidden=true;preview.replaceChildren();};preview.append(label,remove);setStatus("الصورة جاهزة. اكتب سؤالك واضغط إرسال.",true);
+  };
+  source.onerror=()=>setStatus("تعذر فتح الصورة",false);source.src=String(reader.result||"");
+ };
  reader.onerror=()=>setStatus("تعذر قراءة الصورة من الجهاز",false);
  reader.readAsDataURL(file);
 });
