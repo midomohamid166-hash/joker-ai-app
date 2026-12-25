@@ -62,6 +62,10 @@ jobs:
             await page.waitForFunction(()=>document.querySelectorAll('.bubble-row.assistant .bubble').length>0);
             const savedReply=await page.locator('.bubble-row.assistant .bubble').last().innerText();
             if(!savedReply.includes('حفظت المعلومة')) throw Error('Offline save command failed: '+savedReply);
+            const previousReplies=await page.locator('.bubble-row.assistant .bubble').count();
+            await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: المشروع يستخدم Groq للردود');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(count=>document.querySelectorAll('.bubble-row.assistant .bubble').length>count,previousReplies);
             await page.locator('#prompt').fill('اعرض ذاكرة جوكر');
             await page.locator('#sendBtn').click();
             await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('اختبار العمل دون إنترنت نجح')));
@@ -74,6 +78,19 @@ jobs:
             await page.locator('#sendBtn').click();
             await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('اختبار العمل دون إنترنت نجح')));
             console.log('PASS offline memory persistence after reload');
+            await context.setOffline(false);
+            let capturedMemoryRequest=null;
+            await page.route('**/api/chat',async route=>{
+              capturedMemoryRequest=route.request().postDataJSON();
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:'تم اختبار استرجاع الذاكرة بنجاح.'})});
+            });
+            await page.locator('#prompt').fill('ما هو Groq في المشروع؟');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('تم اختبار استرجاع الذاكرة بنجاح.')));
+            const recalledMessage=capturedMemoryRequest?.messages?.at(-1)?.content||'';
+            if(!recalledMessage.includes('ملاحظات من ذاكرة جوكر المحلية')||!recalledMessage.includes('المشروع يستخدم Groq للردود')) throw Error('Automatic relevant memory was not attached to the AI request: '+recalledMessage);
+            if(recalledMessage.includes('اختبار العمل دون إنترنت نجح')) throw Error('Unrelated memory was included in the AI request');
+            console.log('PASS automatic recall sends only relevant local notes to the AI request');
             await context.setOffline(false);
             await page.waitForTimeout(500);
             await context.close();
