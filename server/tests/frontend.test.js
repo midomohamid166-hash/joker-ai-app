@@ -210,7 +210,7 @@ test("Workbench draft restoration is account scoped and prefers the latest valid
   assert.doesNotThrow(() => new vm.Script(source));
   assert.match(source, /account\.signedIn/);
   assert.match(source, /account\.userId/);
-  assert.match(source, /DRAFT_STORAGE \+ "\\." \+ account\.userId/);
+  assert.ok(source.includes('DRAFT_STORAGE + "." + account.userId'));
   assert.match(source, /Date\.parse\(local\.savedAt\)/);
   assert.match(source, /Date\.parse\(draft\.savedAt\)/);
   assert.match(source, /validDraft\(local\)/);
