@@ -312,7 +312,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <div class="modal-head"><strong>إعدادات Joker</strong><button class="icon" id="closeSettings">×</button></div>
  <div class="settings-grid">
   <div class="field"><label for="themeSelect">المظهر</label><select id="themeSelect"><option value="dark">ليلي (افتراضي)</option><option value="light">نهاري</option></select></div>
-  <div class="field"><label for="persona">شخصية المساعد</label><select id="persona"><option value="helpful">مساعد ودود</option><option value="expert">خبير محترف</option><option value="teacher">معلّم صبور</option><option value="creative">مبدع وخيالي</option><option value="concise">مختصر ومباشر</option></select></div>
+  <div class="field"><label for="persona">شخصية المساعد</label><select id="persona"><option value="helpful">مساعد ودود</option><option value="expert">خبير محترف</option><option value="teacher">معلّم صبور</option><option value="creative">مبدع وخيالي</option><option value="concise">مختصر ومباشر</option><option value="gpt">GPT — المساعد الرئيسي</option></select></div>
   <div class="field"><label for="accentSelect">لون التطبيق</label><select id="accentSelect"><option value="#00bdf2">أزرق سماوي</option><option value="#0ea5e9">أزرق متوسط</option><option value="#10b981">أخضر</option><option value="#f97316">برتقالي</option><option value="#ec4899">وردي</option></select></div>
   <div class="field"><label for="buttonShape">شكل الأزرار</label><select id="buttonShape"><option value="soft">مدوّر</option><option value="round">دائري</option><option value="square">مربع</option></select></div>
   <div class="field"><label for="fontSize">حجم الخط</label><input id="fontSize" type="range" min="14" max="21" value="16"></div>
@@ -546,7 +546,7 @@ $("creatorGenerate").onclick=async()=>{
    $("creatorStatus").textContent=attempt===1?"جاري توليد كود اللعبة...":"الرد الأول لم يكن كودًا صالحًا؛ جاري إعادة المحاولة تلقائيًا...";
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
    let response,data;
-   try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:rules+"\n\n"+prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
+   try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages:[{role:"user",content:rules+"\n\n"+prompt+(attempt>1?"\n\nالمحاولة السابقة مرفوضة بسبب: "+lastReason+" . أعد كتابة المشروع من الصفر كتنفيذ فعلي قابل للتشغيل. لا تشرح ولا تذكر Unity. أخرج HTML كاملًا فقط مع JavaScript تفاعلي.":"")}]}),signal:controller.signal});}
    finally{clearTimeout(timer);}
    data=await response.json().catch(()=>({}));
    if(response.status===429&&rateLimitRetries<2){
