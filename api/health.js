@@ -10,14 +10,13 @@ module.exports = function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
-  const openai = typeof process.env.OPENAI_API_KEY === "string" && process.env.OPENAI_API_KEY.trim().length > 0;
   const groq = providerKeys("GROQ_API_KEY");
   const gemini = providerKeys("GEMINI_API_KEY");
-  const configured = openai || groq || gemini;
+  const configured = groq || gemini;
   return res.status(configured ? 200 : 503).json({
     ok: configured,
-    provider: openai ? "OpenAI GPT" : (groq ? "Groq" : (gemini ? "Gemini" : "none")),
+    provider: groq ? "Groq" : (gemini ? "Gemini" : "none"),
     configured,
-    providers: { openai, groq, gemini }
+    providers: { groq, gemini }
   });
 };
