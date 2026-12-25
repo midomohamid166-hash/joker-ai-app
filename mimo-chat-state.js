@@ -47,7 +47,7 @@
         action();
       };
       return {
-        reply: text => settle(() => hold("talk", Math.min(maxTalkMs, Math.max(minTalkMs, String(text ?? "").length * msPerChar)))),
+        reply: text => settle(() => hold("talk", Math.min(maxTalkMs, Math.max(minTalkMs, String(text ?? "").length * msPerChar))),
         error: () => settle(() => hold("sorry", sorryMs)),
         cancel: () => settle(() => set("idle")),
       };
