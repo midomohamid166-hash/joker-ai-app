@@ -143,10 +143,4 @@ module.exports = async function handler(req, res) {
     tests: proposal.tests.filter(x => typeof x === "string").slice(0, 12),
     changes, applied: false, deployed: false
   });
-  } catch (error) {
-    return res.status(503).json({
-      ok: false,
-      error: error?.name === "TimeoutError" ? "Joker proposal timed out" : "Joker proposal service is unavailable"
-    });
-  }
 };
