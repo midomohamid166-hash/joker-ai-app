@@ -1,7 +1,7 @@
 # Joker AI — Handoff Summary
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `157fa3ba7ddd5860fe860f077de24d2acf7e3d87`
+Latest verified code commit: `d76c0fad71e844efb17e85b3d2dd0a524825b868`
 Repository: https://github.com/midomohamid166-hash/joker-ai-app
 
 ## Project contents
@@ -13,7 +13,7 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - `game-studio.html`: prompt-driven AI game-production workspace with sandboxed preview and local export.
 - `video-studio.html`: browser-based video preview, trim, title, and WebM export.
 - `media-studio.html`: local image editing/export, AI-generated SVG artwork, real Runway image generation/reference editing, Runway Seedance 2.5 text/image-to-video with 4K ratios and audio, and AI storyboard generation.
-- `cyber-lab.html`: local defensive cybersecurity toolkit.
+- `cyber-lab.html`: local defensive cybersecurity toolkit and same-origin security-header audit.\n- `vercel.json`: baseline HSTS, nosniff, referrer, frame, permissions, and API no-store headers.
 - `.github/workflows/server-tests.yml`: CI workflow.
 - `PROJECT-STATUS.md`: current module status and release gates.
 
@@ -23,14 +23,14 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - App/game creator supports generated HTML, isolated iframe preview, retries/smoke checks, local save/reopen, and HTML export.
 - Game Studio now creates user-directed standalone HTML games through Joker AI, with genre/camera/scale/visual options, sandbox preview, initial runtime probe, local save/open, and export. It no longer forces a small sample driving game.
 - Storefront has cart/checkout validation, seller products/orders, catalog search/sorting, and local favorites; no payment gateway is configured and checkout records orders only. No live Supabase migration or transaction test has been completed.
-- Media Studio now calls the Runway API for Nano Banana 3 image generation/reference edits and Seedance 2.5 video generation (text or image first-frame), including task polling and 4K output options. The Runway API secret is not configured in Vercel yet, so live media generation returns a clear not-connected response until `RUNWAYML_API_SECRET` is added.
+- Media Studio now calls the Runway API for Nano Banana 3 image generation/reference edits and Seedance 2.5 video generation (text or image first-frame), including task polling and 4K output options. The Runway API secret is not configured in Vercel yet, so live media generation returns a clear not-connected response until `RUNWAYML_API_SECRET` is added. Users must also configure Supabase in Joker and sign in; the API verifies the access token server-side before starting paid generation. The route also verifies a Supabase access token with the user's Supabase Auth project before any paid task can start.
 - Mimo viewer maps seven separate 2D source layers and an eyelid overlay; 8 state buttons and state descriptions are present.
 
 ## Provider key configuration
 The current Vercel environment inventory shows only one `GROQ_API_KEY` variable in each environment (Development, Preview, Production). No numbered Groq fallback keys or Gemini keys are configured yet. Values are masked and have not been validated. The API code supports up to nine keys for each provider, but additional fallback paths remain inactive until the corresponding variables are added in Vercel.
 
 ## Verified tests
-GitHub Actions run #170 on commit `157fa3b` passed **64/64 tests**. This includes the new Runway API bridge tests (mocked image generation, video generation, status polling, invalid input, and secret handling). This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
+GitHub Actions run #185 on commit `d76c0fa` passed **67/67 tests**. This includes the new Runway API bridge tests (mocked image generation, video generation, status polling, invalid input, and secret handling). This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
 
 ## Deployment and provider blockers
 - Vercel's Preview deployment API returned HTTP 402 because the free daily deployment limit (more than 100 deployments) was exceeded; retry is available after 24 hours. No new Preview or Production deployment was made.
