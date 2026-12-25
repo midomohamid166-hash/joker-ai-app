@@ -53,6 +53,28 @@ jobs:
               await page.locator('#backHome').click();
               await page.waitForTimeout(250);
             }
+            await page.goto('http://127.0.0.1:8765/index.html');
+            await page.waitForSelector('#prompt');
+            await page.waitForFunction(()=>!!window.JokerMemory);
+            await context.setOffline(true);
+            await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: اختبار العمل دون إنترنت نجح');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>document.querySelectorAll('.bubble-row.assistant .bubble').length>0);
+            const savedReply=await page.locator('.bubble-row.assistant .bubble').last().innerText();
+            if(!savedReply.includes('حفظت المعلومة')) throw Error('Offline save command failed: '+savedReply);
+            await page.locator('#prompt').fill('اعرض ذاكرة جوكر');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText().includes('اختبار العمل دون إنترنت نجح')));
+            console.log('PASS offline local memory save and search with network disabled');
+            await context.setOffline(false);
+            await page.reload({waitUntil:'domcontentloaded'});
+            await page.waitForSelector('#prompt');
+            await context.setOffline(true);
+            await page.locator('#prompt').fill('ابحث في ذاكرة جوكر: دون إنترنت');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText().includes('اختبار العمل دون إنترنت نجح')));
+            console.log('PASS offline memory persistence after reload');
+            await context.setOffline(false);
             await page.waitForTimeout(500);
             await context.close();
             await browser.close();
