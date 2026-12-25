@@ -1,4 +1,4 @@
-name: Mobile browser smoke
+name: Mobile browser smoke and demo video
 on:
   push:
     branches: [feature/joker-full-upgrade]
@@ -13,17 +13,22 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - name: Check studio pages on mobile
+      - name: Check studio pages and record mobile navigation
         run: |
+          mkdir -p test-results/videos
           python3 -m http.server 8765 &
           node <<'NODE'
           const {chromium}=require('playwright');
           (async()=>{
             const browser=await chromium.launch({headless:true});
-            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const context=await browser.newContext({
+              viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+              recordVideo:{dir:'test-results/videos',size:{width:390,height:844}}
+            });
+            const page=await context.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            for(const path of ['index.html','game-studio.html','media-studio.html','store.html']){
+            for(const path of ['home.html','index.html','game-studio.html','media-studio.html','store.html']){
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res.ok()) throw Error(path+' HTTP '+res.status());
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
@@ -31,7 +36,30 @@ jobs:
               if(overflow) throw Error(path+' horizontal overflow');
               console.log('Loaded '+path);
             }
+            await page.goto('http://127.0.0.1:8765/home.html');
+            const sections=await page.locator('.orbit-btn[data-page]').count();
+            if(sections!==8) throw Error('Expected 8 section controls, found '+sections);
+            for(let i=0;i<sections;i++){
+              const button=page.locator('.orbit-btn[data-page]').nth(i);
+              const label=await button.innerText();
+              await button.scrollIntoViewIfNeeded();
+              await button.click();
+              await page.waitForFunction(()=>{const f=document.querySelector('#sectionFrame');return !!f&&f.contentWindow&&f.contentWindow.location.href!=='about:blank'&&f.contentDocument&&f.contentDocument.readyState==='complete';},{timeout:10000}).catch(()=>{throw Error('Section did not open: '+label)});
+              console.log('Opened section: '+label);
+              await page.locator('#backHome').click();
+              await page.waitForTimeout(250);
+            }
+            await page.waitForTimeout(500);
+            await context.close();
             await browser.close();
             if(errors.length) throw Error(errors.join('; '));
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Upload mobile walkthrough video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-mobile-walkthrough
+          path: test-results/videos/*.webm
+          if-no-files-found: warn
+          retention-days: 7
