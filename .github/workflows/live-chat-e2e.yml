@@ -36,11 +36,27 @@ jobs:
             });
             const page = await context.newPage();
             const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
+            page.on('pageerror', error => { errors.push(error.message); console.log('BROWSER_PAGE_ERROR ' + error.message); });
+            page.on('console', message => console.log('BROWSER_CONSOLE ' + message.type() + ' ' + message.text()));
+            page.on('requestfailed', request => console.log('REQUEST_FAILED ' + request.url() + ' ' + (request.failure()?.errorText || 'unknown')));
+            page.on('response', response => {
+              if (response.url().includes('/supabase/client.js')) console.log('SUPABASE_SCRIPT_HTTP ' + response.status());
+            });
             const base = process.env.BASE_URL.replace(/\/$/, '');
             const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
             if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
-            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
+            await page.waitForTimeout(1500);
+            const diagnostic = await page.evaluate(() => ({
+              href: location.href,
+              title: document.title,
+              readyState: document.readyState,
+              bodyText: document.body?.innerText?.slice(0, 240) || '',
+              jokerSupabase: typeof window.JokerSupabase,
+              scripts: [...document.scripts].map(script => ({ src: script.src, ready: script.readyState || 'loaded' }))
+            }));
+            console.log('PAGE_DIAGNOSTIC ' + JSON.stringify(diagnostic));
+            await page.screenshot({ path: 'test-results/live-e2e/initial-page.png', fullPage: true });
+            if (typeof diagnostic.jokerSupabase !== 'object') throw new Error('Supabase bridge did not initialize: ' + JSON.stringify(diagnostic));
             const health = await page.evaluate(async () => {
               const r = await fetch('/api/health', { cache: 'no-store' });
               return { status: r.status, body: await r.json() };
