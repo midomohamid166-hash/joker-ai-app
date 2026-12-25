@@ -73,6 +73,37 @@ h1{font-size:clamp(22px,4vw,34px);margin:0 0 4px;text-align:center;background:li
  .track-info strong{font-size:11px}.track-info small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* Portrait-first Joker home: larger touch targets, calmer hierarchy. */
+#home{height:100dvh;min-height:0;overflow-y:auto;justify-content:flex-start;gap:7px;padding:calc(58px + env(safe-area-inset-top)) 16px 150px;scrollbar-width:thin}
+.brand{right:16px;top:max(12px,env(safe-area-inset-top));font-size:20px}
+.top-actions{left:12px;top:max(10px,env(safe-area-inset-top));gap:6px}
+.top-actions button{min-height:40px;padding:8px 12px;font-size:12px}
+h1{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:3px 0}
+.sub{font-size:14px;line-height:1.5;margin:0 0 4px}
+.stage{width:min(100%,480px);height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(4,auto);gap:9px;margin:0 auto}
+.orbit{display:none}
+.avatar-wrap{grid-column:1/-1;grid-row:1;width:clamp(154px,43vw,205px);margin:3px auto 13px}
+.avatar{max-height:230px}
+.voice-rings{inset:-12%}.voice-rings.r2{inset:-20%}
+.orbit-btn{position:relative;inset:auto;width:100%;height:auto;min-height:62px;border-radius:17px;transform:none!important;display:flex;flex-direction:row;justify-content:flex-start;gap:11px;padding:10px 13px;text-align:right;border:1px solid #554477;background:linear-gradient(110deg,#211738,#102337);box-shadow:0 6px 18px #0005}
+.orbit-btn span{font-size:25px;flex:0 0 30px}
+.orbit-btn small{font-size:14px;font-weight:750;white-space:normal;color:#f0e7ff}
+.orbit-btn:active{transform:scale(.98)!important}
+.center-label{display:none}
+.mic{min-height:52px;width:min(100%,340px);font-size:16px;padding:13px 20px;margin:6px auto 0}
+#voiceStatus{height:auto;min-height:20px;font-size:12px;margin:2px 0 0}
+#sectionView{inset:0 0 132px}
+#backHome{min-height:42px;font-size:14px}
+.music{min-height:122px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:7px 10px;padding:8px 12px max(8px,env(safe-area-inset-bottom));}
+.music-top{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-width:0}
+.music-top strong{font-size:13px;color:#e8d9ff;white-space:nowrap}
+#musicStatus{font-size:10px;color:#9bdff1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pick-audio{border:1px solid #7556a0;border-radius:11px;background:#24183c;padding:8px 10px;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
+.track-info strong{font-size:13px}.track-info small{font-size:10px}
+.controls{gap:6px}.controls button{width:38px;height:38px}.controls #play{width:44px;height:44px}
+#localAudio{display:none}
+@media(min-width:700px){#home{padding-bottom:150px}.stage{width:min(94vw,500px)}}
+@media(max-width:390px){#home{padding-inline:11px}.stage{gap:7px}.orbit-btn{min-height:57px;padding:8px 10px}.orbit-btn small{font-size:13px}.music{padding-inline:8px}.music-top strong{font-size:12px}.pick-audio{font-size:11px;padding:7px 8px}.controls{gap:4px}.controls button{width:34px;height:34px}.controls #play{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -107,30 +138,21 @@ h1{font-size:clamp(22px,4vw,34px);margin:0 0 4px;text-align:center;background:li
  <button class="mic" id="talk">🎙️ اتكلم مع جوكر</button><div id="voiceStatus">اضغط الميكروفون وقل: افتح المتجر أو صانع الألعاب…</div>
 </main>
 <section id="sectionView"><button id="backHome">← رجوع لجوكر</button><iframe id="sectionFrame" title="قسم من Joker AI" allow="microphone;camera;clipboard-read;clipboard-write;autoplay;fullscreen" allowfullscreen></iframe></section>
-<footer class="music">
- <div id="ytPlayer"></div>
- <div class="track-info"><strong id="trackTitle">اختار أغنية وابدأ التشغيل</strong><small id="trackArtist">YouTube · مصادر رسمية</small></div>
- <div class="controls"><button id="prev" aria-label="السابق">⏮</button><button id="play" aria-label="تشغيل">▶</button><button id="next" aria-label="التالي">⏭</button></div>
- <select class="track-select" id="trackSelect" aria-label="قائمة الأغاني">
-  <option value="0">هيفرد جناحه هقصقصه</option><option value="1">البدلة والفستان</option><option value="2">شفت كلام</option><option value="3">ما تنسانيش</option><option value="4">يا حبيبنا</option>
- </select><div class="music-status" id="musicStatus">التشغيل يبدأ بعد ضغطك على ▶</div>
+<footer class="music" aria-label="مشغل الموسيقى المحلي">
+ <div class="music-top"><strong>♫ موسيقى من موبايلك</strong><span id="musicStatus">اختار ملفات صوتية من جهازك</span><label class="pick-audio" for="audioFiles">＋ اختيار الأغاني</label><input id="audioFiles" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></div>
+ <div class="track-info"><strong id="trackTitle">مفيش أغنية مختارة</strong><small id="trackArtist">ملفاتك بتفضل على جهازك</small></div>
+ <div class="controls"><button id="prev" aria-label="السابق">⏮</button><button id="play" aria-label="تشغيل" disabled>▶</button><button id="next" aria-label="التالي" disabled>⏭</button></div>
+ <audio id="localAudio" preload="metadata"></audio>
 </footer>
 <script>
 const $=id=>document.getElementById(id);
-const tracks=[
- {title:"هيفرد جناحه هقصقصه",artist:"حمو المرشدي · YouTube Topic",id:"3AslHJy7TqE"},
- {title:"البدلة والفستان",artist:"Abulhawa · Official Artist Channel",id:"-n7EHbbFSbU"},
- {title:"شفت كلام",artist:"Marwan Pablo × Lege-Cy × Hatem Bas",id:"CCRxEbi75iE"},
- {title:"ما تنسانيش",artist:"بهاء سلطان · Craft Media",id:"SFIO3H86-RI"},
- {title:"يا حبيبنا",artist:"حمادة هلال · Official Artist Channel",id:"JC1piioZaaY"}
-];
-let current=0,player=null,ready=false,playing=false,voiceEnabled=true;
-function setTrack(n,autoplay=false){current=(n+tracks.length)%tracks.length;$("trackSelect").value=String(current);$("trackTitle").textContent=tracks[current].title;$("trackArtist").textContent=tracks[current].artist;if(ready){player.loadVideoById(tracks[current].id);if(autoplay)player.playVideo();}else $("musicStatus").textContent="جاري تجهيز مشغل YouTube…";playing=autoplay;$("play").textContent=autoplay?"Ⅱ":"▶";}
-function next(){setTrack(current+1,true)}function prev(){setTrack(current-1,true)}
-function onYouTubeIframeAPIReady(){player=new YT.Player("ytPlayer",{width:"118",height:"66",videoId:tracks[current].id,playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,modestbranding:1,origin:location.origin},events:{onReady:()=>{ready=true;$("musicStatus").textContent="جاهز · اضغط تشغيل";},onStateChange:e=>{playing=e.data===YT.PlayerState.PLAYING;$("play").textContent=playing?"Ⅱ":"▶";if(e.data===YT.PlayerState.ENDED)next();},onError:()=>{$("musicStatus").textContent="الفيديو غير متاح للتضمين؛ افتحه من YouTube الرسمي.";$("play").textContent="▶";}}});}
-const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
-$("play").onclick=()=>{if(!ready){$("musicStatus").textContent="ثواني، المشغل لسه بيجهز";return;}if(playing){player.pauseVideo();playing=false;$("play").textContent="▶";}else{player.playVideo();playing=true;$("play").textContent="Ⅱ";}};
-$("next").onclick=next;$("prev").onclick=prev;$("trackSelect").onchange=e=>setTrack(Number(e.target.value),true);
+let playlist=[],current=0,voiceEnabled=true,repeatMode=false;
+const audio=$("localAudio");
+function setTrack(n,autoplay=false){if(!playlist.length)return;current=(n+playlist.length)%playlist.length;const item=playlist[current];audio.src=item.url;$("trackTitle").textContent=item.name;$("trackArtist").textContent=(current+1)+" من "+playlist.length+" · ملف محلي";$("play").disabled=false;$("prev").disabled=playlist.length<2;$("next").disabled=playlist.length<2;if(autoplay)audio.play().catch(()=>{$("musicStatus").textContent="اضغط تشغيل للسماح بالصوت";});else audio.pause();$("play").textContent=autoplay?"Ⅱ":"▶";$("musicStatus").textContent="قائمة تشغيل محلية · لا يتم رفع الملفات";}
+function next(){if(playlist.length)setTrack(current+1,true)}function prev(){if(playlist.length)setTrack(current-1,true)}
+$("audioFiles").addEventListener("change",e=>{const files=[...e.target.files||[]].filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name));if(!files.length){$("musicStatus").textContent="اختار ملف MP3 أو M4A أو WAV صالح";return;}playlist.forEach(x=>URL.revokeObjectURL(x.url));playlist=files.map(f=>({name:f.name,url:URL.createObjectURL(f)}));setTrack(0,false);$("musicStatus").textContent="تم تحميل "+playlist.length+" ملف محليًا";});
+$("play").onclick=()=>{if(!playlist.length)return;if(audio.paused)audio.play().then(()=>{$("play").textContent="Ⅱ";}).catch(()=>{$("musicStatus").textContent="تعذر تشغيل الملف؛ جرّب صيغة صوت مدعومة";});else{audio.pause();$("play").textContent="▶";}};
+$("next").onclick=next;$("prev").onclick=prev;audio.addEventListener("ended",()=>{if(repeatMode){audio.currentTime=0;audio.play();}else next();});audio.addEventListener("play",()=>{$("play").textContent="Ⅱ";});audio.addEventListener("pause",()=>{$("play").textContent="▶";});
 function openSection(page){$("sectionView").classList.add("show");$("sectionFrame").src=page; $("home").style.visibility="hidden";$("home").style.pointerEvents="none";}
 function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").style.visibility="visible";$("home").style.pointerEvents="auto";}
 document.querySelectorAll(".orbit-btn").forEach(b=>b.onclick=()=>openSection(b.dataset.page));
