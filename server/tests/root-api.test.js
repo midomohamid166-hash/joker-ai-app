@@ -221,6 +221,6 @@ test("image messages reject unsafe data URLs and oversized images", async t => {
 test("frontend exposes a local image picker and keeps the original image in the message history", () => {
   const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
   assert.match(html, /id="imageInput" type="file"/);
-  assert.match(html, /qwen\/qwen3\.8-27b/);
-  assert.match(html, /image\?\{image\}/);
+  assert.match(html, /id="imageBtn"/);
+  assert.match(html, /m\.image\?\{image:m\.image\}/);
 });
