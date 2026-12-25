@@ -28,6 +28,19 @@ jobs:
                       raw=res.read()
                       return json.loads(raw) if raw else None
               except urllib.error.HTTPError as e:
+                  body=e.read().decode("utf-8",errors="replace")
+                  # Never expose authentication credentials or tokens in logs.
+                  try:
+                      parsed=json.loads(body)
+                      def redact(obj):
+                          if isinstance(obj,dict): return {k:("[REDACTED]" if any(s in k.lower() for s in ("token","password","secret","apikey","authorization")) else redact(v)) for k,v in obj.items()}
+                          if isinstance(obj,list): return [redact(v) for v in obj]
+                          return obj
+                      body=json.dumps(redact(parsed),ensure_ascii=False)
+                  except (ValueError,TypeError):
+                      body="[Non-JSON response omitted]"
+                  print("Supabase HTTP status: "+str(e.code),flush=True)
+                  print("Supabase response: "+body,flush=True)
                   raise RuntimeError("HTTP "+str(e.code)) from None
           def check(name, fn):
               try:
