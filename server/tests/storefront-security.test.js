@@ -92,4 +92,5 @@ test("storefront seller order controls are syntactically valid and safely render
   assert.ok(storePage.includes('id="sellerOrdersList"'));
   assert.ok(storePage.includes('details.textContent="العميل: "'));
   assert.ok(storePage.includes('setAttribute("aria-label","حالة تجهيز المنتج")'));
+  assert.ok(storePage.includes("item.fulfillment_status"));
 });
