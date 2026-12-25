@@ -72,11 +72,29 @@ button:focus-visible{outline:3px solid #67ddff;outline-offset:3px}
  <div class="field"><label for="fit">ملاءمة الصورة</label><select id="fit"><option value="cover">ملء الإطار</option><option value="contain">إظهار الفيديو كاملًا</option></select></div>
  <div class="row"><button id="resetTitle">مسح العنوان</button><button id="export" class="primary" disabled>⬇ تصدير الفيديو</button></div>
  <p class="muted">التصدير يتم محليًا على جهازك بصيغة WebM باستخدام إمكانيات المتصفح. الصوت الأصلي يُضمّن إذا كان المتصفح يدعم التقاط صوت الفيديو. لا يتم رفع ملفاتك إلى خادم.</p>
+ 
+ <section class="field" id="aiVideoPanel" style="border-top:1px solid var(--line);padding-top:16px;gap:12px">
+  <strong>صناعة فيديو بالذكاء الاصطناعي</strong>
+  <label for="aiPrompt">وصف الفيديو الذي تريد إنشاءه</label>
+  <input id="aiPrompt" type="text" maxlength="1000" placeholder="مثال: مدينة مستقبلية ليلًا، كاميرا تتحرك بين ناطحات السحاب..." style="width:100%;background:#080d1e;border:1px solid #44386c;border-radius:13px;padding:13px;color:var(--text)">
+  <div class="range-pair">
+   <div class="field"><label for="aiDuration">المدة</label><select id="aiDuration"><option value="4">4 ثوانٍ</option><option value="5">5 ثوانٍ</option><option value="8" selected>8 ثوانٍ</option><option value="10">10 ثوانٍ</option><option value="15">15 ثانية</option></select></div>
+   <div class="field"><label for="aiRatio">الأبعاد</label><select id="aiRatio"><option value="1920:1080">أفقي 16:9</option><option value="1080:1920">رأسي 9:16</option><option value="1440:1440">مربع 1:1</option></select></div>
+  </div>
+  <label class="row" style="gap:8px"><input id="aiAudio" type="checkbox" checked> إنشاء صوت مع الفيديو (إذا دعمه النموذج)</label>
+  <button id="aiGenerate" class="primary" type="button">✦ إنشاء فيديو بالذكاء الاصطناعي</button>
+  <div id="aiStatus" class="status" role="status" aria-live="polite">يتطلب إنشاء الفيديو اتصال Runway وإعداد مفتاح الخدمة على الخادم.</div>
+  <div class="progress"><i id="aiProgress"></i></div>
+  <video id="aiResult" class="hidden" controls playsinline style="width:100%;max-height:420px;border-radius:14px;background:#02040a"></video>
+  <a id="aiDownload" class="hidden" style="color:#8fe8ff" download="joker-ai-video.mp4">فتح / تنزيل الفيديو الناتج</a>
+  <p class="muted">تُرسل المطالبة فقط إلى مزود التوليد. لا ترفع فيديوهاتك المحلية من أداة القص. إذا لم يكن Runway متصلًا، سيظهر تنبيه واضح ولن يتم إنشاء نتيجة وهمية.</p>
+ </section>
  <a id="download" class="hidden" style="color:#8fe8ff" download="joker-video.webm">تنزيل الفيديو الناتج</a>
 </aside>
 </div>
 </main>
 <video id="source" playsinline preload="metadata" class="hidden"></video>
+<script src="./supabase/client.js"></script>
 <script>
 "use strict";
 (()=>{
@@ -153,6 +171,48 @@ $("export").onclick=async()=>{
  try{await video.play();recorder.start(250);}catch(e){recording=false;video.pause();try{stream.getTracks().forEach(t=>t.stop());}catch(_){}$("export").disabled=false;status("تعذر بدء التصدير: "+(e.message||"المتصفح رفض التشغيل أو التسجيل."),true);return;}cancelAnimationFrame(raf);tick();
 };
 $("format").onchange=()=>{const [w,h]=dimensions();$("resolution").textContent=w+"×"+h;paint();};
+
+const aiButton=$("aiGenerate");
+let aiPollTimer=null;
+function aiStatus(message,error=false){$("aiStatus").textContent=message;$("aiStatus").classList.toggle("error",error);}
+async function aiRequest(action,payload={}){
+ const auth=await window.JokerSupabase.execute("getAuthContext");
+ const response=await fetch("/api/runway",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...payload,auth})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.ok)throw new Error(data.error||"تعذر الاتصال بخدمة إنشاء الفيديو.");
+ return data;
+}
+async function pollAiTask(taskId){
+ const started=Date.now();
+ while(Date.now()-started<10*60*1000){
+  await new Promise(resolve=>{aiPollTimer=setTimeout(resolve,5000);});
+  const task=await aiRequest("status",{taskId});
+  const state=String(task.status||"").toUpperCase();
+  if(["SUCCEEDED","COMPLETED"].includes(state)){
+   if(!task.output||!task.output.length)throw new Error("اكتمل التوليد لكن المزود لم يُرجع رابط الفيديو.");
+   const src=task.output[0];$("aiResult").src=src;$("aiResult").classList.remove("hidden");
+   $("aiDownload").href=src;$("aiDownload").classList.remove("hidden");$("aiProgress").style.width="100%";
+   aiStatus("اكتمل إنشاء الفيديو. يمكنك مشاهدته أو فتحه لتنزيله.");return;
+  }
+  if(["FAILED","CANCELLED"].includes(state))throw new Error("فشل مزود الفيديو في إنشاء المقطع. جرّب وصفًا آخر.");
+  $("aiProgress").style.width=Math.min(92,10+((Date.now()-started)/(10*60*1000))*82)+"%";
+  aiStatus("جاري إنشاء الفيديو… الحالة: "+(task.status||"قيد الانتظار"));
+ }
+ throw new Error("استغرق التوليد وقتًا أطول من المتوقع. أعد المحاولة لاحقًا.");
+}
+aiButton.onclick=async()=>{
+ const prompt=$("aiPrompt").value.trim();
+ if(!prompt||prompt.length>1000){aiStatus("اكتب وصفًا للفيديو من 1 إلى 1000 حرف.",true);return;}
+ aiButton.disabled=true;$("aiResult").classList.add("hidden");$("aiDownload").classList.add("hidden");$("aiProgress").style.width="3%";
+ try{
+  aiStatus("جارٍ التحقق من اتصال الحساب وخدمة Runway…");
+  const task=await aiRequest("video",{prompt,duration:Number($("aiDuration").value),ratio:$("aiRatio").value,audio:$("aiAudio").checked});
+  aiStatus("تم إرسال طلب التوليد. رقم المهمة: "+task.taskId);
+  await pollAiTask(task.taskId);
+ }catch(error){aiStatus(error.message||"تعذر إنشاء الفيديو.",true);}
+ finally{aiButton.disabled=false;if(aiPollTimer)clearTimeout(aiPollTimer);aiPollTimer=null;}
+};
+
 window.addEventListener("beforeunload",()=>{if(url)URL.revokeObjectURL(url);});
 paint();
 })();
