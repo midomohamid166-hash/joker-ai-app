@@ -224,7 +224,7 @@ test("frontend exposes a local image picker and keeps the original image in the 
   const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
   assert.match(html, /id="imageInput" type="file"/);
   assert.match(html, /id="imageBtn"/);
-  assert.match(html, /m\.image\?\{image:m\.image\}/);
+  assert.match(html, /item\.image=m\.image/);
 });
 
 
