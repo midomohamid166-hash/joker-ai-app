@@ -51,7 +51,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(max-width:850px){.grid{gap:12px}}
 @media(max-width:560px){.wrap{padding:18px 10px 35px}.top{padding-inline:12px}.panel{padding:14px;border-radius:19px}.product{border-radius:17px}.product img{height:205px}}
 
-</style></head><body>
+</style><link rel="stylesheet" href="./joker-royal.css">
+</head><body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
 <header class="top"><div class="brand">JOKER <span>STORE</span></div><div class="row"><span class="tag">متجر تجريبي</span><a href="./index.html">العودة إلى Joker</a></div></header>
 <main class="wrap"><h1>متجر Joker</h1><p class="muted">تصفح المنتجات المنشورة، أضفها للسلة، وسجّل طلبك. إدارة المنتجات والطلبات تتطلب تسجيل الدخول في إعدادات Joker.</p>
 <section class="panel"><div class="row" style="justify-content:space-between"><strong>كتالوج المنتجات</strong><div class="row"><button id="showFavorites">♡ المفضلة</button><button id="refresh">تحديث المنتجات</button></div></div><div class="seller-grid" style="margin-top:12px"><div class="field"><label for="catalogSearch">بحث بالاسم أو الوصف</label><input id="catalogSearch" type="search" placeholder="ابحث عن منتج..."></div><div class="field"><label for="catalogSort">ترتيب المنتجات</label><select id="catalogSort"><option value="new">الأحدث أولًا</option><option value="price-up">السعر: الأقل أولًا</option><option value="price-down">السعر: الأعلى أولًا</option><option value="name">الاسم: أ-ي</option></select></div></div><div id="catalogMeta" class="muted">لم يتم تحميل المنتجات بعد.</div><div id="products" class="grid" style="margin-top:13px"><div class="empty">اضغط تحديث المنتجات لعرض الكتالوج.</div></div><div id="storeStatus" class="status" role="status"></div></section>
