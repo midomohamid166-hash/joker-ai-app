@@ -40,7 +40,7 @@ jobs:
             const base = process.env.BASE_URL.replace(/\/$/, '');
             const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
             if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
-            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', { timeout: 15000 });
+            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
             const health = await page.evaluate(async () => {
               const r = await fetch('/api/health', { cache: 'no-store' });
               return { status: r.status, body: await r.json() };
@@ -48,7 +48,7 @@ jobs:
             if (health.status !== 200 || !health.body.ok) throw new Error('Live API health failed: ' + JSON.stringify(health));
             console.log('PASS live preview and same-origin API health');
             await page.locator('#jokerGuestSignIn').click();
-            await page.waitForFunction(async () => (await window.JokerSupabase.execute('status')).signedIn, { timeout: 20000 });
+            await page.waitForFunction(async () => (await window.JokerSupabase.execute('status')).signedIn, undefined, { timeout: 20000 });
             const testKey = 'e2e-' + Date.now();
             const appKey = 'joker-ai-e2e';
             const installIsolatedRecordKey = () => page.evaluate(({ appKey, testKey }) => {
@@ -67,18 +67,21 @@ jobs:
             await page.locator('#prompt').fill(prompt);
             await page.locator('#sendBtn').click();
             await page.waitForFunction(() => {
-              const items = [...document.querySelectorAll('.bubble-row.assistant .bubble')];
-              return items.some(item => item.innerText.trim().length > 0);
+              const items = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
+              return !document.querySelector('#typing') && items.some(item => {
+                const text = item.innerText.trim();
+                return text.length > 0 && !/فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(text);
+              });
             }, { timeout: 90000 });
             const reply = await page.locator('.bubble-row.assistant .bubble').last().innerText();
-            if (!reply.trim()) throw new Error('Assistant reply was empty');
+            if (!reply.trim() || /فشل الطلب|تعذر الاتصال|تعذر الوصول/i.test(reply)) throw new Error('Assistant did not return a successful reply: ' + reply);
             console.log('PASS live assistant reply: ' + reply.slice(0, 160));
             await page.locator('#jokerCloudSave').click();
-            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم حفظ المحادثات'), { timeout: 20000 });
+            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم حفظ المحادثات'), undefined, { timeout: 20000 });
             console.log('PASS cloud save from the interface');
             await page.evaluate(() => localStorage.removeItem('joker.local.v1'));
             await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
-            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', { timeout: 15000 });
+            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
             await installIsolatedRecordKey();
             await page.locator('#jokerCloudLoad').click();
             await page.waitForFunction((expected) => {
@@ -86,7 +89,7 @@ jobs:
               const assistants = [...document.querySelectorAll('.bubble-row.assistant .bubble')];
               return users.some(item => item.innerText.includes(expected)) && assistants.some(item => item.innerText.trim().length > 0);
             }, prompt, { timeout: 25000 });
-            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم استرجاع'), { timeout: 10000 });
+            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم استرجاع'), undefined, { timeout: 10000 });
             console.log('PASS cloud restore after clearing local conversation cache');
             const cleanup = await page.evaluate(async ({ appKey, testKey }) => {
               const api = window.JokerSupabase;
