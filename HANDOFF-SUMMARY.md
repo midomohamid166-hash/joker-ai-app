@@ -10,8 +10,10 @@ Repository: https://github.com/midomohamid166-hash/joker-ai-app
 - `mimo-chat-state.js`, `mimo-3d.html`, `assets/mimo/`: Mimo chat states, GLB/2D viewer, and animation mapping.
 - `server/api/`, `server/tests/`: standalone server handlers and automated tests, including tests for the root same-origin API.
 - `store.html`, `supabase/`: storefront, Supabase bridge, SQL schema, and security/checkout migrations.
-- `game-studio.html`: standalone Canvas driving-game prototype.
-- `video-studio.html`: browser-based video preview, trim, title, and WebM export.\n- `media-studio.html`: local image editing/export, AI-generated SVG artwork, and AI storyboard generation.\n- `cyber-lab.html`: local defensive cybersecurity toolkit.
+- `game-studio.html`: prompt-driven AI game-production workspace with sandboxed preview and local export.
+- `video-studio.html`: browser-based video preview, trim, title, and WebM export.
+- `media-studio.html`: local image editing/export, AI-generated SVG artwork, and AI storyboard generation.
+- `cyber-lab.html`: local defensive cybersecurity toolkit.
 - `.github/workflows/server-tests.yml`: CI workflow.
 - `PROJECT-STATUS.md`: current module status and release gates.
 
@@ -30,7 +32,13 @@ The current Vercel environment inventory shows only one `GROQ_API_KEY` variable 
 ## Verified tests
 GitHub Actions run #86 on commit `db96db8` passed **36/36 tests**. This covers mocked root API behavior, nine-slot Groq key rotation and Gemini fallback, server API behavior, frontend syntax/static checks, Mimo state/layer mappings, and storefront security checks. It is not a live browser-to-Groq or mobile-device test.
 
-## New modules and current limits\n- `cyber-lab.html` provides local password generation/assessment, SHA-256, URL structure warnings, Base64, and an authorized-site checklist. It intentionally avoids exploit or unauthorized scanning functions.\n- `media-studio.html` edits local images (brightness, contrast, saturation, blur, rotation, flips, text overlay, PNG/JPG export), generates sanitized SVG illustrations through the existing AI chat endpoint, and creates AI storyboards as TXT/JSON. This is not photorealistic image generation or AI video rendering.\n- `game-studio.html` is now a prompt-driven game production workspace rather than a forced demo. Its initial smoke test is not a full gameplay acceptance test.\n- Store has client-side search, sort, and favorites; payment processing still needs a provider, and the real Supabase project still needs migrations and live validation.\n\n## Mimo asset status — not complete yet
+## New modules and current limits
+- `cyber-lab.html` provides local password generation/assessment, SHA-256, URL structure warnings, Base64, and an authorized-site checklist. It intentionally avoids exploit or unauthorized scanning functions.
+- `media-studio.html` edits local images (brightness, contrast, saturation, blur, rotation, flips, text overlay, PNG/JPG export), generates sanitized SVG illustrations through the existing AI chat endpoint, and creates AI storyboards as TXT/JSON. This is not photorealistic image generation or AI video rendering.
+- `game-studio.html` is now a prompt-driven game production workspace rather than a forced demo. Its initial smoke test is not a full gameplay acceptance test.
+- Store has client-side search, sort, and favorites; payment processing still needs a provider, and the real Supabase project still needs migrations and live validation.
+
+## Mimo asset status — not complete yet
 The user supplied `mimo-rig-package.zip`, containing seven full-canvas 1024×1536 RGBA PNG layers/masks (`background`, `cape-left`, `cape-right`, `body`, `arm-left`, `arm-right`, `head`) and a motion-preview GIF. `mimo-assets.zip` contains a 2731×4096 4K reference. The viewer now expects seven aligned 4K WebP files named `background.webp`, `cape-left.webp`, `cape-right.webp`, `body.webp`, `arm-left.webp`, `arm-right.webp`, and `head.webp`. Those WebP files have not yet been generated or committed under `assets/mimo/2d/`, so the live app cannot display the articulated character yet. The crown and face are included in the head layer; blinking is an eyelid overlay. No GLB model is present.
 
 ## Remaining release gates
