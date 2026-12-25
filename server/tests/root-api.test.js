@@ -167,7 +167,7 @@ test("same-origin chat falls back to Gemini when all Groq keys fail", async t =>
     return jsonResponse({ candidates: [{ content: { parts: [{ text: "Hi from Gemini" }] } }] });
   };
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(seen.length, 2);
+  assert.equal(seen.length, 3);
   assert.equal(r.code, 200);
   assert.equal(r.payload.provider, "Gemini");
   assert.equal(r.payload.reply, "Hi from Gemini");
@@ -203,8 +203,8 @@ test("same-origin chat falls back to Gemini after a Groq 429 when Gemini is conf
   const r = await call(chat, { method: "POST", body: {
     messages: [{ role: "user", content: "hello" }]
   } });
-  assert.equal(seen.length, 2);
-  assert.match(seen[1], /generativelanguage\.googleapis\.com/);
+  assert.equal(seen.length, 3);
+  assert.match(seen[2], /generativelanguage\.googleapis\.com/);
   assert.equal(r.code, 200);
   assert.equal(r.payload.provider, "Gemini");
   assert.equal(r.payload.reply, "Gemini fallback reply");
