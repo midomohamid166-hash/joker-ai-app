@@ -11,11 +11,13 @@
   const tokens = value => new Set((normalize(value).match(/[\p{L}\p{N}]{2,}/gu) || []));
   function create(options) {
     options = options || {};
-    const storage = options.storage || root.localStorage;
+    let storage = options.storage || null;
+    if (!storage) { try { storage = root.localStorage; } catch (_) { storage = null; } }
     const key = options.key || DEFAULT_KEY;
     const now = options.now || (() => Date.now());
     function read() {
       try {
+        if (!storage) return [];
         const parsed = JSON.parse(storage.getItem(key) || "null");
         if (!parsed || parsed.version !== VERSION || !Array.isArray(parsed.items)) return [];
         return parsed.items.filter(item => item && typeof item.id === "string" &&
@@ -23,7 +25,7 @@
       } catch (_) { return []; }
     }
     function write(items) {
-      try { storage.setItem(key, JSON.stringify({ version: VERSION, items: items.slice(-MAX_ITEMS) })); return true; }
+      try { if (!storage) return false; storage.setItem(key, JSON.stringify({ version: VERSION, items: items.slice(-MAX_ITEMS) })); return true; }
       catch (_) { return false; }
     }
     function remember(value) {
