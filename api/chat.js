@@ -69,7 +69,7 @@ function validate(body) {
     if (item.image !== undefined) {
       if (item.role !== "user" || typeof item.image !== "string" ||
           item.image.length > 3_500_000 ||
-          !/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(item.image)) {
+          !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(item.image)) {
         return { error: "Invalid image data URL", status: 400 };
       }
       const encoded = item.image.slice(item.image.indexOf(",") + 1);
