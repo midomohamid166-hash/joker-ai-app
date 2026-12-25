@@ -34,7 +34,7 @@ test("Game Studio inline JavaScript parses and builds games from the user's idea
   assert.match(gameStudio, /\/api\/chat/);
   assert.match(gameStudio, /id="frame"/);
   assert.match(gameStudio, /joker\.game\.projects\.v2/);
-  assert.match(gameStudio, /ليست صفحة تعريفية أو نموذجًا صغيرًا/);
+  assert.match(gameStudio, /ليست صفحة تعريفية أو نموذجًا صغيرًا/);\n  assert.match(gameStudio, /querySelectorAll\\("main,\\[role=application\\],\\.game,\\.stage"\\)/);
   assert.doesNotMatch(gameStudio, /id="pause"/);
 });
 
@@ -127,7 +127,7 @@ test("Media Studio inline JavaScript parses and exposes local image editing and 
   for (const id of ["imageFile","imageCanvas","brightness","contrast","saturation","rotation","overlayText","generateVector","downloadSvg","makeStoryboard"]) {
     assert.match(mediaStudio, new RegExp('id="' + id + '"'));
   }
-  assert.match(mediaStudio, /cleanSvg/);
+  assert.match(mediaStudio, /cleanSvg/);\n  assert.match(mediaStudio, /script,style,foreignObject/);\n  assert.match(mediaStudio, /v\\.startsWith\\("#"\\)/);
   assert.match(mediaStudio, /\/api\/chat/);
   assert.match(mediaStudio, /توليد الفيديو الفعلي غير مفعّل حاليًا/);
 });
@@ -147,4 +147,13 @@ test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive
 test("Main navigation exposes the new Cyber and Media studios", () => {
   assert.match(html, /href="\.\/cyber-lab\.html"/);
   assert.match(html, /href="\.\/media-studio\.html"/);
+});
+
+test("Store catalog exposes search, sorting, and local favorites", () => {
+  assert.match(readFileSync(new URL("../../store.html", import.meta.url), "utf8"), /id="catalogSearch"/);
+  const store = readFileSync(new URL("../../store.html", import.meta.url), "utf8");
+  assert.match(store, /id="catalogSort"/);
+  assert.match(store, /joker\.store\.favorites\.v1/);
+  assert.match(store, /id="showFavorites"/);
+  assert.match(store, /لا تستقبل مدفوعات إلكترونية/);
 });
