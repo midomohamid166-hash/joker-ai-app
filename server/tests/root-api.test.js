@@ -370,9 +370,13 @@ test("Runway rejects unauthenticated users before starting paid jobs", async t =
   process.env.RUNWAYML_API_SECRET = "runway-secret";
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
-  let providerCalled = false;
-  globalThis.fetch = async () => { providerCalled = true; return jsonResponse({}, 401); };
-  const r = await call(runway, { method: "POST", body: { action: "video", prompt: "test" } });
+  let authChecked = false, runwayCalled = false;
+  globalThis.fetch = async url => {
+    if (String(url).endsWith("/auth/v1/user")) { authChecked = true; return jsonResponse({}, 401); }
+    runwayCalled = true; return jsonResponse({}, 200);
+  };
+  const r = await call(runway, { method: "POST", body: { action: "video", prompt: "test", auth: testAuth } });
   assert.equal(r.code, 401);
-  assert.equal(providerCalled, true);
+  assert.equal(authChecked, true);
+  assert.equal(runwayCalled, false);
 });
