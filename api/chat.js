@@ -142,6 +142,7 @@ module.exports = async function handler(req, res) {
       }, deadline);
       const data = await upstream.json().catch(() => ({}));
       const reply = data?.choices?.[0]?.message?.content;
+      providerAttempts.push({ provider: "Groq", model, status: upstream.status });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
       }
@@ -184,6 +185,7 @@ module.exports = async function handler(req, res) {
       }, deadline);
       const data = await upstream.json().catch(() => ({}));
       const reply = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("");
+      providerAttempts.push({ provider: "Gemini", model: geminiModel, status: upstream.status });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Gemini", model: geminiModel });
       }
@@ -198,7 +200,7 @@ module.exports = async function handler(req, res) {
 
   if (retryAfter > 0) {
     res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ ok: false, error: "AI provider rate limit reached", retryAfter });
+    return res.status(429).json({ ok: false, error: "AI provider rate limit reached", retryAfter, details: providerAttempts.map(item => `${item.provider} (${item.model}): HTTP ${item.status}`) });
   }
-  return res.status(503).json({ ok: false, error: "AI service is temporarily unavailable" });
+  return res.status(503).json({ ok: false, error: "AI service is temporarily unavailable", details: providerAttempts.map(item => `${item.provider} (${item.model}): HTTP ${item.status}`) });
 };
