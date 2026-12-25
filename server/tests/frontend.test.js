@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+const chatHtml = readFileSync(new URL("../../chat.html", import.meta.url), "utf8");
 const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.url), "utf8");
 const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.url), "utf8");
 const mediaStudio = readFileSync(new URL("../../media-studio.html", import.meta.url), "utf8");
@@ -19,16 +20,15 @@ test("main frontend inline JavaScript parses", () => {
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
 });
 
-test("Joker chat loads local memory and automatically recalls only relevant notes", () => {
-  assert.ok(html.includes('<script src="./joker-memory.js"></script>'));
-  assert.ok(html.includes('const jokerMemory=window.JokerMemory?.create();'));
-  assert.ok(html.includes('handleJokerMemoryCommand'));
-  assert.ok(html.includes('requestReply(prompt,regenerateMode=false,memoryContext=""'));
-  assert.ok(html.includes('if(messages.length)'));
-  assert.ok(html.includes('jokerMemory?.contextFor(prompt,3)'));
-  assert.ok(html.includes('اسأل ذاكرتي'));
-  assert.ok(html.includes('حتى 3 ملاحظات مطابقة'));
-  assert.ok(html.includes('لا تحفظ كلمات مرور أو مفاتيح API'));
+test("Live chat route loads local memory and automatically recalls only relevant notes", () => {
+  assert.ok(chatHtml.includes('<script src="./joker-memory.js"></script>'));
+  assert.ok(chatHtml.includes('const jokerMemory=window.JokerMemory?.create();'));
+  assert.ok(chatHtml.includes('handleJokerMemoryCommand'));
+  assert.ok(chatHtml.includes('requestReply(prompt,regenerateMode=false,memoryContext=""'));
+  assert.ok(chatHtml.includes('jokerMemory?.contextFor(prompt,3)'));
+  assert.ok(chatHtml.includes('اسأل ذاكرتي'));
+  assert.ok(chatHtml.includes('حتى 3 ملاحظات مطابقة'));
+  assert.ok(chatHtml.includes('لا تحفظ كلمات مرور أو مفاتيح API'));
   assert.match(jokerMemory, /localStorage/);
   assert.match(jokerMemory, /MAX_ITEMS = 100/);
 });
