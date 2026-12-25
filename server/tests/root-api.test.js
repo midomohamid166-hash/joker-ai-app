@@ -101,7 +101,9 @@ test("same-origin chat tries all configured Groq keys before returning", async t
     const sent = JSON.parse(options.body);
     assert.equal(sent.model, "openai/gpt-oss-120b");
     assert.equal(sent.messages[0].role, "system");
-    assert.equal(sent.messages[0].content, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
+    assert.match(sent.messages[0].content, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
+    assert.match(sent.messages[0].content, /لا تدّعِ أنك نموذج OpenAI/);
+    assert.match(sent.messages[0].content, /لا تخترع حقائق أو مصادر أو نتائج اختبارات/);
     assert.equal(sent.messages.at(-1).content, "hello");
     return jsonResponse({ choices: [{ message: { content: "Joker reply" } }] });
   };
@@ -159,7 +161,7 @@ test("same-origin chat falls back to Gemini when all Groq keys fail", async t =>
     seen.push(String(url));
     if (String(url).includes("api.groq.com")) return jsonResponse({ error: { message: "temporary" } }, 503);
     const sent = JSON.parse(options.body);
-    assert.equal(sent.systemInstruction.parts[0].text, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
+    assert.match(sent.systemInstruction.parts[0].text, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
     assert.equal(sent.contents[0].role, "user");
     return jsonResponse({ candidates: [{ content: { parts: [{ text: "Hi from Gemini" }] } }] });
   };
@@ -232,4 +234,31 @@ test("settings clearly distinguish free capabilities from disabled paid services
   assert.match(html, /غير مفعّلة لضمان عدم وجود أي تكلفة/);
   assert.match(html, /GPT-6 عبر OpenAI API/);
   assert.match(html, /البحث المباشر عبر الويب وتشغيل Code Interpreter/);
+});
+
+
+test("all Joker personas share truthful, context-aware base instructions", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  process.env.GROQ_API_KEY = "persona-test-key";
+  const expected = [
+    "أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker",
+    "لا تدّعِ أنك نموذج OpenAI",
+    "لا تخترع حقائق أو مصادر أو نتائج اختبارات",
+    "لا تطلب منه مفاتيح أو كلمات مرور أو أسرارًا",
+    "لا تغيّر الإنتاج أو تحذف بيانات",
+    "أخرج HTML فقط"
+  ];
+  for (const persona of ["helpful", "expert", "teacher", "creative", "concise", "gpt"]) {
+    globalThis.fetch = async (_url, options) => {
+      const sent = JSON.parse(options.body);
+      for (const phrase of expected) assert.ok(sent.messages[0].content.includes(phrase), persona + ": " + phrase);
+      return jsonResponse({ choices: [{ message: { content: "تم." } }] });
+    };
+    const r = await call(chat, { method: "POST", body: {
+      persona, messages: [{ role: "user", content: "عرّف بنفسك" }]
+    }});
+    assert.equal(r.code, 200, persona);
+  }
 });
