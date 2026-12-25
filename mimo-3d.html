@@ -105,6 +105,9 @@ function setState(s){
 }
 document.querySelectorAll("[data-state]").forEach(b=>b.addEventListener("click",()=>setState(b.dataset.state)));
 document.querySelector("#home").onclick=()=>setState("idle");
+const stage=document.querySelector(".stage");
+stage.addEventListener("click",()=>{if((mode==="glb"||mode==="2D")&&notice.hidden)setState("touch")});
+
 function startRender(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x3b3155,2));const key=new THREE.DirectionalLight(0xffe7c2,3);key.position.set(3,5,6);scene.add(key);const rim=new THREE.DirectionalLight(0x59dfff,1.8);rim.position.set(-4,2,-3);scene.add(rim);camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,1.55,6.8);const resize=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas);resize();const tick=()=>{raf=requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);renderer.render(scene,camera)};clock.start();tick();}
 const clock=new THREE.Clock();
 async function loadConfig(){try{const r=await fetch("./assets/mimo/mimo-animations.json",{cache:"no-store"});if(r.ok)return await r.json()}catch{}return {clips:{idle:"Idle",think:"Think",talk:"Talk",hello:"Hello",happy:"Happy",surprise:"Surprise",sorry:"Sorry",touch:"Touch"}}}
