@@ -60,7 +60,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <div id="checkoutFields" class="hidden"><div class="seller-grid"><div class="field"><label for="customerName">الاسم</label><input id="customerName" autocomplete="name"></div><div class="field"><label for="customerPhone">رقم الهاتف</label><input id="customerPhone" autocomplete="tel"></div></div><div class="field"><label for="customerAddress">عنوان التوصيل</label><textarea id="customerAddress"></textarea></div><button id="submitOrder" class="primary">تسجيل الطلب</button><div class="muted">تنبيه: هذه النسخة تسجل الطلب فقط ولا تستقبل مدفوعات إلكترونية.</div></div><div id="cartStatus" class="status" role="status"></div></section>
 <section class="panel"><strong>إدارة منتجاتي</strong><p class="muted">أضف منتجاتك وانشرها في الكتالوج العام. يجب تشغيل ملف الترحيل supabase/storefront-migration.sql في مشروع Supabase أولًا.</p>
 <div class="seller-grid"><div class="field"><label for="productName">اسم المنتج</label><input id="productName" maxlength="90"></div><div class="field"><label for="productPrice">السعر</label><input id="productPrice" type="number" min="0" step=".01"></div><div class="field"><label for="productStock">الكمية المتاحة</label><input id="productStock" type="number" min="0" step="1" value="1"></div><div class="field"><label for="productImage">رابط صورة المنتج (اختياري)</label><input id="productImage" type="url" placeholder="https://..."></div></div>
-<div class="field"><label for="productDescription">الوصف</label><textarea id="productDescription"></textarea></div><label class="row"><input id="publishProduct" type="checkbox"> نشر المنتج في المتجر العام</label><div class="row" style="margin-top:12px"><button id="saveProduct" class="primary">حفظ المنتج</button><button id="myProducts">تحديث منتجاتي</button><button id="myOrders">طلباتي</button></div><div id="sellerStatus" class="status" role="status"></div><div id="sellerProducts" class="grid"></div><div id="orders" style="margin-top:10px"></div></section>
+<div class="field"><label for="productDescription">الوصف</label><textarea id="productDescription"></textarea></div><label class="row"><input id="publishProduct" type="checkbox"> نشر المنتج في المتجر العام</label><div class="row" style="margin-top:12px"><button id="saveProduct" class="primary">حفظ المنتج</button><button id="myProducts">تحديث منتجاتي</button><button id="myOrders">مشترياتي</button><button id="sellerOrders">طلبات منتجاتي</button></div><div id="sellerStatus" class="status" role="status"></div><div id="sellerProducts" class="grid"></div><div id="orders" style="margin-top:10px"></div><div id="sellerOrdersList" style="margin-top:12px"></div></section>
 </main>
 <script src="./supabase/client.js" defer></script>
 <script>
@@ -84,7 +84,36 @@ function productCard(p,owned=false){const card=document.createElement("article")
 async function loadProducts(){try{catalogProducts=await api().execute("listProducts");renderCatalog();message("storeStatus","تم تحميل "+catalogProducts.length+" منتج.");}catch(e){message("storeStatus",e.message,true);}}
 async function loadMine(){try{const rows=await api().execute("listMyProducts");const box=$("sellerProducts");box.innerHTML="";if(!rows.length)box.innerHTML='<div class="empty">لم تضف منتجات بعد.</div>';else rows.forEach(p=>box.append(productCard(p,true)));}catch(e){message("sellerStatus",e.message,true);}}
 async function loadOrders(){try{const rows=await api().execute("listOrders");const box=$("orders");box.innerHTML="";if(!rows.length){box.textContent="لا توجد طلبات بعد.";return;}rows.forEach(o=>{const d=document.createElement("div");d.className="cart-row";const t=document.createElement("span");t.textContent="طلب "+o.id.slice(0,8)+" · "+o.status;const p=document.createElement("strong");p.textContent=money(o.total)+" جنيه";d.append(t,p);box.append(d);});}catch(e){message("sellerStatus",e.message,true);}}
-$("refresh").onclick=loadProducts;$("myProducts").onclick=loadMine;$("myOrders").onclick=loadOrders;$("catalogSearch").addEventListener("input",renderCatalog);$("catalogSort").addEventListener("change",renderCatalog);$("showFavorites").onclick=()=>{showOnlyFavorites=!showOnlyFavorites;$("showFavorites").textContent=showOnlyFavorites?"عرض كل المنتجات":"♡ المفضلة";renderCatalog();};
+async function loadSellerOrders(){
+  const box=$("sellerOrdersList");box.replaceChildren();
+  try{
+    const rows=await api().execute("listSellerOrders");
+    if(!rows.length){box.textContent="لا توجد طلبات على منتجاتك المنشورة حتى الآن.";return;}
+    const labels={pending:"جديد",accepted:"تم القبول",preparing:"قيد التجهيز",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغي"};
+    const statuses=["pending","accepted","preparing","shipped","delivered","cancelled"];
+    rows.forEach(order=>{
+      const card=document.createElement("section");card.className="panel";
+      const title=document.createElement("strong");title.textContent="طلب بيع #"+String(order.order_id||"").slice(0,8)+" · "+new Date(order.created_at).toLocaleString("ar-EG");
+      const customer=order.customer_data||{};
+      const details=document.createElement("p");details.className="muted";details.textContent="العميل: "+(customer.name||"—")+" · الهاتف: "+(customer.phone||"—")+" · العنوان: "+(customer.address||"—");
+      card.append(title,details);
+      (Array.isArray(order.items)?order.items:[]).forEach(item=>{
+        const row=document.createElement("div");row.className="cart-row";
+        const info=document.createElement("span");const data=item.item_data||{};
+        info.textContent=(data.name||"منتج")+" × "+Number(item.quantity||0)+" · "+money(item.unit_price)+" جنيه";
+        const controls=document.createElement("div");controls.className="row";
+        const select=document.createElement("select");select.setAttribute("aria-label","حالة تجهيز المنتج");
+        statuses.forEach(value=>select.add(new Option(labels[value],value)));
+        select.value=statuses.includes(item.fulfillment_status)?item.fulfillment_status:"pending";
+        const save=document.createElement("button");save.textContent="تحديث الحالة";
+        save.onclick=async()=>{save.disabled=true;try{await api().execute("updateSellerOrderItem",{id:item.id,status:select.value});message("sellerStatus","تم تحديث حالة تجهيز المنتج.");await loadSellerOrders();}catch(e){message("sellerStatus",e.message,true);save.disabled=false;}};
+        controls.append(select,save);row.append(info,controls);card.append(row);
+      });
+      box.append(card);
+    });
+  }catch(e){message("sellerStatus",e.message,true);}
+}
+$("refresh").onclick=loadProducts;$("myProducts").onclick=loadMine;$("myOrders").onclick=loadOrders;$("sellerOrders").onclick=loadSellerOrders;$("catalogSearch").addEventListener("input",renderCatalog);$("catalogSort").addEventListener("change",renderCatalog);$("showFavorites").onclick=()=>{showOnlyFavorites=!showOnlyFavorites;$("showFavorites").textContent=showOnlyFavorites?"عرض كل المنتجات":"♡ المفضلة";renderCatalog();};
 $("saveProduct").onclick=async()=>{try{const name=$("productName").value.trim(),price=Number($("productPrice").value),stock=Number($("productStock").value);if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)throw Error("أدخل اسمًا وسعرًا وكمية صحيحة.");const image=safeImage($("productImage").value.trim());if($("productImage").value.trim()&&!image)throw Error("رابط الصورة يجب أن يبدأ بـ https:// أو http://");await api().execute("saveProduct",{product:{name,price,stock,description:$("productDescription").value.trim(),image_url:image||null,is_published:$("publishProduct").checked}});message("sellerStatus","تم حفظ المنتج.");["productName","productPrice","productImage","productDescription"].forEach(id=>$(id).value="");$("productStock").value="1";$("publishProduct").checked=false;await loadMine();await loadProducts();}catch(e){message("sellerStatus",e.message,true);}};
 $("checkout").onclick=async()=>{try{const s=await api().execute("status");if(!s.signedIn)throw Error("سجّل الدخول من إعدادات Joker قبل تأكيد الطلب.");$("checkoutFields").classList.remove("hidden");}catch(e){message("cartStatus",e.message,true);}};
 $("submitOrder").onclick=async()=>{try{if(!cart.length)throw Error("السلة فارغة.");const customer={name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),address:$("customerAddress").value.trim()};if(!customer.name||!customer.phone||!customer.address)throw Error("أكمل الاسم ورقم الهاتف والعنوان.");await api().execute("createOrder",{items:cart.map(p=>({product_id:p.id,name:p.name,price:p.price,quantity:p.quantity})),customer});cart.splice(0);drawCart();persistCart();$("checkoutFields").classList.add("hidden");message("cartStatus","تم تسجيل الطلب. لا يوجد دفع إلكتروني في هذه النسخة.");await loadOrders();}catch(e){message("cartStatus",e.message,true);}};
