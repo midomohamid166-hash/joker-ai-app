@@ -24,7 +24,7 @@ class MainActivity : Activity() {
         val origin = request.origin
         return origin.scheme == "https" &&
             origin.host == appHost &&
-            request.resources?.toSet() == setOf(WebChromeClient.RESOURCE_AUDIO_CAPTURE)
+            request.resources.toSet() == setOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,7 +85,7 @@ class MainActivity : Activity() {
                         return@runOnUiThread
                     }
                     if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        request.grant(arrayOf(RESOURCE_AUDIO_CAPTURE))
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
                     } else {
                         pendingAudioPermissionRequest?.deny()
                         pendingAudioPermissionRequest = request
@@ -134,7 +134,7 @@ class MainActivity : Activity() {
             pendingAudioPermissionRequest = null
             if (request != null && isTrustedAudioRequest(request) &&
                 grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-                request.grant(arrayOf(WebChromeClient.RESOURCE_AUDIO_CAPTURE))
+                request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
             } else {
                 request?.deny()
             }
