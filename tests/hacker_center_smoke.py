@@ -58,3 +58,9 @@ if re.search(r'\bfetch\s*\(', js):
     sys.exit("Unexpected network fetch found in the local-only Hacker Center")
 Path("/tmp/hacker-center-inline.js").write_text(js, encoding="utf-8")
 print("Hacker Center HTML smoke checks passed.")
+
+if not re.search(r'localStorage\.setItem\("joker_hacker_reports"', js):
+    sys.exit("Report persistence handler is missing")
+if not re.search(r'URL\.createObjectURL', js):
+    sys.exit("JSON report export handler is missing")
+print("Hacker Center storage/export checks passed.")
