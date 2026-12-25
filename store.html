@@ -116,8 +116,8 @@ async function loadSellerOrders(){
 $("refresh").onclick=loadProducts;$("myProducts").onclick=loadMine;$("myOrders").onclick=loadOrders;$("sellerOrders").onclick=loadSellerOrders;$("catalogSearch").addEventListener("input",renderCatalog);$("catalogSort").addEventListener("change",renderCatalog);$("showFavorites").onclick=()=>{showOnlyFavorites=!showOnlyFavorites;$("showFavorites").textContent=showOnlyFavorites?"عرض كل المنتجات":"♡ المفضلة";renderCatalog();};
 $("saveProduct").onclick=async()=>{
   try{
-    const name=$("productName").value.trim(),price=Number($("productPrice").value),stock=Number($("productStock").value);
-    if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)throw Error("أدخل اسمًا وسعرًا وكمية صحيحة.");
+    const name=$("productName").value.trim(),priceText=$("productPrice").value.trim(),price=Number(priceText),stock=Number($("productStock").value);
+    if(!name||!priceText||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)throw Error("أدخل اسمًا وسعرًا وكمية صحيحة.");
     const rawImage=$("productImage").value.trim(),image=safeImage(rawImage);
     if(rawImage&&!image)throw Error("رابط الصورة يجب أن يبدأ بـ https:// أو http://");
     const product={name,price,stock,description:$("productDescription").value.trim(),image_url:image||null,is_published:$("publishProduct").checked};
