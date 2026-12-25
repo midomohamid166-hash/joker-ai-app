@@ -31,14 +31,49 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 .layer.arm-left{z-index:3;animation:armLeft 3.8s ease-in-out infinite;transform-origin:32% 43%}
 .layer.arm-right{z-index:3;animation:armRight 4.1s ease-in-out infinite;transform-origin:68% 43%}
 .layer.head{z-index:4;animation:headFloat 5.1s ease-in-out infinite;transform-origin:50% 39%}
-.eyes{position:absolute;z-index:5;left:39.2%;top:22.8%;width:21.6%;height:7%;border-radius:50%;pointer-events:none;overflow:hidden}
+.eyes{position:absolute;z-index:5;left:39.2%;top:22.8%;width:21.6%;height:7%;border-radius:50%;pointer-events:none;overflow:hidden;transition:filter .25s}
+.eyes::before{content:"";position:absolute;inset:12% 8%;background:radial-gradient(ellipse at 25% 52%,#06101d 0 9%,#5ff4ff 10% 17%,#d5ffff 18% 22%,transparent 24%),radial-gradient(ellipse at 75% 52%,#06101d 0 9%,#5ff4ff 10% 17%,#d5ffff 18% 22%,transparent 24%);filter:drop-shadow(0 0 5px #20dfff);transform:translate(var(--gaze-x,0),var(--gaze-y,0));transition:transform .22s ease}
 .eyes::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#080d22 0 48%,transparent 50%);transform:scaleY(0);transform-origin:top;animation:blink 5.3s infinite}
-#twoD[data-state="think"] .layer.head{transform:rotate(-4deg)}
-#twoD[data-state="hello"] .layer.arm-right{animation:wave .8s ease-in-out infinite alternate}
-#twoD[data-state="happy"] .layered{animation:happyBounce .55s ease-in-out infinite alternate}
-#twoD[data-state="sorry"] .layer.head{transform:rotate(7deg) translateY(8px)}
-#twoD[data-state="touch"] .layer.head{filter:drop-shadow(0 0 18px #60eaff)}
+.tears{position:absolute;z-index:6;left:43%;top:29%;width:14%;height:18%;pointer-events:none;opacity:0}
+.tears::before,.tears::after{content:"";position:absolute;top:0;width:5px;height:15px;border-radius:70% 70% 70% 10%;background:linear-gradient(#dfffff,#43cfff);filter:drop-shadow(0 0 5px #39cfff)}
+.tears::before{left:12%;animation:tearFall 1.35s ease-in infinite}.tears::after{right:12%;animation:tearFall 1.35s .65s ease-in infinite}
+#twoD .layer.arm-left,#twoD .layer.arm-right,#twoD .layer.head,#twoD .layer.cape-left,#twoD .layer.cape-right{transition:rotate .35s ease,transform .35s ease,filter .35s ease}
+#twoD[data-state="idle"] .layer.arm-left{animation:armRestL 3.2s ease-in-out infinite}
+#twoD[data-state="idle"] .layer.arm-right{animation:armRestR 3.4s ease-in-out infinite}
+#twoD[data-state="think"]{--gaze-x:3px;--gaze-y:-2px}
+#twoD[data-state="think"] .layer.head{transform:rotate(-5deg) translateY(-3px)}
+#twoD[data-state="think"] .layer.arm-left{rotate:-13deg}
+#twoD[data-state="think"] .layer.arm-right{rotate:9deg}
+#twoD[data-state="talk"]{--gaze-x:0px;--gaze-y:0px}
+#twoD[data-state="talk"] .layer.arm-right{animation:talkGesture .7s ease-in-out infinite alternate}
 #twoD[data-state="talk"] .eyes{filter:drop-shadow(0 0 12px #00d9ff)}
+#twoD[data-state="hello"] .layer.arm-right{animation:wave .65s ease-in-out infinite alternate;transform-origin:68% 43%}
+#twoD[data-state="hello"] .layer.arm-left{rotate:-5deg}
+#twoD[data-state="happy"] .layered{animation:happyBounce .55s ease-in-out infinite alternate}
+#twoD[data-state="happy"] .layer.arm-left{animation:celebrateL .6s ease-in-out infinite alternate}
+#twoD[data-state="happy"] .layer.arm-right{animation:celebrateR .6s ease-in-out infinite alternate}
+#twoD[data-state="happy"]{--gaze-y:-1px}
+#twoD[data-state="surprise"]{--gaze-y:-2px}
+#twoD[data-state="surprise"] .eyes{filter:drop-shadow(0 0 13px #6cf4ff)}
+#twoD[data-state="surprise"] .layer.arm-left{rotate:-18deg}
+#twoD[data-state="surprise"] .layer.arm-right{rotate:18deg}
+#twoD[data-state="surprise"] .layer.head{transform:scale(1.04) translateY(-4px)}
+#twoD[data-state="sorry"]{--gaze-y:3px}
+#twoD[data-state="sorry"] .layer.head{transform:rotate(7deg) translateY(8px)}
+#twoD[data-state="sorry"] .layer.arm-left{rotate:20deg;transform:translate(5px,7px)}
+#twoD[data-state="sorry"] .layer.arm-right{rotate:-20deg;transform:translate(-5px,7px)}
+#twoD[data-state="sorry"] .tears{opacity:1}
+#twoD[data-state="touch"] .layer.head{filter:drop-shadow(0 0 18px #60eaff);transform:translateY(-5px) scale(1.02)}
+#twoD[data-state="touch"] .layer.arm-right{rotate:12deg}
+#twoD[data-state="touch"] .eyes{filter:drop-shadow(0 0 15px #60eaff)}
+@keyframes armRestL{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+@keyframes armRestR{0%,100%{rotate:0deg}50%{rotate:2deg}}
+@keyframes talkGesture{from{rotate:-5deg}to{rotate:10deg}}
+@keyframes celebrateL{from{rotate:-4deg}to{rotate:-28deg}}
+@keyframes celebrateR{from{rotate:4deg}to{rotate:28deg}}
+@keyframes tearFall{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:0 24px;opacity:0}}
+@keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes happyBounce{from{translate:0 0}to{translate:0 -12px}}
 #twoD[data-state="surprise"] .layer.head{transform:scale(1.035)}
 #assetNotice{position:absolute;z-index:6;inset:auto 12px 12px;padding:10px;background:#101a29e8;border:1px solid #35506b;border-radius:12px;color:#b8cadb;font-size:12px;text-align:center;max-width:95%;margin:auto}
 @keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -8px}}
@@ -69,7 +104,7 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
   <img class="layer arm-left" src="./assets/mimo/2d/arm-left.webp" alt="">
   <img class="layer arm-right" src="./assets/mimo/2d/arm-right.webp" alt="">
   <img class="layer head" src="./assets/mimo/2d/head.webp" alt="">
-  <div class="eyes" aria-hidden="true"></div>
+  <div class="eyes" aria-hidden="true"></div><div class="tears" aria-hidden="true"></div>
  </div>
 </div>
 <div class="hud"><span class="pill" id="modePill">تحميل نموذج GLB</span><span class="pill" id="liveState">ساكت</span></div>
@@ -93,7 +128,7 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const labels={idle:"ساكت",think:"بيفكر",talk:"بيتكلم",hello:"بيرحب",happy:"سعيد",surprise:"متفاجئ",sorry:"بيعتذر",touch:"لما ألمسه"};
-const descriptions={idle:"تنفس هادئ ورمش خفيف.",think:"ميل الرأس وإيماءة التفكير.",talk:"حركة الفم وإيماءات الكلام.",hello:"تحية باليد.",happy:"حركة فرح وابتسامة.",surprise:"اتساع العينين ورد فعل مفاجئ.",sorry:"انحناءة اعتذار هادئة.",touch:"استجابة للمس ولمعة التاج."};
+const descriptions={idle:"تنفس هادئ، رمش طبيعي، ونظرة مستقرة.",think:"ميل الرأس، نظرة لأعلى، ورفع الذراع بإيماءة تفكير.",talk:"نظرة مباشرة وإيماءة متكررة باليد أثناء الكلام.",hello:"تلويح واضح باليد مع ميل بسيط للرأس.",happy:"قفزة خفيفة ورفع الذراعين بحركة احتفال.",surprise:"اتساع النظرة ورفع الذراعين كرد فعل.",sorry:"خفض النظرة وميل الرأس وظهور الدموع مع انكماش الذراعين.",touch:"التفاتة واستجابة ضوئية مع حركة الذراع."};
 const canvas=document.querySelector("#glbCanvas"),twoD=document.querySelector("#twoD"),notice=document.querySelector("#assetNotice");
 let mode="pending",mixer=null,actions={},activeAction=null,model=null,current="idle",renderer=null,camera=null,scene=null,raf=0;
 function setMode(m){mode=m;document.querySelector("#modePill").textContent=m==="glb"?"نموذج GLB":"وضع 2D";}
