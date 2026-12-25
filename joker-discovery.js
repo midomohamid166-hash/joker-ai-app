@@ -75,5 +75,37 @@
         items:g.items.map(summarize)};
     }).sort((a,b)=>b.count-a.count||b.averageScore-a.averageScore);
   }
-  root.JokerDiscovery=Object.freeze({create,normalize,rank,transition,summarize,analyzePatterns,similarity,MAX_ITEMS});
+
+  function buildPrototypeSpec(item,type="app"){
+    if(!item||typeof item!=="object"||typeof item.problem!=="string"||item.problem.trim().length<8||typeof item.audience!=="string"||item.audience.trim().length<2)throw Error("لا يمكن إعداد مواصفات دون مشكلة وفئة مستفيدة واضحتين");
+    if(!["app","game"].includes(type))throw Error("نوع النموذج غير مدعوم");
+    const problem=clean(item.problem),audience=clean(item.audience);
+    const isGame=type==="game";
+    const features=isGame
+      ?["تجربة لعب قصيرة تشرح الفكرة دون تعقيد","حلقة لعب واضحة: هدف ثم تحدٍ ثم نتيجة","تحكم مناسب للمس والهواتف الضعيفة","تدرج بسيط في الصعوبة مع إعادة المحاولة"]
+      :["شاشة بداية تشرح القيمة للمستخدم","مسار أساسي واحد يعالج المشكلة مباشرة","إدخال وعرض بيانات مع تحقق واضح من المدخلات","حفظ محلي اختياري مع إمكانية المسح والتصدير"];
+    const flow=isGame
+      ?["عرض الهدف وطريقة اللعب","بدء جولة قصيرة","تنفيذ التحدي المرتبط بالمشكلة","عرض النتيجة والتقدم وإتاحة إعادة اللعب"]
+      :["التعريف بالمشكلة والحل المقترح","إدخال المستخدم للبيانات اللازمة فقط","تنفيذ المهمة الأساسية وعرض النتيجة","تعديل النتيجة أو حفظها أو تصديرها"];
+    const acceptance=isGame
+      ?["يمكن بدء اللعبة وإكمال جولة وإعادة تشغيلها","كل عناصر التحكم تعمل باللمس ولوحة المفاتيح عند توفرها","تظهر نتيجة مفهومة وحالة فوز أو انتهاء","لا توجد أخطاء JavaScript أثناء اللعب على شاشة هاتف"]
+      :["يمكن إكمال المهمة الأساسية من البداية إلى النتيجة دون مساعدة","المدخلات الخاطئة تعرض رسالة مفهومة ولا تكسر التطبيق","تظل الواجهة قابلة للاستخدام على شاشة هاتف صغيرة","لا تُرسل بيانات شخصية أو أسرار إلى أي خدمة دون موافقة صريحة"];
+    const tests=isGame
+      ?["اختبار بدء/إيقاف/إعادة الجولة","اختبار جميع أزرار اللمس والمفاتيح","اختبار احتساب النتيجة وحالات الفوز/الخسارة","اختبار الأداء على جهاز منخفض الإمكانات"]
+      :["اختبار المسار الأساسي بمدخلات صحيحة","اختبار الحقول الفارغة والقيم غير الصالحة","اختبار الحفظ وإعادة الفتح والتصدير إن وُجدت","اختبار العرض على هاتف صغير وفصل الشبكة عند عدم الحاجة لها"];
+    const evidence=(Array.isArray(item.sources)?item.sources:[]).slice(0,8).map(s=>({title:clean(s.title),url:clean(s.url)}));
+    const evidenceNote=evidence.length?"مصادر مضافة يدويًا؛ يلزم فتحها والتحقق من محتواها قبل اعتبارها دليلًا.":"لا توجد مصادر مضافة؛ هذه الفكرة ما زالت فرضية تحتاج بحثًا.";
+    const prompt=["أنشئ نموذجًا أوليًا قابلًا للتشغيل، وليس مجرد وصف أو واجهة شكلية.",
+      "النوع: "+(isGame?"لعبة":"تطبيق"),"المشكلة: "+problem,"الفئة المستفيدة: "+audience,
+      "الهدف: "+(isGame?"اختبار حلقة لعب ممتعة ومفهومة ترتبط بالمشكلة دون ادعاء حلها بالكامل.":"اختبار أصغر مسار عملي يساعد الفئة على التعامل مع المشكلة."),
+      "الخصائص المقترحة للنسخة الأولية: "+features.join("؛ "),
+      "تدفق الاستخدام: "+flow.join(" ← "),
+      "شروط القبول: "+acceptance.join("؛ "),
+      "اختبارات إلزامية: "+tests.join("؛ "),
+      "الخصوصية والأمان: لا تجمع بيانات شخصية غير ضرورية، لا تطلب أسرارًا، لا تنفذ اتصالات خارجية أو مدفوعات تلقائيًا، واستخدم بيانات تجريبية.",
+      "الأدلة: "+evidenceNote,
+      "اعرض ما اكتمل وما لم يكتمل بصدق. لا تدّع نجاح اختبار لم يُنفذ. اجعل الكود مناسبًا للموبايل والأجهزة الضعيفة."].join("\\n");
+    return {version:1,type,title:"نموذج أولي: "+problem.slice(0,72),problem,audience,goal:isGame?"اختبار حلقة لعب أولية مرتبطة بالمشكلة":"اختبار أصغر مسار عملي لمعالجة المشكلة",features,flow,acceptance,tests,evidence,evidenceNote,priority:Number(item.score)||0,prompt};
+  }
+  root.JokerDiscovery=Object.freeze({create,normalize,rank,transition,summarize,analyzePatterns,similarity,buildPrototypeSpec,MAX_ITEMS});
 })(globalThis);
