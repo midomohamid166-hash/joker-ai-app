@@ -39,7 +39,7 @@
   const panel = $("section", { id: "jokerDevPanel", role: "dialog", "aria-modal": "true", "aria-label": "ورشة تطوير جوكر" });
   overlay.append(panel);
   document.body.append(launch, overlay);
-  const state = { files: [], task: "", draftLoaded: false };
+  const state = { files: [], task: "" };
   const close = () => overlay.classList.remove("open");
   function renderShell() {
     panel.replaceChildren();
@@ -216,7 +216,7 @@
       button.disabled = false;
     }
   }
-  launch.addEventListener("click", () => { renderShell(); overlay.classList.add("open"); if (!state.draftLoaded) { state.draftLoaded = true; const restore = panel.querySelector("#jokerDevPanel button:nth-of-type(3)"); if (restore) restoreDraft(restore); } });
+  launch.addEventListener("click", () => { renderShell(); overlay.classList.add("open"); });
   overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
   window.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
   window.JokerDevWorkbench = Object.freeze({ open: () => launch.click() });
