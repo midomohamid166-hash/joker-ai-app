@@ -114,13 +114,17 @@ test("Joker opens the dedicated interactive Mimo layered-rig experience", () => 
 
 test("Mimo exposes twelve distinct states and matching descriptions", () => {
   const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch", "cry", "sit", "bow", "love"];
+  const labelsStart = mimo3d.indexOf("const labels={");
+  const descriptionsStart = mimo3d.indexOf("const descriptions={");
+  const labelsBlock = mimo3d.slice(labelsStart, mimo3d.indexOf("};", labelsStart));
+  const descriptionsBlock = mimo3d.slice(descriptionsStart, mimo3d.indexOf("};", descriptionsStart));
   for (const key of keys) {
     assert.ok(mimo3d.includes('data-state="' + key + '"'), "missing state button: " + key);
-    assert.ok(new RegExp("const labels=\\\\{[^}]*\\\\b" + key + ":'").test(mimo3d), "missing state label: " + key);
-    assert.ok(new RegExp("const descriptions=\\\\{[^}]*\\\\b" + key + ":'").test(mimo3d), "missing state description: " + key);
+    assert.ok(labelsBlock.includes(key + ":'"), "missing state label: " + key);
+    assert.ok(descriptionsBlock.includes(key + ":'"), "missing state description: " + key);
   }
-  assert.ok(mimo3d.includes("const labels={"));
-  assert.ok(mimo3d.includes("const descriptions={"));
+  assert.ok(labelsStart >= 0);
+  assert.ok(descriptionsStart >= 0);
   assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 12);
 });
 
