@@ -345,8 +345,8 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script>
 const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state=label;if(text)text.textContent="ميمو · "+label;}});
 "use strict";
-const API="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/chat";
-const HEALTH="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/health";
+const API="/api/chat";
+const HEALTH="/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
 const $=id=>document.getElementById(id);
 const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""}};
