@@ -22,7 +22,7 @@ button:hover{border-color:#5ce4ff;transform:translateY(-1px)}button[aria-pressed
 .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.note{font-size:11px;color:#8097ad;line-height:1.6}
 #twoD{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden}
 #twoD.active{display:flex}
-.layered{position:relative;width:min(80%,560px);height:92%;animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 65%}
+.layered{position:relative;width:auto;height:92%;max-width:80%;aspect-ratio:2/3;animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 65%}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .layer.background{z-index:0}
 .layer.cape-left{z-index:1;animation:capeSwayLeft 4.5s ease-in-out infinite;transform-origin:28% 54%}
@@ -111,10 +111,10 @@ async function loadGLB(){
  try{
   const cfg=await loadConfig();
   const gltf=await new GLTFLoader().loadAsync("./assets/mimo/mimo.glb");
-  startRender();
-  model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);const scale=3.4/Math.max(size.y,.001);model.scale.setScalar(scale);model.position.y=-box.min.y*scale-1.45;
+  model=gltf.scene;const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);const scale=3.4/Math.max(size.y,.001);model.scale.setScalar(scale);model.position.y=-box.min.y*scale-1.45;
   mixer=new THREE.AnimationMixer(model);for(const [state,name] of Object.entries(cfg.clips||{})){const clip=gltf.animations.find(a=>a.name===name);if(clip)actions[state]=mixer.clipAction(clip)}
   if(!Object.keys(actions).length)throw new Error("GLB loaded but contains no mapped animation clips.");
+  startRender();scene.add(model);
   canvas.classList.add("active");twoD.classList.remove("active");notice.hidden=true;setMode("glb");setState("idle");
  }catch(err){console.warn("Mimo GLB unavailable:",err);canvas.classList.remove("active");twoD.classList.add("active");setMode("2D");notice.textContent="ملف GLB غير متاح. يتم تحميل Rig ميمو ثنائي الأبعاد من طبقات PNG الأصلية؛ لم يتم إنشاء شخصية بديلة.";}
 }
