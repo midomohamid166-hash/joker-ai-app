@@ -23,6 +23,23 @@ test("main and live chat frontend inline JavaScript parses", () => {
   }
 });
 
+test("generated game previews receive a no-network CSP before sandbox execution", () => {
+  const start = gameStudio.indexOf("function safeHtml(raw){");
+  const end = gameStudio.indexOf("\\nfunction smoke(", start);
+  assert.ok(start >= 0 && end > start, "safeHtml function should exist");
+  const safeHtml = vm.runInNewContext("(" + gameStudio.slice(start, end) + ")");
+  const fixture = "<!doctype html><html><head></head><body><main>" +
+    "A fully playable game with a visible arena, clear instructions, controls, score, levels, rewards, pause and restart. " +
+    "Explore the world, complete missions, collect items and unlock new areas. " +
+    "</main><script>document.body.dataset.ready='yes';</script></body></html>";
+  const output = safeHtml(fixture);
+  assert.match(output, /Content-Security-Policy/);
+  assert.match(output, /connect-src 'none'/);
+  assert.match(output, /default-src 'none'/);
+  assert.throws(() => safeHtml(fixture.replace("</head>", '<meta http-equiv="refresh" content="0;url=https://bad.example"></head>')), /إعادة توجيه/);
+  assert.throws(() => safeHtml(fixture.replace("</head>", '<script src="https://bad.example/x.js"></script></head>')), /ملفات خارجية/);
+});
+
 test("Live chat route loads local memory and automatically recalls only relevant notes", () => {
   assert.ok(chatHtml.includes('<script src="./joker-memory.js"></script>'));
   assert.ok(chatHtml.includes('<script src="./joker-skills.js"></script>'));
