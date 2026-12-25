@@ -8,6 +8,7 @@ const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.ur
 const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.url), "utf8");
 const mediaStudio = readFileSync(new URL("../../media-studio.html", import.meta.url), "utf8");
 const cyberLab = readFileSync(new URL("../../cyber-lab.html", import.meta.url), "utf8");
+const jokerMemory = readFileSync(new URL("../../joker-memory.js", import.meta.url), "utf8");
 const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
@@ -16,6 +17,18 @@ test("main frontend inline JavaScript parses", () => {
   const scripts = inlineScripts(html);
   assert.ok(scripts.length > 0, "expected an inline application script");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+});
+
+test("Joker chat loads explicit local memory and only injects matches on request", () => {
+  assert.match(html, /<script src="\\.\\/joker-memory\\.js"><\\/script>/);
+  assert.match(html, /const jokerMemory=window\\.JokerMemory\\?\\.create\\(\\)/);
+  assert.match(html, /handleJokerMemoryCommand/);
+  assert.match(html, /requestReply\\(prompt,regenerateMode=false,memoryContext=""/);
+  assert.match(html, /if\\(memoryContext&&messages\\.length\\)/);
+  assert.match(html, /اسأل ذاكرتي/);
+  assert.match(html, /لا تحفظ كلمات مرور أو مفاتيح API/);
+  assert.match(jokerMemory, /localStorage/);
+  assert.match(jokerMemory, /MAX_ITEMS = 100/);
 });
 
 test("creator exposes local save, reopen, and HTML export", () => {
