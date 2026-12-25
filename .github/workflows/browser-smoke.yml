@@ -14,7 +14,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Test local memory and skill routing
-        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs
+        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs
       - name: Check studio pages and record mobile navigation
         run: |
           mkdir -p test-results/videos
@@ -30,7 +30,7 @@ jobs:
             const page=await context.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            for(const path of ['home.html','index.html','game-studio.html','media-studio.html','store.html']){
+            for(const path of ['home.html','index.html','game-studio.html','media-studio.html','store.html','discovery-lab.html']){
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res.ok()) throw Error(path+' HTTP '+res.status());
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
@@ -40,7 +40,7 @@ jobs:
             }
             await page.goto('http://127.0.0.1:8765/home.html');
             const sections=await page.locator('.orbit-btn[data-page]').count();
-            if(sections!==8) throw Error('Expected 8 section controls, found '+sections);
+            if(sections!==9) throw Error('Expected 9 section controls, found '+sections);
             for(let i=0;i<sections;i++){
               const button=page.locator('.orbit-btn[data-page]').nth(i);
               const label=await button.innerText();
