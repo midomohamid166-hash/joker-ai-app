@@ -1,7 +1,7 @@
 # Joker AI — Development Status
 
 Branch: `feature/joker-full-upgrade`
-Latest verified code commit: `b827b2046da2b49e8e1ba3fe7a73b8ecf888585b`
+Latest verified code commit: `25bf25b919a59db093dfba565bd7a4e783a277a7` (public discovery search additions are newer and awaiting CI)
 This is a working checklist, not a claim that any unverified feature is complete.
 
 ## Current modules and next acceptance gates
@@ -9,7 +9,7 @@ This is a working checklist, not a claim that any unverified feature is complete
 | Module | Current implementation observed | Remaining acceptance gates | Status |
 |---|---|---|---|
 | Joker Skills Router | Local intent routing for defensive security, software engineering, game design, UI/UX, research, and general prompts; adds task guidance without claiming separate agents | More intent coverage and conflict-resolution tests as new skills are added | Implemented and CI-tested |
-| Joker Discovery Lab | Local opportunity register with weighted prioritization, evidence labels, source-link validation, review workflow, and handoff to Program/Game Studio | Add a compliant public-search provider for fresh demand signals; validate multi-source evidence and generated prototypes before calling discovery autonomous | Implemented foundation; current CI pending |
+| Joker Discovery Lab | Local opportunity register with weighted prioritization, evidence labels, source-link validation, review workflow, and handoff to Program/Game Studio | Same-origin `/api/discovery-search` queries public Hacker News Algolia and Stack Exchange APIs; results are manually reviewed and attached to an opportunity. Validate live provider availability, rate limits, multi-source evidence quality, and generated prototypes before calling discovery autonomous | Public-source search integrated; latest CI pending |
 | Joker local memory | Explicit-consent, device-local memory with save/list/search/ask commands, ranked recall, bounded storage, deduplication, deletion API, and graceful storage-failure handling | Current Preview deployment and real-device acceptance; cloud sync is intentionally not enabled for memory | Implemented and CI-tested |
 | Chat and API security | Browser chat history/settings; same-origin root `/api/chat` and `/api/health`; up to nine Groq keys with Gemini fallback/key pool; server-owned persona allowlist; automated tests for both root and server handlers | Test the current branch Preview end-to-end from browser through `/api/chat`; verify live provider credentials and rate-limit behavior | In progress |
 | Image Studio | Local image adjustments and export; AI SVG illustration; Runway `nano_banana_3` text-to-image and reference-image editing with server-side task polling, PNG output up to the model's 2K profile; requires verified Supabase sign-in | Add `RUNWAYML_API_SECRET` to Vercel; verify a real paid/credited generation, reference edits, and mobile download | Blocked on provider key |
