@@ -17,6 +17,9 @@ test("Supabase bridge JavaScript parses and validates IDs and quantities", () =>
   assert.match(client, /Number\.isSafeInteger\(x\.quantity\)/);
   assert.match(client, /بيانات السلة غير صحيحة/);
   assert.match(client, /const row = \{ owner_id: userId, name, description:/);
+  assert.ok(client.includes('case "updateProduct"'));
+  assert.ok(client.includes('&owner_id=eq." + encodeURIComponent(userId)'));
+  assert.ok(client.includes('method: "PATCH"'));
 });
 
 for (const [name, sql] of [["schema", schema], ["storefront migration", migration]]) {
@@ -60,6 +63,8 @@ test("seller orders are scoped to the seller's own products and expose only fulf
   assert.equal(sellerMigration.includes("grant update on table public.order_items to authenticated"), false);
   assert.ok(storePage.includes("listSellerOrders"));
   assert.ok(storePage.includes("updateSellerOrderItem"));
+  assert.ok(storePage.includes("تعديل المنتج"));
+  assert.ok(storePage.includes('execute("updateProduct"'));
 });
 
 test("seller fulfillment updates cannot change price, quantity, or product ownership", () => {
