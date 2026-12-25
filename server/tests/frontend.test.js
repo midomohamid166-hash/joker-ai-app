@@ -6,6 +6,8 @@ import vm from "node:vm";
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.url), "utf8");
 const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.url), "utf8");
+const mediaStudio = readFileSync(new URL("../../media-studio.html", import.meta.url), "utf8");
+const cyberLab = readFileSync(new URL("../../cyber-lab.html", import.meta.url), "utf8");
 const inlineScripts = source => [...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
@@ -23,12 +25,17 @@ test("creator exposes local save, reopen, and HTML export", () => {
   assert.match(html, /joker\.creator\.projects\.v1/);
 });
 
-test("Game Studio inline JavaScript parses and exposes pause and saved best score", () => {
+test("Game Studio inline JavaScript parses and builds games from the user's idea", () => {
   const scripts = inlineScripts(gameStudio);
   assert.ok(scripts.length > 0, "expected a Game Studio script");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  assert.match(gameStudio, /id="pause"/);
-  assert.match(gameStudio, /joker\.game-studio\.best\.v1/);
+  assert.match(gameStudio, /id="idea"/);
+  assert.match(gameStudio, /id="build"/);
+  assert.match(gameStudio, /\/api\/chat/);
+  assert.match(gameStudio, /id="frame"/);
+  assert.match(gameStudio, /joker\.game\.projects\.v2/);
+  assert.match(gameStudio, /ليست صفحة تعريفية أو نموذجًا صغيرًا/);
+  assert.doesNotMatch(gameStudio, /id="pause"/);
 });
 
 test("Video Studio inline JavaScript parses and export failures clean up", () => {
@@ -111,4 +118,33 @@ test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion 
     assert.ok(mimo3d.includes("assets/mimo/2d/" + asset + ".webp"), "missing 2D rig layer: " + asset);
   }
   assert.match(mimo3d, /mimo\.glb/);
+});
+
+test("Media Studio inline JavaScript parses and exposes local image editing and AI SVG creation", () => {
+  const scripts = inlineScripts(mediaStudio);
+  assert.ok(scripts.length > 0, "expected a Media Studio script");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  for (const id of ["imageFile","imageCanvas","brightness","contrast","saturation","rotation","overlayText","generateVector","downloadSvg","makeStoryboard"]) {
+    assert.match(mediaStudio, new RegExp('id="' + id + '"'));
+  }
+  assert.match(mediaStudio, /cleanSvg/);
+  assert.match(mediaStudio, /\/api\/chat/);
+  assert.match(mediaStudio, /توليد الفيديو الفعلي غير مفعّل حاليًا/);
+});
+
+test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive", () => {
+  const scripts = inlineScripts(cyberLab);
+  assert.ok(scripts.length > 0, "expected a Cyber Lab script");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  for (const id of ["makePassword","passwordCheck","makeHash","checkUrl","encodeBase","decodeBase","auditChecks"]) {
+    assert.match(cyberLab, new RegExp('id="' + id + '"'));
+  }
+  assert.match(cyberLab, /crypto\.getRandomValues/);
+  assert.match(cyberLab, /crypto\.subtle\.digest/);
+  assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
+});
+
+test("Main navigation exposes the new Cyber and Media studios", () => {
+  assert.match(html, /href="\.\/cyber-lab\.html"/);
+  assert.match(html, /href="\.\/media-studio\.html"/);
 });
