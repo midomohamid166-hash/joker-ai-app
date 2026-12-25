@@ -42,7 +42,7 @@ jobs:
             page.on('response', response => {
               if (response.url().includes('/supabase/client.js')) console.log('SUPABASE_SCRIPT_HTTP ' + response.status());
             });
-            const base = process.env.BASE_URL.replace(/\/$/, '');
+            const base = process.env.BASE_URL.replace(/\/$/, '') + '/index.html';
             const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
             if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
             await page.waitForTimeout(1500);
