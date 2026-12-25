@@ -66,8 +66,8 @@ function validateMessages(body) {
         return { error: "Image must be a supported, valid data URL under 5 MB on a user message.", status: 400 };
       }
       const encoded = item.image.slice(item.image.indexOf(",") + 1);
-      const decoded = Buffer.from(encoded, "base64");
-      if (!decoded.length || decoded.toString("base64") !== encoded) {
+      if (!encoded.length ||
+          !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
         return { error: "Image data is not valid base64.", status: 400 };
       }
       if (imageCount >= MAX_IMAGES || totalImageChars + item.image.length > MAX_IMAGE_CHARS) {
