@@ -74,3 +74,16 @@ test("renderer escapes hostile project names before embedding them in HTML", () 
   assert.match(html, /&lt;img/);
   assert.match(html, /\\u003cimg/);
 });
+
+test("preview uses project-scoped local bridge while export stays standalone", () => {
+  const spec = studio.defaults();
+  const preview = studio.render(spec, "", "project-123");
+  assert.match(preview, /"project-123"/);
+  assert.match(preview, /studio-local-request/);
+  assert.match(preview, /loadLocal/);
+  assert.match(preview, /saveLocal/);
+  assert.match(studio.render(spec), /localStorage\.setItem/);
+  const cloud = studio.render(spec, "cloud-123");
+  assert.match(cloud, /loadRecord/);
+  assert.match(cloud, /saveRecord/);
+});
