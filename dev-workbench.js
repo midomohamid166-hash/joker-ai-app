@@ -20,8 +20,8 @@
     if (text) node.textContent = text;
     return node;
   };
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(STORAGE) || "[]"); return Array.isArray(v) ? v.slice(0, 12) : []; } catch { return []; } };
-  const save = list => { try { localStorage.setItem(STORAGE, JSON.stringify(list.slice(0, 12))); } catch {} };
+  const read = key => { try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v.slice(0, 12) : []; } catch { return []; } };
+  const save = (key, list) => { try { localStorage.setItem(key, JSON.stringify(list.slice(0, 12))); } catch { throw new Error("تعذر حفظ المقترح محليًا."); } };
   const style = document.createElement("style");
   style.textContent = `
   #jokerDevLaunch{position:fixed;right:16px;bottom:88px;z-index:9000;border:1px solid #7656c9;background:#211a37;color:#fff;border-radius:999px;padding:11px 15px;font:600 13px system-ui;box-shadow:0 8px 28px #0005}
@@ -188,11 +188,14 @@
     card.append($("p", { className: "dev-muted" }, "لم يتم تطبيق أي تغيير. لم يتم تشغيل اختبارات. يلزم أن يراجع ChatGPT كل ملف ويقارن النسخة المقترحة بالأصل قبل أي اعتماد."));
     parent.append(card);
   }
-  function renderHistory() {
+  async function renderHistory() {
     const host = panel.querySelector("#jokerDevOutput");
     if (!host) return;
     host.replaceChildren();
-    const history = read();
+    let key;
+    try { key = STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1); } catch (_) { return; }
+    if (!host.isConnected) return;
+    const history = read(key);
     if (!history.length) return;
     host.append($("h3", {}, "المقترحات المحفوظة على هذا الجهاز"));
     history.forEach(item => renderProposal(item, host));
@@ -215,8 +218,9 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || "فشل إعداد الاقتراح.");
       const item = { ...data, task, files, createdAt: new Date().toISOString() };
-      const history = [item, ...read()].slice(0, 12);
-      save(history);
+      const ownerKey = STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1);
+      const history = [item, ...read(ownerKey)].slice(0, 12);
+      save(ownerKey, history);
       const output = panel.querySelector("#jokerDevOutput");
       output.replaceChildren();
       renderProposal(item, output);
