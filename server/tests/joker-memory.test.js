@@ -19,7 +19,7 @@ function makeMemory(seed) {
 
 test("starts with an empty local memory", () => {
   const { memory } = makeMemory();
-  assert.deepEqual(memory.list(), []);
+  assert.equal(JSON.stringify(memory.list()), "[]");
   assert.equal(memory.contextFor("أي شيء"), "");
 });
 
@@ -65,7 +65,7 @@ test("limits saved note size and total memory count", () => {
 
 test("recovers safely from corrupt storage", () => {
   const { memory } = makeMemory("{not-json");
-  assert.deepEqual(memory.list(), []);
+  assert.equal(JSON.stringify(memory.list()), "[]");
   assert.equal(memory.remember("معلومة جديدة").text, "معلومة جديدة");
 });
 
@@ -81,9 +81,9 @@ test("supports deleting one item and clearing memory", () => {
 
 test("parses only explicit memory commands", () => {
   const { memory } = makeMemory();
-  assert.deepEqual(memory.parseCommand("احفظ في ذاكرة جوكر: لا تدفع فلوس"), { type: "remember", text: "لا تدفع فلوس" });
-  assert.deepEqual(memory.parseCommand("ابحث في ذاكرة جوكر: مشروع Groq"), { type: "search", query: "مشروع Groq" });
-  assert.deepEqual(memory.parseCommand("اسأل ذاكرتي: ما مزود الذكاء؟"), { type: "ask", query: "ما مزود الذكاء؟" });
-  assert.deepEqual(memory.parseCommand("اعرض ذاكرة جوكر"), { type: "list" });
+  assert.equal(JSON.stringify(memory.parseCommand("احفظ في ذاكرة جوكر: لا تدفع فلوس")), JSON.stringify({ type: "remember", text: "لا تدفع فلوس" }));
+  assert.equal(JSON.stringify(memory.parseCommand("ابحث في ذاكرة جوكر: مشروع Groq")), JSON.stringify({ type: "search", query: "مشروع Groq" }));
+  assert.equal(JSON.stringify(memory.parseCommand("اسأل ذاكرتي: ما مزود الذكاء؟")), JSON.stringify({ type: "ask", query: "ما مزود الذكاء؟" }));
+  assert.equal(JSON.stringify(memory.parseCommand("اعرض ذاكرة جوكر")), JSON.stringify({ type: "list" }));
   assert.equal(memory.parseCommand("خلي بالك من الموضوع"), null);
 });
