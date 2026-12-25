@@ -29,6 +29,7 @@ a{color:var(--cyan);text-decoration:none}.top{position:sticky;top:0;z-index:5;di
 <label class="check"><input type="checkbox"><span>اختبار صلاحيات المستخدمين وعزل بيانات كل حساب.</span></label>
 <label class="check"><input type="checkbox"><span>مراقبة السجلات والتنبيه عند محاولات الدخول غير المعتادة.</span></label>
 </div><div class="result" id="auditProgress">0 من 8 خطوات مكتملة</div></section>
+<section class="panel"><h2>🛡️ فحص ترويسات حماية Joker</h2><p class="muted">يفحص ترويسات الاستجابة لموقع Joker الحالي فقط، ولا يرسل طلبات إلى مواقع خارجية.</p><button class="primary" id="checkHeaders">فحص إعدادات الحماية</button><div class="result" id="headersResult">لم يتم الفحص بعد.</div></section>
 </div>
 <div class="notice" style="margin-top:16px">نطاق الاستخدام: الأنظمة والأجهزة والشبكات التي تملكها أو لديك إذن صريح لاختبارها فقط. لا توجد هنا أدوات سرقة كلمات مرور أو تجاوز دخول أو استغلال ثغرات أو إخفاء نشاط.</div>
 <p class="footer">ملاحظة: لا تضع مفاتيح API أو كلمات مرور حقيقية داخل أدوات الاختبار. لا يمكن لهذا المختبر إثبات خلو أي موقع من الثغرات؛ يلزم اختبار مصرح به ومراجعة إعدادات الخادم.</p>
@@ -48,5 +49,6 @@ $("encodeBase").onclick=()=>{try{$("baseResult").textContent=btoa(unescape(encod
 $("decodeBase").onclick=()=>{try{$("baseResult").textContent=decodeURIComponent(escape(atob($("baseInput").value.trim())));}catch{$("baseResult").textContent="قيمة Base64 غير صالحة أو ليست نص UTF-8."}};
 $("copyBase").onclick=async()=>{try{await navigator.clipboard.writeText($("baseResult").textContent);}catch{}};
 function progress(){const n=[...$("auditChecks").querySelectorAll("input")].filter(x=>x.checked).length;$("auditProgress").textContent=n+" من 8 خطوات مكتملة";} $("auditChecks").addEventListener("change",progress);
+$("checkHeaders").onclick=async()=>{const btn=$("checkHeaders");btn.disabled=true;$("headersResult").textContent="جاري فحص استجابة الموقع الحالي…";try{const r=await fetch("/api/health",{cache:"no-store"});const names=["strict-transport-security","x-content-type-options","referrer-policy","x-frame-options","permissions-policy","cache-control"];const rows=names.map(n=>{const v=r.headers.get(n);return (v?"✓ ":"✕ ")+n+": "+(v||"غير موجود");});$("headersResult").textContent="HTTP "+r.status+"\\n"+rows.join("\\n");}catch(e){$("headersResult").textContent="تعذر فحص الترويسات: "+(e.message||"خطأ شبكة");}finally{btn.disabled=false;}};
 })();
 </script></body></html>
