@@ -102,6 +102,10 @@ test("development workbench frontend script parses and is loaded by the app", as
   assert.ok(html.includes('<script src="./dev-workbench.js" defer></script>'));
   assert.ok(ui.includes("pending_human_review"));
   assert.ok(ui.includes("لا يكتب في GitHub ولا يشغّل أوامر ولا ينشر"));
+  assert.ok(ui.includes('execute("saveRecord"'));
+  assert.ok(ui.includes('execute("loadRecord"'));
+  assert.ok(ui.includes('appKey: "joker.agent"'));
+  assert.ok(ui.includes("لم يبدأ تنفيذها تلقائيًا"));
 });
 
 test("dev task endpoint requires a verified Supabase user session", async () => {
