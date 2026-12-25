@@ -52,7 +52,7 @@ jobs:
                   raise
           try:
               check("Connection", lambda: call("/auth/v1/health"))
-              email="joker-test-"+uuid.uuid4().hex+"@example.com"
+              email="test+"+uuid.uuid4().hex+"@gmail.com"
               password=secrets.token_urlsafe(32)+"aA1!"
               signup=check("Create test account", lambda: call("/auth/v1/signup","POST",{"email":email,"password":password}))
               if not signup.get("access_token"):
