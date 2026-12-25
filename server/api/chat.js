@@ -54,11 +54,20 @@ function validateMessages(body) {
     if (item.content.length > MAX_MESSAGE_CHARS) {
       return { error: "A message is too long.", status: 413 };
     }
+    let image;
+    if (item.image !== undefined) {
+      if (item.role !== "user" || typeof item.image !== "string" ||
+          item.image.length > 5_000_000 ||
+          !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(item.image)) {
+        return { error: "Image must be a supported, valid data URL under 5 MB on a user message.", status: 400 };
+      }
+      image = item.image;
+    }
     totalChars += item.content.length;
     if (totalChars > MAX_TOTAL_CHARS) {
       return { error: "The conversation is too large.", status: 413 };
     }
-    messages.push({ role: item.role, content: item.content });
+    messages.push({ role: item.role, content: item.content, ...(image ? { image } : {}) });
   }
   const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona) ? body.persona : "helpful";
   return { messages: [{ role: "system", content: PERSONAS[persona] }, ...messages] };
@@ -84,6 +93,18 @@ export default async function handler(req, res) {
   const messages = parsed.messages;
   const errors = [];
   let retryAfter = 0;
+  const hasImages = messages.some(m => typeof m.image === "string");
+  const groqMessages = messages.map(m => {
+    if (!m.image) return { role: m.role, content: m.content };
+    return {
+      role: m.role,
+      content: [
+        { type: "text", text: m.content },
+        { type: "image_url", image_url: { url: m.image } }
+      ]
+    };
+  });
+  const groqModel = hasImages ? "qwen/qwen3.8-27b" : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
 
   for (const key of keys("GROQ_API_KEY")) {
     try {
@@ -91,8 +112,8 @@ export default async function handler(req, res) {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-          messages,
+          model: groqModel,
+          messages: groqMessages,
           temperature: 0.7,
           max_tokens: 3000
         })
@@ -102,7 +123,7 @@ export default async function handler(req, res) {
       if (r.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({
           reply, message: reply, provider: "Groq",
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b"
+          model: groqModel
         });
       }
       const message = d?.error?.message || `Groq ${r.status}`;
@@ -122,7 +143,15 @@ export default async function handler(req, res) {
   const systemText = messages.find(m => m.role === "system")?.content || PERSONAS.helpful;
   const contents = messages.filter(m => m.role !== "system").map(m => ({
     role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }]
+    parts: [
+      { text: m.content },
+      ...(m.image ? [{
+        inlineData: {
+          mimeType: m.image.slice(5, m.image.indexOf(";")),
+          data: m.image.slice(m.image.indexOf(",") + 1)
+        }
+      }] : [])
+    ]
   }));
   for (const key of keys("GEMINI_API_KEY")) {
     try {
