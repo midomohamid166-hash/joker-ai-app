@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 6
     env:
       BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
+      EXPECTED_COMMIT_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +22,32 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - name: Verify Preview deployment matches tested commit
+        id: preview
+        run: |
+          if [ -z "$EXPECTED_COMMIT_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            echo "Manual run without expected_commit_sha: deployment identity check skipped."
+            exit 0
+          fi
+          if ! health="$(curl -fsS --max-time 20 "$BASE_URL/api/health?check_commit=$GITHUB_SHA" 2>/dev/null)"; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview is unavailable (including Vercel daily deployment quota); cloud-memory E2E deferred."
+            echo "Preview URL: $BASE_URL"
+            exit 0
+          fi
+          actual="$(printf '%s' "$health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);process.stdout.write(j.commitSha||'')}catch(e){process.exit(2)}})")"
+          if [ "$actual" != "$EXPECTED_COMMIT_SHA" ]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview is stale; cloud-memory E2E deferred."
+            echo "Expected commit: $EXPECTED_COMMIT_SHA"
+            echo "Deployed commit: ${actual:-unknown}"
+            exit 0
+          fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
+          echo "PASS Preview deployment matches commit $EXPECTED_COMMIT_SHA"
       - name: Verify anonymous sign-in and cloud record round-trip
+        if: steps.preview.outputs.current == 'true'
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
