@@ -1,3 +1,4 @@
+# Manual verification trigger: 2026-12-26
 name: Direct Groq Qwen vision and full server tests
 
 on:
@@ -54,10 +55,10 @@ jobs:
             max_tokens: 100,
             temperature: 0
           }' > /tmp/groq-request.json
-          HTTP_CODE="$(curl -sS -o /tmp/groq-response.json -w '%{http_code}' \
-            https://api.groq.com/openai/v1/chat/completions \
-            -H "Authorization: Bearer $GROQ_API_KEY" \
-            -H 'Content-Type: application/json' \
+          HTTP_CODE="$(curl -sS -o /tmp/groq-response.json -w '%{http_code}' \\
+            https://api.groq.com/openai/v1/chat/completions \\
+            -H "Authorization: Bearer $GROQ_API_KEY" \\
+            -H 'Content-Type: application/json' \\
             --data-binary @/tmp/groq-request.json)"
           echo "HTTP_CODE=$HTTP_CODE"
           python3 - <<'PY'
