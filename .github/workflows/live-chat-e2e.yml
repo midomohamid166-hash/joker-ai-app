@@ -102,7 +102,17 @@ jobs:
             await page.waitForFunction(() => {
               const items = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
               return !document.querySelector('#typing') && items.some(item => /أنا شغال محليًا|العقل المحلي المحدود/.test(item.innerText));
-            }, undefined, { timeout: 15000 });
+            }, undefined, { timeout: 15000 }).catch(async error => {
+              const diagnostic = await page.evaluate(() => ({
+                status: document.querySelector('#status')?.innerText || '',
+                bubbles: [...document.querySelectorAll('.bubble-row')].map(x => ({ className:x.className, text:x.innerText.slice(0,500) })),
+                localBrain: typeof window.JokerLocalBrain,
+                localGenerate: typeof window.JokerLocalBrain?.generate,
+                sendDisabled: document.querySelector('#sendBtn')?.disabled,
+                typing: !!document.querySelector('#typing')
+              }));
+              throw new Error('Local fallback diagnostic after simulated 429: '+JSON.stringify(diagnostic)+'; '+error.message);
+            });
             console.log('PASS simulated Groq outage: browser brain router switched to local model');
             await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }));
             const offlinePrompt = 'اختبار بدون إنترنت ' + testKey;
