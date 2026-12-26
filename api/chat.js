@@ -91,7 +91,7 @@ function retrySeconds(response, data) {
 async function providerFetch(url, options, deadline) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Provider deadline reached");
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(8000, remaining)) });
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
   const data = await response.json().catch(() => ({}));
   return { ok: response.ok, status: response.status, headers: response.headers, data };
 }
@@ -129,15 +129,15 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  const groqKeys = providerKeys("GROQ_API_KEY");
-  const geminiKeys = providerKeys("GEMINI_API_KEY");
-  const openaiKeys = providerKeys("OPENAI_API_KEY", 8);
+  const groqKeys = providerKeys("GROQ_API_KEY").slice(0, 2);
+  const geminiKeys = providerKeys("GEMINI_API_KEY").slice(0, 2);
+  const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys")) return;
     return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
   }
 
-  const deadline = Date.now() + 45000;
+  const deadline = Date.now() + 30000;
   const groqModel = parsed.hasImage
     ? "qwen/qwen3.8-27b"
     : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
@@ -157,7 +157,7 @@ module.exports = async function handler(req, res) {
   // A smaller text-only model can remain available when the primary model is rate limited.
   // Never send images to a text-only fallback.
   const groqModels = [...new Set([groqModel, ...(!parsed.hasImage ? ["llama-3.1-8b-instant"] : [])])];
-  const groqDeadline = geminiKeys.length ? Math.min(deadline, Date.now() + 20000) : deadline;
+  const groqDeadline = geminiKeys.length ? Math.min(deadline, Date.now() + 14000) : deadline;
   for (const model of groqModels) {
   for (const key of groqKeys) {
     try {
