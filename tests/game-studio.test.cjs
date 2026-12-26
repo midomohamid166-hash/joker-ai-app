@@ -25,8 +25,9 @@ test("game generation requires real progression and mobile controls", () => {
 });
 
 test("generated games must declare a mobile viewport and inline game logic", () => {
-  assert.match(source, /name=["']viewport["'][^>]*content=["'][^"']*width=device-width/);
-  assert.match(source, /اللعبة لا تحتوي إعداد عرض مناسبًا لشاشات الهاتف/);
+  assert.match(source, /const viewport=/);
+  assert.match(source, /viewport-fit=cover/);
+  
   assert.match(source, /لم يتم إنشاء منطق لعب JavaScript/);
 });
 
