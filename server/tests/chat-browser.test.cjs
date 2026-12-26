@@ -73,7 +73,18 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
 
   await page.locator("#prompt").fill("احسب ٧٥ ÷ ٣");
   await page.locator("#sendBtn").click();
-  await page.getByText("الناتج: 25", { exact: true }).waitFor({ timeout: 10000 });
+  await page.getByText("الناتج: 25", { exact: true }).waitFor({ timeout: 10000 }).catch(async error => {
+    const diagnostic = await page.evaluate(() => ({
+      status: document.querySelector("#statusText")?.textContent || "",
+      feed: document.querySelector("#feed")?.innerText?.slice(-1200) || "",
+      typing: !!document.querySelector("#typing"),
+      brain: typeof window.JokerLocalBrain?.generate,
+      localGenerate: typeof window.localGenerate,
+      router: typeof window.JokerBrainRouter?.create,
+      routerStatus: typeof brainRouter !== "undefined" ? brainRouter.status() : null
+    }));
+    throw new Error("Local arithmetic browser diagnostic: " + JSON.stringify(diagnostic) + "; " + error.message);
+  });
   await page.locator("#prompt").fill("12 × (3 + 2)");
   await page.locator("#sendBtn").click();
   await page.getByText("الناتج: 60", { exact: true }).waitFor({ timeout: 10000 });
