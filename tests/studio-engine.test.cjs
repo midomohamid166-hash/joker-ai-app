@@ -154,4 +154,6 @@ test("generated multi-page apps isolate records and retain legacy single-list da
   assert.match(html, /restoreData\(data\)/);
   assert.match(html, /Array\.isArray\(data\)/);
   assert.match(html, /JSON\.stringify\(\{pages:pageRows,rows\}\)/);
+  assert.match(html, /Object\.values\(pageRows\)\.flatMap/);
+  assert.match(html, /allRows\.length/);
 });
