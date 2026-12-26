@@ -1,4 +1,5 @@
 // Server-side Runway bridge. The API secret never reaches the browser.
+const { setApiSecurityHeaders, sameOriginRequest, verifySupabaseUser, consumeRateLimit, recordSecurityEvent } = require("../lib/server-security");
 const VERSION = "2024-11-06";
 const BASE = "https://api.dev.runwayml.com/v1";
 const VIDEO_RATIOS = new Set(["1280:720","720:1280","1920:1080","1080:1920","1440:1440","3840:2160","2160:3840","3840:3840"]);
@@ -16,9 +17,15 @@ function parseBody(body) {
   return body && typeof body === "object" ? body : null;
 }
 function validImageData(value) {
-  return typeof value === "string" &&
-    value.length <= 4_300_000 &&
-    /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value);
+  if (typeof value !== "string" || value.length > 4_300_000) return false;
+  const match = value.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!match) return false;
+  let bytes;
+  try { bytes = Buffer.from(match[2], "base64"); } catch { return false; }
+  if (!bytes.length || bytes.length > 3 * 1024 * 1024) return false;
+  if (match[1] === "png") return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+  if (match[1] === "jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
 }
 function rateLimited(req) {
   const ip = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
@@ -32,24 +39,7 @@ function rateLimited(req) {
   }
   return false;
 }
-async function verifySupabaseUser(auth) {
-  if (!auth || typeof auth.url !== "string" || typeof auth.anonKey !== "string" ||
-      typeof auth.accessToken !== "string" || auth.anonKey.length > 2048 || auth.accessToken.length > 4096) return false;
-  let base;
-  try {
-    const parsed = new URL(auth.url);
-    if (parsed.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname) || parsed.username || parsed.password) return false;
-    base = parsed.origin;
-  } catch { return false; }
-  try {
-    const response = await fetch(base + "/auth/v1/user", {
-      headers: { apikey: auth.anonKey, Authorization: "Bearer " + auth.accessToken },
-      signal: AbortSignal.timeout(10_000)
-    });
-    const user = await response.json().catch(() => ({}));
-    return response.ok && typeof user.id === "string" && TASK_ID.test(user.id);
-  } catch { return false; }
-}
+
 async function runway(path, key, options = {}) {
   const response = await fetch(BASE + path, {
     ...options,
@@ -65,7 +55,8 @@ async function runway(path, key, options = {}) {
   return { response, data };
 }
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+  setApiSecurityHeaders(res);
+  if (!sameOriginRequest(req)) return send(res, 403, { ok: false, error: "Origin not allowed" });
   if (req.method === "GET") {
     return send(res, 200, {
       ok: true,
@@ -89,9 +80,18 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body.action !== "string") return send(res, 400, { ok: false, error: "Invalid request" });
   const key = (process.env.RUNWAYML_API_SECRET || process.env.RUNWAY_API_KEY || "").trim();
   if (!key) return send(res, 503, { ok: false, error: "Runway is not connected. Configure RUNWAYML_API_SECRET in the server environment." });
-  if (!(await verifySupabaseUser(body.auth))) return send(res, 401, { ok: false, error: "Sign in to Joker with a connected Supabase account before using media generation." });
+  const auth = await verifySupabaseUser(body.auth);
+  if (!auth) return send(res, 401, { ok: false, error: "Sign in to Joker with a valid account session before using media generation." });
 
   if (body.action === "status") {
+    let statusAllowed;
+    try { statusAllowed = await consumeRateLimit(auth, "runway_status", 30, 60); }
+    catch { return send(res, 503, { ok: false, error: "Security rate limiting is not configured. Apply supabase/security-hardening.sql before using this endpoint." }); }
+    if (!statusAllowed) {
+      await recordSecurityEvent(auth, "rate_limited", "runway_status", 429, req, { limit: 30, windowSeconds: 60 });
+      res.setHeader("Retry-After", "60");
+      return send(res, 429, { ok: false, error: "Too many media status checks. Retry in one minute." });
+    }
     const id = String(body.taskId || "");
     if (!TASK_ID.test(id)) return send(res, 400, { ok: false, error: "Invalid task ID" });
     try {
@@ -112,7 +112,17 @@ module.exports = async function handler(req, res) {
   if (!["image", "video"].includes(body.action)) return send(res, 400, { ok: false, error: "Unsupported action" });
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt || prompt.length > 1000) return send(res, 400, { ok: false, error: "Prompt must contain 1–1000 characters." });
-  if (rateLimited(req)) return send(res, 429, { ok: false, error: "Generation limit reached. Wait one minute before starting another task." });
+  const rateEndpoint = body.action === "image" ? "runway_image" : "runway_video";
+  const rateLimit = body.action === "image" ? 3 : 2;
+  let generationAllowed;
+  try { generationAllowed = await consumeRateLimit(auth, rateEndpoint, rateLimit, 60); }
+  catch { return send(res, 503, { ok: false, error: "Security rate limiting is not configured. Apply supabase/security-hardening.sql before using this endpoint." }); }
+  if (!generationAllowed || rateLimited(req)) {
+    await recordSecurityEvent(auth, "rate_limited", rateEndpoint, 429, req, { limit: rateLimit, windowSeconds: 60 });
+    res.setHeader("Retry-After", "60");
+    return send(res, 429, { ok: false, error: "Generation limit reached. Wait one minute before starting another task." });
+  }
+  await recordSecurityEvent(auth, "media_generation_requested", rateEndpoint, 202, req, { promptLength: prompt.length });
 
   let path, payload;
   if (body.action === "image") {
@@ -146,3 +156,5 @@ module.exports = async function handler(req, res) {
     return send(res, 502, { ok: false, error: "Runway could not be reached. Retry later." });
   }
 };
+
+module.exports.validImageData = validImageData;
