@@ -63,6 +63,25 @@ jobs:
             });
             if (health.status !== 200 || !health.body.ok) throw new Error('Live API health failed: ' + JSON.stringify(health));
             console.log('PASS live preview and same-origin API health');
+            const groqSmoke = await page.evaluate(async () => {
+              const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ persona: 'helpful', messages: [{ role: 'user', content: 'أجب بكلمة واحدة: حاضر' }] })
+              });
+              const data = await response.json().catch(() => ({}));
+              return {
+                status: response.status,
+                provider: typeof data.provider === 'string' ? data.provider : null,
+                replyPresent: typeof data.reply === 'string' && data.reply.trim().length > 0,
+                error: typeof data.error === 'string' ? data.error.slice(0, 120) : null
+              };
+            });
+            console.log('LIVE_CLOUD_PROVIDER_SMOKE ' + JSON.stringify(groqSmoke));
+            if (groqSmoke.status !== 200 || groqSmoke.provider !== 'Groq' || !groqSmoke.replyPresent) {
+              throw new Error('Current Preview GROQ_API_KEY did not return a Groq reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none'));
+            }
+            console.log('PASS live Groq reply from current Preview environment');
             const brainBootstrap = await page.evaluate(() => ({
               brain: typeof window.JokerLocalBrain?.generate,
               localGenerate: typeof window.localGenerate,
