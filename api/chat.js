@@ -212,17 +212,8 @@ module.exports = async function handler(req, res) {
 
   // During image-path diagnosis, never mask a failed Groq Vision request with another provider/local brain.
   // Return the upstream HTTP status, response body and exact model attempted (never API keys).
-  if (parsed.hasImage) {
-    const visionAttempts = providerAttempts.filter(item => item.provider === "Groq");
-    return res.status(502).json({
-      ok: false,
-      error: "Groq vision request failed; fallback intentionally disabled for image diagnostics",
-      provider: "Groq",
-      model: groqModel,
-      diagnostics: { attempts: visionAttempts }
-    });
-  }
-
+  // If Groq vision fails, continue to Gemini below using the same validated image
+  // converted to inlineData. Never fall back to a text-only model with an image.
   // Gemini is the secondary provider for both text and image requests.
   // Convert the already-validated data URL into Gemini's inlineData part.
   const geminiModel = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
