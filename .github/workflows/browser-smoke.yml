@@ -88,7 +88,7 @@ jobs:
             const gameFixture='<!doctype html><html><head><meta charset="utf-8"><title>اختبار لعبة</title><style>body{font:18px sans-serif}canvas{display:block;width:320px;height:180px;background:#222}button{padding:12px}</style></head><body><main><h1>لعبة اختبار متكاملة</h1><canvas id="game" width="320" height="180"></canvas><button id="play">ابدأ اللعب</button><p>'+('مستوى اللعبة ومهامها ونظام التقدم والمكافآت يعمل على الهاتف والكمبيوتر. ').repeat(8)+'</p></main><script>document.querySelector("#play").addEventListener("click",()=>document.body.dataset.playing="yes");<\/script></body></html>';
             await page.route('**/api/chat',async route=>{
               const request=route.request().postDataJSON();
-              const reply=request.max_tokens===1600?JSON.stringify({name:'برنامج اختبار المخزون',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'},{name:'الكمية',type:'number'}],login:true}):gameFixture;
+              const reply=request.task==='program-spec'?JSON.stringify({name:'برنامج اختبار المخزون',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'},{name:'الكمية',type:'number'}],login:true}):request.task==='game-html'?gameFixture:JSON.stringify({error:'Unexpected task '+request.task});
               await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});
             });
             await page.locator('#build').click();
