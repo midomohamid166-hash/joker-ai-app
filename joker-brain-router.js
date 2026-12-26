@@ -13,6 +13,7 @@
     const now=typeof options.now==="function"?options.now:()=>Date.now();
     const cooldownMs=Math.max(1000,Number(options.cooldownMs)||15000);
     let cloudBlockedUntil=0;
+    let wasOnline=!!online();
     let lastRoute={provider:"none",reason:"not_started",at:0};
     function status(){
       return Object.freeze({online:!!online(),cloudAvailable:!!cloud&&now()>=cloudBlockedUntil,cloudBlockedUntil,localAvailable:!!local,lastRoute:{...lastRoute}});
@@ -21,8 +22,11 @@
       input=input||{};
       const messages=Array.isArray(input.messages)?input.messages:[];
       const image=messages.some(m=>!!(m&&m.image));
+      const onlineNow=!!online();
+      if(onlineNow&&!wasOnline)cloudBlockedUntil=0;
+      wasOnline=onlineNow;
       let cloudError=null,localError=null;
-      if(online()&&cloud&&now()>=cloudBlockedUntil){
+      if(onlineNow&&cloud&&now()>=cloudBlockedUntil){
         try{
           const result=await cloud({...input,task:image?"vision":"general"});
           if(!result||(!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())))throw new Error("Cloud provider returned an empty response");
@@ -39,11 +43,11 @@
           const result=await local({...input,task:image?"vision":"general"});
           const normalized=typeof result==="string"?{reply:result}:result;
           if(!normalized||(!(typeof normalized.reply==="string"&&normalized.reply.trim())&&!(typeof normalized.text==="string"&&normalized.text.trim())))throw new Error("Local model returned an empty response");
-          lastRoute={provider:normalized.provider||"Local",reason:online()?"cloud_fallback":"offline_local",at:now()};
+          lastRoute={provider:normalized.provider||"Local",reason:onlineNow?"cloud_fallback":"offline_local",at:now()};
           return {provider:normalized.provider||"Local",model:normalized.model||"on-device",result:normalized};
         }catch(error){localError=error instanceof Error?error:new Error(String(error));}
       }
-      const reason=!online()?"Internet is unavailable":cloudError?cloudError.message:"No cloud provider is configured";
+      const reason=!onlineNow?"Internet is unavailable":cloudError?cloudError.message:"No cloud provider is configured";
       const localReason=localError?localError.message:"Local model is not installed or ready";
       lastRoute={provider:"none",reason:"all_routes_failed",at:now()};
       const failure=new Error(reason+"; "+localReason);
