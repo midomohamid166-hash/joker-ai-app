@@ -11,7 +11,7 @@
   if(count)count.textContent=String(items.length);
   box.replaceChildren();
   if(!items.length){const p=document.createElement("p");p.className="download-empty";p.textContent="التنزيلات التي تصدرها من استوديوهات Joker ستظهر هنا.";box.append(p);return;}
-  items.forEach(item=>{const row=document.createElement("div");row.className="download-item";const name=document.createElement("strong");name.textContent=item.name;const size=document.createElement("small");size.textContent=bytes(item.size);const state=document.createElement("div");state.className="download-state";state.textContent=item.state;row.append(name,size,state);if(activeDownloads.has(item.name)){const stop=document.createElement("button");stop.type="button";stop.className="download-cancel";stop.textContent="إلغاء";stop.setAttribute("aria-label","إلغاء تنزيل "+item.name);stop.addEventListener("click",()=>cancel(item.name));row.append(stop);}box.append(row);});
+  items.forEach(item=>{const row=document.createElement("div");row.className="download-item";const name=document.createElement("strong");name.textContent=item.name;const size=document.createElement("small");size.textContent=bytes(item.size);const state=document.createElement("div");state.className="download-state";state.textContent=item.state;row.append(name,size,state);if(activeDownloads.has(item.name)){const progress=document.createElement("progress");progress.max=100;if(Number.isFinite(item.percent))progress.value=item.percent;progress.setAttribute("aria-label","تقدم تنزيل "+item.name);progress.style.cssText="grid-column:1/-1;width:100%;height:8px;accent-color:#53ddff";row.append(progress);}if(activeDownloads.has(item.name)){const stop=document.createElement("button");stop.type="button";stop.className="download-cancel";stop.textContent="إلغاء";stop.setAttribute("aria-label","إلغاء تنزيل "+item.name);stop.addEventListener("click",()=>cancel(item.name));row.append(stop);}box.append(row);});
  }
  function record(name,size,state){const filename=safeName(name),existing=items.find(x=>x.name===filename);if(existing){existing.size=Number(size)||existing.size||0;existing.state=String(state||"تم إرسال الملف إلى تنزيلات المتصفح");existing.at=Date.now();}else items.unshift({name:filename,size:Number(size)||0,state:String(state||"تم إرسال الملف إلى تنزيلات المتصفح"),at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
  function trigger(blob,name){
@@ -61,12 +61,12 @@
  }
  function updateProgress(name,percent,received){
   const label=percent===null?"جارٍ التنزيل · "+bytes(received):"جارٍ التنزيل · "+percent+"%";
-  recordProgress(name,label);
+  recordProgress(name,label,percent,received);
  }
- function recordProgress(name,state){
+ function recordProgress(name,state,percent=null,received=0){
   const filename=safeName(name),existing=items.find(x=>x.name===filename);
-  if(existing){existing.state=state;persist();render();}
-  else{items.unshift({name:filename,size:0,state,at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
+  if(existing){existing.state=state;existing.percent=percent;existing.size=received||existing.size;persist();render();}
+  else{items.unshift({name:filename,size:received,state,percent,at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
  }
  function init(){
   try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))items=saved.filter(x=>x&&typeof x.name==="string"&&typeof x.state==="string").slice(0,MAX_ITEMS);}catch(_){}
