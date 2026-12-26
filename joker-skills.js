@@ -39,7 +39,14 @@
     const text=String(value||"").trim();
     if(!text)return [];
     return RULES.map((rule,index)=>({rule,index,score:rule.patterns.reduce((n,p)=>n+(p.test(text)?1:0),0)}))
-      .filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.rule);
+      .filter(x=>x.score>0).sort((a,b)=>{
+        const boost=rule=>{
+          if(rule.id==="security"&&/أمان|حماية|ثغرة|اختراق|صلاحيات|تسجيل الدخول|كلمة المرور|هكر|سيبراني|security|vulnerability|xss|cors|csp|csrf|auth|penetration|cyber/i.test(text))return 10;
+          if(rule.id==="vision"&&/صورة|صور|الصورة|الصور|image|vision/i.test(text))return 10;
+          return 0;
+        };
+        return (b.score+boost(b.rule))-(a.score+boost(a.rule))||a.index-b.index;
+      }).map(x=>x.rule);
   }
   function classify(value){const found=matches(value);const rule=found[0]||GENERAL;return {id:rule.id,label:rule.label,guide:rule.guide};}
   function classifyAll(value){return matches(value).map(rule=>({id:rule.id,label:rule.label,guide:rule.guide}));}
