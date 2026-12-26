@@ -53,7 +53,7 @@
   }catch(error){
    recordProgress(filename,error&&error.name==="AbortError"?"تم إلغاء التنزيل":("فشل التنزيل · "+String(error.message||error).slice(0,120)));
    throw error;
-  }finally{activeDownloads.delete(filename);}
+  }finally{activeDownloads.delete(filename);render();}
  }
  function cancel(name){
   const filename=safeName(name),controller=activeDownloads.get(filename);
@@ -69,7 +69,7 @@
   else{items.unshift({name:filename,size:received,state,percent,at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
  }
  function init(){
-  try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))items=saved.filter(x=>x&&typeof x.name==="string"&&typeof x.state==="string").slice(0,MAX_ITEMS);}catch(_){}
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))items=saved.filter(x=>x&&typeof x.name==="string"&&typeof x.state==="string").slice(0,MAX_ITEMS).map(x=>x.state.startsWith("جارٍ")?{...x,state:"انقطع التنزيل السابق · أعد المحاولة",percent:null}:x);}catch(_){}
   render();
   const open=byId("openDownloads"),close=byId("closeDownloads"),panel=byId("downloadPanel");
   open?.addEventListener("click",()=>{panel.hidden=!panel.hidden;});
