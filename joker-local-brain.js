@@ -2,6 +2,26 @@
 "use strict";
 function escapeHTML(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function lastUser(messages){for(let i=(messages||[]).length-1;i>=0;i--)if(messages[i]?.role==="user")return String(messages[i].content||"");return "";}
+function calculate(input){
+ const normalized=String(input||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/٫/g,".").replace(/[×x]/gi,"*").replace(/÷/g,"/");
+ const expression=normalized.replace(/^(?:احسب(?:لي)?|كم يساوي|ما ناتج|calculate|what is)\\s*/i,"").replace(/=\\s*\\?$/," ").trim();
+ if(!expression||!/^[0-9+*/%^().\\s-]+$/.test(expression))return null;
+ const tokens=expression.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+\\-*/%^]/g)||[];
+ if(tokens.join("").replace(/\\s/g,"")!==expression.replace(/\\s/g,""))return null;
+ let i=0;
+ function primary(){
+  const t=tokens[i++];
+  if(t==="+")return primary();
+  if(t==="-")return -primary();
+  if(t==="("){const v=add();if(tokens[i++]!==")")throw Error("parenthesis");return v;}
+  if(t===undefined||!/^\\d/.test(t)&&!/^\\.\\d/.test(t))throw Error("number");
+  const n=Number(t);if(!Number.isFinite(n))throw Error("number");return n;
+ }
+ function power(){let v=primary();if(tokens[i]==="^"){i++;v=Math.pow(v,power());}return v;}
+ function product(){let v=power();while(["*","/","%"].includes(tokens[i])){const op=tokens[i++],r=power();if((op==="/"||op==="%")&&r===0)throw Error("zero");v=op==="*"?v*r:op==="/"?v/r:v%r;}return v;}
+ function add(){let v=product();while(tokens[i]==="+"||tokens[i]==="-"){const op=tokens[i++],r=product();v=op==="+"?v+r:v-r;}return v;}
+ try{const value=add();if(i!==tokens.length||!Number.isFinite(value)||Math.abs(value)>1e15)return null;return Number(value.toPrecision(12));}catch(_){return null;}
+}
 function buildProject(prompt){
  const p=String(prompt||"").toLowerCase(), game=/لعبة|لعبه|game|سباق|سيارات|عربيات/.test(p);
  const title=game?"لعبة التحدي":"تطبيق جوكر المحلي";
@@ -26,6 +46,8 @@ async function generate(input){
   return {provider:"Joker Local Builder",model:"template-engine-v1",reply:buildProject(user)};
  }
  const t=user.trim();
+ const math=calculate(t);
+ if(math!==null)return {provider:"Joker Local",model:"offline-math-v1",reply:"الناتج: "+math};
  if(!t)return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا جوكر المحلي. اكتب طلبك وسأساعدك بالوظائف المتاحة دون اتصال."};
  if(/اعرض.*ذاكرة|ذاكرة جوكر/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"الذاكرة المحلية تُدار داخل التطبيق وتظل مستقلة عن مزود الذكاء. استخدم: احفظ في ذاكرة جوكر: ثم المعلومة، أو اعرض ذاكرة جوكر."};
  if(/مرحبا|السلام عليكم|اهلا|أهلا|هاي|hello/i.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"أهلًا بيك! أنا جوكر في وضع التشغيل المحلي. أقدر أكمل المهام الأساسية وأحفظ محادثتك على الجهاز، لكن قدراتي هنا أبسط من نموذج لغوي كبير."};
