@@ -104,9 +104,16 @@ async function providerFetch(url, options, deadline) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Provider deadline reached");
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
-  const responseText = await response.text().catch(() => "");
+  let responseText = "";
   let data = {};
-  try { data = responseText ? JSON.parse(responseText) : {}; } catch {}
+  if (typeof response.text === "function") {
+    responseText = await response.text().catch(() => "");
+    try { data = responseText ? JSON.parse(responseText) : {}; } catch {}
+  } else if (typeof response.json === "function") {
+    // Support JSON-only fetch adapters/mocks as well as the standard Fetch Response.
+    try { data = await response.json(); } catch {}
+    try { responseText = JSON.stringify(data); } catch {}
+  }
   return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
 }
 function safeProviderError(upstream) {
