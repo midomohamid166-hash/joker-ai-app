@@ -3,6 +3,16 @@
 // Lightweight on-device semantic-ish retrieval: normalized Arabic/English terms,
 // domain synonyms, weighted token overlap, and a tiny LRU cache. Book bodies load on demand.
 const books=[
+{id:"011",path:"knowledge/books/011.md",title:"Data Structures Guide",terms:["data structures","هياكل البيانات","ترتيب البيانات","array","مصفوفة","linked list","قائمة مترابطة","stack","مكدس","queue","طابور","hash map","شجرة","tree","graph","رسم بياني"]},
+{id:"012",path:"knowledge/books/012.md",title:"Algorithms Guide",terms:["algorithms","خوارزميات","حل المشاكل","تعقيد زمني","big o","sorting","ترتيب","search","بحث","binary search","فرز","recursion","استدعاء ذاتي"]},
+{id:"013",path:"knowledge/books/013.md",title:"Object Oriented Programming Guide",terms:["object oriented programming","oop","البرمجة بالكائنات","كائنات","classes","فئات","objects","وراثة","inheritance","encapsulation","تغليف","polymorphism","تعدد الأشكال","interface","واجهات"]},
+{id:"014",path:"knowledge/books/014.md",title:"Clean Code Guide",terms:["clean code","كود نظيف","كود نضيف","قابلية القراءة","readability","naming","تسمية","refactor","إعادة هيكلة","functions","دوال","تعليقات","single responsibility"]},
+{id:"015",path:"knowledge/books/015.md",title:"Debugging Guide",terms:["debugging","تصليح الأخطاء","تصليح","debug","خطأ","bug","logs","سجلات","stack trace","تتبع","reproduce","إعادة إنتاج","breakpoint","نقطة توقف"]},
+{id:"016",path:"knowledge/books/016.md",title:"Android Developer Guide",terms:["android developer","برمجة أندرويد","اندرويد","android","activity","lifecycle","دورة الحياة","intent","واجهة","permissions","gradle","kotlin"]},
+{id:"017",path:"knowledge/books/017.md",title:"Android Studio Guide",terms:["android studio","أندرويد ستوديو","اندرويد ستوديو","محاكي","emulator","logcat","gradle","build","debugger","تصحيح","sdk","بيئة تطوير"]},
+{id:"018",path:"knowledge/books/018.md",title:"Jetpack Compose Guide",terms:["jetpack compose","compose","جيتباك كومبوز","كومبوز","composable","state","recomposition","modifier","lazycolumn","material3","واجهة declarative","واجهة تصريحية"]},
+{id:"019",path:"knowledge/books/019.md",title:"Android UI Design Guide",terms:["android ui","تصميم واجهات أندرويد","واجهة المستخدم","ui design","تجربة المستخدم","ux","ألوان","تخطيط","layout","accessibility","إمكانية الوصول","responsive"]},
+{id:"020",path:"knowledge/books/020.md",title:"Material Design Guide",terms:["material design","material 3","material you","تصميم ماتيريال","تصميم جوجل الرسمي","dynamic color","ألوان ديناميكية","components","مكونات","typography","elevation","navigation bar"]},
 {id:"001",path:"knowledge/books/001.md",title:"Kotlin Programming Guide",terms:["kotlin","كوتلن","اندرويد","android","تطبيقات اندرويد","برمجة اندرويد","viewmodel","متغيرات"]},
 {id:"002",path:"knowledge/books/002.md",title:"Java Programming Guide",terms:["java","جافا","jvm","arraylist","كائنات","برمجة جافا"]},
 {id:"003",path:"knowledge/books/003.md",title:"Python Programming Guide",terms:["python","بايثون","csv","تحليل البيانات","اتمتة","automation","ملفات","قوائم","قواميس"]},
