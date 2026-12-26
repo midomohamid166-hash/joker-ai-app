@@ -104,8 +104,14 @@ async function providerFetch(url, options, deadline) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Provider deadline reached");
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
-  const data = await response.json().catch(() => ({}));
-  return { ok: response.ok, status: response.status, headers: response.headers, data };
+  const responseText = await response.text().catch(() => "");
+  let data = {};
+  try { data = responseText ? JSON.parse(responseText) : {}; } catch {}
+  return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
+}
+function safeProviderError(upstream) {
+  const message = upstream?.data?.error?.message || upstream?.data?.message || upstream?.responseText || "";
+  return String(message).slice(0, 1600) || "Provider returned an empty error body";
 }
 
 let localBrain = null;
@@ -181,7 +187,10 @@ module.exports = async function handler(req, res) {
       }, groqDeadline);
       const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
-      providerAttempts.push({ provider: "Groq", model, status: upstream.status });
+      providerAttempts.push({
+        provider: "Groq", model, status: upstream.status,
+        ...(upstream.ok ? {} : { error: safeProviderError(upstream) })
+      });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
       }
@@ -189,12 +198,24 @@ module.exports = async function handler(req, res) {
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
-    } catch {
-      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
-      // Record only a safe status marker; never expose upstream error text or credentials.
+    } catch (error) {
+      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR", error: String(error?.message || error).slice(0, 500) });
     }
   }
 
+  }
+
+  // During image-path diagnosis, never mask a failed Groq Vision request with another provider/local brain.
+  // Return the upstream HTTP status, response body and exact model attempted (never API keys).
+  if (parsed.hasImage) {
+    const visionAttempts = providerAttempts.filter(item => item.provider === "Groq");
+    return res.status(502).json({
+      ok: false,
+      error: "Groq vision request failed; fallback intentionally disabled for image diagnostics",
+      provider: "Groq",
+      model: groqModel,
+      diagnostics: { attempts: visionAttempts }
+    });
   }
 
   // Gemini is the secondary provider for both text and image requests.
