@@ -282,7 +282,7 @@ test("store cart validates restored local rows and offers stock-bounded quantity
   assert.match(storeHtml, /Number\.isInteger\(Number\(p\.quantity\)\)/);
   assert.match(storeHtml, /Number\(p\.stock\)>=Number\(p\.quantity\)/);
   assert.match(storeHtml, /minus\.disabled=p\.quantity<=1/);
-  assert.match(storeHtml, /plus\.disabled=p\.quantity>=p\.stock/);
+  assert.match(storeHtml, /plus\.disabled=p\.quantity>=Math\.min\(p\.stock,99\)/);
   assert.match(storeHtml, /وصلت للكمية المتاحة من هذا المنتج/);
   assert.match(storeHtml, /تقليل كمية /);
   assert.match(storeHtml, /زيادة كمية /);
