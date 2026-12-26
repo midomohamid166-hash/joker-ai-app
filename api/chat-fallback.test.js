@@ -214,3 +214,29 @@ test("chat rejects invalid image MIME types and malformed data URLs", async () =
     assert.equal(res.body.error, "Invalid messages");
   }
 });
+
+
+test("server chat loads approved knowledge files into context without browser-relative fetch", async (t) => {
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  for (const k of names) delete process.env[k];
+  process.env.GROQ_API_KEY = "test-groq-knowledge";
+  t.after(() => {
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    Object.assign(process.env, saved);
+  });
+  let sent;
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async (_url, options = {}) => {
+    sent = JSON.parse(options.body);
+    return new Response(JSON.stringify({ choices: [{ message: { content: "Kotlin answer" } }] }), { status: 200 });
+  }));
+  const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
+  await handler({
+    method: "POST", headers: {},
+    body: { message: "Kotlin Android ViewModel coroutines", auth: testAuth }
+  }, res);
+  assert.equal(res.code, 200);
+  assert.equal(res.body.reply, "Kotlin answer");
+  assert.match(sent.messages[0].content, /knowledge\/books\/001\.md/);
+  assert.match(sent.messages[0].content, /Kotlin Programming Guide|Kotlin/);
+});
