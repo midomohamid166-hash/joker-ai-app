@@ -106,3 +106,13 @@ jobs:
           if [ "$SERVER_TEST_EXIT" -ne 0 ] || [ "$CHAT_FALLBACK_EXIT" -ne 0 ] || [ "$BRAIN_ROUTER_EXIT" -ne 0 ]; then
             exit 1
           fi
+
+  image-vision-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run image routing and Gemini vision fallback regression tests
+        run: node --test --test-name-pattern="image messages" server/tests/root-api.test.js
