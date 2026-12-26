@@ -28,3 +28,5 @@ jobs:
         run: node --test tests/local-brain.test.cjs
       - name: Test generated program engine and data portability
         run: node --test tests/studio-engine.test.cjs
+      - name: Test Joker Evolution skill invention, persistence and reuse
+        run: node --test tests/joker-evolution-engine.test.cjs
