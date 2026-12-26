@@ -1,0 +1,43 @@
+name: Chat conversation live E2E (no deployment)
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: Existing server Preview API URL (no deployment is created)
+        required: false
+        default: https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app
+      frontend_origin:
+        description: Preview frontend origin allowed by server CORS
+        required: false
+        default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
+jobs:
+  chat-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JOKER_LIVE_API_BASE: ${{ github.event.inputs.api_base_url || 'https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app' }}
+      JOKER_FRONTEND_PREVIEW_ORIGIN: ${{ github.event.inputs.frontend_origin || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local static server for current branch UI
+        run: |
+          python3 -m http.server 8765 > /tmp/joker-chat-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/chat.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/joker-chat-http.log
+          exit 1
+      - name: Test ordinary message, memory across reload, and real image against live Preview API
+        run: node tests/chat-live.browser.test.cjs
+      - name: Test local memory unit behavior
+        run: node --test tests/joker-memory.test.cjs
