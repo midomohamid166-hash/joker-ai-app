@@ -390,3 +390,47 @@ test("registers and retrieves approved books 061-070 from their real files", asy
     global.JokerKnowledge.clear();
   }
 });
+
+
+test("registers and retrieves approved books 071-080 from their real files", async () => {
+  const expected = [
+    ["071","Content Moderation Guide","content moderation report content community rules human review"],
+    ["072","User Profile Guide","user profile profile privacy profile fields avatar upload"],
+    ["073","Follow and Friends Guide","follow system friend request followers following mutual friends"],
+    ["074","Search Guide","search guide app search search query search index ranking"],
+    ["075","Trending Guide","trending trend score viral content popularity recency ranking"],
+    ["076","Backend Development Guide","backend development server architecture backend api server authorization"],
+    ["077","Node.js Guide","node.js nodejs event loop npm package node server"],
+    ["078","Firebase Guide","firebase firestore firebase authentication firebase storage security rules"],
+    ["079","REST API Guide","rest api http methods api endpoint http status code idempotency key"],
+    ["080","Database Design Guide","database design database normalization foreign key database index transaction"]
+  ];
+  const originalFetch=global.fetch;
+  global.fetch=async url=>{
+    const id=String(url).match(/(\d{3})\.md$/)?.[1];
+    assert.ok(id, `expected a numbered knowledge file URL: ${url}`);
+    return {ok:true,text:async()=>fs.readFileSync(path.join(__dirname,`../knowledge/books/${id}.md`),"utf8")};
+  };
+  try{
+    const catalog=global.JokerKnowledge.catalog();
+    for(const [id,title,query] of expected){
+      global.JokerKnowledge.clear();
+      const item=catalog.find(book=>book.id===id);
+      assert.ok(item,`catalog must include ${id}`);
+      assert.equal(item.title,title);
+      assert.equal(item.path,`knowledge/books/${id}.md`);
+      const plan=global.JokerKnowledge.analyze(query,1);
+      assert.equal(plan.selectedBook?.id,id,`query should select ${id}`);
+      const found=await global.JokerKnowledge.find(query,1);
+      assert.equal(found[0].id,id);
+      assert.ok(found[0].content.length>500);
+      const attribution=global.JokerKnowledge.attribute(found,plan,query);
+      assert.equal(attribution.sources[0].id,id);
+      assert.equal(attribution.sources[0].title,title);
+      assert.notEqual(attribution.sources[0].section,"غير محدد");
+    }
+  } finally {
+    global.fetch=originalFetch;
+    global.JokerKnowledge.clear();
+  }
+});
