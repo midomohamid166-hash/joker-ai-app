@@ -347,6 +347,21 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
+  <div style="display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px">
+   <strong>نسخ احتياطي مشفر</strong>
+   <div class="muted">تشفير محلي بكلمة مرور تختارها. لا تحفظ كلمة المرور داخل Joker ولا ترسلها إلى الخادم.</div>
+   <div class="field"><label for="jokerBackupPassphrase">كلمة مرور النسخة (12 حرفًا على الأقل)</label><input id="jokerBackupPassphrase" type="password" minlength="12" maxlength="256" autocomplete="new-password" placeholder="كلمة مرور خاصة بالنسخة"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="jokerBackupExport">تنزيل نسخة مشفرة</button>
+    <button type="button" id="jokerBackupCloudSave">حفظ نسخة مشفرة بالسحابة</button>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="jokerBackupImport">استعادة نسخة من ملف</button>
+    <button type="button" id="jokerBackupCloudLoad">استعادة من السحابة</button>
+    <input id="jokerBackupFile" type="file" accept="application/json,.json" hidden>
+   </div>
+   <div id="jokerBackupStatus" class="muted" role="status">النسخ الاحتياطي لا يتضمن رموز الدخول أو مفاتيح الخدمات.</div>
+  </div>
   <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
  <section class="free-capabilities" aria-labelledby="freeCapabilitiesTitle" style="display:grid;gap:9px;margin-top:14px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
@@ -370,6 +385,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <div class="creator-concepts" id="creatorConcepts"></div>
 <div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorSaveProject">حفظ المشروع</button><select id="creatorSavedProject" aria-label="المشاريع المحفوظة"><option value="">المشاريع المحفوظة على هذا الجهاز</option></select><button id="creatorOpenProject">فتح</button><button id="creatorExportProject">تصدير HTML</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
 <script src="./supabase/client.js" defer></script>
+<script src="./joker-backup.js"></script>
 <script src="./mimo-chat-state.js"></script>
 <script src="./joker-memory.js"></script>
 <script src="./joker-evolution-engine.js"></script>
@@ -839,6 +855,64 @@ async function jokerCloudSave(){
  await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});
  cloudStatus("تم حفظ المحادثات على حسابك السحابي.");
 }
+function jokerBackupStatus(message,isError=false){
+ const el=$("jokerBackupStatus");if(el){el.textContent=message;el.style.color=isError?"#ff8b8b":"";}
+}
+const JOKER_BACKUP_KEYS=["joker.local.v1","joker.settings.v1","joker.memory.v1","joker.creator.projects.v1","joker.store.cart.v1"];
+function jokerBackupPayload(){
+ const data={};
+ for(const key of JOKER_BACKUP_KEYS){const value=localStorage.getItem(key);if(typeof value==="string")data[key]=value;}
+ return {app:"Joker AI",version:1,createdAt:new Date().toISOString(),data};
+}
+function jokerBackupPassphrase(){
+ const value=$("jokerBackupPassphrase")?.value||"";
+ if(value.length<12)throw Error("اكتب كلمة مرور خاصة بالنسخة لا تقل عن 12 حرفًا.");
+ return value;
+}
+function jokerDownloadBackup(encrypted){
+ const blob=new Blob([JSON.stringify(encrypted,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="joker-ai-backup-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function jokerRestoreBackupPayload(payload){
+ if(!payload||payload.app!=="Joker AI"||payload.version!==1||!payload.data||typeof payload.data!=="object"||Array.isArray(payload.data))throw Error("محتوى النسخة الاحتياطية غير صالح.");
+ let restored=0;
+ for(const key of JOKER_BACKUP_KEYS){
+  const value=payload.data[key];
+  if(typeof value==="string"&&value.length<=8*1024*1024){localStorage.setItem(key,value);restored++;}
+ }
+ if(!restored)throw Error("النسخة لا تحتوي بيانات Joker المعروفة للاستعادة.");
+ jokerBackupStatus("تم فك التشفير واستعادة "+restored+" عناصر محلية. جارٍ إعادة تحميل التطبيق.");
+ setTimeout(()=>location.reload(),500);
+}
+async function jokerBackupExport(){
+ const encrypted=await window.JokerBackup.encrypt(jokerBackupPayload(),jokerBackupPassphrase());
+ jokerDownloadBackup(encrypted);
+ jokerBackupStatus("تم إنشاء ملف نسخة احتياطية مشفر AES-256-GCM. احتفظ بكلمة المرور في مكان آمن.");
+}
+async function jokerBackupCloudSave(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أو تابع كزائر أولًا.");
+ const encrypted=await window.JokerBackup.encrypt(jokerBackupPayload(),jokerBackupPassphrase());
+ await api.execute("saveRecord",{appKey:"joker.backups",recordKey:"encrypted-latest-v1",data:encrypted});
+ jokerBackupStatus("تم حفظ النسخة المشفرة في مساحة حسابك. لا يمكن فكها دون كلمة المرور.");
+}
+async function jokerBackupImport(){
+ const file=$("jokerBackupFile")?.files?.[0];if(!file)throw Error("اختر ملف النسخة الاحتياطية أولًا.");
+ if(file.size>12*1024*1024)throw Error("ملف النسخة أكبر من الحد المسموح.");
+ const encrypted=JSON.parse(await file.text());
+ const payload=await window.JokerBackup.decrypt(encrypted,jokerBackupPassphrase());
+ jokerRestoreBackupPayload(payload);
+}
+async function jokerBackupCloudLoad(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول إلى الحساب الذي حفظ النسخة.");
+ const rows=await api.execute("loadRecord",{appKey:"joker.backups",recordKey:"encrypted-latest-v1"});
+ const encrypted=Array.isArray(rows)&&rows[0]?.data;if(!encrypted)throw Error("لا توجد نسخة مشفرة محفوظة لهذا الحساب.");
+ const payload=await window.JokerBackup.decrypt(encrypted,jokerBackupPassphrase());
+ jokerRestoreBackupPayload(payload);
+}
 async function jokerCloudLoad(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
@@ -851,7 +925,7 @@ async function jokerCloudLoad(){
 }
 function wireJokerCloud(){
  const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
- bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+ bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);bind("jokerBackupExport",()=>jokerBackupExport().catch(e=>jokerBackupStatus(e.message||String(e),true)));bind("jokerBackupCloudSave",()=>jokerBackupCloudSave().catch(e=>jokerBackupStatus(e.message||String(e),true)));bind("jokerBackupCloudLoad",()=>jokerBackupCloudLoad().catch(e=>jokerBackupStatus(e.message||String(e),true)));bind("jokerBackupImport",()=> $("jokerBackupFile")?.click());const backupInput=$("jokerBackupFile");if(backupInput)backupInput.addEventListener("change",()=>{if(backupInput.files?.length)jokerBackupImport().catch(e=>jokerBackupStatus(e.message||String(e),true));});
 }
 
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
