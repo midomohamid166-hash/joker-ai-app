@@ -125,3 +125,47 @@ test("Groq answers directly before Gemini or OpenAI are contacted", async (t) =>
   assert.equal(payload.messages.at(-1).content, "اختبر Groq");
   assert.equal(JSON.stringify(res.body).includes("test-groq-success"), false);
 });
+
+
+test("Groq receives validated image messages through the vision model", async (t) => {
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
+  const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  for (const k of names) delete process.env[k];
+  process.env.GROQ_API_KEY = "test-groq-vision";
+  t.after(() => {
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
+    Object.assign(process.env, saved);
+  });
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    calls.push({ url: String(url), options });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "أرى صورة اختبار" } }] }), { status: 200 });
+  });
+  const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8l8AAAAASUVORK5CYII=";
+  const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
+  await handler({ method: "POST", headers: {}, body: { messages: [{ role: "user", content: "حلل الصورة", image }] } }, res);
+  assert.equal(res.code, 200);
+  assert.equal(res.body.provider, "Groq");
+  assert.equal(res.body.model, "qwen/qwen3.8-27b");
+  assert.equal(res.body.reply, "أرى صورة اختبار");
+  assert.equal(calls.length, 1);
+  const payload = JSON.parse(calls[0].options.body);
+  assert.equal(payload.model, "qwen/qwen3.8-27b");
+  assert.equal(payload.messages.at(-1).content[0].text, "حلل الصورة");
+  assert.equal(payload.messages.at(-1).content[1].image_url.url, image);
+  assert.equal(JSON.stringify(res.body).includes("test-groq-vision"), false);
+});
+
+test("chat rejects invalid image MIME types and malformed data URLs", async () => {
+  const invalid = [
+    "data:image/svg+xml;base64,PHN2Zz4=",
+    "data:image/png;base64,not-valid!",
+    "https://example.com/image.png"
+  ];
+  for (const image of invalid) {
+    const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
+    await handler({ method: "POST", headers: {}, body: { messages: [{ role: "user", content: "حلل الصورة", image }] } }, res);
+    assert.equal(res.code, 400);
+    assert.equal(res.body.error, "Invalid messages");
+  }
+});
