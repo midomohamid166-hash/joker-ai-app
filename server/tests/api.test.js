@@ -76,6 +76,10 @@ test("chat uses Groq and returns normalized reply", async t => {
   process.env.GROQ_API_KEY = "test-groq";
   delete process.env.GEMINI_API_KEY;
   globalThis.fetch = async (url, options) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
+    if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
     assert.match(String(url), /api\.groq\.com/);
     const sent = JSON.parse(options.body);
     assert.equal(sent.messages.at(-1).content, "hello");
@@ -95,6 +99,10 @@ test("chat falls back to Gemini when Groq fails", async t => {
   process.env.GEMINI_API_KEY = "test-gemini";
   let calls = 0;
   globalThis.fetch = async (url, options) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
+    if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
     calls++;
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "temporary" } }, 503);
     const sent = JSON.parse(options.body);
@@ -122,6 +130,10 @@ test("chat uses current Gemini 3.5 Flash-Lite by default after Groq rate limit",
   delete process.env.GEMINI_MODEL;
   const requestedUrls = [];
   globalThis.fetch = async (url, options) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
+    if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
     requestedUrls.push(String(url));
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "rate limited" } }, 429, { "retry-after": "30" });
     assert.ok(String(url).includes("/models/gemini-3.5-flash-lite:generateContent"), String(url));
@@ -147,6 +159,10 @@ test("chat uses a server-owned persona allowlist", async t => {
   process.env.GROQ_API_KEY = "test-groq";
   delete process.env.GEMINI_API_KEY;
   globalThis.fetch = async (url, options) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
+    if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
     const sent = JSON.parse(options.body);
     assert.equal(sent.messages[0].content, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
     return jsonResponse({ choices: [{ message: { content: "Hi" } }] });
