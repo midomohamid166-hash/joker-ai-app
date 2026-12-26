@@ -152,7 +152,17 @@ const books=[
 {id:"147",path:"knowledge/books/147.md",title:"Unreal Engine Documentation",terms:["unreal engine documentation","unreal engine android","unreal blueprints","unreal c++","unreal profiling","محرك unreal وألعاب 3d كبيرة على android"]},
 {id:"148",path:"knowledge/books/148.md",title:"Generative AI Guide",terms:["generative ai","ai image generation","ai video generation","ai audio generation","multimodal generation","توليد الصور والفيديو والصوت بالذكاء الاصطناعي"]},
 {id:"149",path:"knowledge/books/149.md",title:"Customer Support Guide",terms:["customer support","support ticket","customer service workflow","support escalation","customer issue triage","خدمة العملاء والرد على المستخدمين وحل المشكلات"]},
-{id:"150",path:"knowledge/books/150.md",title:"Software Quality Guide",terms:["software quality","quality gate","defect prevention","software reliability","quality metrics","جودة البرمجيات وتقليل الأخطاء والاختبار"]}
+{id:"150",path:"knowledge/books/150.md",title:"Software Quality Guide",terms:["software quality","quality gate","defect prevention","software reliability","quality metrics","جودة البرمجيات وتقليل الأخطاء والاختبار"]},
+{id:"151",path:"knowledge/books/151.md",title:"World History OpenStax",terms:["world history","ancient civilizations","ancient egypt","historical sources","world wars history","تاريخ العالم والحضارات والفراعنة والحروب"]},
+{id:"152",path:"knowledge/books/152.md",title:"Introduction to Human Geography",terms:["human geography","population geography","urban geography","human migration","geographic maps","الجغرافيا والبلدان والخرائط"]},
+{id:"153",path:"knowledge/books/153.md",title:"Astronomy OpenStax",terms:["astronomy","solar system","stellar spectra","planetary science","galaxies","الفضاء والكواكب والنجوم"]},
+{id:"154",path:"knowledge/books/154.md",title:"Concepts of Biology OpenStax",terms:["concepts of biology","cell biology","genetics","ecosystem","natural selection","الأحياء والحيوانات والنباتات والطبيعة"]},
+{id:"155",path:"knowledge/books/155.md",title:"Chemistry OpenStax",terms:["chemistry","atomic structure","chemical bonding","chemical equations","solution concentration","الكيمياء والمفاهيم والتجارب العلمية الآمنة"]},
+{id:"156",path:"knowledge/books/156.md",title:"Football Coaching Guide",terms:["football coaching","soccer training","football tactics","offside rule","football fitness drills","كرة القدم والقواعد والخطط والتدريب"]},
+{id:"157",path:"knowledge/books/157.md",title:"Vehicle Design Guide",terms:["vehicle design","aerodynamics vehicle","vehicle dynamics","vehicle materials","vehicle center of gravity","تصميم السيارات والطائرات والسفن وأشكالها وحركتها"]},
+{id:"158",path:"knowledge/books/158.md",title:"Wikibooks Cookbook",terms:["wikibooks cookbook","cooking recipes","food preparation","food safety","cooking techniques","الطبخ والوصفات والمطاعم"]},
+{id:"159",path:"knowledge/books/159.md",title:"Psychology OpenStax",terms:["psychology openstax","psychology motivation","learning psychology","attention memory","player engagement psychology","علم النفس ودوافع اللاعبين والملل والتفاعل"]},
+{id:"160",path:"knowledge/books/160.md",title:"Chess Wikibook",terms:["chess wikibook","chess tactics","chess opening principles","chess endgame","chess analysis","الشطرنج وألعاب التفكير والاستراتيجيات"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
