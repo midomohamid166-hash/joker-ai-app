@@ -355,12 +355,12 @@ test("three dummy cloud keys each return 429, then Joker Local responds without 
       if (options.headers?.Authorization === "Bearer " + dummyGroqA) attempts.groqA++;
       else if (options.headers?.Authorization === "Bearer " + dummyGroqB) attempts.groqB++;
       else throw new Error("Unexpected Groq test credential");
-      return jsonResponse({ error: { message: "simulated rate limit" } }, 429, { "retry-after": "3" });
+      return jsonResponse({ error: { message: "simulated rate limit " + (options.headers.Authorization.includes(dummyGroqA) ? dummyGroqA : dummyGroqB) } }, 429, { "retry-after": "3" });
     }
     if (target.includes("generativelanguage.googleapis.com")) {
       if (new URL(target).searchParams.get("key") !== dummyGemini) throw new Error("Unexpected Gemini test credential");
       attempts.gemini++;
-      return jsonResponse({ error: { message: "simulated rate limit" } }, 429, { "retry-after": "3" });
+      return jsonResponse({ error: { message: "simulated rate limit " + dummyGemini } }, 429, { "retry-after": "3" });
     }
     throw new Error("Unexpected upstream host");
   };
