@@ -1,7 +1,16 @@
 (function(root){
 "use strict";
 function escapeHTML(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-function lastUser(messages){for(let i=(messages||[]).length-1;i>=0;i--)if(messages[i]?.role==="user")return String(messages[i].content||"");return "";}
+function lastUser(messages){
+ for(let i=(messages||[]).length-1;i>=0;i--){
+  if(messages[i]?.role!=="user")continue;
+  let content=String(messages[i].content||"");
+  const injectedMarkers=["\\n\\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً:","\\n\\nتوجيه مهارة جوكر الحالية:"];
+  for(const marker of injectedMarkers){const at=content.indexOf(marker);if(at>=0)content=content.slice(0,at);}
+  return content.trim();
+ }
+ return "";
+}
 function calculate(input){
  const normalized=String(input||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/٫/g,".").replace(/[×x]/gi,"*").replace(/÷/g,"/");
  const expression=normalized.replace(/^(?:احسب(?:لي)?|كم يساوي|ما ناتج|calculate|what is)\s*/i,"").replace(/=\s*\?$/," ").trim();
