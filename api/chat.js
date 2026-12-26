@@ -43,7 +43,7 @@ const PERSONAS = {
 const MAX_MESSAGES = 24;
 const MAX_MESSAGE_CHARS = 30000;
 const MAX_TOTAL_CHARS = 100000;
-const providerKeys = (name, numberedCount = 11) => [...new Set([
+const providerKeys = (name, numberedCount = 30) => [...new Set([
   process.env[name],
   ...Array.from({ length: numberedCount }, (_, i) => process.env[`${name}_${i + 1}`])
 ].map(value => (value || "").trim()).filter(Boolean))];
@@ -159,8 +159,8 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 12, "Groq");
-  const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 12, "Gemini");
+  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
+  const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
   const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys", { configured: { groq: 0, gemini: 0, openai: 0 }, items: [] })) return;
