@@ -72,8 +72,7 @@ const books=[
 {id:"067",path:"knowledge/books/067.md",title:"Video Streaming Guide",terms:["video streaming","hls","mpeg dash","adaptive bitrate","video buffering","تشغيل فيديو أونلاين"]},
 {id:"068",path:"knowledge/books/068.md",title:"Chat and Messaging Guide",terms:["chat messaging","websocket","message delivery","conversation history","message sync","شات ورسائل"]},
 {id:"069",path:"knowledge/books/069.md",title:"Comments and Community Guide",terms:["comments community","community moderation","follow system","report content","block user","تعليقات ومجتمع ومتابعين"]},
-{id:"070",path:"knowledge/books/070.md",title:"Recommendation System Guide",terms:["recommendation system","recommender","content ranking","cold start","collaborative filtering","اقتراح فيديوهات لكل واحد"]}
-];
+{id:"070",path:"knowledge/books/070.md",title:"Recommendation System Guide",terms:["recommendation system","recommender","content ranking","cold start","collaborative filtering","اقتراح فيديوهات لكل واحد"]},
 {id:"071",path:"knowledge/books/071.md",title:"Content Moderation Guide",terms:["content moderation","moderation queue","report content","community rules","human review","مراجعة المحتوى"]},
 {id:"072",path:"knowledge/books/072.md",title:"User Profile Guide",terms:["user profile","profile privacy","profile fields","avatar upload","account profile","صفحات المستخدمين"]},
 {id:"073",path:"knowledge/books/073.md",title:"Follow and Friends Guide",terms:["follow system","friend request","followers","following","mutual friends","المتابعة والأصدقاء"]},
@@ -83,7 +82,8 @@ const books=[
 {id:"077",path:"knowledge/books/077.md",title:"Node.js Guide",terms:["node.js","nodejs","event loop","npm package","node server","سيرفرات جافا سكريبت"]},
 {id:"078",path:"knowledge/books/078.md",title:"Firebase Guide",terms:["firebase","firestore","firebase authentication","firebase storage","security rules","فايربيز وقواعد البيانات"]},
 {id:"079",path:"knowledge/books/079.md",title:"REST API Guide",terms:["rest api","http methods","api endpoint","http status code","idempotency key","ربط التطبيق بالسيرفر"]},
-{id:"080",path:"knowledge/books/080.md",title:"Database Design Guide",terms:["database design","database normalization","foreign key","database index","database transaction","تصميم قواعد البيانات"]},
+{id:"080",path:"knowledge/books/080.md",title:"Database Design Guide",terms:["database design","database normalization","foreign key","database index","database transaction","تصميم قواعد البيانات"]}
+];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
 "اندرويد":["android","كوتلن","موبايل"],"android":["اندرويد","kotlin","موبايل"],
