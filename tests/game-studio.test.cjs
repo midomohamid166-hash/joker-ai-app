@@ -20,7 +20,7 @@ test("game generation requires real progression and mobile controls", () => {
     "visibilitychange",
     "لوحة المفاتيح"
   ]) {
-    assert.ok(source.includes(requirement), `missing game requirement: ${requirement}`);
+    assert.ok(source.includes(requirement), \`missing game requirement: \${requirement}\`);
   }
 });
 
@@ -31,9 +31,9 @@ test("generated games must declare a mobile viewport and inline game logic", () 
 });
 
 test("game output rejects external code and embedded browsing contexts", () => {
-  assert.match(source, /<script\\b[^>]*\\bsrc\\s*=/);
-  assert.match(source, /<link\\b[^>]*\\bhref\\s*=/);
-  assert.match(source, /<iframe\\b|<object\\b|<embed\\b/);
+  assert.match(source, /<script\b[^>]*\bsrc\s*=/);
+  assert.match(source, /<link\b[^>]*\bhref\s*=/);
+  assert.match(source, /<iframe\b|<object\b|<embed\b/);
   assert.match(source, /connect-src 'none'/);
 });
 
