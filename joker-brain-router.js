@@ -1,4 +1,9 @@
-(function(root){
+(function(root,factory){
+  "use strict";
+  const api=factory();
+  root.JokerBrainRouter=api;
+  if(typeof module==="object"&&module.exports)module.exports=api;
+})(globalThis,function(){
   "use strict";
   function create(options){
     options=options||{};
@@ -10,25 +15,17 @@
     let cloudBlockedUntil=0;
     let lastRoute={provider:"none",reason:"not_started",at:0};
     function status(){
-      return Object.freeze({
-        online:!!online(),
-        cloudAvailable:!!cloud&&now()>=cloudBlockedUntil,
-        cloudBlockedUntil,
-        localAvailable:!!local,
-        lastRoute:{...lastRoute}
-      });
+      return Object.freeze({online:!!online(),cloudAvailable:!!cloud&&now()>=cloudBlockedUntil,cloudBlockedUntil,localAvailable:!!local,lastRoute:{...lastRoute}});
     }
     async function generate(input){
       input=input||{};
       const messages=Array.isArray(input.messages)?input.messages:[];
-      const image=messages.some(m=>!!m?.image);
+      const image=messages.some(m=>!!(m&&m.image));
       let cloudError=null,localError=null;
       if(online()&&cloud&&now()>=cloudBlockedUntil){
         try{
           const result=await cloud({...input,task:image?"vision":"general"});
-          if(!result||!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())){
-            throw new Error("Cloud provider returned an empty response");
-          }
+          if(!result||(!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())))throw new Error("Cloud provider returned an empty response");
           cloudBlockedUntil=0;
           lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
           return {provider:result.provider||"cloud",model:result.model||null,result};
@@ -41,14 +38,10 @@
         try{
           const result=await local({...input,task:image?"vision":"general"});
           const normalized=typeof result==="string"?{reply:result}:result;
-          if(!normalized||!(typeof normalized.reply==="string"&&normalized.reply.trim())&&!(typeof normalized.text==="string"&&normalized.text.trim())){
-            throw new Error("Local model returned an empty response");
-          }
+          if(!normalized||(!(typeof normalized.reply==="string"&&normalized.reply.trim())&&!(typeof normalized.text==="string"&&normalized.text.trim())))throw new Error("Local model returned an empty response");
           lastRoute={provider:normalized.provider||"Local",reason:online()?"cloud_fallback":"offline_local",at:now()};
           return {provider:normalized.provider||"Local",model:normalized.model||"on-device",result:normalized};
-        }catch(error){
-          localError=error instanceof Error?error:new Error(String(error));
-        }
+        }catch(error){localError=error instanceof Error?error:new Error(String(error));}
       }
       const reason=!online()?"Internet is unavailable":cloudError?cloudError.message:"No cloud provider is configured";
       const localReason=localError?localError.message:"Local model is not installed or ready";
@@ -62,4 +55,4 @@
     return Object.freeze({generate,status});
   }
   return Object.freeze({create});
-})(globalThis);
+});
