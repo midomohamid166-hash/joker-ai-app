@@ -494,8 +494,9 @@ async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(sta
 const evolutionContext=jokerEvolution?.listSkills().slice(0,2).map(skill=>{try{const applied=jokerEvolution.useSkill(skill.name,prompt);return applied.summary.classified?("مهارة تطورية محفوظة ومستخدمة: "+JSON.stringify(applied)):"";}catch(_){return "";}}).filter(Boolean).join("\n\n")||"";const context=[relevantMemory,skillContext,evolutionContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}// Both identities use the same on-demand library; never preload book bodies.
 const lastQuestion=messages.filter(m=>m.role==="user").slice(-1)[0];
 const question=String(prompt||lastQuestion?.content||"");
+const knowledgePlan=window.JokerKnowledge?.analyze(question,2)||{intent:"question",books:[],selectedBook:null,confidence:0,needsClarification:true};
 let library=[];
-try{library=await (window.JokerKnowledge?.find(question)||[]);}catch(_){/* continue without unavailable source */}
+try{library=await (window.JokerKnowledge?.find(question,2)||[]);}catch(_){/* continue without unavailable source */}
 const routedMessages=messages.map(m=>({...m}));
 const target=routedMessages.filter(m=>m.role==="user").slice(-1)[0];
 if(target&&library.length){
@@ -503,7 +504,8 @@ if(target&&library.length){
  const context="\n\n[مرجع مكتبة جوكر المسترجع]\nالمصدر: "+b.path+"\n"+b.content.slice(0,12000)+"\n[/مرجع مكتبة جوكر المسترجع]\nاستخدم المرجع عند الإجابة واذكر مساره؛ لا تدّع معلومات غير موجودة فيه.";
  target.content+=context;
 }
-if(target&&state.settings.persona==="mimo")target.content+="\n\nأنت ميمو، مساعد Joker AI. أجب عن السؤال بوضوح واستند إلى المرجع المسترجع إن وجد.";
+if(target){const intentGuidance={debug:"حلّل العطل أولاً، ثم اشرح السبب والحل بخطوات قابلة للتحقق.",compare:"اعرض أوجه التشابه والاختلاف بوضوح ولا تخلط بين المفاهيم.",summarize:"قدّم خلاصة مركزة للنقاط الأساسية دون إضافة معلومات غير مسندة.",create:"حوّل الطلب إلى متطلبات عملية، واسأل عن الناقص الضروري فقط.",howto:"قدّم خطوات مرتبة مع مثال بسيط عند الحاجة.",explain:"اشرح المفهوم تدريجياً بلغة واضحة.",question:"أجب مباشرة وحدد أي افتراض غير مؤكد."};target.content+="\n\n[فهم السؤال وتوجيه الإجابة]\nنوع الطلب: "+knowledgePlan.intent+"\nثقة اختيار المرجع: "+knowledgePlan.confidence+"\n"+(intentGuidance[knowledgePlan.intent]||intentGuidance.question)+"\nإذا لم يظهر كتاب مناسب، لا تنسب الإجابة إلى المكتبة ولا تخترع مرجعاً.\n[/فهم السؤال]";}
+if(target&&state.settings.persona==="mimo")target.content+="\n\nأنت ميمو، مساعد Joker AI، وتستخدم محرك المعرفة نفسه. أجب عن السؤال بوضوح واستند إلى المرجع المسترجع إن وجد.";
 const routed=await brainRouter.generate({persona:state.settings.persona==="mimo"?"helpful":state.settings.persona,messages:routedMessages});
 const data=routed.result;
 const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c,null,{provider:routed.provider||data.provider||"غير محدد",model:routed.model||data.model||null});if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);mimoRequest.reply(reply.trim());setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الوصول لخدمة المحادثة عبر "+API+" . قد يكون السبب الشبكة أو رفض المتصفح للطلب عبر النطاقات؛ لا يمكن تحديد السبب من المتصفح وحده.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
