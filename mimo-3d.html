@@ -39,7 +39,7 @@ function drawEyes(t,dt,gx,gy){
 ctx.save();ctx.globalCompositeOperation='screen';ctx.shadowColor='#35eaff';ctx.shadowBlur=10;ctx.fillStyle='rgba(100,245,255,.82)';
 for(const x of [448,578]){ctx.beginPath();ctx.ellipse(x+gx,307+gy,5.2,3.3,0,0,Math.PI*2);ctx.fill()}
 ctx.restore();
-if(blink>0){ctx.save();ctx.fillStyle='#030712';for(const x of [448,578]){ctx.save();ctx.translate(x,307);ctx.scale(1,Math.max(.035,1-blink));ctx.beginPath();ctx.ellipse(0,0,39,25,0,0,Math.PI*2);ctx.fill();ctx.restore()}ctx.restore()}
+if(blink>0){ctx.save();ctx.fillStyle='#030712';for(const x of [448,578]){ctx.save();ctx.translate(x,307);ctx.scale(1,Math.max(.035,blink));ctx.beginPath();ctx.ellipse(0,0,39,25,0,0,Math.PI*2);ctx.fill();ctx.restore()}ctx.restore()}
 if(mode==='sorry'||mode==='cry'){
  ctx.save();const tear=(x,offset)=>{const q=(phase*28+offset)%34,y=345+q;ctx.globalAlpha=Math.max(.15,1-q/42);ctx.fillStyle='#54dfff';ctx.shadowColor='#20cfff';ctx.shadowBlur=13;ctx.beginPath();ctx.moveTo(x,y-8);ctx.bezierCurveTo(x-8,y+3,x-7,y+12,x,y+15);ctx.bezierCurveTo(x+7,y+12,x+8,y+3,x,y-8);ctx.fill()};tear(430,0);tear(590,17);ctx.restore();
 }
