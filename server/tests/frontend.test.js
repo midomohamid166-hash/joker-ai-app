@@ -41,7 +41,11 @@ test("generated game previews receive a no-network CSP before sandbox execution"
   assert.throws(() => safeHtml(fixture.replace("</head>", '<script src="https://bad.example/x.js"></script></head>')), /ملفات خارجية/);
 });
 
-test("Live chat route loads local memory and automatically recalls only relevant notes", () => {
+test("Live chat route loads the local brain before the router and preserves independent memory", () => {
+  const localBrainScript = chatHtml.indexOf('<script src="./joker-local-brain.js"></script>');
+  const routerScript = chatHtml.indexOf('<script src="./joker-brain-router.js"></script>');
+  assert.ok(localBrainScript >= 0, "live chat must load Joker Local Brain");
+  assert.ok(routerScript > localBrainScript, "local brain must load before the shared router");
   assert.ok(chatHtml.includes('<script src="./joker-memory.js"></script>'));
   assert.ok(chatHtml.includes('<script src="./joker-skills.js"></script>'));
   assert.ok(chatHtml.includes('const jokerSkills=window.JokerSkills;'));
