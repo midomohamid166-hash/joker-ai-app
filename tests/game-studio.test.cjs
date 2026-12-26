@@ -51,3 +51,33 @@ test("game projects support local save, reopen, and standalone HTML export", () 
   assert.match(source, /currentHtml=p\.html/);
   assert.match(source, /type:"text\/html;charset=utf-8"/);
 });
+
+test("saved game projects reject malformed local records", () => {
+  const start = source.indexOf("function projects(){");
+  const end = source.indexOf("\nfunction refresh(", start);
+  assert.ok(start >= 0 && end > start);
+  const fn = source.slice(start, end);
+  const sandbox = {
+    KEY: "joker.game.projects.v2",
+    localStorage: {
+      getItem: () => JSON.stringify([
+        { id: "game-good-1", name: "لعبة سليمة", html: "<html>" + "x".repeat(1200) + "</html>" },
+        { id: "bad id <img>", name: "مشروع غير صالح", html: "<html>" + "x".repeat(1200) + "</html>" },
+        { id: "game-no-html", name: "ناقص", html: 123 },
+        null
+      ])
+    }
+  };
+  const projects = Function("KEY", "localStorage", fn + "; return projects;")(sandbox.KEY, sandbox.localStorage);
+  assert.deepEqual(projects().map(p => p.id), ["game-good-1"]);
+});
+
+test("opening a saved game revalidates HTML and reapplies the sandbox policy", () => {
+  assert.match(source, /currentHtml=safeHtml\(p\.html\)/);
+  assert.match(source, /المشروع المحفوظ غير صالح أو لا يجتاز فحص الأمان/);
+});
+
+test("saved project names are inserted as text, not HTML", () => {
+  assert.match(source, /new Option\(p\.name\.slice\(0,80\),p\.id\)/);
+  assert.doesNotMatch(source, /\$\("saved"\)\.innerHTML/);
+});
