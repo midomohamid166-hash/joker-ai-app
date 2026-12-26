@@ -5,7 +5,7 @@ function lastUser(messages){
  for(let i=(messages||[]).length-1;i>=0;i--){
   if(messages[i]?.role!=="user")continue;
   let content=String(messages[i].content||"");
-  const injectedMarkers=["\n\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً:","\n\nتوجيه مهارة جوكر الحالية:"];
+  const injectedMarkers=["\n\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً:","\n\nتوجيه مهارة جوكر الحالية:","\n\nتوجيه مهارات جوكر للمهمة الحالية:"];
   for(const marker of injectedMarkers){const at=content.indexOf(marker);if(at>=0)content=content.slice(0,at);}
   return content.trim();
  }
