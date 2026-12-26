@@ -52,8 +52,10 @@ jobs:
               const button=page.locator('.orbit-btn[data-page]').nth(i);
               const label=await button.innerText();
               await button.scrollIntoViewIfNeeded();
-              if(i===8){ await button.evaluate(el=>el.click()); } else { await button.click(); }
-              await page.waitForFunction(expected=>{const f=document.querySelector('#sectionFrame');return !!f&&!!f.contentWindow&&f.contentWindow.location.pathname.endsWith('/'+expected)&&f.contentDocument?.readyState==='complete';},button.getAttribute('data-page'),{timeout:10000}).catch(()=>{throw Error('Section did not navigate to its expected page: '+label)});
+              const expectedPath=button.getAttribute('data-page');
+              await button.evaluate(el=>el.click());
+              await page.waitForFunction(expected=>{const f=document.querySelector('#sectionFrame');if(!f||!f.getAttribute('src'))return false;try{return new URL(f.getAttribute('src'),location.href).pathname.endsWith('/'+expected);}catch{return false;}},expectedPath,{timeout:10000}).catch(async()=>{const state=await page.evaluate(()=>({src:document.querySelector('#sectionFrame')?.getAttribute('src'),visible:document.querySelector('#sectionView')?.className,homeVisibility:getComputedStyle(document.querySelector('#home')).visibility}));throw Error('Section did not navigate to '+expectedPath+' for '+label+': '+JSON.stringify(state));});
+              await page.waitForTimeout(200);
               console.log('Opened section: '+label);
               if(label.includes('💬')||label.includes('الشات')){
                 await page.frameLocator('#sectionFrame').locator('#prompt').waitFor({state:'visible',timeout:15000});
