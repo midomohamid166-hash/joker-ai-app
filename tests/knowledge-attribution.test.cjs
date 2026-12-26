@@ -527,7 +527,7 @@ test("registers and retrieves approved books 091-100 from their real files", asy
 test("registers and retrieves approved books 101-110 from their real files", async () => {
   const expected = [
     ["101","Cybersecurity Guide","cybersecurity security risk security controls incident response security audit"],
-    ["102","Android Security Guide","android security android keystore android manifest webview security permissions"],
+    ["102","Android Security Guide","android keystore android app sandbox exported component network security config webview bridge"],
     ["103","Encryption Guide","encryption symmetric encryption asymmetric encryption key management argon2id"],
     ["104","Ethical Hacking Guide","ethical hacking authorized security testing penetration testing scope rules of engagement"],
     ["105","Privacy Guide","privacy data minimization data retention user consent privacy controls"],
