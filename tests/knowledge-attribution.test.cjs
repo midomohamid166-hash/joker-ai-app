@@ -282,7 +282,7 @@ test("registers and retrieves the complete approved book batch 041-050", async (
     return { ok: true, text: async () => bodiesById[id] };
   };
   try {
-    const queries = ["monobehaviour gameobject prefab unity scene","godot gdscript signals godot node","game loop core loop game mechanics","level design greybox blockout pacing","character design silhouette character rig archetype","rigidbody collider gravity impulse physics","sprite tilemap orthographic camera 2d platformer","mesh material lighting transform 3d camera","touch controls battery optimization mobile performance","authoritative server matchmaking lobby latency synchronization"];
+    const queries = ["game ai enemy ai behavior tree finite state machine pathfinding","game monetization in app purchase rewarded ads virtual currency","game testing playtesting bug report regression","pixel art sprite palette dithering tileset","sprite animation sprite sheet walk cycle keyframe","drawing perspective light shadow composition","digital painting brush layers blending","blender 3d modeling uv unwrapping render","animation principles squash stretch timing keyframes","story writing plot character arc conflict dialogue"];
     for (let i = 0; i < expected.length; i++) {
       global.JokerKnowledge.clear();
       const [id, title] = expected[i];
