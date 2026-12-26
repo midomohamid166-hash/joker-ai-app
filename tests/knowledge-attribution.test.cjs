@@ -869,3 +869,52 @@ test("registers and retrieves approved books 001-010 from their real files", asy
     global.JokerKnowledge.clear();
   }
 });
+
+
+test("distinguishes Joker book 135, Mimo book 166, and retrieves both for their relationship", async () => {
+  const catalog = global.JokerKnowledge.catalog();
+  assert.equal(catalog.length, 166);
+  assert.equal(catalog.at(-1).id, "166");
+  assert.equal(catalog.at(-1).title, "Mimo Character Guide");
+  assert.equal(catalog.at(-1).path, "knowledge/books/166.md");
+  assert.equal(catalog.find(book => book.id === "135").title, "Joker Project Guide");
+
+  const mimoText = fs.readFileSync(path.join(__dirname, "../knowledge/books/166.md"), "utf8");
+  const jokerText = fs.readFileSync(path.join(__dirname, "../knowledge/books/135.md"), "utf8");
+  const originalFetch = global.fetch;
+  global.fetch = async url => {
+    const id = String(url).match(/(\d{3})\.md$/)?.[1];
+    const content = id === "166" ? mimoText : id === "135" ? jokerText : null;
+    assert.ok(content, `unexpected knowledge path: ${url}`);
+    return { ok: true, text: async () => content };
+  };
+  try {
+    const mimoQuestion = "ماذا تعرف عن ميمو وشكله وحركاته؟";
+    const mimoPlan = global.JokerKnowledge.analyze(mimoQuestion, 3);
+    assert.equal(mimoPlan.selectedBook.id, "166");
+    const mimoSources = await global.JokerKnowledge.find(mimoQuestion, 3);
+    assert.ok(mimoSources.some(book => book.id === "166"));
+    assert.match(mimoSources.find(book => book.id === "166").content, /Mimo Character Guide/);
+
+    const jokerQuestion = "اشرح مشروع جوكر وقواعد تطويره";
+    const jokerPlan = global.JokerKnowledge.analyze(jokerQuestion, 3);
+    assert.equal(jokerPlan.selectedBook.id, "135");
+    const jokerSources = await global.JokerKnowledge.find(jokerQuestion, 3);
+    assert.ok(jokerSources.some(book => book.id === "135"));
+
+    const relationshipQuestion = "ما العلاقة بين ميمو وجوكر في المحادثة؟";
+    const relationshipSources = await global.JokerKnowledge.find(relationshipQuestion, 3);
+    assert.ok(relationshipSources.some(book => book.id === "166"), "relationship retrieval should include Mimo");
+    assert.ok(relationshipSources.some(book => book.id === "135"), "relationship retrieval should include Joker");
+  } finally {
+    global.fetch = originalFetch;
+    global.JokerKnowledge.clear();
+  }
+});
+
+test("enforces the official knowledge library ceiling at book 166", () => {
+  const catalog = global.JokerKnowledge.catalog();
+  assert.equal(catalog.length, 166);
+  assert.equal(Math.max(...catalog.map(book => Number(book.id))), 166);
+  assert.equal(catalog.some(book => Number(book.id) > 166), false);
+});

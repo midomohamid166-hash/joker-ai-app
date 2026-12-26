@@ -168,6 +168,7 @@ const books=[
 {id:"163",path:"knowledge/books/163.md",title:"Dive into Deep Learning",terms:["dive into deep learning","deep learning training","backpropagation","neural network optimization","deep learning architectures","تدريب نماذج الذكاء الاصطناعي والتعلم العميق"]},
 {id:"164",path:"knowledge/books/164.md",title:"Mathematics for Machine Learning",terms:["mathematics for machine learning","linear algebra ml","gradient descent mathematics","probability for machine learning","pca mathematics","الرياضيات المستخدمة في تعلم الآلة والذكاء الاصطناعي"]},
 {id:"165",path:"knowledge/books/165.md",title:"Advanced Cybersecurity Guide",terms:["advanced cybersecurity","security threat modeling","zero trust architecture","cloud security hardening","vulnerability management","الأمن السيبراني المتقدم وحماية السيرفرات والشبكات"]}
+,{id:"166",path:"knowledge/books/166.md",title:"Mimo Character Guide",terms:["mimo","mimo character","mimo robot","mimo mascot","mimo appearance","mimo animation","mimo states","mimo chat bridge","ميمو","شخصية ميمو","روبوت ميمو","شكل ميمو","حركة ميمو","حركات ميمو","تعبيرات ميمو","حالات ميمو","تاج ميمو","عباءة ميمو","عيون ميمو","دور ميمو","كلام ميمو","صوت ميمو"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
@@ -177,7 +178,8 @@ const synonyms={
 "بيانات":["sql","python","csv","قواعد البيانات"],"قاعدة":["sql","جداول","استعلام"],
 "لعبة":["العاب","c#","سي شارب","نقاط"],"العاب":["لعبة","c#","سي شارب"],
 "مستودع":["git","github","نسخ"],"تغييرات":["git","commit","كوميت"],
-"نوع":["typescript","انواع"],"تصميم":["html","css","واجهات"]
+"نوع":["typescript","انواع"],"تصميم":["html","css","واجهات"],
+"جوكر":["joker"],"ميمو":["mimo"]
 };
 function normalize(value){
  return String(value||"").toLowerCase().normalize("NFKC")
