@@ -31,12 +31,16 @@ jobs:
             const page=await context.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            for(const path of ['home.html','index.html','game-studio.html','media-studio.html','store.html','discovery-lab.html']){
+            for(const path of ['home.html','index.html','chat.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res.ok()) throw Error(path+' HTTP '+res.status());
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
               const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
               if(overflow) throw Error(path+' horizontal overflow');
+              if(path==='program-studio.html'){
+                const royal=await page.evaluate(()=>[...document.styleSheets].some(s=>s.href&&s.href.endsWith('/joker-royal.css')));
+                if(!royal) throw Error('Program studio missing shared Joker Royal stylesheet');
+              }
               console.log('Loaded '+path);
             }
             await page.goto('http://127.0.0.1:8765/home.html');
