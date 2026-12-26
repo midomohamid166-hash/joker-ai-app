@@ -239,6 +239,8 @@ jobs:
             await browser.close();
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
+      - name: Prove real model skill invention, Supabase persistence, and separate-request reuse
+        run: node tests/live-evolution.browser.test.cjs
       - name: Upload live E2E video
         if: always()
         uses: actions/upload-artifact@v4
