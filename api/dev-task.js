@@ -127,9 +127,9 @@ module.exports = async function handler(req, res) {
   if (!proposal || typeof proposal.summary !== "string" || !Array.isArray(proposal.plan) || !Array.isArray(proposal.risks) || !Array.isArray(proposal.tests) || !Array.isArray(proposal.changes)) {
     return res.status(502).json({ ok: false, error: "Joker returned an invalid proposal format" });
   }
-  const allowed = new Set(input.files.map(f => f.path)), changes = [], changed = new Set();
+  const allowedPaths = new Set(input.files.map(f => f.path)), changes = [], changed = new Set();
   for (const change of proposal.changes) {
-    if (!change || typeof change.path !== "string" || !allowed.has(change.path) || changed.has(change.path) || typeof change.content !== "string" || change.content.length > MAX_FILE_CHARS) {
+    if (!change || typeof change.path !== "string" || !allowedPaths.has(change.path) || changed.has(change.path) || typeof change.content !== "string" || change.content.length > MAX_FILE_CHARS) {
       return res.status(502).json({ ok: false, error: "Proposal exceeded its approved file scope" });
     }
     changed.add(change.path); changes.push({ path: change.path, content: change.content });
