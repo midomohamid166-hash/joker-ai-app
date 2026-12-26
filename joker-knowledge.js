@@ -3,6 +3,16 @@
 // Lightweight on-device semantic-ish retrieval: normalized Arabic/English terms,
 // domain synonyms, weighted token overlap, and a tiny LRU cache. Book bodies load on demand.
 const books=[
+{id:"021",path:"knowledge/books/021.md",title:"Android Navigation Guide",terms:["navigation component","navhost","navcontroller","backstack","deeplink","التنقل بين الشاشات"]},
+{id:"022",path:"knowledge/books/022.md",title:"Android Storage Guide",terms:["datastore","sharedpreferences","internal storage","external storage","preferences datastore","حفظ البيانات في الموبايل"]},
+{id:"023",path:"knowledge/books/023.md",title:"Room Database Guide",terms:["room database","dao","entity","migration","sqlite","قاعدة بيانات أندرويد"]},
+{id:"024",path:"knowledge/books/024.md",title:"Android Networking Guide",terms:["connectivity manager","http request","internet connection","network callback","اتصال الإنترنت"]},
+{id:"025",path:"knowledge/books/025.md",title:"Retrofit Guide",terms:["retrofit","okhttp","converter factory","service interface","api client","جلب البيانات من السيرفر"]},
+{id:"026",path:"knowledge/books/026.md",title:"Android Notifications Guide",terms:["notification channel","notificationmanager","pendingintent","post notifications","الإشعارات"]},
+{id:"027",path:"knowledge/books/027.md",title:"Android Permissions Guide",terms:["runtime permission","permission rationale","camera permission","microphone permission","location permission","أذونات الكاميرا والمايك والمكان"]},
+{id:"028",path:"knowledge/books/028.md",title:"Android Camera Guide",terms:["camerax","imagecapture","preview use case","camera selector","الكاميرا والتصوير"]},
+{id:"029",path:"knowledge/books/029.md",title:"Android Media Guide",terms:["media3","exoplayer","media player","audio playback","video playback","فيديو وصوت وصور"]},
+{id:"030",path:"knowledge/books/030.md",title:"Google Play Publishing Guide",terms:["google play console","android app bundle","app signing","release track","نشر التطبيق على جوجل بلاي"]},
 {id:"011",path:"knowledge/books/011.md",title:"Data Structures Guide",terms:["data structures","هياكل البيانات","ترتيب البيانات","array","مصفوفة","linked list","قائمة مترابطة","stack","مكدس","queue","طابور","hash map","شجرة","tree","graph","رسم بياني"]},
 {id:"012",path:"knowledge/books/012.md",title:"Algorithms Guide",terms:["algorithms","خوارزميات","حل المشاكل","تعقيد زمني","big o","sorting","ترتيب","search","بحث","binary search","فرز","recursion","استدعاء ذاتي"]},
 {id:"013",path:"knowledge/books/013.md",title:"Object Oriented Programming Guide",terms:["object oriented programming","oop","البرمجة بالكائنات","كائنات","classes","فئات","objects","وراثة","inheritance","encapsulation","تغليف","polymorphism","تعدد الأشكال","interface","واجهات"]},
