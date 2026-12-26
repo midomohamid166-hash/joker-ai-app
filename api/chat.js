@@ -131,7 +131,8 @@ module.exports = async function handler(req, res) {
 
   const groqKeys = providerKeys("GROQ_API_KEY");
   const geminiKeys = providerKeys("GEMINI_API_KEY");
-  if (!groqKeys.length && !geminiKeys.length) {
+  const openaiKeys = providerKeys("OPENAI_API_KEY");
+  if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys")) return;
     return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
   }
@@ -220,6 +221,41 @@ module.exports = async function handler(req, res) {
       }
     } catch {
       // Continue through the configured Gemini key pool.
+    }
+  }
+
+  // OpenAI is an optional third cloud provider. Keep it after Groq and Gemini
+  // so existing low-cost routing remains unchanged unless the earlier pools fail.
+  const openaiModel = process.env.OPENAI_MODEL || "gpt-4o-mini";
+  const openaiMessages = [
+    { role: "system", content: parsed.persona },
+    ...parsed.messages.map(message => message.image ? {
+      role: message.role,
+      content: [
+        { type: "text", text: message.content },
+        { type: "image_url", image_url: { url: message.image } }
+      ]
+    } : { role: message.role, content: message.content })
+  ];
+  for (const key of openaiKeys) {
+    try {
+      const upstream = await providerFetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: openaiModel, messages: openaiMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
+      }, deadline);
+      const data = upstream.data;
+      const reply = data?.choices?.[0]?.message?.content;
+      providerAttempts.push({ provider: "OpenAI", model: openaiModel, status: upstream.status });
+      if (upstream.ok && typeof reply === "string" && reply.trim()) {
+        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenAI", model: openaiModel });
+      }
+      if (upstream.status === 429) {
+        const wait = retrySeconds(upstream, data);
+        if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
+      }
+    } catch {
+      // Try the next configured OpenAI key, then use the local fallback.
     }
   }
 
