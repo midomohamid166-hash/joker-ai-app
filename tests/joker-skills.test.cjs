@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
-const sandbox = { String, Object, RegExp };
+const sandbox = { String, Object, RegExp, Array };
 sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-skills.js"),"utf8"),sandbox);
 const skills=sandbox.JokerSkills;
@@ -13,4 +13,8 @@ test("routes game tasks to game design",()=>assert.equal(skills.classify("صمم
 test("routes visual tasks to UI design",()=>assert.equal(skills.classify("حسن تصميم واجهة الموبايل").id,"design"));
 test("routes research tasks to analysis",()=>assert.equal(skills.classify("ابحث وقارن أحدث الأدوات").id,"research"));
 test("falls back safely for empty and general prompts",()=>{assert.equal(skills.classify("").id,"general");assert.equal(skills.classify("مرحبا").id,"general");});
-test("skill context discloses it is guidance, not a separate agent",()=>assert.match(skills.contextFor("اكتب كود"),/ليست ادعاءً بوجود وكيل منفصل/));
+test("skill context discloses it is guidance, not a separate agent",()=>assert.match(skills.contextFor("اكتب كود"),/ليست ادعاءً بوجود وكلاء أو أدوات منفصلة مكتملة/));
+test("exposes a stable 32-capability catalogue",()=>{assert.equal(skills.count,32);assert.equal(skills.list().length,32);assert.equal(new Set(skills.list().map(x=>x.id)).size,32);});
+test("routes additional capabilities in Arabic and English",()=>{assert.equal(skills.classify("اعمل نسخة احتياطية واستعادة").id,"backup");assert.equal(skills.classify("حلل صورة من الهاتف").id,"vision");assert.equal(skills.classify("اعمل reminder للموعد").id,"scheduler");assert.equal(skills.classify("اختبر نفسك self-check").id,"self-check");});
+test("supports multi-skill routing without losing the primary skill",()=>{const all=skills.classifyAll("راجع أمان API واصلح كود JavaScript");assert.equal(all[0].id,"security");assert.ok(all.some(x=>x.id==="coding"));});
+test("unknown skill lookup is safe",()=>assert.equal(skills.get("not-a-skill"),null));

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/joker-full-upgrade
+      - work/**
   pull_request:
     branches:
       - feature/joker-full-upgrade
@@ -16,10 +17,8 @@ jobs:
   local-brain:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch
+      - name: Checkout tested development ref
         uses: actions/checkout@v4
-        with:
-          ref: feature/joker-full-upgrade
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -28,3 +27,7 @@ jobs:
         run: node --test tests/local-brain.test.cjs
       - name: Test generated program engine and data portability
         run: node --test tests/studio-engine.test.cjs
+      - name: Test Joker 32-skill router
+        run: node --test tests/joker-skills.test.cjs
+      - name: Test frontend and Cyber Lab security controls
+        run: node --test server/tests/frontend.test.js

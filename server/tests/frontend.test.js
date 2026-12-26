@@ -42,6 +42,16 @@ test("generated game previews receive a no-network CSP before sandbox execution"
   assert.throws(() => safeHtml(fixture.replace("</head>", '<script src="https://bad.example/x.js"></script></head>')), /ملفات خارجية/);
 });
 
+test("Game Studio routes custom game prompts through Joker game-design skills", () => {
+  const scripts = inlineScripts(gameStudio);
+  assert.ok(scripts.length > 0, "expected a Game Studio controller");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  assert.ok(gameStudio.includes('src="./joker-skills.js"'));
+  assert.ok(gameStudio.includes("JokerSkills?.contextFor"));
+  assert.match(gameStudio, /توجيه المهارات المتخصصة/);
+  assert.match(jokerSkills, /صمم حلقة لعب قابلة للاكتمال/);
+});
+
 test("Joker Local browser bootstrap exposes a working localGenerate before routing", async () => {
   const localBrainSource = readFileSync(new URL("../../joker-local-brain.js", import.meta.url), "utf8");
   const routerSource = readFileSync(new URL("../../joker-brain-router.js", import.meta.url), "utf8");
@@ -209,11 +219,15 @@ test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive
   const scripts = inlineScripts(cyberLab);
   assert.ok(scripts.length > 0, "expected a Cyber Lab script");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  for (const id of ["makePassword","passwordCheck","makeHash","checkUrl","encodeBase","decodeBase","auditChecks"]) {
+  for (const id of ["makePassword","passwordCheck","makeHash","hashFile","makeFileHash","copyFileHash","rawHeaders","analyzeHeaders","rawHeadersResult","checkUrl","encodeBase","decodeBase","auditChecks"]) {
     assert.match(cyberLab, new RegExp('id="' + id + '"'));
   }
   assert.match(cyberLab, /crypto\.getRandomValues/);
   assert.match(cyberLab, /crypto\.subtle\.digest/);
+  assert.match(cyberLab, /file\.arrayBuffer\(\)/);
+  assert.match(cyberLab, /100\*1024\*1024/);
+  assert.match(cyberLab, /تحليل محلي ولا يرسل النص إلى أي خادم/);
+  assert.match(cyberLab, /frame-ancestors/);
   assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
 });
 
