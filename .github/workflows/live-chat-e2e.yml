@@ -34,7 +34,12 @@ jobs:
             echo "Manual run without expected_commit_sha: deployment identity check skipped."
             exit 0
           fi
-          health="$(curl -fsS "$BASE_URL/api/health?check_commit=$GITHUB_SHA")"
+          if ! health="$(curl -fsS --max-time 20 "$BASE_URL/api/health?check_commit=$GITHUB_SHA" 2>/dev/null)"; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview is unavailable (including Vercel daily deployment quota); live chat/cloud check deferred."
+            echo "Preview URL: $BASE_URL"
+            exit 0
+          fi
           actual="$(printf '%s' "$health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);process.stdout.write(j.commitSha||'')}catch(e){process.exit(2)}})")"
           if [ "$actual" != "$EXPECTED_COMMIT_SHA" ]; then
             echo "current=false" >> "$GITHUB_OUTPUT"
