@@ -29,18 +29,18 @@ function response() {
   };
 }
 const testAuth = { url: "https://joker-test.supabase.co", anonKey: "test-anon-key-public", accessToken: "test-access-token-for-joker-session" };
-async function call(handler, { method = "GET", body, headers = {}, authStatus = 200, onProviderRequest } = {}) {
+async function call(handler, { method = "GET", body, headers = {}, authStatus = 200, rateLimitAllowed = true, skipAuth = false, onProviderRequest } = {}) {
   const res = response();
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
     if (target.endsWith("/auth/v1/user")) return jsonResponse(authStatus === 200 ? { id: "123e4567-e89b-42d3-a456-426614174099" } : {}, authStatus);
-    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(rateLimitAllowed);
     if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
     if (onProviderRequest) return onProviderRequest(url, options);
     return originalFetch(url, options);
   };
-  const requestBody = handler === chat && body && typeof body === "object"
+  const requestBody = handler === chat && body && typeof body === "object" && !skipAuth
     ? { ...body, auth: body.auth || testAuth }
     : body;
   try { await handler({ method, body: requestBody, headers }, res); }
@@ -517,6 +517,19 @@ test("Runway rejects unauthenticated users before starting paid jobs", async t =
   assert.equal(runwayCalled, false);
 });
 
+test("chat rejects requests without a verified session", async () => {
+  const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] }, skipAuth: true });
+  assert.equal(r.code, 401);
+});
+test("chat rejects cross-origin browser requests", async () => {
+  const r = await call(chat, { method: "POST", headers: { origin: "https://attacker.example", host: "joker-ai-app.vercel.app" }, body: { messages: [{ role: "user", content: "hello" }] } });
+  assert.equal(r.code, 403);
+});
+test("chat enforces durable per-user rate limits", async () => {
+  const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] }, rateLimitAllowed: false });
+  assert.equal(r.code, 429);
+  assert.equal(r.headers["retry-after"], "60");
+});
 test("Joker Local performs safe offline arithmetic with Arabic digits and precedence", async t => {
   isolateKeys(t);
   const cases = [
