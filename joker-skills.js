@@ -1,9 +1,9 @@
 (function(root){
   "use strict";
   const RULES = [
-    {id:"security",label:"مراجع الأمن الدفاعي",patterns:[/\b(?:security|vulnerability|xss|cors|csp|csrf|auth|penetration|cyber)\b/i,/أمان|حماية|ثغرة|اختراق|صلاحيات|تسجيل الدخول|كلمة المرور|هكر|سيبراني/],guide:"راجع النطاق والتفويض أولًا، ثم حلل الإعدادات والثغرات دفاعيًا. لا تنفذ استغلالًا أو وصولًا غير مصرح به."},
+    {id:"security",label:"مراجع أمان دفاعي",patterns:[/\b(?:security|vulnerability|xss|cors|csp|csrf|auth|penetration|cyber)\b/i,/أمان|حماية|ثغرة|اختراق|صلاحيات|تسجيل الدخول|كلمة المرور|هكر|سيبراني/],guide:"راجع النطاق والتفويض أولًا، ثم حلل الإعدادات والثغرات دفاعيًا. لا تنفذ استغلالًا أو وصولًا غير مصرح به."},
     {id:"coding",label:"مهندس البرمجيات",patterns:[/\b(?:code|coding|debug|refactor|api|javascript|typescript|python|html|css|sql|git)\b/i,/برمج|كود|شفرة|خطأ|باگ|ديباج|إصلاح|اصلح|موقع|تطبيق|برنامج|api|قاعدة بيانات/],guide:"افحص الملفات والعلاقات قبل التعديل، وحافظ على السلوك القائم، ونفذ تغييرات صغيرة واختبارات قابلة للتشغيل."},
-    {id:"game",label:"مصمم ومهندس الألعاب",patterns:[/\b(?:game|gameplay|level|unity|godot|unreal)\b/i,/لعبة|ألعاب|مراحل|شخصية|تحكم|جيم/],guide:"صمم حلقة لعب قابلة للاكتمال، واختبر التحكم والتقدم والفوز والخسارة وإعادة اللعب."},
+    {id:"game",label:"مصمم ألعاب",patterns:[/\b(?:game|gameplay|level|unity|godot|unreal)\b/i,/لعبة|ألعاب|مراحل|شخصية|تحكم|جيم/],guide:"صمم حلقة لعب قابلة للاكتمال، واختبر التحكم والتقدم والفوز والخسارة وإعادة اللعب."},
     {id:"design",label:"مصمم تجربة وواجهة",patterns:[/\b(?:ui|ux|design|layout|responsive|accessibility)\b/i,/صمم|تصميم|شكل|ألوان|واجهة|تجربة المستخدم|موبايل|متجاوب/],guide:"راعِ وضوح التسلسل البصري والتباين وRTL واللمس وإمكانية الوصول وحالات التحميل والخطأ."},
     {id:"research",label:"باحث ومحلل",patterns:[/\b(?:research|compare|sources|latest|evaluate|investigate)\b/i,/ابحث|قارن|مصادر|آخر|حديث|حلل|حلّل|تقييم|دراسة/],guide:"افصل الحقائق عن الافتراضات، واستند إلى مصادر موثوقة وحديثة، ولا تختلق بيانات."},
     {id:"intelligence",label:"مركز الذكاء والسياق",patterns:[/ذاكرة|سياق|افتكر|تذكر|intelligence hub|context|memory/i],guide:"استرجع السياق المسموح والمناسب للمهمة، واحترم طلبات النسيان والخصوصية."},
