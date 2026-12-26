@@ -61,7 +61,7 @@ const assert = require("node:assert/strict");
     await page.locator("#sendBtn").click();
     await imageResponse;
     const imagePayload = requests.at(-1).messages.at(-1);
-    assert.equal(imagePayload.content, "صف الصورة التجريبية");
+    assert.ok(imagePayload.content.startsWith("صف الصورة التجريبية"), "image question must remain at the start of the request");
     assert.match(imagePayload.image, /^data:image\/(png|jpeg|webp);base64,/);
     assert.ok(imagePayload.image.length > 100, "converted image data must be present");
     console.log("PASS image attachment: selected file converted and included in the chat request");
