@@ -495,3 +495,18 @@ test("Runway rejects unauthenticated users before starting paid jobs", async t =
   assert.equal(authChecked, true);
   assert.equal(runwayCalled, false);
 });
+
+test("Joker Local performs safe offline arithmetic with Arabic digits and precedence", async t => {
+  isolateKeys(t);
+  const cases = [
+    ["احسب 12 * (3 + 2)", "60"],
+    ["احسب ٧٥ ÷ ٣", "25"],
+    ["calculate 2^3 + 4", "12"]
+  ];
+  for (const [message, expected] of cases) {
+    const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: message }] } });
+    assert.equal(r.code, 200);
+    assert.equal(r.payload.provider, "Joker Local");
+    assert.match(r.payload.reply, new RegExp(expected + "$"));
+  }
+});
