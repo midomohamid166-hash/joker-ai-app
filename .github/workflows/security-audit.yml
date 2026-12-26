@@ -8,6 +8,10 @@ on:
   pull_request:
     branches:
       - main
+      - review/joker-identity-fix
+      - feature/joker-full-upgrade
+  schedule:
+    - cron: "41 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -46,7 +50,11 @@ jobs:
             tests/evolution-cloud.test.cjs \
             server/tests/api.test.js \
             server/tests/root-api.test.js \
-            server/tests/dev-task.test.js
+            server/tests/dev-task.test.js \
+            server/tests/frontend.test.js \
+            server/tests/storefront-security.test.js \
+            api/mcp.test.js \
+            server/api/agent/task.test.js
       - name: Audit declared npm dependencies
         shell: bash
         run: |
