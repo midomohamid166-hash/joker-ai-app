@@ -3,6 +3,16 @@
 // Lightweight on-device semantic-ish retrieval: normalized Arabic/English terms,
 // domain synonyms, weighted token overlap, and a tiny LRU cache. Book bodies load on demand.
 const books=[
+{id:"041",path:"knowledge/books/041.md",title:"Game AI Guide",terms:["game ai","enemy ai","behavior tree","finite state machine","pathfinding","ذكاء الأعداء والشخصيات"]},
+{id:"042",path:"knowledge/books/042.md",title:"Game Monetization Guide",terms:["game monetization","in app purchase","rewarded ads","ad mediation","virtual currency","فلوس وإعلانات الألعاب"]},
+{id:"043",path:"knowledge/books/043.md",title:"Game Testing Guide",terms:["game testing","playtest","bug report","game balance testing","تصليح اللعبة","تجربة اللعبة وتصليحها"]},
+{id:"044",path:"knowledge/books/044.md",title:"Pixel Art Guide",terms:["pixel art","pixel grid","limited palette","pixel shading","رسم بيكسل"]},
+{id:"045",path:"knowledge/books/045.md",title:"Sprite Animation Guide",terms:["sprite animation","spritesheet","animation frames","keyframe sprite","تحريك الشخصيات"]},
+{id:"046",path:"knowledge/books/046.md",title:"Drawing and Art Guide",terms:["drawing fundamentals","color theory","light and shadow","composition","رسم وألوان وظل ونور"]},
+{id:"047",path:"knowledge/books/047.md",title:"Digital Painting Guide",terms:["digital painting","brush settings","layers painting","blend modes","رسم رقمي"]},
+{id:"048",path:"knowledge/books/048.md",title:"Blender 3D Guide",terms:["blender 3d","blender modeling","edit mode","uv unwrap","3d mesh","مجسمات ثلاثية الأبعاد"]},
+{id:"049",path:"knowledge/books/049.md",title:"Animation Guide",terms:["animation principles","squash and stretch","anticipation","timing spacing","animation curve","أنيميشن وتحريك"]},
+{id:"050",path:"knowledge/books/050.md",title:"Story Writing Guide",terms:["story writing","story structure","character arc","plot conflict","dialogue writing","كتابة قصص وحكايات"]},
 {id:"031",path:"knowledge/books/031.md",title:"Unity Game Development Guide",terms:["unity engine","monobehaviour","gameobject","prefab","unity scene","صناعة ألعاب بيونيتي"]},
 {id:"032",path:"knowledge/books/032.md",title:"Godot Game Development Guide",terms:["godot","gdscript","godot node","godot scene","signals","صناعة ألعاب بجودوت"]},
 {id:"033",path:"knowledge/books/033.md",title:"Game Design Guide",terms:["game design","game loop","core loop","game mechanics","game rules","تصميم اللعبة وقوانينها"]},
