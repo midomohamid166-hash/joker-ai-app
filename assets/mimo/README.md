@@ -1,37 +1,35 @@
 # Mimo character assets
 
-This folder is the permanent drop location for the approved Mimo character assets.
+This folder documents the approved Mimo identity and the current rig packaging.
 
-## 3D (preferred)
+## Current in-app rig
 
-Put the final textured model here:
+The working 2D rig is embedded directly in `mimo-3d.html` as 11 WebP data-URI layers, so it does **not** depend on files in an external `assets/mimo/2d/` directory:
+
+- `base`
+- `lt`, `ls`, `lf` — left leg segments
+- `rt`, `rs`, `rf` — right leg segments
+- `left-upper`, `left-lower`
+- `right-upper`, `right-lower`
+
+The viewer draws independently moving arms and legs, interpolated joints, body motion, eye movement/blinking, tears and expression effects. It exposes 12 states: idle, think, talk, hello, happy, surprise, sorry, touch, cry, sit, bow, and love. The chat page sends state changes to the viewer through a same-origin `postMessage` bridge; the chat animation controller is separately covered by unit tests.
+
+## 3D (future upgrade)
+
+The preferred future deliverable remains a textured, mobile-optimized GLB at:
 
 - `assets/mimo/mimo.glb`
 
 Requirements:
-- GLB 2.0, textured and optimized for web/mobile.
-- Character must match approved design option 1.
-- Include eight separate animation clips, ideally named exactly:
-  `Idle`, `Think`, `Talk`, `Hello`, `Happy`, `Surprise`, `Sorry`, `Touch`.
-- Use a humanoid rig/skeleton for body motion and facial blendshapes or equivalent facial controls where available.
-- Keep textures embedded in the GLB. Prefer mobile-friendly texture sizes and mesh complexity.
+- GLB 2.0 with embedded/mobile-friendly textures.
+- Match the approved gold crown, black glass face, cyan-blue eyes, silver armor, purple robe and gold details.
+- Use a proper humanoid rig with independent limbs and secondary robe motion.
+- Provide animation clips for idle, think, talk, hello, happy, surprise, sorry and touch (or update `mimo-animations.json` to the exact clip names).
 
-If the clips use different names, edit `mimo-animations.json` so each state maps to the exact clip name in the GLB.
+No GLB is currently bundled. Do not describe the existing 2D rig as a completed 3D model.
 
-## 2D fallback (same approved reference image)
+## Quality gates still open
 
-The viewer is configured to load seven full-canvas **4K WebP** layers from `assets/mimo/2d/`, but the 4K files have not yet been generated or committed:
-
-- `background.webp`
-- `cape-left.webp`
-- `cape-right.webp`
-- `body.webp`
-- `arm-left.webp`
-- `arm-right.webp`
-- `head.webp`
-
-The intended output size is 2731×4096 with a shared registration point. The six character-part layers will use the alpha masks from the supplied rig package applied to the supplied 4K source image; transparent WebP will be lossless. The background will be upscaled separately. The crown and face are part of the head layer; eye blinking is a separate CSS eyelid overlay. Keep both cape halves and both arms as separate layers so their motion remains independent.
-
-## Current state
-
-The GLB model is not bundled. The user supplied a 2D rig archive containing seven 1024×1536 PNG masks, a 2731×4096 reference image, and a motion-preview GIF. The viewer now maps to seven corresponding 4K WebP names, but the WebP layers still need to be generated and committed under this folder before the live app can display the rig. The GIF is only a visual reference, not a replacement for independently animated layers.
+- Test the 2D rig and all 12 states on a physical low-end Android phone.
+- Review motion smoothness, limb pivots, eye alignment and visual fidelity against the approved reference.
+- Build and test the GLB before switching the live viewer away from the working 2D rig.
