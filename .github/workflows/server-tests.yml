@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: node --test api/chat-fallback.test.js
         working-directory: .
