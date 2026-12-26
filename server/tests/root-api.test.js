@@ -28,9 +28,22 @@ function response() {
     json(value) { this.payload = value; return this; }
   };
 }
+const testAuth = { url: "https://joker-test.supabase.co", anonKey: "test-anon-key-public", accessToken: "test-access-token-for-joker-session" };
 async function call(handler, { method = "GET", body, headers = {} } = {}) {
   const res = response();
-  await handler({ method, body, headers }, res);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
+    if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
+    return originalFetch(url, options);
+  };
+  const requestBody = handler === chat && body && typeof body === "object"
+    ? { ...body, auth: body.auth || testAuth }
+    : body;
+  try { await handler({ method, body: requestBody, headers }, res); }
+  finally { globalThis.fetch = originalFetch; }
   return res;
 }
 function jsonResponse(data, status = 200, headers = {}) {
