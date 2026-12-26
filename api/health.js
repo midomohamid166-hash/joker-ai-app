@@ -13,13 +13,14 @@ module.exports = function handler(req, res) {
   }
   const groq = providerKeys("GROQ_API_KEY");
   const gemini = providerKeys("GEMINI_API_KEY");
-  const cloudConfigured = groq || gemini;
+  const openai = providerKeys("OPENAI_API_KEY");
+  const cloudConfigured = groq || gemini || openai;
   return res.status(200).json({
     ok: true,
-    provider: groq ? "Groq" : (gemini ? "Gemini" : "Joker Local"),
+    provider: groq ? "Groq" : (gemini ? "Gemini" : (openai ? "OpenAI" : "Joker Local")),
     configured: true,
     localReady: true,
-    providers: { groq, gemini },
+    providers: { groq, gemini, openai },
     fallbackConfigured: true,
     serviceMode: cloudConfigured ? (groq && gemini ? "cloud_with_fallback" : groq ? "cloud_optional" : "cloud_optional") : "local_primary"
   });
