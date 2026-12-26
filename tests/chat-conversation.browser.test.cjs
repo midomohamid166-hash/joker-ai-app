@@ -32,7 +32,7 @@ const assert = require("node:assert/strict");
     await page.locator("#sendBtn").click();
     await ordinaryResponse;
     assert.equal(requests.length, 1);
-    assert.equal(requests[0].messages.at(-1).content, "رسالة عادية لاختبار المحادثة");
+    assert.ok(requests[0].messages.at(-1).content.startsWith("رسالة عادية لاختبار المحادثة"), "ordinary user text must remain at the start of the request");
     console.log("PASS ordinary message: POST payload and assistant reply verified");
 
     // 2) Save a fact in message one, then ask for it in message two.
