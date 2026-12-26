@@ -759,15 +759,6 @@ $("creatorGenerate").onclick=async()=>{
 const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","افتح معمل ميمو الكامل بحركاته وتعبيراته الاثني عشر");mimoChip.addEventListener("click",()=>{window.location.href="./mimo-3d.html";});}
 
 // Supabase account + opt-in cloud conversation sync.
-let jokerCloudTimer=null;
-function scheduleJokerCloudSave(){
- if(!window.JokerSupabase)return;
- clearTimeout(jokerCloudTimer);
- jokerCloudTimer=setTimeout(async()=>{
-  try{const s=await window.JokerSupabase.execute("status");if(s.signedIn)await window.JokerSupabase.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});}
-  catch(e){cloudStatus("تعذرت المزامنة السحابية: "+(e.message||String(e)),true);}
- },1800);
-}
 function cloudStatus(message,isError=false){const el=$("jokerAccountStatus");if(el){el.textContent=message;el.style.color=isError?"#ff8b8b":"";}}
 async function jokerAccount(action){
  const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase لم يتم تحميله.");
@@ -777,6 +768,7 @@ async function jokerAccount(action){
  const result=await api.execute(action,{email,password,displayName});
  if(action==="signUp"&&result.needsEmailConfirmation)cloudStatus("تم إنشاء الطلب. افتح بريدك وأكد الحساب ثم سجّل الدخول.");
  else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول: "+email);
+ $("jokerAccountPassword").value="";
  return result;
 }
 async function jokerGuestSignIn(){
