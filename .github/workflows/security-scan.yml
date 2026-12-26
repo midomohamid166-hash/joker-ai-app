@@ -1,0 +1,62 @@
+name: Joker Security Checks
+
+on:
+  push:
+    branches: [review/joker-identity-fix]
+  pull_request:
+    branches: [main, review/joker-identity-fix]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  tests-and-audit:
+    name: Server security tests and dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run API and server security tests
+        run: node --test api/*.test.js server/api/*.test.js server/api/agent/*.test.js server/tests/*.test.js
+      - name: Audit installed dependency manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t locks < <(find . -path './.git' -prune -o -name package-lock.json -print)
+          if [ "${#locks[@]}" -eq 0 ]; then
+            echo "No npm lockfiles are present; no npm dependency tree is declared."
+          else
+            for lock in "${locks[@]}"; do
+              dir="$(dirname "$lock")"
+              echo "Auditing $dir"
+              (cd "$dir" && npm audit --audit-level=high)
+            done
+          fi
+      - name: Check server JavaScript syntax
+        run: |
+          node --check lib/server-security.js
+          node --check api/chat.js
+          node --check api/dev-task.js
+          node --check api/runway.js
+          node --check api/evolution.js
+          node --check api/discovery-search.js
+
+  codeql:
+    name: CodeQL static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript, actions
+          build-mode: none
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
