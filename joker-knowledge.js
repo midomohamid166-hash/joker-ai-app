@@ -93,6 +93,16 @@ const books=[
 {id:"088",path:"knowledge/books/088.md",title:"Caching Guide",terms:["caching","cache key","cache ttl","cache invalidation","cache aside","التخزين المؤقت"]},
 {id:"089",path:"knowledge/books/089.md",title:"Performance Optimization Guide",terms:["performance optimization","profiling","response time","database performance","load testing","تحسين الأداء"]},
 {id:"090",path:"knowledge/books/090.md",title:"Backup and Recovery Guide",terms:["backup and recovery","database backup","restore testing","recovery point objective","recovery time objective","النسخ الاحتياطي واستعادة البيانات"]},
+{id:"091",path:"knowledge/books/091.md",title:"Artificial Intelligence Guide",terms:["artificial intelligence","ai systems","ai model","ai reasoning","ai evaluation","الذكاء الاصطناعي"]},
+{id:"092",path:"knowledge/books/092.md",title:"Machine Learning Guide",terms:["machine learning","supervised learning","unsupervised learning","overfitting","classification model","تعلم الآلة"]},
+{id:"093",path:"knowledge/books/093.md",title:"Chatbot Guide",terms:["chatbot","conversational ai","dialogue system","retrieval augmented generation","chatbot evaluation","روبوتات المحادثة"]},
+{id:"094",path:"knowledge/books/094.md",title:"Prompt Engineering Guide",terms:["prompt engineering","prompt design","system prompt","structured output","prompt injection","كتابة الأوامر للذكاء"]},
+{id:"095",path:"knowledge/books/095.md",title:"Computer Vision Guide",terms:["computer vision","object detection","image classification","image segmentation","video tracking","فهم الصور والفيديو"]},
+{id:"096",path:"knowledge/books/096.md",title:"Natural Language Guide",terms:["natural language processing","nlp","speech recognition","text to speech","arabic nlp","فهم اللغة والكلام"]},
+{id:"097",path:"knowledge/books/097.md",title:"TensorFlow Guide",terms:["tensorflow","keras","tensorflow lite","model.fit","tensorflow model","تدريب الذكاء الاصطناعي"]},
+{id:"098",path:"knowledge/books/098.md",title:"PyTorch Guide",terms:["pytorch","torch tensor","torch.nn","state_dict","pytorch training","تدريب النماذج ببايثون"]},
+{id:"099",path:"knowledge/books/099.md",title:"Data Analysis Guide",terms:["data analysis","data cleaning","exploratory data analysis","data visualization","data quality","تحليل البيانات"]},
+{id:"100",path:"knowledge/books/100.md",title:"Statistics Guide",terms:["statistics","probability","confidence interval","hypothesis testing","standard deviation","الإحصاء والاحتمالات"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
