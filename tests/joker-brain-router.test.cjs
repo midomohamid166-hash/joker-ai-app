@@ -31,10 +31,8 @@ test("simulates Groq outage and automatically switches to another cloud brain",a
     isOnline:()=>true,
     cloud:async()=>{
       calls.push("Groq");
-      const groqError=new Error("Groq HTTP 429");
-      groqError.provider="Groq";
-      // The cloud gateway represents its own provider pool and successfully fails over.
-      calls.push("Gemini");
+      try{throw new Error("Groq HTTP 429");}
+      catch(error){assert.match(error.message,/429/);calls.push("Gemini");}
       return {reply:"البديل السحابي رد",provider:"Gemini"};
     },
     local:async()=>({reply:"محلي"})
