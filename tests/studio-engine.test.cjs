@@ -138,7 +138,7 @@ test("generated app renders checkbox state and persists its boolean value", () =
     fields: [{ name: "مكتملة", type: "checkbox" }],
     login: false
   });
-  assert.match(html, /type='checkbox'/);
+  assert.match(html, /type="checkbox"/);
   assert.match(html, /el\.checked/);
 });
 
