@@ -52,9 +52,30 @@ test("Groq key pool rotates in bounded batches so configured keys all get a turn
     assert.equal(res.code, 200);
     assert.equal(res.body.provider, "Joker Local");
     assert.ok(Array.isArray(res.body.diagnostics?.attempts));
-    assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && Number.isInteger(item.status)));
+    assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
   assert.deepEqual([...new Set(seen)].sort(), [
     "Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3"
   ]);
+});
+
+
+test("provider network failures are reported without exposing error details", async (t) => {
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  for (const k of names) delete process.env[k];
+  process.env.GROQ_API_KEY = "test-secret-not-returned";
+  t.after(() => {
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    Object.assign(process.env, saved);
+  });
+  t.mock.method(globalThis, "fetch", async () => { throw new Error("sensitive transport detail"); });
+  const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
+  await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
+  assert.equal(res.code, 200);
+  assert.equal(res.body.provider, "Joker Local");
+  assert.equal(res.body.diagnostics.configured.groq, 1);
+  assert.ok(res.body.diagnostics.attempts.some(item => item.provider === "Groq" && item.status === "NETWORK_ERROR"));
+  assert.equal(JSON.stringify(res.body).includes("sensitive transport detail"), false);
+  assert.equal(JSON.stringify(res.body).includes("test-secret-not-returned"), false);
 });
