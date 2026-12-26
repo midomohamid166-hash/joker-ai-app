@@ -1,4 +1,5 @@
-// Same-origin health endpoint; never returns provider credentials.
+// Health describes the app shell separately from optional cloud providers.
+// Local fallback is bundled in the client and requires no provider credentials.
 const providerKeys = name => [
   process.env[name],
   ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
@@ -12,13 +13,14 @@ module.exports = function handler(req, res) {
   }
   const groq = providerKeys("GROQ_API_KEY");
   const gemini = providerKeys("GEMINI_API_KEY");
-  const configured = groq || gemini;
-  return res.status(configured ? 200 : 503).json({
-    ok: configured,
-    provider: groq ? "Groq" : (gemini ? "Gemini" : "none"),
-    configured,
+  const cloudConfigured = groq || gemini;
+  return res.status(200).json({
+    ok: true,
+    provider: groq ? "Groq" : (gemini ? "Gemini" : "Joker Local"),
+    configured: true,
+    localReady: true,
     providers: { groq, gemini },
-    fallbackConfigured: gemini,
-    serviceMode: groq ? (gemini ? "primary_with_fallback" : "primary_only") : (gemini ? "fallback_only" : "unconfigured")
+    fallbackConfigured: true,
+    serviceMode: cloudConfigured ? (groq && gemini ? "cloud_with_fallback" : groq ? "cloud_optional" : "cloud_optional") : "local_primary"
   });
 };
