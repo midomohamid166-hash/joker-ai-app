@@ -318,7 +318,7 @@ test("registers and retrieves approved books 051-060 from their real files", asy
   ];
   const originalFetch=global.fetch;
   global.fetch=async url=>{
-    const id=String(url).match(/(\\d{3})\\.md$/)?.[1];
+    const id=String(url).match(/(\d{3})\.md$/)?.[1];
     assert.ok(id, `book path should contain a three-digit id: ${url}`);
     const content=fs.readFileSync(path.join(__dirname,`../knowledge/books/${id}.md`),"utf8");
     return {ok:true,text:async()=>content};
@@ -363,7 +363,7 @@ test("registers and retrieves approved books 061-070 from their real files", asy
   ];
   const originalFetch=global.fetch;
   global.fetch=async url=>{
-    const id=String(url).match(/(\\d{3})\\.md$/)?.[1];
+    const id=String(url).match(/(\d{3})\.md$/)?.[1];
     assert.ok(id, `expected a numbered knowledge file URL: ${url}`);
     return {ok:true,text:async()=>fs.readFileSync(path.join(__dirname,`../knowledge/books/${id}.md`),"utf8")};
   };
