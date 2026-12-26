@@ -214,7 +214,11 @@ test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive
   }
   assert.match(cyberLab, /crypto\.getRandomValues/);
   assert.match(cyberLab, /crypto\.subtle\.digest/);
-  assert.match(cyberLab, /file\\.arrayBuffer\\(\\)/);\n  assert.match(cyberLab, /100\\*1024\\*1024/);\n  assert.match(cyberLab, /تحليل محلي ولا يرسل النص إلى أي خادم/);\n  assert.match(cyberLab, /frame-ancestors/);\n  assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
+  assert.match(cyberLab, /file\.arrayBuffer\(\)/);
+  assert.match(cyberLab, /100\*1024\*1024/);
+  assert.match(cyberLab, /تحليل محلي ولا يرسل النص إلى أي خادم/);
+  assert.match(cyberLab, /frame-ancestors/);
+  assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
 });
 
 test("Main navigation exposes the new Cyber and Media studios", () => {
