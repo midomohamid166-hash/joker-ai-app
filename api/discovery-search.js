@@ -1,4 +1,5 @@
-// Keyless, read-only public research sources for Joker Discovery Lab.
+// Keyless, read-only research sources for authenticated Joker users.
+const { setApiSecurityHeaders, sameOriginRequest, verifySupabaseUser, consumeRateLimit, recordSecurityEvent } = require("../lib/server-security");
 // Queries public Hacker News and Stack Exchange search APIs only; no crawling or user profiling.
 const MAX_QUERY = 140;
 const timeout = () => AbortSignal.timeout(7000);
@@ -42,14 +43,25 @@ async function searchStackExchange(query) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  setApiSecurityHeaders(res);
+  if (!sameOriginRequest(req)) return res.status(403).json({ ok: false, error: "Origin not allowed" });
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
   const query = clean(req.body && req.body.query);
   if (query.length < 3) return res.status(400).json({ ok: false, error: "اكتب وصفًا من 3 أحرف على الأقل للبحث." });
+  const auth = await verifySupabaseUser(req.body && req.body.auth);
+  if (!auth) return res.status(401).json({ ok: false, error: "A valid Joker sign-in session is required" });
+  let allowed;
+  try { allowed = await consumeRateLimit(auth, "discovery", 20, 60); }
+  catch { return res.status(503).json({ ok: false, error: "Security rate limiting is not configured. Apply supabase/security-hardening.sql before using this endpoint." }); }
+  if (!allowed) {
+    await recordSecurityEvent(auth, "rate_limited", "discovery", 429, req, { limit: 20, windowSeconds: 60 });
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ ok: false, error: "Search request limit reached. Retry in one minute." });
+  }
+  await recordSecurityEvent(auth, "discovery_search_requested", "discovery", 202, req, { queryLength: query.length });
   const results = await Promise.allSettled([searchHackerNews(query), searchStackExchange(query)]);
   const sources = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
   const providers = {
