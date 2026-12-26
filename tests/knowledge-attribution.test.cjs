@@ -667,7 +667,7 @@ test("registers and retrieves approved books 131-140 from their real files", asy
     ["137","Maps SDK for Android","maps sdk android map view location permission places api maps directions"],
     ["138","Health Connect Guide","health connect health connect permissions step count records health data access fitness data"],
     ["139","ML Kit Translation Guide","ml kit translation on device translation model download language translation sdk"],
-    ["140","Android Speech Guide","android speech speech recognizer text to speech android speech recognition microphone permission"]
+    ["140","Android Speech Guide","speech recognizer intent android tts engine text to speech engine speech recognition listener spoken text output"]
   ];
   const originalFetch=global.fetch;
   global.fetch=async url=>{
