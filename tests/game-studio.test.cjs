@@ -20,7 +20,7 @@ test("game generation requires real progression and mobile controls", () => {
     "visibilitychange",
     "لوحة المفاتيح"
   ]) {
-    assert.ok(source.includes(requirement), \`missing game requirement: \${requirement}\`);
+    assert.ok(source.includes(requirement), "missing game requirement: " + requirement);
   }
 });
 
