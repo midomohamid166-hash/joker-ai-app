@@ -48,6 +48,26 @@ function scoreBook(book,queryTokens,normalizedQuery){
  if(normalizedQuery.length>3&&normalize(book.title).includes(normalizedQuery))score+=5;
  return score;
 }
+function classifyIntent(query){
+ const q=normalize(query);
+ const patterns=[
+  ["debug",/(\\bdebug\\b|\\bfix\\b|\\berror\\b|\\bbug\\b|صلح|اصلح|خطا|مشكله|عطل|مش شغال|لا يعمل)/],
+  ["compare",/(\\bcompare\\b|\\bdifference\\b|قارن|الفرق|مقارنه|مقارنة)/],
+  ["summarize",/(\\bsummarize\\b|\\bsummary\\b|لخص|تلخيص|ملخص)/],
+  ["create",/(\\bcreate\\b|\\bbuild\\b|\\bmake\\b|\\bdevelop\\b|اعمل|اصنع|انشئ|أنشئ|ابني|برمج|صمم|صمّم|طور|طوّر)/],
+  ["howto",/(\\bhow\\b|\\bsteps?\\b|ازاي|كيف|طريقه|طريقة|خطوات)/],
+  ["explain",/(\\bexplain\\b|\\bwhat\\b|\\bwhy\\b|اشرح|شرح|يعني|ماهو|ماهي|ايه هو|ايه هي)/]
+ ];
+ for(const [intent,pattern] of patterns)if(pattern.test(q))return intent;
+ return "question";
+}
+function analyze(query,limit=3){
+ const intent=classifyIntent(query);
+ const matches=select(query,limit);
+ const best=matches[0]||null,second=matches[1]||null;
+ const confidence=!best?0:Math.min(1,best.score/(best.score+(second?.score||0)+1));
+ return {intent,books:matches,selectedBook:best,confidence:Number(confidence.toFixed(2)),needsClarification:!best||confidence<0.18};
+}
 function select(query,limit=3){
  const normalizedQuery=normalize(query),queryTokens=tokens(query);
  if(!queryTokens.length)return [];
@@ -70,5 +90,5 @@ async function find(query,limit=3){
   return item;
  }));
 }
-root.JokerKnowledge=Object.freeze({find,select,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
+root.JokerKnowledge=Object.freeze({find,select,classifyIntent,analyze,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
 })(globalThis);
