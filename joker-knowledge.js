@@ -102,7 +102,7 @@ const books=[
 {id:"097",path:"knowledge/books/097.md",title:"TensorFlow Guide",terms:["tensorflow","keras","tensorflow lite","model.fit","tensorflow model","تدريب الذكاء الاصطناعي"]},
 {id:"098",path:"knowledge/books/098.md",title:"PyTorch Guide",terms:["pytorch","torch tensor","torch.nn","state_dict","pytorch training","تدريب النماذج ببايثون"]},
 {id:"099",path:"knowledge/books/099.md",title:"Data Analysis Guide",terms:["data analysis","data cleaning","exploratory data analysis","data visualization","data quality","تحليل البيانات"]},
-{id:"100",path:"knowledge/books/100.md",title:"Statistics Guide",terms:["statistics","probability","confidence interval","hypothesis testing","standard deviation","الإحصاء والاحتمالات"]}
+{id:"100",path:"knowledge/books/100.md",title:"Statistics Guide",terms:["statistics","probability","confidence interval","hypothesis testing","standard deviation","الإحصاء والاحتمالات"]},
 {id:"101",path:"knowledge/books/101.md",title:"Cybersecurity Guide",terms:["cybersecurity","security risk","security controls","incident response","security audit","حماية وأمان عام"]},
 {id:"102",path:"knowledge/books/102.md",title:"Android Security Guide",terms:["android security","android keystore","android manifest security","webview security","android permissions","حماية تطبيق أندرويد"]},
 {id:"103",path:"knowledge/books/103.md",title:"Encryption Guide",terms:["encryption","symmetric encryption","asymmetric encryption","key management","argon2id","تشفير وحماية بيانات"]},
