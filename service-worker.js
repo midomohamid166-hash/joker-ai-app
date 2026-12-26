@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME="joker-shell-v1";
+const CACHE_NAME="joker-shell-v2";
 const CORE_FILES=[
   "/","/index.html","/chat.html","/joker-brain-router.js","/joker-local-brain.js",
   "/joker-memory.js","/joker-skills.js","/joker-learning.js",
@@ -28,7 +28,7 @@ self.addEventListener("fetch",event=>{
   const request=event.request;
   if(request.method!=="GET")return;
   const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
+  if(url.origin!==self.location.origin || url.pathname.startsWith("/api/"))return;
   if(request.mode==="navigate"){
     event.respondWith((async()=>{
       try{
@@ -49,14 +49,12 @@ self.addEventListener("fetch",event=>{
   }
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE_NAME);
-    const cached=await cache.match(request);
-    if(cached)return cached;
     try{
       const response=await fetch(request);
       if(response&&response.ok&&response.type==="basic")await cache.put(request,response.clone());
       return response;
     }catch(_){
-      return cached||new Response("",{status:504});
+      return await cache.match(request)||new Response("",{status:504});
     }
   })());
 });
