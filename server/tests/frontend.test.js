@@ -6,6 +6,7 @@ import vm from "node:vm";
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const chatHtml = readFileSync(new URL("../../chat.html", import.meta.url), "utf8");
 const gameStudio = readFileSync(new URL("../../game-studio.html", import.meta.url), "utf8");
+const storeHtml = readFileSync(new URL("../../store.html", import.meta.url), "utf8");
 const videoStudio = readFileSync(new URL("../../video-studio.html", import.meta.url), "utf8");
 const mediaStudio = readFileSync(new URL("../../media-studio.html", import.meta.url), "utf8");
 const cyberLab = readFileSync(new URL("../../cyber-lab.html", import.meta.url), "utf8");
@@ -275,4 +276,22 @@ test("Video Studio connects its AI generation panel to authenticated Runway task
   assert.match(videoStudio, /aiRequest\("video"/);
   assert.match(videoStudio, /aiRequest\("status"/);
   assert.match(videoStudio, /Runway/);
+});
+
+test("store cart validates restored local rows and offers stock-bounded quantity controls", () => {
+  assert.match(storeHtml, /Number\.isInteger\(Number\(p\.quantity\)\)/);
+  assert.match(storeHtml, /Number\(p\.stock\)>=Number\(p\.quantity\)/);
+  assert.match(storeHtml, /minus\.disabled=p\.quantity<=1/);
+  assert.match(storeHtml, /plus\.disabled=p\.quantity>=p\.stock/);
+  assert.match(storeHtml, /وصلت للكمية المتاحة من هذا المنتج/);
+  assert.match(storeHtml, /تقليل كمية /);
+  assert.match(storeHtml, /زيادة كمية /);
+});
+
+test("store checkout delegates final price and stock validation to the database order function", () => {
+  assert.match(storeHtml, /execute\("createOrder"/);
+  const migration = readFileSync(new URL("../../supabase/storefront-migration.sql", import.meta.url), "utf8");
+  assert.match(migration, /create_store_order/);
+  assert.match(migration, /v_product\.price \* v_quantity/);
+  assert.match(migration, /stock = stock - v_quantity/);
 });
