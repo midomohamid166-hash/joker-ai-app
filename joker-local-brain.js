@@ -47,7 +47,7 @@ async function generate(input){
  const messages=input?.messages||[], user=lastUser(messages), task=input?.task||"general";
  if(messages.some(m=>m?.image)&&task==="vision")return {provider:"Joker Local",model:"offline-rules-v1",reply:"وصلتني الصورة، لكن إصدار العقل المحلي الحالي لا يحتوي على نموذج رؤية يعمل دون إنترنت؛ أقدر أساعدك في النصوص والإنشاء المحلي، أما تحليل محتوى الصورة فيحتاج نموذج رؤية مثبتًا على الجهاز."};
  if(task==="program-spec"){
-  const match=user.match(/(?:فكرة التطبيق المطلوب تنفيذها|فكرة التطبيق|الفكرة|التعديل المطلوب|التعديل):\\s*([^\\n]+)/i);
+  const match=user.match(/(?:فكرة التطبيق المطلوب تنفيذها|فكرة التطبيق|الفكرة|التعديل المطلوب|التعديل):\s*([^\n]+)/i);
   const idea=(match?.[1]||user).trim().slice(0,100);
   const has=(re)=>re.test(user);
   let pages=["الرئيسية","لوحة التحكم","إدارة البيانات"],fields=[{name:"العنوان",type:"text"},{name:"الوصف",type:"textarea"},{name:"الحالة",type:"text"},{name:"تاريخ الإنشاء",type:"date"}];
