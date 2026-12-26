@@ -110,8 +110,14 @@ async function providerFetch(url, options, deadline) {
   return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
 }
 function safeProviderError(upstream) {
-  const message = upstream?.data?.error?.message || upstream?.data?.message || upstream?.responseText || "";
-  return String(message).slice(0, 1600) || "Provider returned an empty error body";
+  const error = upstream?.data?.error;
+  const raw = error?.message || upstream?.data?.message || upstream?.responseText || '';
+  const safeMessage = String(raw)
+    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, 'Bearer [REDACTED]')
+    .replace(/gsk_[A-Za-z0-9]+/g, '[REDACTED_GROQ_KEY]')
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_API_KEY]')
+    .slice(0, 1600);
+  return { code: error?.code || error?.type || null, message: safeMessage || 'Provider returned an empty error body' };
 }
 
 let localBrain = null;
@@ -157,7 +163,7 @@ module.exports = async function handler(req, res) {
 
   const deadline = Date.now() + 30000;
   const groqModel = parsed.hasImage
-    ? "qwen/qwen3.8-27b"
+    ? "qwen/qwen3.6-27b"
     : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
   let retryAfter = 0;
   const providerAttempts = [];
