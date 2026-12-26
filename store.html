@@ -114,7 +114,9 @@ async function loadSellerOrders(){
   }catch(e){message("sellerStatus",e.message,true);}
 }
 $("refresh").onclick=loadProducts;$("myProducts").onclick=loadMine;$("myOrders").onclick=loadOrders;$("sellerOrders").onclick=loadSellerOrders;$("catalogSearch").addEventListener("input",renderCatalog);$("catalogSort").addEventListener("change",renderCatalog);$("showFavorites").onclick=()=>{showOnlyFavorites=!showOnlyFavorites;$("showFavorites").textContent=showOnlyFavorites?"عرض كل المنتجات":"♡ المفضلة";renderCatalog();};
+let productSaving=false;
 $("saveProduct").onclick=async()=>{
+  if(productSaving)return;productSaving=true;$("saveProduct").disabled=true;
   try{
     const name=$("productName").value.trim(),priceText=$("productPrice").value.trim(),price=Number(priceText),stock=Number($("productStock").value);
     if(!name||!priceText||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)throw Error("أدخل اسمًا وسعرًا وكمية صحيحة.");
@@ -127,7 +129,7 @@ $("saveProduct").onclick=async()=>{
     ["productName","productPrice","productImage","productDescription"].forEach(id=>$(id).value="");
     $("productStock").value="1";$("publishProduct").checked=false;$("saveProduct").textContent="حفظ المنتج";
     await loadMine();await loadProducts();
-  }catch(e){message("sellerStatus",e.message,true);}
+  }catch(e){message("sellerStatus",e.message,true);}finally{productSaving=false;$("saveProduct").disabled=false;}
 };
 $("checkout").onclick=async()=>{try{const s=await api().execute("status");if(!s.signedIn)throw Error("سجّل الدخول من إعدادات Joker قبل تأكيد الطلب.");$("checkoutFields").classList.remove("hidden");}catch(e){message("cartStatus",e.message,true);}};
 let orderSubmitting=false;
