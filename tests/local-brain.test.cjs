@@ -43,7 +43,7 @@ test('local brain strips plural skill-router context from the calculation prompt
   const result = await globalThis.JokerLocalBrain.generate({
     messages: [{
       role: 'user',
-      content: 'احسب ٧٥ ÷ ٣\\n\\nتوجيه مهارات جوكر للمهمة الحالية: مساعد عام (general): افهم الهدف والقيود، وقسّم المهمة إلى خطوات قابلة للتحقق. هذه إرشادات توجيه وليست ادعاءً بوجود وكلاء أو أدوات منفصلة مكتملة.'
+      content: 'احسب ٧٥ ÷ ٣\n\nتوجيه مهارات جوكر للمهمة الحالية: مساعد عام (general): افهم الهدف والقيود، وقسّم المهمة إلى خطوات قابلة للتحقق. هذه إرشادات توجيه وليست ادعاءً بوجود وكلاء أو أدوات منفصلة مكتملة.'
     }]
   });
   assert.equal(result.reply, 'الناتج: 25');
