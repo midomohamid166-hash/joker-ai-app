@@ -44,7 +44,8 @@ async function readJson(response, label) {
     console.log("LIVE_CHAT_UPSTREAM " + JSON.stringify({
       status: upstream.status, provider: data.provider || null, model: data.model || null,
       replyPresent: typeof data.reply === "string" && !!data.reply.trim(), error: data.error || null,
-      imageAttached: !!payload.messages?.some(message => !!message.image)
+      imageAttached: !!payload.messages?.some(message => !!message.image),
+      providerAttempts: data.diagnostics?.attempts || []
     }));
     await route.fulfill({ status: upstream.status, headers: { "content-type": "application/json" }, body });
   });
