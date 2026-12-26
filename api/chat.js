@@ -90,7 +90,9 @@ function retrySeconds(response, data) {
 async function providerFetch(url, options, deadline) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Provider deadline reached");
-  return fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(25000, remaining)) });
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(15000, remaining)) });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, headers: response.headers, data };
 }
 
 module.exports = async function handler(req, res) {
@@ -133,6 +135,7 @@ module.exports = async function handler(req, res) {
   // A smaller text-only model can remain available when the primary model is rate limited.
   // Never send images to a text-only fallback.
   const groqModels = [...new Set([groqModel, ...(!parsed.hasImage ? ["llama-3.1-8b-instant"] : [])])];
+  const groqDeadline = geminiKeys.length ? Math.min(deadline, Date.now() + 30000) : deadline;
   for (const model of groqModels) {
   for (const key of groqKeys) {
     try {
@@ -140,8 +143,8 @@ module.exports = async function handler(req, res) {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
         body: JSON.stringify({ model, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
-      }, deadline);
-      const data = await upstream.json().catch(() => ({}));
+      }, groqDeadline);
+      const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
       providerAttempts.push({ provider: "Groq", model, status: upstream.status });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
@@ -184,7 +187,7 @@ module.exports = async function handler(req, res) {
           contents
         })
       }, deadline);
-      const data = await upstream.json().catch(() => ({}));
+      const data = upstream.data;
       const reply = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("");
       providerAttempts.push({ provider: "Gemini", model: geminiModel, status: upstream.status });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
