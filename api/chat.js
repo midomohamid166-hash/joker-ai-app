@@ -116,13 +116,21 @@ async function providerFetch(url, options, deadline) {
   }
   return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
 }
-function safeProviderError(upstream) {
+function safeProviderError(upstream, credentials = []) {
   const error = upstream?.data?.error;
   const raw = error?.message || upstream?.data?.message || upstream?.responseText || "";
-  const safeMessage = String(raw)
-    .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+  let safeMessage = String(raw)
+    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
     .replace(/gsk_[A-Za-z0-9]+/g, "[REDACTED_GROQ_KEY]")
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]");
+  // Provider error bodies can echo the submitted credential verbatim (or URL-encoded).
+  // Redact every configured key literally; never return raw upstream text containing it.
+  for (const credential of credentials) {
+    if (typeof credential !== "string" || !credential) continue;
+    for (const variant of new Set([credential, encodeURIComponent(credential), encodeURI(credential)])) {
+      safeMessage = safeMessage.split(variant).join("[REDACTED_PROVIDER_KEY]");
+    }
+  }
   return { code: error?.code || error?.type || null, message: safeMessage || "Provider returned an empty error body" };
 }
 
