@@ -1,0 +1,64 @@
+(function(global){
+ "use strict";
+ const KEY="joker.downloads.v1",MAX_ITEMS=30;
+ let items=[];
+ const byId=id=>document.getElementById(id);
+ const safeName=value=>String(value||"joker-file").replace(/[\\\\/:*?"<>|\u0000-\u001f]/g,"_").trim().slice(0,120)||"joker-file";
+ const bytes=value=>{const n=Number(value)||0;if(n<1024)return n+" B";if(n<1048576)return(n/1024).toFixed(1)+" KB";return(n/1048576).toFixed(1)+" MB";};
+ function persist(){try{localStorage.setItem(KEY,JSON.stringify(items.slice(0,MAX_ITEMS)));}catch(_){}}
+ function render(){
+  const box=byId("downloadItems"),count=byId("downloadCount");if(!box)return;
+  if(count)count.textContent=String(items.length);
+  box.replaceChildren();
+  if(!items.length){const p=document.createElement("p");p.className="download-empty";p.textContent="التنزيلات التي تصدرها من استوديوهات Joker ستظهر هنا.";box.append(p);return;}
+  items.forEach(item=>{const row=document.createElement("div");row.className="download-item";const name=document.createElement("strong");name.textContent=item.name;const size=document.createElement("small");size.textContent=bytes(item.size);const state=document.createElement("div");state.className="download-state";state.textContent=item.state;row.append(name,size,state);box.append(row);});
+ }
+ function record(name,size,state){items.unshift({name:safeName(name),size:Number(size)||0,state:String(state||"تم إرسال الملف إلى تنزيلات المتصفح"),at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
+ function trigger(blob,name){
+  if(!(blob instanceof Blob))throw new TypeError("ملف التنزيل غير صالح");
+  const filename=safeName(name),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;a.rel="noopener";a.style.display="none";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  record(filename,blob.size,"تم إرسال الملف إلى تنزيلات المتصفح · راجع إشعار التنزيلات على هاتفك");
+  return {started:true,name:filename,size:blob.size};
+ }
+ async function downloadBlob(blob,name){return trigger(blob,name);}
+ async function downloadUrl(url,name){
+  const parsed=new URL(String(url),location.href);
+  if(!/^https?:$/.test(parsed.protocol)||parsed.origin!==location.origin)throw new Error("مركز التنزيلات يقبل روابط Joker من نفس النطاق فقط؛ استخدم تنزيل المتصفح للرابط الخارجي.");
+  const response=await fetch(parsed.href,{credentials:"same-origin",cache:"no-store"});
+  if(!response.ok)throw new Error("فشل تنزيل الملف: HTTP "+response.status);
+  const total=Number(response.headers.get("content-length"))||0;
+  let blob;
+  if(response.body&&response.body.getReader){
+   const reader=response.body.getReader(),chunks=[];let received=0;
+   for(;;){const part=await reader.read();if(part.done)break;chunks.push(part.value);received+=part.value.byteLength;updateProgress(name,total?Math.min(99,Math.round(received/total*100)):null,received);}
+   blob=new Blob(chunks,{type:response.headers.get("content-type")||"application/octet-stream"});
+  }else blob=await response.blob();
+  return trigger(blob,name||parsed.pathname.split("/").pop()||"joker-download");
+ }
+ function updateProgress(name,percent,received){
+  const label=percent===null?"جارٍ التنزيل · "+bytes(received):"جارٍ التنزيل · "+percent+"%";
+  recordProgress(name,label);
+ }
+ function recordProgress(name,state){
+  const filename=safeName(name),existing=items.find(x=>x.name===filename);
+  if(existing){existing.state=state;persist();render();}
+  else{items.unshift({name:filename,size:0,state,at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
+ }
+ function init(){
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))items=saved.filter(x=>x&&typeof x.name==="string"&&typeof x.state==="string").slice(0,MAX_ITEMS);}catch(_){}
+  render();
+  const open=byId("openDownloads"),close=byId("closeDownloads"),panel=byId("downloadPanel");
+  open?.addEventListener("click",()=>{panel.hidden=!panel.hidden;});
+  close?.addEventListener("click",()=>{panel.hidden=true;});
+  window.addEventListener("message",event=>{
+   if(event.origin!==location.origin||!event.data||event.data.type!=="joker-download-request")return;
+   const blob=event.data.blob,name=event.data.filename;
+   if(!(blob instanceof Blob))return;
+   trigger(blob,name);
+  });
+ }
+ global.JokerDownloads={downloadBlob,downloadUrl,record};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})(window);
