@@ -68,7 +68,7 @@ test('offline fallback ignores the injected local-memory context when classifyin
   const result = await globalThis.JokerLocalBrain.generate({
     messages: [{
       role: 'user',
-      content: 'اختبار انقطاع الشبكة: رد محلي فقط.\\n\\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً. استخدمها كسياق مساعد فقط: حقيقة محفوظة للاختبار'
+      content: `اختبار انقطاع الشبكة: رد محلي فقط.\n\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً. استخدمها كسياق مساعد فقط: حقيقة محفوظة للاختبار`
     }]
   });
   assert.match(result.reply, /^أنا شغال محليًا/);
