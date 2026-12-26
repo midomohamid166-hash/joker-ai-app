@@ -70,6 +70,40 @@ const assert = require("node:assert/strict");
     assert.ok(imagePayload.image.length > 100, "converted image data must be present");
     console.log("PASS image attachment: selected file converted and included in the chat request");
 
+    // 4) Real browser persistence: source attribution survives a full page reload.
+    await page.locator("#prompt").fill("ازاي اعمل شاشة اندرويد بكوتلن باستخدام ViewModel");
+    const sourceResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST");
+    await page.locator("#sendBtn").click();
+    await sourceResponse;
+    await page.locator(".knowledge-attribution").waitFor({ state: "visible", timeout: 10000 });
+    const attributionBeforeReload = await page.locator(".knowledge-attribution").innerText();
+    assert.ok(attributionBeforeReload.includes("001"), "source card must identify book 001");
+    assert.ok(attributionBeforeReload.includes("Kotlin Programming Guide"), "source card must show the book title");
+    assert.ok(attributionBeforeReload.includes("درس تطبيقي"), "source card must show the matched section");
+
+    const storedBeforeReload = await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem("joker.local.v1") || "{}");
+      const chat = data.chats?.find(item => item.id === data.activeId);
+      return chat?.messages?.filter(message => message.role === "assistant").at(-1)?.source?.knowledge || null;
+    });
+    assert.ok(storedBeforeReload, "source metadata must be stored with the assistant message");
+    assert.equal(storedBeforeReload.sources[0].id, "001");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#prompt").waitFor();
+    await page.locator(".knowledge-attribution").waitFor({ state: "visible", timeout: 10000 });
+    const attributionAfterReload = await page.locator(".knowledge-attribution").innerText();
+    assert.ok(attributionAfterReload.includes("001"));
+    assert.ok(attributionAfterReload.includes("Kotlin Programming Guide"));
+    assert.ok(attributionAfterReload.includes("درس تطبيقي"));
+    const storedAfterReload = await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem("joker.local.v1") || "{}");
+      const chat = data.chats?.find(item => item.id === data.activeId);
+      return chat?.messages?.filter(message => message.role === "assistant").at(-1)?.source?.knowledge || null;
+    });
+    assert.deepEqual(storedAfterReload, storedBeforeReload);
+    console.log("PASS source attribution after real browser reload: book, section and confidence metadata survived");
+
     assert.deepEqual(errors, [], "browser console must not contain uncaught page errors");
     console.log("PASS chat conversation browser E2E: 3 scenarios, no page errors");
   } finally {
