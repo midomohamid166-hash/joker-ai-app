@@ -170,6 +170,7 @@ module.exports = async function handler(req, res) {
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
   const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
   const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
+  const providerCredentials = [...groqKeys, ...geminiKeys, ...openaiKeys];
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys", { configured: { groq: 0, gemini: 0, openai: 0 }, items: [] })) return;
     return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
@@ -208,7 +209,7 @@ module.exports = async function handler(req, res) {
       const reply = data?.choices?.[0]?.message?.content;
       providerAttempts.push({
         provider: "Groq", model, status: upstream.status,
-        ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) })
+        ...(upstream.ok ? {} : { error: safeProviderError(upstream, providerCredentials) })
       });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
@@ -256,7 +257,7 @@ module.exports = async function handler(req, res) {
       }, deadline);
       const data = upstream.data;
       const reply = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("");
-      providerAttempts.push({ provider: "Gemini", model: geminiModel, status: upstream.status });
+      providerAttempts.push({ provider: "Gemini", model: geminiModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, providerCredentials) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Gemini", model: geminiModel });
       }
@@ -293,7 +294,7 @@ module.exports = async function handler(req, res) {
       }, deadline);
       const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
-      providerAttempts.push({ provider: "OpenAI", model: openaiModel, status: upstream.status });
+      providerAttempts.push({ provider: "OpenAI", model: openaiModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, providerCredentials) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenAI", model: openaiModel });
       }
