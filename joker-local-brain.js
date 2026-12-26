@@ -64,8 +64,9 @@ async function generate(input){
   return {provider:"Joker Local Builder",model:"template-engine-v1",reply:buildProject(user)};
  }
  const t=user.trim();
- const matches=root.JokerKnowledge?.find(t)||[];
- if(matches.length)return {provider:"Joker Local",model:"library-retrieval-v1",reply:matches.map(b=>b.content+"\nالمصدر: "+b.path).join("\n\n")};
+ let matches=[];
+ try{matches=await (root.JokerKnowledge?.find(t)||[]);}catch(_){return {provider:"Joker Local",model:"library-retrieval-v2",reply:"تعذر تحميل الكتاب المطلوب الآن. حاول مرة أخرى عند توفر الاتصال."};}
+ if(matches.length)return {provider:"Joker Local",model:"library-retrieval-v2",reply:matches.map(b=>b.content+"\nالمصدر: "+b.path).join("\n\n")};
  const math=calculate(t);
  if(math!==null)return {provider:"Joker Local",model:"offline-math-v1",reply:"الناتج: "+math};
  if(!t)return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا جوكر المحلي. اكتب طلبك وسأساعدك بالوظائف المتاحة دون اتصال."};
