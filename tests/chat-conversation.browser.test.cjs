@@ -8,6 +8,16 @@ const assert = require("node:assert/strict");
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") console.log("BROWSER CONSOLE ERROR:", message.text()); });
+  await page.route(/.*\\/auth\\/v1\\/signup(?:\\?.*)?$/, route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ access_token: "browser-test-access-token-1234567890", refresh_token: "browser-test-refresh-token", expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: "123e4567-e89b-42d3-a456-426614174099", is_anonymous: true } })
+  }));
+  await page.route(/.*\\/auth\\/v1\\/user(?:\\?.*)?$/, route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ id: "123e4567-e89b-42d3-a456-426614174099", is_anonymous: true })
+  }));
+  await page.route(/.*\\/rest\\/v1\\/rpc\\/consume_api_rate_limit$/, route => route.fulfill({ status: 200, contentType: "application/json", body: "true" }));
+  await page.route(/.*\\/rest\\/v1\\/rpc\\/record_security_event$/, route => route.fulfill({ status: 200, contentType: "application/json", body: "null" }));
   await page.route("**/api/health", route => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ ok: true, providers: { groq: true, gemini: false } })
@@ -47,6 +57,8 @@ const assert = require("node:assert/strict");
     await page.locator("#sendBtn").click();
     await ordinaryResponse;
     assert.equal(requests.length, 1);
+    assert.ok(requests[0].auth?.accessToken, "cloud chat request must carry a verified Supabase session");
+    assert.ok(requests[0].auth?.url?.endsWith(".supabase.co"), "session context must identify the configured Supabase project");
     assert.ok(requests[0].messages.at(-1).content.startsWith("رسالة عادية لاختبار المحادثة"), "ordinary user text must remain at the start of the request");
     console.log("PASS ordinary message: POST payload and assistant reply verified");
 
