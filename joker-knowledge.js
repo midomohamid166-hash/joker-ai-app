@@ -103,6 +103,16 @@ const books=[
 {id:"098",path:"knowledge/books/098.md",title:"PyTorch Guide",terms:["pytorch","torch tensor","torch.nn","state_dict","pytorch training","تدريب النماذج ببايثون"]},
 {id:"099",path:"knowledge/books/099.md",title:"Data Analysis Guide",terms:["data analysis","data cleaning","exploratory data analysis","data visualization","data quality","تحليل البيانات"]},
 {id:"100",path:"knowledge/books/100.md",title:"Statistics Guide",terms:["statistics","probability","confidence interval","hypothesis testing","standard deviation","الإحصاء والاحتمالات"]}
+{id:"101",path:"knowledge/books/101.md",title:"Cybersecurity Guide",terms:["cybersecurity","security risk","security controls","incident response","security audit","حماية وأمان عام"]},
+{id:"102",path:"knowledge/books/102.md",title:"Android Security Guide",terms:["android security","android keystore","android manifest security","webview security","android permissions","حماية تطبيق أندرويد"]},
+{id:"103",path:"knowledge/books/103.md",title:"Encryption Guide",terms:["encryption","symmetric encryption","asymmetric encryption","key management","argon2id","تشفير وحماية بيانات"]},
+{id:"104",path:"knowledge/books/104.md",title:"Ethical Hacking Guide",terms:["ethical hacking","authorized security testing","penetration testing scope","rules of engagement","security assessment","اختبار اختراق قانوني"]},
+{id:"105",path:"knowledge/books/105.md",title:"Privacy Guide",terms:["privacy","data minimization","data retention","user consent","privacy controls","خصوصية المستخدمين"]},
+{id:"106",path:"knowledge/books/106.md",title:"Anti Cheat Guide",terms:["anti cheat","game integrity","server authoritative","game exploit prevention","anti cheat signals","منع الغش في الألعاب"]},
+{id:"107",path:"knowledge/books/107.md",title:"Fraud Prevention Guide",terms:["fraud prevention","account takeover","fraud signals","transaction risk","fraud review","منع النصب والاحتيال"]},
+{id:"108",path:"knowledge/books/108.md",title:"Account Security Guide",terms:["account security","session management","multi factor authentication","account recovery","active sessions","حماية الحسابات"]},
+{id:"109",path:"knowledge/books/109.md",title:"Network Security Guide",terms:["network security","firewall rules","network segmentation","tls security","wireless security","حماية الشبكات"]},
+{id:"110",path:"knowledge/books/110.md",title:"Secure Coding Guide",terms:["secure coding","sql injection prevention","xss prevention","csrf protection","input validation","كود آمن من الثغرات"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
