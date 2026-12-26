@@ -55,8 +55,8 @@ function rotatingKeyBatch(keys, limit, provider) {
   if (!keys.length) return [];
   const start = provider === "Gemini" ? geminiKeyCursor : groqKeyCursor;
   const batch = Array.from({ length: Math.min(limit, keys.length) }, (_, i) => keys[(start + i) % keys.length]);
-  if (provider === "Gemini") geminiKeyCursor = (start + batch.length) % keys.length;
-  else groqKeyCursor = (start + batch.length) % keys.length;
+  if (provider === "Gemini") geminiKeyCursor = (start + 1) % keys.length;
+  else groqKeyCursor = (start + 1) % keys.length;
   return batch;
 }
 
@@ -141,8 +141,8 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 2, "Groq");
-  const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 2, "Gemini");
+  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 12, "Groq");
+  const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 12, "Gemini");
   const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys", { configured: { groq: 0, gemini: 0, openai: 0 }, items: [] })) return;
