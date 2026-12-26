@@ -74,12 +74,13 @@ jobs:
                 status: response.status,
                 provider: typeof data.provider === 'string' ? data.provider : null,
                 replyPresent: typeof data.reply === 'string' && data.reply.trim().length > 0,
-                error: typeof data.error === 'string' ? data.error.slice(0, 120) : null
+                error: typeof data.error === 'string' ? data.error.slice(0, 120) : null,
+                attempts: Array.isArray(data.diagnostics?.attempts) ? data.diagnostics.attempts : []
               };
             });
             console.log('LIVE_CLOUD_PROVIDER_SMOKE ' + JSON.stringify(groqSmoke));
             if (groqSmoke.status !== 200 || groqSmoke.provider !== 'Groq' || !groqSmoke.replyPresent) {
-              throw new Error('Current Preview GROQ_API_KEY did not return a Groq reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none'));
+              throw new Error('Current Preview GROQ_API_KEY did not return a Groq reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none') + ', attempts=' + JSON.stringify(groqSmoke.attempts));
             }
             console.log('PASS live Groq reply from current Preview environment');
             const brainBootstrap = await page.evaluate(() => ({
