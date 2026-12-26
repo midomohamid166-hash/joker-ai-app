@@ -73,7 +73,7 @@ async function validImageData(value) {
   return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
 }
 
-async function validate(body) {
+async async function validate(body) {
   const messages = Array.isArray(body?.messages)
     ? body.messages
     : (typeof body?.message === "string" ? [{ role: "user", content: body.message }] : []);
