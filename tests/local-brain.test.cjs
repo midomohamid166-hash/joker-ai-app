@@ -80,6 +80,9 @@ test('offline Program Studio recognizes more real business domains', async () =>
     const spec = JSON.parse(result.reply);
     assert.ok(spec.pages.includes(expectedPage), idea + ' should include ' + expectedPage);
     assert.ok(spec.fields.length >= 6, idea + ' should include useful domain fields');
+    if (expectedPage === 'قائمة الطعام') assert.ok(spec.fields.some(field => field.type === 'checkbox'));
+    if (expectedPage === 'الغرف') assert.ok(spec.fields.some(field => field.name === 'تاريخ الوصول'));
+    if (expectedPage === 'الشحنات') assert.ok(spec.fields.some(field => field.type === 'tel'));
   }
 });
 
