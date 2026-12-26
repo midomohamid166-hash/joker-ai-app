@@ -43,9 +43,9 @@ const PERSONAS = {
 const MAX_MESSAGES = 24;
 const MAX_MESSAGE_CHARS = 30000;
 const MAX_TOTAL_CHARS = 100000;
-const providerKeys = name => [...new Set([
+const providerKeys = (name, numberedCount = 11) => [...new Set([
   process.env[name],
-  ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
+  ...Array.from({ length: numberedCount }, (_, i) => process.env[`${name}_${i + 1}`])
 ].map(value => (value || "").trim()).filter(Boolean))];
 
 function validate(body) {
@@ -131,7 +131,7 @@ module.exports = async function handler(req, res) {
 
   const groqKeys = providerKeys("GROQ_API_KEY");
   const geminiKeys = providerKeys("GEMINI_API_KEY");
-  const openaiKeys = providerKeys("OPENAI_API_KEY");
+  const openaiKeys = providerKeys("OPENAI_API_KEY", 8);
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys")) return;
     return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
