@@ -10,9 +10,19 @@ function response() {
     json(value) { this.payload = value; return this; }
   };
 }
+const testUserId = "123e4567-e89b-42d3-a456-426614174099";
 async function call(body, method = "POST") {
   const res = response();
-  await handler({ method, body }, res);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: testUserId }) };
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return { ok: true, json: async () => true };
+    if (target.endsWith("/rpc/record_security_event")) return { ok: true };
+    return originalFetch(url, options);
+  };
+  try { await handler({ method, headers: {}, body }, res); }
+  finally { globalThis.fetch = originalFetch; }
   return res;
 }
 function jsonResponse(content, status = 200, headers = {}) {
@@ -45,7 +55,7 @@ test("dev task endpoint never returns a fabricated proposal without a key", asyn
   const old = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
   delete process.env.GROQ_API_KEY;
   t.after(() => { if (old === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = old; globalThis.fetch = oldFetch; });
-  globalThis.fetch = async () => ({ ok: true, json: async () => ({ id: "user-1" }) });
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ id: testUserId }) });
   const r = await call({ task: "Add a button", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
   assert.equal(r.code, 503);
   assert.equal(r.payload.ok, false);
@@ -56,7 +66,7 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   process.env.GROQ_API_KEY = "test-only";
   t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
   globalThis.fetch = async (url, options) => {
-    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "123e4567-e89b-42d3-a456-426614174099" }) };
     const sent = JSON.parse(options.body);
     assert.equal(sent.messages[0].role, "system");
     assert.match(sent.messages[0].content, /do NOT execute code/i);
