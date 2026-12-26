@@ -268,17 +268,27 @@ function attribute(library,plan,query){
  };
 }
 const cache=new Map();
+async function readBookContent(book){
+ if(typeof module!=="undefined"&&module.exports&&typeof require==="function"){
+  const fs=require("node:fs/promises");
+  const path=require("node:path");
+  return fs.readFile(path.join(__dirname,book.path),"utf8");
+ }
+ const response=await fetch(book.path,{cache:"force-cache"});
+ if(!response.ok)throw Error("تعذر تحميل المصدر "+book.path);
+ return response.text();
+}
 async function find(query,limit=3){
  const selected=select(query,limit);
  return Promise.all(selected.map(async book=>{
   if(cache.has(book.id)){const hit=cache.get(book.id);cache.delete(book.id);cache.set(book.id,hit);return hit;}
-  const response=await fetch(book.path,{cache:"force-cache"});
-  if(!response.ok)throw Error("تعذر تحميل المصدر "+book.path);
-  const item={id:book.id,path:book.path,title:book.title,score:book.score,content:await response.text()};
+  const item={id:book.id,path:book.path,title:book.title,score:book.score,content:await readBookContent(book)};
   cache.set(book.id,item);
   while(cache.size>2)cache.delete(cache.keys().next().value);
   return item;
  }));
 }
-root.JokerKnowledge=Object.freeze({find,select,classifyIntent,analyze,attribute,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
+const api=Object.freeze({find,select,classifyIntent,analyze,attribute,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
+root.JokerKnowledge=api;
+if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(globalThis);
