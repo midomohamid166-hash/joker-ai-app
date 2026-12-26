@@ -33,7 +33,7 @@ test('local brain ignores injected memory and skill context when parsing the use
   const result = await globalThis.JokerLocalBrain.generate({
     messages: [{
       role: 'user',
-      content: 'احسب ٧٥ ÷ ٣\\n\\nتوجيه مهارة جوكر الحالية: مساعد عام. افهم الهدف وقسّمه إلى خطوات صغيرة.'
+      content: 'احسب ٧٥ ÷ ٣\n\nتوجيه مهارة جوكر الحالية: مساعد عام. افهم الهدف وقسّمه إلى خطوات صغيرة.'
     }]
   });
   assert.equal(result.reply, 'الناتج: 25');
