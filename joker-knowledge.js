@@ -54,8 +54,8 @@ function classifyIntent(query){
   ["debug",/(\\bdebug\\b|\\bfix\\b|\\berror\\b|\\bbug\\b|صلح|اصلح|خطا|مشكله|عطل|مش شغال|لا يعمل)/],
   ["compare",/(\\bcompare\\b|\\bdifference\\b|قارن|الفرق|مقارنه|مقارنة)/],
   ["summarize",/(\\bsummarize\\b|\\bsummary\\b|لخص|تلخيص|ملخص)/],
-  ["create",/(\\bcreate\\b|\\bbuild\\b|\\bmake\\b|\\bdevelop\\b|اعمل|اصنع|انشئ|أنشئ|ابني|برمج|صمم|صمّم|طور|طوّر)/],
   ["howto",/(\\bhow\\b|\\bsteps?\\b|ازاي|كيف|طريقه|طريقة|خطوات)/],
+  ["create",/(\\bcreate\\b|\\bbuild\\b|\\bmake\\b|\\bdevelop\\b|اعمل|اصنع|انشئ|أنشئ|ابني|برمج|صمم|صمّم|طور|طوّر)/],
   ["explain",/(\\bexplain\\b|\\bwhat\\b|\\bwhy\\b|اشرح|شرح|يعني|ماهو|ماهي|ايه هو|ايه هي)/]
  ];
  for(const [intent,pattern] of patterns)if(pattern.test(q))return intent;
