@@ -122,7 +122,7 @@ async function localFallback(parsed, res, reason, attempts = []) {
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { attempts: attempts.map(item => ({ provider: item.provider, model: item.model, status: item.status })) } });
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { configured: attempts.configured || { groq: 0, gemini: 0, openai: 0 }, attempts: attempts.items || attempts } });
     return true;
   } catch (_) { return false; }
 }
@@ -145,7 +145,7 @@ module.exports = async function handler(req, res) {
   const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 2, "Gemini");
   const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
-    if (await localFallback(parsed, res, "no_cloud_keys")) return;
+    if (await localFallback(parsed, res, "no_cloud_keys", { configured: { groq: 0, gemini: 0, openai: 0 }, items: [] })) return;
     return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
   }
 
@@ -155,6 +155,7 @@ module.exports = async function handler(req, res) {
     : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
   let retryAfter = 0;
   const providerAttempts = [];
+  const providerKeyCounts = { groq: groqKeys.length, gemini: geminiKeys.length, openai: openaiKeys.length };
   const groqMessages = [
     { role: "system", content: parsed.persona },
     ...parsed.messages.map(message => message.image ? {
@@ -189,7 +190,8 @@ module.exports = async function handler(req, res) {
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
     } catch {
-      // Try the next configured key, then the secondary provider.
+      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
+      // Record only a safe status marker; never expose upstream error text or credentials.
     }
   }
 
@@ -232,7 +234,8 @@ module.exports = async function handler(req, res) {
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
     } catch {
-      // Continue through the configured Gemini key pool.
+      providerAttempts.push({ provider: "Gemini", model: geminiModel, status: "NETWORK_ERROR" });
+      // Record only a safe status marker; never expose upstream error text or credentials.
     }
   }
 
@@ -267,11 +270,12 @@ module.exports = async function handler(req, res) {
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
     } catch {
-      // Try the next configured OpenAI key, then use the local fallback.
+      providerAttempts.push({ provider: "OpenAI", model: openaiModel, status: "NETWORK_ERROR" });
+      // Record only a safe status marker; never expose upstream error text or credentials.
     }
   }
 
-  if (await localFallback(parsed, res, retryAfter > 0 ? "cloud_rate_limited" : "cloud_unavailable", providerAttempts)) return;
+  if (await localFallback(parsed, res, retryAfter > 0 ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts })) return;
 
   if (retryAfter > 0) {
     res.setHeader("Retry-After", String(retryAfter));
