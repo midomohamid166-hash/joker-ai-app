@@ -92,3 +92,18 @@ test("falls back locally after a cloud outage and temporarily opens the cloud ci
   await router.generate({messages:[]});
   assert.equal(cloudCalls,2);
 });
+
+test("retries cloud immediately after internet returns, even during cooldown",async()=>{
+  let connected=true,clock=5000,cloudCalls=0;
+  const router=Router.create({
+    isOnline:()=>connected,now:()=>clock,cooldownMs:30000,
+    cloud:async()=>{cloudCalls++;if(cloudCalls===1)throw new Error("cloud down");return {reply:"رجع السحابي",provider:"Cloud"};},
+    local:async()=>({reply:"محلي"})
+  });
+  assert.equal((await router.generate({messages:[]})).provider,"Local");
+  connected=false;
+  assert.equal((await router.generate({messages:[]})).provider,"Local");
+  connected=true;
+  assert.equal((await router.generate({messages:[]})).provider,"Cloud");
+  assert.equal(cloudCalls,2);
+});
