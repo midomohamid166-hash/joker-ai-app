@@ -21,3 +21,5 @@ jobs:
       - run: npm test
       - run: node --test api/chat-fallback.test.js
         working-directory: .
+      - run: node --test tests/joker-brain-router.test.cjs
+        working-directory: .
