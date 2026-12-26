@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const handler = require("./chat.js");
 
 test("same-origin chat falls back to Gemini when Groq is throttled", async (t) => {
-  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY = "test-groq";
@@ -30,7 +30,7 @@ test("same-origin chat falls back to Gemini when Groq is throttled", async (t) =
 
 
 test("Groq key pool rotates in bounded batches so configured keys all get a turn", async (t) => {
-  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY = "test-groq-0";
@@ -38,7 +38,7 @@ test("Groq key pool rotates in bounded batches so configured keys all get a turn
   process.env.GROQ_API_KEY_2 = "test-groq-2";
   process.env.GROQ_API_KEY_3 = "test-groq-3";
   t.after(() => {
-    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
   });
   const seen = [];
