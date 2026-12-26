@@ -62,3 +62,15 @@ test('offline program specs recognize school management', async () => {
   assert.ok(spec.pages.includes('الحضور'));
   assert.ok(spec.fields.some(field => field.name === 'الدرجة'));
 });
+
+
+test('offline fallback ignores the injected local-memory context when classifying the user request', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{
+      role: 'user',
+      content: 'اختبار انقطاع الشبكة: رد محلي فقط.\\n\\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً. استخدمها كسياق مساعد فقط: حقيقة محفوظة للاختبار'
+    }]
+  });
+  assert.match(result.reply, /^أنا شغال محليًا/);
+  assert.match(result.reply, /اختبار انقطاع الشبكة/);
+});
