@@ -10,15 +10,7 @@ const TASK_TWO = "A remote island has a three-day diesel shortage. Several neigh
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   page.on("pageerror", e => console.log("BROWSER_ERROR " + e.message));
-  const responseRecords = [];
-  page.on("response", async response => {
-    if (new URL(response.url()).pathname === "/api/evolution") {
-      let body = {};
-      try { body = await response.json(); } catch (_) {}
-      responseRecords.push({ status: response.status(), body });
-      console.log("EVOLUTION_HTTP " + response.status() + " " + JSON.stringify(body));
-    }
-  });
+
 
   try {
     const loaded = await page.goto(BASE + "/chat.html?chat=1", { waitUntil: "domcontentloaded", timeout: 45000 });
@@ -37,22 +29,19 @@ const TASK_TWO = "A remote island has a three-day diesel shortage. Several neigh
     if (!signedIn.signedIn) throw new Error("No authenticated Supabase session; anonymous sign-in did not complete.");
 
     const sendCommand = async (command, action) => {
-      const before = responseRecords.length;
+      const responsePromise = page.waitForResponse(response =>
+        new URL(response.url()).pathname === "/api/evolution" &&
+        response.request().method() === "POST", { timeout: 90000 });
       await page.locator("#prompt").fill(command);
       await page.locator("#sendBtn").click();
-      await page.waitForFunction(({ before, action }) => {
-        const rows = window.__jokerEvolutionResponses || [];
-        return rows.length > before && rows[rows.length - 1].body?.action === action;
-      }, { before, action }, { timeout: 90000 }).catch(async () => {
-        // responseRecords is held in Node; the page-side marker below is the actual wait condition.
-      });
-      const deadline = Date.now() + 90000;
-      while (responseRecords.length <= before && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 200));
-      const record = responseRecords.slice(before).find(x => x.body && x.body.action === action);
-      if (!record) throw new Error("No /api/evolution " + action + " response was received.");
-      if (record.status !== 200 || !record.body.ok) throw new Error(action + " failed: HTTP " + record.status + " " + JSON.stringify(record.body));
+      const response = await responsePromise;
+      const body = await response.json().catch(() => ({}));
+      console.log("EVOLUTION_HTTP " + response.status() + " " + JSON.stringify(body));
+      if (response.status() !== 200 || !body.ok || body.action !== action) {
+        throw new Error(action + " failed: HTTP " + response.status() + " " + JSON.stringify(body));
+      }
       await page.waitForTimeout(300);
-      return record.body;
+      return body;
     };
 
     const invent = await sendCommand("ابتكر مهارة: " + TASK_ONE, "invent");
