@@ -58,7 +58,16 @@ function validateMessages(body) {
     if (totalChars > MAX_TOTAL_CHARS) {
       return { error: "The conversation is too large.", status: 413 };
     }
-    messages.push({ role: item.role, content: item.content });
+    const message = { role: item.role, content: item.content };
+    if (item.image !== undefined) {
+      if (item.role !== "user" || typeof item.image !== "string" ||
+          item.image.length > 3_500_000 ||
+          !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) {
+        return { error: "Each image must be a valid PNG, JPEG, or WebP data URL on a user message.", status: 400 };
+      }
+      message.image = item.image;
+    }
+    messages.push(message);
   }
   if (messages[messages.length - 1]?.role !== "user") return { error: "The last message must be from the user.", status: 400 };
   const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona) ? body.persona : "helpful";
@@ -71,9 +80,16 @@ async function providerFetch(url, options) {
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch(url, { ...options, signal: controller.signal });
-    const responseText = await response.text().catch(() => "");
+    let responseText = "";
     let data = {};
-    try { data = responseText ? JSON.parse(responseText) : {}; } catch {}
+    if (typeof response.text === "function") {
+      responseText = await response.text().catch(() => "");
+      try { data = responseText ? JSON.parse(responseText) : {}; } catch {}
+    } else if (typeof response.json === "function") {
+      // Keep compatibility with lightweight fetch mocks and JSON-only response adapters.
+      try { data = await response.json(); } catch {}
+      try { responseText = JSON.stringify(data); } catch {}
+    }
     return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
   } finally {
     clearTimeout(timer);
