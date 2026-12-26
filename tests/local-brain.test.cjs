@@ -38,3 +38,27 @@ test('local brain ignores injected memory and skill context when parsing the use
   });
   assert.equal(result.reply, 'الناتج: 25');
 });
+
+test('offline program specs recognize inventory and build useful domain pages and fields', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    task: 'program-spec',
+    messages: [{ role: 'user', content: 'فكرة التطبيق المطلوب تنفيذها: نظام إدارة مخزون وموردين' }]
+  });
+  const spec = JSON.parse(result.reply);
+  assert.equal(result.model, 'local-spec-v2');
+  assert.ok(spec.pages.includes('المنتجات'));
+  assert.ok(spec.pages.includes('حركة المخزون'));
+  assert.ok(spec.fields.some(field => field.name === 'الكمية المتاحة'));
+  assert.ok(spec.fields.some(field => field.name === 'حد إعادة الطلب'));
+});
+
+test('offline program specs recognize school management', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    task: 'program-spec',
+    messages: [{ role: 'user', content: 'فكرة التطبيق المطلوب تنفيذها: نظام مدرسة لإدارة الطلاب والحضور والدرجات' }]
+  });
+  const spec = JSON.parse(result.reply);
+  assert.ok(spec.pages.includes('الطلاب'));
+  assert.ok(spec.pages.includes('الحضور'));
+  assert.ok(spec.fields.some(field => field.name === 'الدرجة'));
+});
