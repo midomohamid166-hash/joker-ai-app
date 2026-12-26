@@ -46,8 +46,8 @@ test("Game Studio routes custom game prompts through Joker game-design skills", 
   const scripts = inlineScripts(gameStudio);
   assert.ok(scripts.length > 0, "expected a Game Studio controller");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  assert.match(gameStudio, /src="\\.\\/joker-skills\\.js"/);
-  assert.match(gameStudio, /JokerSkills\\?\\.contextFor/);
+  assert.ok(gameStudio.includes('src="./joker-skills.js"'));
+  assert.ok(gameStudio.includes("JokerSkills?.contextFor"));
   assert.match(gameStudio, /توجيه المهارات المتخصصة/);
   assert.match(gameStudio, /صمم حلقة لعب قابلة للاكتمال/);
 });
