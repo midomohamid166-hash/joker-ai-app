@@ -111,7 +111,7 @@ test("chat uses current Gemini 3.5 Flash-Lite by default after Groq rate limit",
   globalThis.fetch = async (url, options) => {
     requestedUrls.push(String(url));
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "rate limited" } }, 429, { "retry-after": "30" });
-    assert.match(String(url), /models\\/gemini-3\\.5-flash-lite:generateContent/);
+    assert.ok(String(url).includes("/models/gemini-3.5-flash-lite:generateContent"), String(url));
     return jsonResponse({ candidates: [{ content: { parts: [{ text: "Fallback reply" }] } }] });
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { messages: [{ role: "user", content: "hello" }] } });
