@@ -242,3 +242,22 @@ jobs:
           path: test-results/live-e2e/*.webm
           if-no-files-found: warn
           retention-days: 7
+
+  legacy-preview-groq-smoke:
+    name: Verify Groq on existing immutable Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      BASE_URL: https://joker-ai-cszmovwy5-joker-994d.vercel.app
+    steps:
+      - name: Confirm Groq is configured without exposing secrets
+        run: |
+          health="$(curl --retry 2 --retry-delay 2 -fsS "$BASE_URL/api/health")"
+          printf '%s' "$health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);if(!j.ok||j.providers?.groq!==true)process.exit(1);console.log('PASS Groq key is configured in the existing Preview environment')})"
+      - name: Send a real chat request and require a Groq response
+        run: |
+          status="$(curl --max-time 40 -sS -o /tmp/joker-groq.json -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            -X POST "$BASE_URL/api/chat" \
+            --data '{"persona":"helpful","messages":[{"role":"user","content":"Reply with exactly: JOKER_GROQ_OK"}]}')"
+          STATUS="$status" node -e "const fs=require('fs');const j=JSON.parse(fs.readFileSync('/tmp/joker-groq.json','utf8'));if(process.env.STATUS!=='200'||j.provider!=='Groq'||typeof j.reply!=='string'||!j.reply.trim()) {console.error(JSON.stringify({status:process.env.STATUS,provider:j.provider||null,error:j.error||null,attempts:j.diagnostics?.attempts||null}));process.exit(1)}console.log('PASS live Groq response received; model='+String(j.model||'unknown'))"
