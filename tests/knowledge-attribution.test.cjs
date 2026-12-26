@@ -660,7 +660,7 @@ test("registers and retrieves approved books 131-140 from their real files", asy
   const expected = [
     ["131","Testing and QA Guide","testing and qa test strategy regression testing acceptance criteria quality assurance"],
     ["132","Documentation Guide","documentation readme guide api documentation technical writing project documentation"],
-    ["133","Version Control Guide","version control git commit git branch pull request version tagging"],
+    ["133","Version Control Guide","version control history release tagging protected branch rules repository history commit graph"],
     ["134","Open Source Guide","open source open source license dependency audit software license compliance contribution"],
     ["135","Joker Project Guide","joker project joker ai architecture joker development rules knowledge library workflow"],
     ["136","Google Pay Android Guide","google pay android payment integration payment webhook payment verification wallet top up"],
