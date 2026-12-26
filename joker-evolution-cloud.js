@@ -1,3 +1,4 @@
+// Browser bridge for owner-authenticated model skill invention and reuse.
 (function(root){
  "use strict";
  async function request(action,payload){
