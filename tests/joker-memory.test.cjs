@@ -16,7 +16,7 @@ function createMemory() {
   const source = fs.readFileSync(path.join(__dirname, "..", "joker-memory.js"), "utf8");
   vm.runInNewContext(source, sandbox, { filename: "joker-memory.js" });
   let clock = 1000;
-  return { memory: sandbox.JokerMemory.create({ storage, now: () => ++clock }), storage };
+  return { memory: sandbox.JokerMemory.create({ storage, now: () => ++clock }), storage, reopen: () => sandbox.JokerMemory.create({ storage, now: () => ++clock }) };
 }
 
 test("remembers and lists Arabic notes", () => {
@@ -59,4 +59,30 @@ test("parses explicit memory commands", () => {
   assert.equal(memory.parseCommand("ابحث في ذاكرة جوكر: الاختبارات").type, "search");
   assert.equal(memory.parseCommand("اسأل ذاكرتي: ما الذي حفظته؟").type, "ask");
   assert.equal(memory.parseCommand("مرحبا يا جوكر"), null);
+});
+
+
+test("keeps explicitly saved notes available after reopening the memory module", () => {
+  const { memory, reopen } = createMemory();
+  memory.remember("رمز المشروع التجريبي هو نسر-742");
+  const afterReload = reopen();
+  assert.equal(afterReload.search("رمز المشروع التجريبي").length, 1);
+  assert.match(afterReload.contextFor("ما رمز المشروع؟"), /نسر-742/);
+});
+
+test("does not inject unrelated notes into a memory question", () => {
+  const { memory } = createMemory();
+  memory.remember("المشروع يستخدم Groq للردود");
+  memory.remember("اختبار العمل دون إنترنت نجح");
+  const context = memory.contextFor("ما هو Groq في المشروع؟");
+  assert.match(context, /المشروع يستخدم Groq للردود/);
+  assert.doesNotMatch(context, /اختبار العمل دون إنترنت نجح/);
+});
+
+test("recovers safely from corrupted local storage", () => {
+  const { memory, storage } = createMemory();
+  storage.setItem("joker.memory.v1", "{broken json");
+  assert.deepEqual(memory.list(), []);
+  assert.deepEqual(memory.search("أي شيء"), []);
+  assert.equal(memory.remember("معلومة بعد تلف التخزين").text, "معلومة بعد تلف التخزين");
 });
