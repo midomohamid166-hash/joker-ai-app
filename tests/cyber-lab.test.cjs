@@ -25,6 +25,7 @@ test('cyber lab hashes files locally and persists audit checklist', async () => 
       buffer: Buffer.from('abc')
     });
     await page.locator('#makeFileHash').click();
+    await page.waitForFunction(() => document.querySelector('#hashResult')?.innerText.includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
     const fileResult = await page.locator('#hashResult').innerText();
     assert.match(fileResult, /sample\.txt/);
     assert.match(fileResult, /ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad/);
