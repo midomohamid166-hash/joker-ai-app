@@ -29,12 +29,12 @@ function response() {
   };
 }
 const testAuth = { url: "https://joker-test.supabase.co", anonKey: "test-anon-key-public", accessToken: "test-access-token-for-joker-session" };
-async function call(handler, { method = "GET", body, headers = {} } = {}) {
+async function call(handler, { method = "GET", body, headers = {}, authStatus = 200 } = {}) {
   const res = response();
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
-    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "123e4567-e89b-42d3-a456-426614174099" });
+    if (target.endsWith("/auth/v1/user")) return jsonResponse(authStatus === 200 ? { id: "123e4567-e89b-42d3-a456-426614174099" } : {}, authStatus);
     if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
     if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
     return originalFetch(url, options);
@@ -512,7 +512,7 @@ test("Runway rejects unauthenticated users before starting paid jobs", async t =
     if (String(url).endsWith("/auth/v1/user")) { authChecked = true; return jsonResponse({}, 401); }
     runwayCalled = true; return jsonResponse({}, 200);
   };
-  const r = await call(runway, { method: "POST", body: { action: "video", prompt: "test", auth: testAuth } });
+  const r = await call(runway, { method: "POST", body: { action: "video", prompt: "test", auth: testAuth }, authStatus: 401 });
   assert.equal(r.code, 401);
   assert.equal(authChecked, true);
   assert.equal(runwayCalled, false);
