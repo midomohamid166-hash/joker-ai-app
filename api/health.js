@@ -1,5 +1,5 @@
 // Health reports cloud configuration and verifies that the local fallback module loads.
-const providerKeys = (name, numberedCount = 11) => [
+const providerKeys = (name, numberedCount = 30) => [
   process.env[name],
   ...Array.from({ length: numberedCount }, (_, i) => process.env[`${name}_${i + 1}`])
 ].some(value => typeof value === "string" && value.trim().length > 0);
@@ -26,7 +26,7 @@ module.exports = function handler(req, res) {
   const cloudConfigured = groq || gemini || openai;
   return res.status(200).json({
     ok: true,
-    commitSha: process.env.VERCEL_GIT_COMMIT_SHA || null,
+    commitSha: process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || null,
     provider: groq ? "Groq" : (gemini ? "Gemini" : (openai ? "OpenAI" : "Joker Local")),
     configured: cloudConfigured || localReady,
     localReady,
