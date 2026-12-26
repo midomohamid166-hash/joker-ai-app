@@ -97,3 +97,20 @@ test("storefront seller order controls are syntactically valid and safely render
   assert.ok(storePage.includes('setAttribute("aria-label","حالة تجهيز المنتج")'));
   assert.ok(storePage.includes("item.fulfillment_status"));
 });
+
+
+test("security hardening defines server-managed roles, private rate counters, and admin-only audit access", () => {
+  assert.match(hardening, /add column if not exists role text not null default 'user'/i);
+  assert.match(hardening, /grant update \(display_name\) on public\.profiles to authenticated/i);
+  assert.doesNotMatch(hardening, /grant update on public\.profiles to authenticated/i);
+  assert.match(hardening, /create table if not exists public\.api_rate_limits/i);
+  assert.match(hardening, /alter table public\.api_rate_limits enable row level security/i);
+  assert.match(hardening, /revoke all on public\.api_rate_limits from public, anon, authenticated/i);
+  assert.match(hardening, /create or replace function public\.consume_api_rate_limit/i);
+  assert.match(hardening, /on conflict \(user_id, endpoint, window_start\)/i);
+  assert.match(hardening, /return v_count <= p_limit/i);
+  assert.match(hardening, /create table if not exists public\.security_audit_events/i);
+  assert.match(hardening, /create policy "security audit admin read"[\s\S]*?p\.role = 'admin'/i);
+  assert.match(hardening, /create or replace function public\.record_security_event/i);
+  assert.match(hardening, /octet_length\(coalesce\(p_details, '\{\}'::jsonb\)::text\) > 2048/i);
+});
