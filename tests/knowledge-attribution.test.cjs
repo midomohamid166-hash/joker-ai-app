@@ -24,6 +24,7 @@ test("retrieves the real Kotlin book and identifies its matching section", async
     assert.ok(kotlinSource, "the retrieved sources should include book 001");
     assert.equal(kotlinSource.title, "Kotlin Programming Guide");
     assert.equal(kotlinSource.section, "درس تطبيقي");
+    assert.equal(kotlinSource.matchPercent, 100);
     assert.ok(attribution.confidencePercent > 0);
     assert.match(attribution.note, /ليس ضمانًا لصحة/);
   } finally {
@@ -49,7 +50,7 @@ test("keeps attribution metadata under the real chat storage key after reload", 
     model: "test-model",
     knowledge: {
       kind: "library",
-      sources: [{ id: "001", title: "Kotlin Programming Guide", path: "knowledge/books/001.md", section: "درس تطبيقي", retrievalScore: 9 }],
+      sources: [{ id: "001", title: "Kotlin Programming Guide", path: "knowledge/books/001.md", section: "درس تطبيقي", retrievalScore: 9, matchPercent: 100 }],
       confidencePercent: 82,
       confidenceLabel: "مرتفع",
       note: "تقدير للتطابق وليس ضمانًا لصحة الإجابة."
@@ -67,6 +68,7 @@ test("keeps attribution metadata under the real chat storage key after reload", 
 
   assert.deepEqual(restored.source.knowledge, source.knowledge);
   assert.equal(restored.source.knowledge.sources[0].section, "درس تطبيقي");
+  assert.equal(restored.source.knowledge.sources[0].matchPercent, 100);
   assert.equal(restored.source.knowledge.confidencePercent, 82);
 });
 

@@ -102,6 +102,8 @@ function attribute(library,plan,query){
   path:String(book.path||""),section:sectionFor(book.content,query),
   retrievalScore:Number(book.score)||0
  }));
+ const maxRetrievalScore=Math.max(1,...sources.map(source=>source.retrievalScore));
+ sources.forEach(source=>{source.matchPercent=source.retrievalScore>0?Math.round(source.retrievalScore/maxRetrievalScore*100):0;});
  const confidence=sources.length?Math.max(0,Math.min(1,Number(plan?.confidence)||0)):0;
  return {
   kind:sources.length?"library":"not-retrieved",sources,

@@ -75,11 +75,12 @@ const assert = require("node:assert/strict");
     const sourceResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST");
     await page.locator("#sendBtn").click();
     await sourceResponse;
-    await page.locator(".knowledge-attribution").waitFor({ state: "visible", timeout: 10000 });
-    const attributionBeforeReload = await page.locator(".knowledge-attribution").innerText();
+    await page.locator(".knowledge-attribution").last().waitFor({ state: "visible", timeout: 10000 });
+    const attributionBeforeReload = await page.locator(".knowledge-attribution").last().innerText();
     assert.ok(attributionBeforeReload.includes("001"), "source card must identify book 001");
     assert.ok(attributionBeforeReload.includes("Kotlin Programming Guide"), "source card must show the book title");
     assert.ok(attributionBeforeReload.includes("درس تطبيقي"), "source card must show the matched section");
+    assert.ok(attributionBeforeReload.includes("نسبة التطابق: 100%"), "source card must show the relative match percentage");
 
     const storedBeforeReload = await page.evaluate(() => {
       const data = JSON.parse(localStorage.getItem("joker.local.v1") || "{}");
@@ -88,14 +89,16 @@ const assert = require("node:assert/strict");
     });
     assert.ok(storedBeforeReload, "source metadata must be stored with the assistant message");
     assert.equal(storedBeforeReload.sources[0].id, "001");
+    assert.equal(storedBeforeReload.sources[0].matchPercent, 100);
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator("#prompt").waitFor();
-    await page.locator(".knowledge-attribution").waitFor({ state: "visible", timeout: 10000 });
-    const attributionAfterReload = await page.locator(".knowledge-attribution").innerText();
+    await page.locator(".knowledge-attribution").last().waitFor({ state: "visible", timeout: 10000 });
+    const attributionAfterReload = await page.locator(".knowledge-attribution").last().innerText();
     assert.ok(attributionAfterReload.includes("001"));
     assert.ok(attributionAfterReload.includes("Kotlin Programming Guide"));
     assert.ok(attributionAfterReload.includes("درس تطبيقي"));
+    assert.ok(attributionAfterReload.includes("نسبة التطابق: 100%"));
     const storedAfterReload = await page.evaluate(() => {
       const data = JSON.parse(localStorage.getItem("joker.local.v1") || "{}");
       const chat = data.chats?.find(item => item.id === data.activeId);
