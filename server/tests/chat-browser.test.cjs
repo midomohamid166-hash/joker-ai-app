@@ -48,7 +48,17 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
     typeof window.JokerBrainRouter?.create === "function",
     undefined,
     { timeout: 10000 }
-  );
+  ).catch(async error => {
+    const diagnostic = await page.evaluate(() => ({
+      build: window.JOKER_LOCAL_BRAIN_BUILD || null,
+      brain: typeof window.JokerLocalBrain?.generate,
+      localGenerate: typeof window.localGenerate,
+      router: typeof window.JokerBrainRouter?.create,
+      scripts: [...document.scripts].map(script => script.src || "inline"),
+      pageErrors: window.__jokerTestErrors || []
+    }));
+    throw new Error("Browser bootstrap diagnostic: " + JSON.stringify(diagnostic) + "; " + error.message);
+  });
   const loaded = await page.evaluate(() => ({
     brain: typeof window.JokerLocalBrain?.generate,
     localGenerate: typeof window.localGenerate,
