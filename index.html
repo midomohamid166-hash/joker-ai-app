@@ -813,14 +813,15 @@ async function jokerCloudLoad(){
  cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
 }
 function jokerRestoreLocal(){
- const restored=jokerStorage?.restoreBackup();
- const raw=restored?null:localStorage.getItem(STORE_KEY+"_before_cloud_restore");
- if(!restored&&!raw)throw Error("لا توجد نسخة محلية سابقة.");
- const data=restored||JSON.parse(raw);
- if(!Array.isArray(data.chats)||!data.chats.every(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)))throw Error("النسخة المحلية غير صالحة.");
+ const backup=jokerStorage?.readBackup();
+ const raw=backup?null:localStorage.getItem(STORE_KEY+"_before_cloud_restore");
+ if(!backup&&!raw)throw Error("لا توجد نسخة محلية سابقة.");
+ const data=backup?backup.data:JSON.parse(raw);
+ if(!validChatStore(data))throw Error("النسخة المحلية غير صالحة.");
  if(!window.confirm("استعادة النسخة المحلية السابقة؟ سيتم استبدال المحادثات الحالية."))return;
+ if(backup&&!jokerStorage.write(data))throw Error("تعذر كتابة النسخة المستعادة بأمان؛ لم تتغير المحادثات.");
  mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
- if(!active())newConversation(false);else{if(!restored)save();renderHistory();renderChat();}
+ if(!active())newConversation(false);else{if(!backup)save();renderHistory();renderChat();}
  cloudStatus("تمت استعادة النسخة المحلية السابقة.");
 }
 function wireJokerCloud(){
