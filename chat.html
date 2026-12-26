@@ -374,7 +374,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./joker-memory.js"></script>
 <script src="./joker-skills.js"></script>
 <script>
-const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state=label;if(text)text.textContent="ميمو · "+label;}});
+const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state=label;if(text)text.textContent="ميمو · "+label;syncMimoRig(state);}});
 "use strict";
 const API="/api/chat";
 const HEALTH="/api/health";
@@ -698,7 +698,15 @@ $("creatorGenerate").onclick=async()=>{
   $("creatorPlaceholder").textContent="تعذّر إنشاء اللعبة: "+msg;$("creatorStatus").textContent="فشل إنشاء المعاينة. لم يتم عرض شرح على أنه لعبة.";
  }finally{btn.disabled=false;}
 };
-const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","افتح معاينة ميمو ثلاثية الأبعاد وحالاتها الثمانية");mimoChip.addEventListener("click",()=>{window.location.href="./mimo-3d.html";});}
+let mimoRigFrame=null;
+function syncMimoRig(state){if(mimoRigFrame?.contentWindow)mimoRigFrame.contentWindow.postMessage({type:"joker-mimo-state",state},location.origin);}
+const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","افتح ميمو المتحرك");mimoChip.addEventListener("click",()=>{
+if(mimoRigFrame)return;
+const dialog=document.createElement("dialog");dialog.style.cssText="width:min(960px,96vw);height:90vh;padding:8px;background:#080d18;color:white;border:1px solid #536184;border-radius:16px";
+const close=document.createElement("button");close.textContent="إغلاق ميمو";close.type="button";close.style.cssText="display:block;margin:4px 0 8px auto;padding:8px 16px";
+const frame=document.createElement("iframe");frame.title="ميمو المتحرك";frame.style.cssText="width:100%;height:calc(100% - 50px);border:0;border-radius:12px";frame.src="./mimo-3d.html";mimoRigFrame=frame;frame.onload=()=>syncMimoRig(mimoChat.state);
+dialog.append(close,frame);document.body.append(dialog);close.onclick=()=>dialog.close();dialog.addEventListener("close",()=>{mimoRigFrame=null;dialog.remove();mimoChip.focus();},{once:true});dialog.showModal();
+});}
 
 // Supabase account + opt-in cloud conversation sync.
 let jokerCloudTimer=null;
