@@ -210,7 +210,7 @@ $("audioSeek").addEventListener("input",()=>{if(Number.isFinite(audio.duration)&
 audio.addEventListener("timeupdate",renderProgress);audio.addEventListener("loadedmetadata",renderProgress);audio.addEventListener("ended",()=>{if(repeatMode){audio.currentTime=0;audio.play().catch(()=>{});}else if(current<playlist.length-1)next();else{$("play").textContent="▶";}});
 audio.addEventListener("play",()=>{$("play").textContent="Ⅱ";});audio.addEventListener("pause",()=>{$("play").textContent="▶";});
 restorePlaylist();
-function openSection(page){if(/^(?:\.\/)?chat\.html(?:[?#]|$)/.test(page)&&!/[?&]chat=/.test(page))page+=(page.includes("?")?"&":"?")+"chat=1";$("sectionView").classList.add("show");$("sectionFrame").src=page; $("home").style.visibility="hidden";$("home").style.pointerEvents="none";}
+function openSection(page){const target=new URL(page,location.href);if(target.origin!==location.origin||!/^\/(?:chat|program-studio|game-studio|store|media-studio|video-studio|cyber-lab|discovery-lab|mimo-3d)\.html$/.test(target.pathname))return;location.assign(target.href);}
 function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").style.visibility="visible";$("home").style.pointerEvents="auto";}
 document.querySelectorAll(".orbit-btn").forEach(b=>b.onclick=()=>openSection(b.dataset.page));
 $("openChat").onclick=()=>openSection("chat.html");$("backHome").onclick=closeSection;
