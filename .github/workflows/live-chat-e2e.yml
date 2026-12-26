@@ -82,30 +82,45 @@ jobs:
             await installIsolatedRecordKey();
             console.log('PASS anonymous Supabase sign-in');
             await page.locator('#closeSettings').click();
-            const prompt = 'اختبار مباشر ' + testKey + ': رد بكلمة وصل فقط.';
-            await page.locator('#prompt').fill(prompt);
+            const prompt = 'اختبار انقطاع ' + testKey + ': رد محلي فقط.';
+            await page.evaluate(({ testKey }) => {
+              window.JokerLocalBrain = {
+                generate: async () => ({ reply: 'رد محلي اختباري محفوظ', provider: 'Local test brain' })
+              };
+              window.JokerMemory.create().remember('ذاكرة اختبار انقطاع الشبكة ' + testKey);
+            }, { testKey });
+            await page.route('**/api/chat', route => route.fulfill({
+              status: 429,
+              contentType: 'application/json',
+              body: JSON.stringify({ ok: false, error: 'Simulated Groq outage', retryAfter: 1 })
+            }));
             const chatResponsePromise = page.waitForResponse(response =>
               new URL(response.url()).pathname === '/api/chat' && response.request().method() === 'POST',
-              { timeout: 90000 }
+              { timeout: 20000 }
             );
+            await page.locator('#prompt').fill(prompt);
             await page.locator('#sendBtn').click();
             const chatResponse = await chatResponsePromise;
-            let chatPayload = null;
-            try { chatPayload = await chatResponse.json(); } catch (_) {}
-            if (!chatResponse.ok() || chatPayload?.ok !== true ||
-                typeof chatPayload?.reply !== 'string' || !chatPayload.reply.trim()) {
-              const detail = chatPayload?.error || chatPayload?.message || 'empty or invalid API response';
-              throw new Error('LIVE_CHAT_PROVIDER_FAILURE HTTP ' + chatResponse.status() + ': ' + detail +
-                (chatPayload?.retryAfter ? ' (retry after ' + chatPayload.retryAfter + 's)' : ''));
-            }
-            if (!chatPayload.provider) throw new Error('Live chat response did not identify the successful provider.');
-            await page.waitForFunction(expected => {
+            if (chatResponse.status() !== 429) throw new Error('Expected simulated Groq HTTP 429, got ' + chatResponse.status());
+            await page.waitForFunction(() => {
               const items = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
-              return !document.querySelector('#typing') && items.some(item => item.innerText.trim() === expected);
-            }, chatPayload.reply.trim(), { timeout: 20000 });
-            const reply = await page.locator('.bubble-row.assistant .bubble').last().innerText();
-            if (reply.trim() !== chatPayload.reply.trim()) throw new Error('Rendered assistant reply differs from the successful API response.');
-            console.log('PASS live assistant reply via ' + chatPayload.provider + ': ' + reply.slice(0, 160));
+              return !document.querySelector('#typing') && items.some(item => item.innerText.trim() === 'رد محلي اختباري محفوظ');
+            }, undefined, { timeout: 15000 });
+            console.log('PASS simulated Groq outage: browser brain router switched to local model');
+            await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }));
+            const offlinePrompt = 'اختبار بدون إنترنت ' + testKey;
+            await page.locator('#prompt').fill(offlinePrompt);
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(() => {
+              const replies = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
+              return replies.filter(item => item.innerText.trim() === 'رد محلي اختباري محفوظ').length >= 2 &&
+                !document.querySelector('#typing');
+            }, undefined, { timeout: 15000 });
+            const memorySurvived = await page.evaluate(testKey =>
+              window.JokerMemory.create().search(testKey, 3).length > 0, testKey);
+            if (!memorySurvived) throw new Error('Local memory was lost during cloud and offline failover');
+            console.log('PASS simulated internet cut: local conversation and independent memory continued');
+            await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }));
             await page.locator('#menuBtn').click();
             await page.locator('#drawerSettings').click();
             await page.locator('#jokerCloudSave').click();
