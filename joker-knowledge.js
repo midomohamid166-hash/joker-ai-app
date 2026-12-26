@@ -190,7 +190,11 @@ function normalize(value){
 function tokens(value){
  const raw=normalize(value).split(/\s+/).filter(t=>t.length>1&&!stop.has(t));
  const expanded=new Set(raw);
- for(const t of raw)(synonyms[t]||[]).forEach(x=>expanded.add(normalize(x)));
+ for(const t of raw){
+  const key=synonyms[t]?t:(t.startsWith("و")&&synonyms[t.slice(1)]?t.slice(1):t);
+  if(key!==t)expanded.add(key);
+  (synonyms[key]||[]).forEach(x=>expanded.add(normalize(x)));
+ }
  return [...expanded];
 }
 function scoreBook(book,queryTokens,normalizedQuery){

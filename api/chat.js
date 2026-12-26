@@ -86,7 +86,7 @@ async function validate(body) {
         typeof item.content !== "string" || !item.content.trim() ||
         item.content.length > MAX_MESSAGE_CHARS) return null;
     if (item.image !== undefined) {
-      if (item.role !== "user" || !validImageData(item.image)) return null;
+      if (item.role !== "user" || !(await validImageData(item.image))) return null;
       imageCount += 1;
       imageTotal += item.image.length;
       if (imageCount > 3 || imageTotal > 3_500_000) return null;

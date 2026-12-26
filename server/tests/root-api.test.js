@@ -238,7 +238,7 @@ test("image messages route to Groq's free Qwen vision model", async t => {
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "groq-test-key";
-  const image = "data:image/jpeg;base64,ZmFrZQ==";
+  const image = "data:image/jpeg;base64,/9j/";
   globalThis.fetch = async (url, options) => {
     const sent = JSON.parse(options.body);
     assert.equal(sent.model, "qwen/qwen3.8-27b");
@@ -262,7 +262,7 @@ test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "groq-vision-rate-limited";
   process.env.GEMINI_API_KEY = "gemini-vision-fallback";
-  const image = "data:image/jpeg;base64,ZmFrZQ==";
+  const image = "data:image/jpeg;base64,/9j/";
   const seen = [];
   globalThis.fetch = async (url, options) => {
     seen.push(String(url));
@@ -276,7 +276,7 @@ test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit
     assert.equal(sent.contents[0].role, "user");
     assert.deepEqual(sent.contents[0].parts, [
       { text: "What is in this picture?" },
-      { inlineData: { mimeType: "image/jpeg", data: "ZmFrZQ==" } }
+      { inlineData: { mimeType: "image/jpeg", data: "/9j/" } }
     ]);
     return jsonResponse({ candidates: [{ content: { parts: [{ text: "A cat." }] } }] });
   };
