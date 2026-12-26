@@ -100,7 +100,7 @@ test("data management includes portable JSON backup and guarded restore", () => 
   assert.match(html, /application\\/json/);
   assert.match(html, /incoming.length>5000/);
   assert.match(html, /file.size>5\\*1024\\*1024/);
-  assert.match(html, /تأكيد استبدال/);
+  assert.match(html, /هل تريد المتابعة/);
 });
 
 test("failed local bridge saves are not reported as successful", () => {
