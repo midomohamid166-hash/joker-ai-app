@@ -122,7 +122,17 @@ const books=[
 {id:"117",path:"knowledge/books/117.md",title:"Money and Finance Guide",terms:["money and finance","cash flow management","break even point","financial statements","expense tracking","فلوس وحسابات"]},
 {id:"118",path:"knowledge/books/118.md",title:"Pricing Guide",terms:["pricing strategy","value based pricing","pricing tiers","contribution margin","price elasticity","تسعير وبيع"]},
 {id:"119",path:"knowledge/books/119.md",title:"Project Management Guide",terms:["project management","project scope","milestone planning","critical path","project risk register","إدارة مشاريع ووقت"]},
-{id:"120",path:"knowledge/books/120.md",title:"Teamwork Guide",terms:["teamwork","task ownership","responsibility matrix","peer review","team collaboration","شغل جماعي وتقسيم مهام"]}
+{id:"120",path:"knowledge/books/120.md",title:"Teamwork Guide",terms:["teamwork","task ownership","responsibility matrix","peer review","team collaboration","شغل جماعي وتقسيم مهام"]},
+{id:"121",path:"knowledge/books/121.md",title:"Mathematics Guide",terms:["mathematics","algebra","geometry","linear function","mathematical problem solving","رياضيات عامة"]},
+{id:"122",path:"knowledge/books/122.md",title:"Physics Guide",terms:["physics","motion","newton laws","force diagram","energy conservation","فيزياء وحركة"]},
+{id:"123",path:"knowledge/books/123.md",title:"English Language Guide",terms:["english language","english grammar","english vocabulary","english listening","english pronunciation","لغة إنجليزية"]},
+{id:"124",path:"knowledge/books/124.md",title:"Arabic Writing Guide",terms:["arabic writing","arabic spelling","arabic grammar","arabic punctuation","تحرير النص العربي","كتابة عربي صح"]},
+{id:"125",path:"knowledge/books/125.md",title:"Storytelling for Games Guide",terms:["game storytelling","game narrative","quest design","branching narrative","environmental storytelling","قصص جوه الألعاب"]},
+{id:"126",path:"knowledge/books/126.md",title:"World Building Guide",terms:["world building","fictional world","world history","fantasy geography","world lore","بناء عوالم خيالية"]},
+{id:"127",path:"knowledge/books/127.md",title:"Comedy Writing Guide",terms:["comedy writing","comic timing","setup punchline","situational comedy","humor writing","كتابة كوميديا وضحك"]},
+{id:"128",path:"knowledge/books/128.md",title:"Kids Content Guide",terms:["kids content","child safe content","age appropriate","child privacy","educational play","محتوى أطفال آمن"]},
+{id:"129",path:"knowledge/books/129.md",title:"Education Guide",terms:["education","learning objective","lesson design","formative assessment","educational feedback","تعليم وشرح بسيط"]},
+{id:"130",path:"knowledge/books/130.md",title:"Accessibility Guide",terms:["accessibility","screen reader","accessible design","color contrast","keyboard navigation","استخدام سهل لكل الناس"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
