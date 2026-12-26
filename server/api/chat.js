@@ -64,11 +64,14 @@ function validateMessages(body) {
   return { messages: [{ role: "system", content: PERSONAS[persona] }, ...messages] };
 }
 
+// Keep the timeout active while the provider response body is read too.
 async function providerFetch(url, options) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, headers: response.headers, data };
   } finally {
     clearTimeout(timer);
   }
@@ -97,7 +100,7 @@ export default async function handler(req, res) {
           max_tokens: 3000
         })
       });
-      const d = await r.json().catch(() => ({}));
+      const d = r.data;
       const reply = d?.choices?.[0]?.message?.content;
       if (r.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({
@@ -135,7 +138,7 @@ export default async function handler(req, res) {
           body: JSON.stringify({ systemInstruction: { parts: [{ text: systemText }] }, contents })
         }
       );
-      const d = await r.json().catch(() => ({}));
+      const d = r.data;
       const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("");
       if (r.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ reply, message: reply, provider: "Gemini", model });
