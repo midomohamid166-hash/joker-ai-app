@@ -209,7 +209,7 @@ test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive
   const scripts = inlineScripts(cyberLab);
   assert.ok(scripts.length > 0, "expected a Cyber Lab script");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  for (const id of ["makePassword","passwordCheck","makeHash","checkUrl","encodeBase","decodeBase","auditChecks"]) {
+  for (const id of ["makePassword","passwordCheck","makeHash","hashFile","makeFileHash","copyFileHash","checkUrl","encodeBase","decodeBase","auditChecks"]) {
     assert.match(cyberLab, new RegExp('id="' + id + '"'));
   }
   assert.match(cyberLab, /crypto\.getRandomValues/);
