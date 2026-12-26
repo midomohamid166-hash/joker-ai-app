@@ -205,6 +205,7 @@ test("chat rejects invalid image MIME types and malformed data URLs", async () =
   const invalid = [
     "data:image/svg+xml;base64,PHN2Zz4=",
     "data:image/png;base64,not-valid!",
+    "data:image/jpeg;base64," + Buffer.from("not a JPEG").toString("base64"),
     "https://example.com/image.png"
   ];
   for (const image of invalid) {
