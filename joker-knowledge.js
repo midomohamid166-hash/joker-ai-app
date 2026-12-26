@@ -54,6 +54,16 @@ const books=[
 {id:"009",path:"knowledge/books/009.md",title:"SQL Guide",terms:["sql","قواعد البيانات","قاعدة بيانات","استعلام","جداول","join","select","علاقات","معاملات"]},
 {id:"010",path:"knowledge/books/010.md",title:"Git and GitHub Guide",terms:["git","github","جيت","جيت هب","كوميت","commit","فرع","branch","نسخ","مراجعة كود","pull request"]}
 ];
+{id:"051",path:"knowledge/books/051.md",title:"Screenwriting Guide",terms:["screenwriting","screenplay","screenplay format","scene heading","dialogue","beat sheet","كتابة سيناريو أفلام"]},
+{id:"052",path:"knowledge/books/052.md",title:"Film Making Guide",terms:["film making","filmmaking","shot list","storyboard","camera blocking","production planning","صناعة أفلام"]},
+{id:"053",path:"knowledge/books/053.md",title:"Video Editing Guide",terms:["video editing","timeline editing","cuts","transitions","color correction","audio sync","مونتاج فيديو"]},
+{id:"054",path:"knowledge/books/054.md",title:"Sound Design Guide",terms:["sound design","foley","ambience","sound effects","audio layers","mixing","مؤثرات صوتية"]},
+{id:"055",path:"knowledge/books/055.md",title:"Music Production Guide",terms:["music production","digital audio workstation","daw","midi","arrangement","mixing","mastering","صناعة موسيقى"]},
+{id:"056",path:"knowledge/books/056.md",title:"Voice Acting Guide",terms:["voice acting","voice over","dubbing","voice performance","mic technique","dialogue recording","تمثيل صوتي ودبلجة"]},
+{id:"057",path:"knowledge/books/057.md",title:"Logo and Branding Guide",terms:["logo branding","brand identity","logo design","brand guidelines","visual identity","typography","لوجو وهوية بصرية"]},
+{id:"058",path:"knowledge/books/058.md",title:"Photoshop and Image Editing Guide",terms:["photoshop","image editing","layers","masking","retouching","selection tools","تعديل صور"]},
+{id:"059",path:"knowledge/books/059.md",title:"UI UX Design Guide",terms:["ui ux","user experience","usability","wireframe","prototype","user flow","accessibility","تجربة المستخدم وسهولة الاستخدام"]},
+{id:"060",path:"knowledge/books/060.md",title:"Color Theory Guide",terms:["color theory","color wheel","hue saturation value","complementary colors","color harmony","contrast","نظرية الألوان"]},
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
 "اندرويد":["android","كوتلن","موبايل"],"android":["اندرويد","kotlin","موبايل"],
