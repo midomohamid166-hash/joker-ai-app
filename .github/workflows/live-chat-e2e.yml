@@ -24,7 +24,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium for browser smoke test
+        run: timeout 180s npx playwright install chromium
       - name: Verify Preview deployment matches tested commit
         id: preview
         run: |
