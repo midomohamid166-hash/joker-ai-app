@@ -87,3 +87,41 @@ test("provider network failures are reported without exposing error details", as
   assert.equal(JSON.stringify(res.body).includes("sensitive transport detail"), false);
   assert.equal(JSON.stringify(res.body).includes("test-secret-not-returned"), false);
 });
+
+
+test("Groq answers directly before Gemini or OpenAI are contacted", async (t) => {
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  const oldModel = process.env.GROQ_MODEL;
+  for (const k of names) delete process.env[k];
+  process.env.GROQ_API_KEY = "test-groq-success";
+  process.env.GEMINI_API_KEY = "test-gemini-must-not-run";
+  process.env.OPENAI_API_KEY = "test-openai-must-not-run";
+  delete process.env.GROQ_MODEL;
+  t.after(() => {
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    Object.assign(process.env, saved);
+    if (oldModel === undefined) delete process.env.GROQ_MODEL;
+    else process.env.GROQ_MODEL = oldModel;
+  });
+
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    calls.push({ url: String(url), options });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "رد Groq التجريبي" } }] }), { status: 200 });
+  });
+  const res = { code: 0, body: null, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
+  await handler({ method: "POST", headers: {}, body: { message: "اختبر Groq", persona: "helpful" } }, res);
+
+  assert.equal(res.code, 200);
+  assert.equal(res.body.provider, "Groq");
+  assert.equal(res.body.model, "openai/gpt-oss-120b");
+  assert.equal(res.body.reply, "رد Groq التجريبي");
+  assert.equal(calls.length, 1, "successful Groq response must stop provider fallback");
+  assert.match(calls[0].url, /^https:\\/\\/api\\.groq\\.com\\/openai\\/v1\\/chat\\/completions$/);
+  assert.equal(calls[0].options.headers.Authorization, "Bearer test-groq-success");
+  const payload = JSON.parse(calls[0].options.body);
+  assert.equal(payload.model, "openai/gpt-oss-120b");
+  assert.equal(payload.messages.at(-1).content, "اختبر Groq");
+  assert.equal(JSON.stringify(res.body).includes("test-groq-success"), false);
+});
