@@ -209,12 +209,12 @@ test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive
   const scripts = inlineScripts(cyberLab);
   assert.ok(scripts.length > 0, "expected a Cyber Lab script");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  for (const id of ["makePassword","passwordCheck","makeHash","hashFile","makeFileHash","copyFileHash","checkUrl","encodeBase","decodeBase","auditChecks"]) {
+  for (const id of ["makePassword","passwordCheck","makeHash","hashFile","makeFileHash","copyFileHash","rawHeaders","analyzeHeaders","rawHeadersResult","checkUrl","encodeBase","decodeBase","auditChecks"]) {
     assert.match(cyberLab, new RegExp('id="' + id + '"'));
   }
   assert.match(cyberLab, /crypto\.getRandomValues/);
   assert.match(cyberLab, /crypto\.subtle\.digest/);
-  assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
+  assert.match(cyberLab, /file\\.arrayBuffer\\(\\)/);\n  assert.match(cyberLab, /100\\*1024\\*1024/);\n  assert.match(cyberLab, /تحليل محلي ولا يرسل النص إلى أي خادم/);\n  assert.match(cyberLab, /frame-ancestors/);\n  assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
 });
 
 test("Main navigation exposes the new Cyber and Media studios", () => {
