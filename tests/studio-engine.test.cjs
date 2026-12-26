@@ -88,6 +88,21 @@ test("preview uses project-scoped local bridge while export stays standalone", (
   assert.match(cloud, /saveRecord/);
 });
 
+test("data management includes portable JSON backup and guarded restore", () => {
+  const html = studio.render({
+    name: "إدارة العملاء",
+    pages: ["الرئيسية", "لوحة التحكم", "العملاء"],
+    fields: [{ name: "الاسم", type: "text" }, { name: "البريد", type: "email" }],
+    login: false
+  });
+  assert.match(html, /نسخة JSON/);
+  assert.match(html, /استيراد JSON/);
+  assert.match(html, /application\\/json/);
+  assert.match(html, /incoming.length>5000/);
+  assert.match(html, /file.size>5\\*1024\\*1024/);
+  assert.match(html, /تأكيد استبدال/);
+});
+
 test("failed local bridge saves are not reported as successful", () => {
   const html = studio.render(studio.defaults(), "", "project-123");
   assert.ok(html.includes("if(!cloudKey&&!localKey&&window.parent!==window)"));
