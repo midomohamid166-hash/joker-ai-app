@@ -332,6 +332,53 @@ test("all Joker personas share truthful, context-aware base instructions", async
   }
 });
 
+test("three dummy cloud keys each return 429, then Joker Local responds without leaking credentials", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  const oldConsole = { log: console.log, info: console.info, warn: console.warn, error: console.error };
+  t.after(() => {
+    globalThis.fetch = oldFetch;
+    for (const [name, fn] of Object.entries(oldConsole)) console[name] = fn;
+  });
+  const dummyGroqA = "DUMMY_GROQ_ALPHA_NEVER_LOG";
+  const dummyGroqB = "DUMMY_GROQ_BETA_NEVER_LOG";
+  const dummyGemini = "DUMMY_GEMINI_GAMMA_NEVER_LOG";
+  process.env.GROQ_API_KEY = dummyGroqA;
+  process.env.GROQ_API_KEY_1 = dummyGroqB;
+  process.env.GEMINI_API_KEY = dummyGemini;
+  const attempts = { groqA: 0, groqB: 0, gemini: 0 };
+  const logs = [];
+  for (const name of Object.keys(oldConsole)) console[name] = (...args) => logs.push(args.map(String).join(" "));
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.includes("api.groq.com")) {
+      if (options.headers?.Authorization === "Bearer " + dummyGroqA) attempts.groqA++;
+      else if (options.headers?.Authorization === "Bearer " + dummyGroqB) attempts.groqB++;
+      else throw new Error("Unexpected Groq test credential");
+      return jsonResponse({ error: { message: "simulated rate limit" } }, 429, { "retry-after": "3" });
+    }
+    if (target.includes("generativelanguage.googleapis.com")) {
+      if (new URL(target).searchParams.get("key") !== dummyGemini) throw new Error("Unexpected Gemini test credential");
+      attempts.gemini++;
+      return jsonResponse({ error: { message: "simulated rate limit" } }, 429, { "retry-after": "3" });
+    }
+    throw new Error("Unexpected upstream host");
+  };
+  const r = await call(chat, { method: "POST", body: {
+    messages: [{ role: "user", content: "اختبار تبديل المزودات ثم العقل المحلي" }]
+  }});
+  assert.deepEqual(attempts, { groqA: 2, groqB: 2, gemini: 1 });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.ok, true);
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.headers["x-joker-brain"], "local");
+  assert.equal(r.headers["x-joker-fallback"], "cloud_rate_limited");
+  const exposed = JSON.stringify({ payload: r.payload, headers: r.headers, logs });
+  for (const secret of [dummyGroqA, dummyGroqB, dummyGemini]) assert.equal(exposed.includes(secret), false);
+  assert.match(r.payload.reply, /محلي|أقدر|Joker|جوكر/);
+});
+
 const testAuth = { url: "https://joker-test.supabase.co", anonKey: "public-anon-key", accessToken: "test-access-token" };
 
 test("Runway status exposes configuration without exposing credentials", async t => {
