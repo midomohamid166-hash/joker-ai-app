@@ -17,16 +17,17 @@ const TASK_TWO = "A remote island has a three-day diesel shortage. Several neigh
     if (!loaded || !loaded.ok()) throw new Error("Chat page failed to load: " + (loaded && loaded.status()));
     await page.waitForFunction(() => !!window.JokerSupabase && !!window.JokerCloudEvolution, undefined, { timeout: 20000 });
 
-    const status = await page.evaluate(() => window.JokerSupabase.execute("status"));
-    if (!status.signedIn) {
-      await page.locator("#menuBtn").click();
-      await page.locator("#drawerSettings").click();
-      await page.locator("#jokerGuestSignIn").click();
-      await page.waitForFunction(async () => (await window.JokerSupabase.execute("status")).signedIn, undefined, { timeout: 25000 });
-      await page.locator("#closeSettings").click().catch(() => {});
+    let signedIn = await page.evaluate(() => window.JokerSupabase.execute("status"));
+    if (!signedIn.signedIn) {
+      const login = await page.evaluate(async () => {
+        try { const result = await window.JokerSupabase.execute("signInAnonymously"); return { result, status: await window.JokerSupabase.execute("status") }; }
+        catch (error) { return { error: error.message || String(error) }; }
+      });
+      console.log("SUPABASE_ANONYMOUS_LOGIN " + JSON.stringify(login));
+      if (login.error) throw new Error("Supabase anonymous login failed: " + login.error);
+      signedIn = login.status;
     }
-    const signedIn = await page.evaluate(() => window.JokerSupabase.execute("status"));
-    if (!signedIn.signedIn) throw new Error("No authenticated Supabase session; anonymous sign-in did not complete.");
+    if (!signedIn.signedIn) throw new Error("No authenticated Supabase session after anonymous sign-in.");
 
     const sendCommand = async (command, action) => {
       const responsePromise = page.waitForResponse(response =>
