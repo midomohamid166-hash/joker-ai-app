@@ -1,3 +1,4 @@
+// Model-driven skill invention and owner-scoped Supabase persistence.
 "use strict";
 const MAX_TEXT=12000,APP_KEY="joker-evolution",RECORD_KEY="skills-v1";
 const clean=(v,n=MAX_TEXT)=>typeof v==="string"?v.trim().slice(0,n):"";
