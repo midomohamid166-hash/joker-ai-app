@@ -1,4 +1,5 @@
 // Same-origin chat endpoint. Provider keys remain server-side.
+const { setApiSecurityHeaders, sameOriginRequest, verifySupabaseUser, consumeRateLimit, recordSecurityEvent } = require("../lib/server-security");
 const BASE_PERSONA = `أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker. هويتك داخل التطبيق هي Joker. لا تدّعِ أنك نموذج OpenAI؛ ولا تدّعِ أنك نموذج أو شركة بعينها؛ إذا سُئلت عن مزود النموذج فاذكر فقط ما يتيحه التطبيق من معلومات مؤكدة، وإلا وضّح أنك لا تعرف.
 
 الهدف وطريقة التعامل:
@@ -156,7 +157,8 @@ async function localFallback(parsed, res, reason, attempts = []) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+  setApiSecurityHeaders(res);
+  if (!sameOriginRequest(req)) return res.status(403).json({ ok: false, error: "Origin not allowed" });
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -168,6 +170,21 @@ module.exports = async function handler(req, res) {
   }
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
+
+  const auth = await verifySupabaseUser(body?.auth);
+  if (!auth) return res.status(401).json({ ok: false, error: "A valid Joker sign-in session is required" });
+  let allowed;
+  try {
+    allowed = await consumeRateLimit(auth, "chat", 20, 60);
+  } catch {
+    return res.status(503).json({ ok: false, error: "Security rate limiting is not configured. Apply supabase/security-hardening.sql before enabling cloud chat." });
+  }
+  if (!allowed) {
+    await recordSecurityEvent(auth, "rate_limited", "chat", 429, req, { limit: 20, windowSeconds: 60 });
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ ok: false, error: "تم الوصول إلى حد الرسائل المؤقت. انتظر دقيقة ثم حاول مجددًا.", retryAfter: 60 });
+  }
+  await recordSecurityEvent(auth, "chat_request_accepted", "chat", 202, req, { hasImage: parsed.hasImage, messageCount: parsed.messages.length });
 
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
   const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
