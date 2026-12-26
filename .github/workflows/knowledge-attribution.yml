@@ -26,3 +26,5 @@ jobs:
         run: node --test tests/knowledge-attribution.test.cjs
       - name: Check knowledge engine syntax
         run: node --check joker-knowledge.js
+
+# Run focused source attribution and persistence checks on every review-branch update.
