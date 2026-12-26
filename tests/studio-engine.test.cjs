@@ -110,7 +110,7 @@ test("failed local bridge saves are not reported as successful", () => {
 });
 
 test("CSV export has one safe implementation with spreadsheet-formula escaping and real line breaks", () => {
-  assert.equal((source.match(/function exportCSV\\(\\)/g) || []).length, 1);
-  assert.ok(source.includes("if(/^[=+@\\\\-\\\\t\\\\r]/.test(s))"));
-  assert.ok(source.includes(".join('\\\\r\\\\n')"));
+  assert.equal(source.split("function exportCSV").length - 1, 1);
+  assert.ok(source.includes(String.raw\`if(/^[=+@\-\\t\\r]/.test(s))\`));
+  assert.ok(source.includes(String.raw\`.join('\\r\\n')\`));
 });
