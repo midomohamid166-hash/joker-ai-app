@@ -48,6 +48,18 @@ const providerKeys = (name, numberedCount = 11) => [...new Set([
   ...Array.from({ length: numberedCount }, (_, i) => process.env[`${name}_${i + 1}`])
 ].map(value => (value || "").trim()).filter(Boolean))];
 
+// Rotate a small bounded batch so every configured key gets a turn across requests.
+let groqKeyCursor = 0;
+let geminiKeyCursor = 0;
+function rotatingKeyBatch(keys, limit, provider) {
+  if (!keys.length) return [];
+  const start = provider === "Gemini" ? geminiKeyCursor : groqKeyCursor;
+  const batch = Array.from({ length: Math.min(limit, keys.length) }, (_, i) => keys[(start + i) % keys.length]);
+  if (provider === "Gemini") geminiKeyCursor = (start + batch.length) % keys.length;
+  else groqKeyCursor = (start + batch.length) % keys.length;
+  return batch;
+}
+
 function validate(body) {
   const messages = Array.isArray(body?.messages)
     ? body.messages
@@ -129,8 +141,8 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  const groqKeys = providerKeys("GROQ_API_KEY").slice(0, 2);
-  const geminiKeys = providerKeys("GEMINI_API_KEY").slice(0, 2);
+  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 2, "Groq");
+  const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 2, "Gemini");
   const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
   if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
     if (await localFallback(parsed, res, "no_cloud_keys")) return;
