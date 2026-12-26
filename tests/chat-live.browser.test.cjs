@@ -1,7 +1,7 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
-const API_BASE = (process.env.JOKER_LIVE_API_BASE || "https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app").replace(/\/+$/, "");
+const API_BASE = (process.env.JOKER_LIVE_API_BASE || "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app").replace(/\/+$/, "");
 const ALLOWED_ORIGIN = process.env.JOKER_FRONTEND_PREVIEW_ORIGIN || "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app";
 
 async function readJson(response, label) {
