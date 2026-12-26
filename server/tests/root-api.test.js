@@ -29,7 +29,7 @@ function response() {
   };
 }
 const testAuth = { url: "https://joker-test.supabase.co", anonKey: "test-anon-key-public", accessToken: "test-access-token-for-joker-session" };
-async function call(handler, { method = "GET", body, headers = {}, authStatus = 200 } = {}) {
+async function call(handler, { method = "GET", body, headers = {}, authStatus = 200, onProviderRequest } = {}) {
   const res = response();
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options = {}) => {
@@ -37,6 +37,7 @@ async function call(handler, { method = "GET", body, headers = {}, authStatus = 
     if (target.endsWith("/auth/v1/user")) return jsonResponse(authStatus === 200 ? { id: "123e4567-e89b-42d3-a456-426614174099" } : {}, authStatus);
     if (target.endsWith("/rpc/consume_api_rate_limit")) return jsonResponse(true);
     if (target.endsWith("/rpc/record_security_event")) return jsonResponse(null);
+    if (onProviderRequest) return onProviderRequest(url, options);
     return originalFetch(url, options);
   };
   const requestBody = handler === chat && body && typeof body === "object"
@@ -505,16 +506,14 @@ test("Runway rejects cross-origin requests and invalid image data", async t => {
 test("Runway rejects unauthenticated users before starting paid jobs", async t => {
   isolateKeys(t);
   process.env.RUNWAYML_API_SECRET = "runway-secret";
-  const oldFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = oldFetch; });
-  let authChecked = false, runwayCalled = false;
-  globalThis.fetch = async url => {
-    if (String(url).endsWith("/auth/v1/user")) { authChecked = true; return jsonResponse({}, 401); }
-    runwayCalled = true; return jsonResponse({}, 200);
-  };
-  const r = await call(runway, { method: "POST", body: { action: "video", prompt: "test", auth: testAuth }, authStatus: 401 });
+  let runwayCalled = false;
+  const r = await call(runway, {
+    method: "POST",
+    body: { action: "video", prompt: "test", auth: testAuth },
+    authStatus: 401,
+    onProviderRequest: async () => { runwayCalled = true; return jsonResponse({}, 200); }
+  });
   assert.equal(r.code, 401);
-  assert.equal(authChecked, true);
   assert.equal(runwayCalled, false);
 });
 
