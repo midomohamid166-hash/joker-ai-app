@@ -179,7 +179,7 @@ const synonyms={
 "لعبة":["العاب","c#","سي شارب","نقاط"],"العاب":["لعبة","c#","سي شارب"],
 "مستودع":["git","github","نسخ"],"تغييرات":["git","commit","كوميت"],
 "نوع":["typescript","انواع"],"تصميم":["html","css","واجهات"],
-"جوكر":["joker"],"ميمو":["mimo"]
+"جوكر":["joker","joker project"],"ميمو":["mimo"]
 };
 function normalize(value){
  return String(value||"").toLowerCase().normalize("NFKC")
