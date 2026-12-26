@@ -261,9 +261,13 @@ jobs:
             const rig=page.frameLocator('iframe[title="ميمو المتحرك"]');
             await rig.locator('#status').waitFor({timeout:15000});
             await rig.locator('#status').waitFor({state:'visible'});
+            // The Mimo viewer is a modal dialog by design; close it before using the chat composer.
+            await page.getByRole('button',{name:'إغلاق ميمو'}).click();
             await page.locator('#prompt').fill('اختبار ربط ميمو');
             await page.locator('#sendBtn').click();
             await page.waitForFunction(()=>document.querySelector('#mimoState')?.innerText.includes('بيتكلم'),undefined,{timeout:10000});
+            // Reopen the viewer to verify that the updated state is synchronized into its iframe.
+            await page.locator('#mimoChip').click();
             await page.waitForFunction(()=>{
               const frame=document.querySelector('iframe[title="ميمو المتحرك"]');
               return frame?.contentDocument?.querySelector('#status')?.innerText.includes('بيتكلم');
