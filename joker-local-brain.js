@@ -4,17 +4,17 @@ function escapeHTML(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","
 function lastUser(messages){for(let i=(messages||[]).length-1;i>=0;i--)if(messages[i]?.role==="user")return String(messages[i].content||"");return "";}
 function calculate(input){
  const normalized=String(input||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/٫/g,".").replace(/[×x]/gi,"*").replace(/÷/g,"/");
- const expression=normalized.replace(/^(?:احسب(?:لي)?|كم يساوي|ما ناتج|calculate|what is)\\s*/i,"").replace(/=\\s*\\?$/," ").trim();
- if(!expression||!/^[0-9+*/%^().\\s-]+$/.test(expression))return null;
- const tokens=expression.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+\\-*/%^]/g)||[];
- if(tokens.join("").replace(/\\s/g,"")!==expression.replace(/\\s/g,""))return null;
+ const expression=normalized.replace(/^(?:احسب(?:لي)?|كم يساوي|ما ناتج|calculate|what is)\s*/i,"").replace(/=\s*\?$/," ").trim();
+ if(!expression||!/^[0-9+*/%^().\s-]+$/.test(expression))return null;
+ const tokens=expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/%^]/g)||[];
+ if(tokens.join("").replace(/\s/g,"")!==expression.replace(/\s/g,""))return null;
  let i=0;
  function primary(){
   const t=tokens[i++];
   if(t==="+")return primary();
   if(t==="-")return -primary();
   if(t==="("){const v=add();if(tokens[i++]!==")")throw Error("parenthesis");return v;}
-  if(t===undefined||!/^\\d/.test(t)&&!/^\\.\\d/.test(t))throw Error("number");
+  if(t===undefined||!/^\d/.test(t)&&!/^\.\d/.test(t))throw Error("number");
   const n=Number(t);if(!Number.isFinite(n))throw Error("number");return n;
  }
  function power(){let v=primary();if(tokens[i]==="^"){i++;v=Math.pow(v,power());}return v;}
