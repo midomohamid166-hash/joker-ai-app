@@ -130,7 +130,9 @@ $("saveProduct").onclick=async()=>{
   }catch(e){message("sellerStatus",e.message,true);}
 };
 $("checkout").onclick=async()=>{try{const s=await api().execute("status");if(!s.signedIn)throw Error("سجّل الدخول من إعدادات Joker قبل تأكيد الطلب.");$("checkoutFields").classList.remove("hidden");}catch(e){message("cartStatus",e.message,true);}};
-$("submitOrder").onclick=async()=>{try{if(!cart.length)throw Error("السلة فارغة.");const customer={name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),address:$("customerAddress").value.trim()};if(!customer.name||!customer.phone||!customer.address)throw Error("أكمل الاسم ورقم الهاتف والعنوان.");await api().execute("createOrder",{items:cart.map(p=>({product_id:p.id,name:p.name,price:p.price,quantity:p.quantity})),customer});cart.splice(0);drawCart();persistCart();$("checkoutFields").classList.add("hidden");message("cartStatus","تم تسجيل الطلب. لا يوجد دفع إلكتروني في هذه النسخة.");await loadOrders();}catch(e){message("cartStatus",e.message,true);}};
+let orderSubmitting=false;
+$("submitOrder").onclick=async()=>{if(orderSubmitting)return;orderSubmitting=true;$("submitOrder").disabled=true;try{if(!cart.length)throw Error("السلة فارغة.");const customer={name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),address:$("customerAddress").value.trim()};if(!customer.name||!customer.phone||!customer.address)throw Error("أكمل الاسم ورقم الهاتف والعنوان.");await api().execute("createOrder",{items:cart.map(p=>({product_id:p.id,name:p.name,price:p.price,quantity:p.quantity})),customer});cart.splice(0);drawCart();persistCart();$("checkoutFields").classList.add("hidden");message("cartStatus","تم تسجيل الطلب. لا يوجد دفع إلكتروني في هذه النسخة.");await loadOrders();}catch(e){message("cartStatus",e.message,true);}finally{orderSubmitting=false;$("submitOrder").disabled=false;}};
+
 drawCart();syncCloudCart();
 })();
 </script></body></html>
