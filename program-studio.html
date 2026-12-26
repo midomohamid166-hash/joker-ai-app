@@ -34,7 +34,7 @@ if(e.source!==$('preview').contentWindow||e.data?.type!=='studio-request')return
 const {id:requestId,action,payload}=e.data;
 try{if(!spec||!id||!['loadRecord','saveRecord'].includes(action)||payload?.appKey!=='joker-generated'||payload?.recordKey!==id)throw Error('طلب غير مسموح');
 let a=await sb.execute('status');if(!a.signedIn)throw Error('سجّل الدخول إلى حساب Joker أولًا');
-if(action==='saveRecord'&&(!Array.isArray(payload?.data?.rows)||payload.data.rows.length>5000))throw Error('بيانات غير صالحة');
+if(action==='saveRecord'&&(!Array.isArray(payload?.data?.rows)||payload.data.rows.length>5000||Object.values(payload.data.pages||{}).some(v=>!Array.isArray(v))||Object.values(payload.data.pages||{}).reduce((n,v)=>n+v.length,0)>5000))throw Error('بيانات غير صالحة');
 let result=await sb.execute(action,payload);e.source.postMessage({type:'studio-response',id:requestId,ok:true,result},'*');
 }catch(err){e.source.postMessage({type:'studio-response',id:requestId,ok:false,error:err.message},'*')}
 });
@@ -45,8 +45,8 @@ window.addEventListener('message',e=>{
  try{
   if(!spec||!id||payload?.recordKey!==id||!['loadLocal','saveLocal'].includes(action))throw Error('طلب غير مسموح');
   const k='joker-data-'+id;let result;
-  if(action==='loadLocal'){result=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(result))throw Error('بيانات غير صالحة')}
-  else {if(!Array.isArray(payload.rows)||payload.rows.length>5000)throw Error('بيانات غير صالحة');localStorage.setItem(k,JSON.stringify(payload.rows));result=true}
+  if(action==='loadLocal'){result=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(result)&&(!result||typeof result!=='object'||!result.pages))throw Error('بيانات غير صالحة')}
+  else {const pages=payload.pages&&typeof payload.pages==='object'&&!Array.isArray(payload.pages)?payload.pages:null,total=pages?Object.values(pages).reduce((n,v)=>n+(Array.isArray(v)?v.length:5001),0):(Array.isArray(payload.rows)?payload.rows.length:5001);if(total>5000||!pages||Object.values(pages).some(v=>!Array.isArray(v)))throw Error('بيانات غير صالحة');localStorage.setItem(k,JSON.stringify({pages,rows:payload.rows}));result=true}
   e.source.postMessage({type:'studio-response',id:requestId,ok:true,result},'*');
  }catch(err){e.source.postMessage({type:'studio-response',id:requestId,ok:false,error:err.message},'*')}
 });
