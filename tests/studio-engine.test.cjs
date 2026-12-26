@@ -162,3 +162,8 @@ test("generated multi-page apps isolate records and retain legacy single-list da
   assert.match(html, /Object\.entries\(sourcePages\)/);
   assert.match(html, /beforePages=pageRows/);
 });
+
+test("failed record mutations restore both the active rows and page cache", () => {
+  const html = studio.render(studio.defaults(), "", "project-123");
+  assert.equal((html.match(/rows=before;pageRows\[String\(page\)\]=rows/g) || []).length, 2);
+});
