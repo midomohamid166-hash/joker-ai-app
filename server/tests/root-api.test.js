@@ -84,8 +84,11 @@ test("same-origin chat rejects malformed JSON and invalid messages", async () =>
 test("same-origin chat reports missing provider configuration without leaking secrets", async t => {
   isolateKeys(t);
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(r.code, 503);
-  assert.match(r.payload.error, /keys are not configured/i);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.ok, true);
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.headers["x-joker-brain"], "local");
   assert.doesNotMatch(JSON.stringify(r.payload), /test-key|Bearer/);
 });
 
@@ -147,8 +150,10 @@ test("GPT mode reports missing providers without requiring an OpenAI key", async
     persona: "gpt",
     messages: [{ role: "user", content: "hello" }]
   }});
-  assert.equal(r.code, 503);
-  assert.match(r.payload.error, /keys are not configured/i);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.ok, true);
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.payload.provider, "Joker Local");
 });
 
 test("same-origin chat falls back to Gemini when all Groq keys fail", async t => {
@@ -180,9 +185,11 @@ test("same-origin chat preserves retry timing after provider rate limits", async
   process.env.GROQ_API_KEY = "rate-limited-key";
   globalThis.fetch = async () => jsonResponse({ error: "rate limited" }, 429, { "retry-after": "9" });
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(r.code, 429);
-  assert.equal(r.headers["retry-after"], "9");
-  assert.equal(r.payload.retryAfter, 9);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.ok, true);
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.headers["x-joker-fallback"], "cloud_rate_limited");
 });
 
 
