@@ -373,6 +373,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./mimo-chat-state.js"></script>
 <script src="./joker-memory.js"></script>
 <script src="./joker-evolution-engine.js"></script>
+<script src="./joker-evolution-cloud.js"></script>
 <script src="./joker-local-brain.js"></script>
 <script src="./joker-brain-router.js"></script>
 <script src="./joker-skills.js"></script>
@@ -522,9 +523,30 @@ function handleJokerMemoryCommand(command){
  }
  return false;
 }
+async function handleCloudEvolutionCommand(text){
+ const invent=text.match(/^(?:ابتكر|اخترع)\s+مهارة\s*:\s*([\s\S]+)$/i);
+ const apply=text.match(/^استخدم\s+مهارة\s*:\s*([^|]+)\|\s*المهمة\s*:\s*([\s\S]+)$/i);
+ if(!invent&&!apply)return false;
+ addMessage("user",text,active());
+ typing();
+ try{
+  if(!window.JokerCloudEvolution)throw Error("محرك التطور السحابي غير محمّل.");
+  if(invent){
+   const result=await window.JokerCloudEvolution.invent(invent[1].trim());
+   const skill=result.skill;
+   addMessage("assistant","النموذج ابتكر مهارة جديدة وحفظها في Supabase:\n\n"+skill.name+"\n"+skill.purpose+"\n\nطريقة العمل:\n"+skill.algorithm.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nالمدخلات: "+skill.inputs.join("، ")+"\nالمخرجات: "+skill.outputs.join("، ")+"\nاختبارات التحقق: "+skill.validation.join("؛ ")+"\n\nمكان الحفظ: "+result.storage+"\nالمعرّف: "+skill.id,active());
+  }else{
+   const result=await window.JokerCloudEvolution.apply(apply[1].trim(),apply[2].trim());
+   const a=result.application;
+   addMessage("assistant","استرجعت المهارة المحفوظة من Supabase وطبّقها النموذج على المهمة الجديدة:\n\n"+result.skill.name+"\n\nخطوات التطبيق:\n"+a.approach.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nالنتيجة:\n"+a.result+"\n\nالتحقق:\n"+a.checks.join("\n")+"\n\nالقيود:\n"+(a.limitations||[]).join("\n")+"\n\nتم تسجيل استخدام المهارة. التخزين: "+result.storage,active());
+  }
+ }catch(error){removeTyping();addMessage("assistant","تعذر اختبار التطور السحابي: "+(error.message||String(error)),active());}
+ return true;
+}
 async function sendPrompt(text,image=pendingImage){
  text=text.trim();if((!text&&!image)||state.busy)return;
  if(!text&&image)text="حلّل الصورة المرفقة واشرح ما يظهر فيها.";
+ if(!image&&await handleCloudEvolutionCommand(text)){$("prompt").value="";return;}
  $("prompt").value="";$("prompt").style.height="auto";
  const memoryCommand=!image&&jokerMemory?jokerMemory.parseCommand(text):null;
  if(memoryCommand){addMessage("user",text,active());if(handleJokerMemoryCommand(memoryCommand))return;if(memoryCommand.type==="ask"){const memoryContext=jokerMemory.contextFor(memoryCommand.query,5);if(!memoryContext){addMessage("assistant","ملقيتش معلومات مرتبطة بالسؤال في ذاكرتي المحلية. تقدر تحفظ معلومة أولًا باستخدام: احفظ في ذاكرة جوكر: المعلومة",active());return;}await requestReply(memoryCommand.query,false,memoryContext);return;}}
