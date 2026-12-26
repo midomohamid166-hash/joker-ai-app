@@ -6,8 +6,8 @@ import runway from "../../api/runway.js";
 import { readFileSync } from "node:fs";
 
 const envNames = [
-  "GROQ_API_KEY", ...Array.from({ length: 8 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
-  "GEMINI_API_KEY", ...Array.from({ length: 8 }, (_, i) => `GEMINI_API_KEY_${i + 1}`),
+  "GROQ_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
+  "GEMINI_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GEMINI_API_KEY_${i + 1}`),
   "OPENAI_API_KEY", "RUNWAYML_API_SECRET", "RUNWAY_API_KEY"
 ];
 function isolateKeys(t) {
@@ -98,6 +98,7 @@ test("same-origin chat tries all configured Groq keys before returning", async t
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "first-key";
   process.env.GROQ_API_KEY_8 = "ninth-key";
+  process.env.GROQ_API_KEY_11 = "eleventh-key";
   const seen = [];
   globalThis.fetch = async (url, options) => {
     seen.push(options.headers.Authorization);
@@ -115,7 +116,7 @@ test("same-origin chat tries all configured Groq keys before returning", async t
     method: "POST",
     body: { persona: "unknown-user-instructions", messages: [{ role: "user", content: "hello" }] }
   });
-  assert.deepEqual(seen, ["Bearer first-key", "Bearer ninth-key"]);
+  assert.deepEqual(seen, ["Bearer first-key", "Bearer ninth-key", "Bearer eleventh-key"]);
   assert.equal(r.code, 200);
   assert.equal(r.payload.reply, "Joker reply");
   assert.equal(r.payload.provider, "Groq");
