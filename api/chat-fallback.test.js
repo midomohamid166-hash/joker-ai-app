@@ -1,6 +1,17 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const handler = require("./chat.js");
+const rawHandler = require("./chat.js");
+const testAuth = { url: "https://joker-test.supabase.co", anonKey: "test-anon-key-public", accessToken: "test-access-token-for-joker-session" };
+const handler = (req, res) => rawHandler({ ...req, body: { ...(req.body || {}), auth: req.body?.auth || testAuth } }, res);
+function withSecurityMocks(providerFetch) {
+  return async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: "123e4567-e89b-42d3-a456-426614174099" }), { status: 200 });
+    if (target.endsWith("/rpc/consume_api_rate_limit")) return new Response("true", { status: 200 });
+    if (target.endsWith("/rpc/record_security_event")) return new Response("null", { status: 200 });
+    return providerFetch(url, options);
+  };
+}
 
 test("same-origin chat falls back to Gemini when Groq is throttled", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
@@ -13,12 +24,12 @@ test("same-origin chat falls back to Gemini when Groq is throttled", async (t) =
     Object.assign(process.env, saved);
   });
   const calls = [];
-  t.mock.method(globalThis, "fetch", async (url) => {
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async (url) => {
     calls.push(String(url));
     if (String(url).includes("api.groq.com"))
       return new Response(JSON.stringify({error:{message:"Rate limited"}}), {status:429,headers:{"retry-after":"30"}});
     return new Response(JSON.stringify({candidates:[{content:{parts:[{text:"Hello"}]}}]}), {status:200});
-  });
+  }));
   const res = {code:0, body:null, setHeader(){}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;}};
   await handler({method:"POST",headers:{},body:{message:"Hi"}},res);
   assert.equal(res.code,200);
@@ -50,10 +61,10 @@ test("Groq key pool tries every configured key and rotates its starting key", as
     Object.assign(process.env, saved);
   });
   const seen = [];
-  t.mock.method(globalThis, "fetch", async (_url, options = {}) => {
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async (_url, options = {}) => {
     seen.push(options.headers?.Authorization || "");
     return new Response(JSON.stringify({ error: { message: "Rate limited" } }), { status: 429, headers: { "retry-after": "0" } });
-  });
+  }));
   for (let i = 0; i < 3; i++) {
     const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
     await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
@@ -82,13 +93,13 @@ test("Groq and Gemini key pools read and try the high-numbered _20 keys", async 
   });
 
   const calls = [];
-  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async (url, options = {}) => {
     calls.push({ url: String(url), authorization: options.headers?.Authorization || "" });
     if (String(url).includes("api.groq.com")) {
       return new Response(JSON.stringify({ error: { message: "Rate limited" } }), { status: 429 });
     }
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Gemini high key worked" }] } }] }), { status: 200 });
-  });
+  }));
 
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "Test high key" } }, res);
@@ -111,7 +122,7 @@ test("provider network failures are reported without exposing error details", as
     for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
   });
-  t.mock.method(globalThis, "fetch", async () => { throw new Error("sensitive transport detail"); });
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async () => { throw new Error("sensitive transport detail"); });
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
   assert.equal(res.code, 200);
@@ -137,13 +148,13 @@ test("Groq answers directly before Gemini or OpenAI are contacted", async (t) =>
     Object.assign(process.env, saved);
     if (oldModel === undefined) delete process.env.GROQ_MODEL;
     else process.env.GROQ_MODEL = oldModel;
-  });
+  }));
 
   const calls = [];
-  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async (url, options = {}) => {
     calls.push({ url: String(url), options });
     return new Response(JSON.stringify({ choices: [{ message: { content: "رد Groq التجريبي" } }] }), { status: 200 });
-  });
+  }));
   const res = { code: 0, body: null, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "اختبر Groq", persona: "helpful" } }, res);
 
@@ -171,10 +182,10 @@ test("Groq receives validated image messages through the vision model", async (t
     Object.assign(process.env, saved);
   });
   const calls = [];
-  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async (url, options = {}) => {
     calls.push({ url: String(url), options });
     return new Response(JSON.stringify({ choices: [{ message: { content: "أرى صورة اختبار" } }] }), { status: 200 });
-  });
+  }));
   const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8l8AAAAASUVORK5CYII=";
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { messages: [{ role: "user", content: "حلل الصورة", image }] } }, res);
