@@ -37,7 +37,16 @@ jobs:
           node --check tests/backup.test.cjs
       - name: Security and API regression tests
         run: |
-          node --test             tests/security-regression.test.cjs             tests/backup.test.cjs             api/chat-fallback.test.js             tests/discovery-search.test.cjs             tests/evolution-cloud.test.cjs             server/tests/api.test.js             server/tests/root-api.test.js             server/tests/dev-task.test.js
+          node --test \
+            tests/security-regression.test.cjs \
+            tests/backup.test.cjs \
+            server/tests/server-security.test.js \
+            api/chat-fallback.test.js \
+            tests/discovery-search.test.cjs \
+            tests/evolution-cloud.test.cjs \
+            server/tests/api.test.js \
+            server/tests/root-api.test.js \
+            server/tests/dev-task.test.js
       - name: Audit declared npm dependencies
         shell: bash
         run: |
