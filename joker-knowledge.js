@@ -83,6 +83,16 @@ const books=[
 {id:"078",path:"knowledge/books/078.md",title:"Firebase Guide",terms:["firebase","firestore","firebase authentication","firebase storage","security rules","فايربيز وقواعد البيانات"]},
 {id:"079",path:"knowledge/books/079.md",title:"REST API Guide",terms:["rest api","http methods","api endpoint","http status code","idempotency key","ربط التطبيق بالسيرفر"]},
 {id:"080",path:"knowledge/books/080.md",title:"Database Design Guide",terms:["database design","database normalization","foreign key","database index","database transaction","تصميم قواعد البيانات"]}
+{id:"081",path:"knowledge/books/081.md",title:"Cloud Computing Guide",terms:["cloud computing","cloud server","iaas paas saas","auto scaling","cloud infrastructure","سيرفرات سحابية"]},
+{id:"082",path:"knowledge/books/082.md",title:"Server Management Guide",terms:["server management","server monitoring","ssh administration","system updates","server hardening","إدارة سيرفرات"]},
+{id:"083",path:"knowledge/books/083.md",title:"Docker Guide",terms:["docker","dockerfile","container image","docker compose","container volumes","تشغيل الشغل في حاويات"]},
+{id:"084",path:"knowledge/books/084.md",title:"Linux Guide",terms:["linux server","systemd","linux permissions","linux firewall","linux commands","نظام لينكس للسيرفرات"]},
+{id:"085",path:"knowledge/books/085.md",title:"WebSocket Guide",terms:["websocket","wss","real time chat","live messaging","websocket heartbeat","شات ولايف لحظيًا"]},
+{id:"086",path:"knowledge/books/086.md",title:"Authentication Guide",terms:["authentication","login","password hashing","session token","account security","تسجيل دخول وحسابات"]},
+{id:"087",path:"knowledge/books/087.md",title:"File Upload Guide",terms:["file upload","multipart upload","file validation","mime type","upload security","رفع صور وملفات"]},
+{id:"088",path:"knowledge/books/088.md",title:"Caching Guide",terms:["caching","cache key","cache ttl","cache invalidation","cache aside","التخزين المؤقت"]},
+{id:"089",path:"knowledge/books/089.md",title:"Performance Optimization Guide",terms:["performance optimization","profiling","response time","database performance","load testing","تحسين الأداء"]},
+{id:"090",path:"knowledge/books/090.md",title:"Backup and Recovery Guide",terms:["backup and recovery","database backup","restore testing","recovery point objective","recovery time objective","النسخ الاحتياطي واستعادة البيانات"]},
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
