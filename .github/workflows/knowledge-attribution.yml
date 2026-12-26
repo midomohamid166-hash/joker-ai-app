@@ -22,6 +22,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install Chromium for real browser reload test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify saved source attribution after browser reload
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-attribution-http.log 2>&1 &
+          node tests/chat-conversation.browser.test.cjs
       - name: Test source attribution and persistence
         run: node --test tests/knowledge-attribution.test.cjs
       - name: Check knowledge engine syntax
