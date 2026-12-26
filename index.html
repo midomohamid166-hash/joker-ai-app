@@ -387,6 +387,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorSaveProject">حفظ المشروع</button><select id="creatorSavedProject" aria-label="المشاريع المحفوظة"><option value="">المشاريع المحفوظة على هذا الجهاز</option></select><button id="creatorOpenProject">فتح</button><button id="creatorExportProject">تصدير HTML</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
 <script src="./supabase/client.js" defer></script>
 <script src="./mimo-chat-state.js"></script>
+<script src="./joker-storage.js"></script>
 <script src="./joker-memory.js"></script>
 <script src="./joker-evolution-engine.js"></script>
 <script src="./joker-local-brain.js"></script>
@@ -404,6 +405,9 @@ let pendingImage=null;
 const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""}};
 const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",expert:"أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",teacher:"أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",creative:"أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",concise:"أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const validChatStore=value=>!!value&&Array.isArray(value.chats)&&value.chats.every(chat=>chat&&typeof chat.id==="string"&&Array.isArray(chat.messages)&&chat.messages.every(message=>message&&typeof message.role==="string"&&typeof message.content==="string"))&&(value.activeId==null||typeof value.activeId==="string");
+const jokerStorage=window.JokerStorage?.create({key:STORE_KEY,backupKey:STORE_KEY+".backup.v1",validate:validChatStore});
+const jokerSettingsStorage=window.JokerStorage?.create({key:SET_KEY,backupKey:SET_KEY+".backup.v1",validate:value=>!!value&&typeof value==="object"&&!Array.isArray(value)});
 const jokerMemory=window.JokerMemory?.create();
 const jokerEvolution=window.JokerEvolutionEngine?.create({memory:jokerMemory});
 const jokerSkills=window.JokerSkills;
@@ -433,10 +437,10 @@ const brainRouter=window.JokerBrainRouter?.create({
  }
 });
 function active(){return state.chats.find(c=>c.id===state.activeId)}
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
-function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(state.settings));}catch(e){}}
+function save(){const data={chats:state.chats,activeId:state.activeId};let ok=false;try{ok=jokerStorage?jokerStorage.write(data):(localStorage.setItem(STORE_KEY,JSON.stringify(data)),true);}catch(e){}if(!ok)setStatus("تعذر حفظ المحادثات أو إنشاء نسخة احتياطية؛ لم يتم تأكيد الحفظ.",false);return ok;}
+function saveSettings(){try{const ok=jokerSettingsStorage?jokerSettingsStorage.write(state.settings):(localStorage.setItem(SET_KEY,JSON.stringify(state.settings)),true);if(!ok)setStatus("تعذر حفظ الإعدادات أو نسختها الاحتياطية.",false);return ok;}catch(e){setStatus("تعذر حفظ الإعدادات.",false);return false;}}
 function applySettings(){const s=state.settings;document.documentElement.dataset.theme=s.theme;document.documentElement.dataset.buttons=s.buttonShape;document.documentElement.style.setProperty("--accent",s.accent);document.documentElement.style.setProperty("--font",s.fontSize+"px");document.documentElement.style.setProperty("--wall",s.wallImage?'linear-gradient(#090d19aa,#090d19aa),url("'+s.wallImage+'")':s.wall);$("themeSelect").value=s.theme;$("persona").value=s.persona;$("accentSelect").value=s.accent;$("buttonShape").value=s.buttonShape;$("fontSize").value=s.fontSize;$("themeToggle").textContent=s.theme==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=s.theme==="dark"?"#090d19":"#f3f6fc";}
-function load(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(Array.isArray(d.chats))state.chats=d.chats;state.activeId=d.activeId;}catch(e){}try{Object.assign(state.settings,JSON.parse(localStorage.getItem(SET_KEY)||"{}"));}catch(e){}if(!active()){newConversation(false);}applySettings();renderHistory();renderChat();}
+function load(){try{const result=jokerStorage?.read();const d=result?.data;if(d){state.chats=d.chats;state.activeId=d.activeId;if(result.recovered){jokerStorage.restoreBackup();setStatus("تم استرجاع المحادثات من النسخة المحلية الاحتياطية.",true);}}else{const legacy=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(Array.isArray(legacy.chats))state.chats=legacy.chats;state.activeId=legacy.activeId;}}catch(e){}try{const result=jokerSettingsStorage?.read();const settings=result?.data||JSON.parse(localStorage.getItem(SET_KEY)||"{}");Object.assign(state.settings,settings);if(result?.recovered){jokerSettingsStorage.restoreBackup();setStatus("تم استرجاع الإعدادات من النسخة الاحتياطية.",true);}}catch(e){}if(!active()){newConversation(false);}applySettings();renderHistory();renderChat();}
 function setStatus(message,ok=null){$("statusText").textContent=message;$("statusDot").className="dot"+(ok===true?" ok":ok===false?" bad":"");}
 async function checkHealth(){
  const hint=$("gptProviderStatus");
@@ -803,19 +807,20 @@ async function jokerCloudLoad(){
  if(!data||!Array.isArray(data.chats))throw Error("لا توجد نسخة محادثات محفوظة لهذا الحساب.");
  if(!data.chats.every(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)))throw Error("نسخة المحادثات غير صالحة للاسترجاع.");
  if(!window.confirm("استرجاع النسخة السحابية هيستبدل المحادثات الموجودة على الجهاز. هل تريد المتابعة؟")){cloudStatus("تم إلغاء الاسترجاع، المحادثات المحلية لم تتغير.");return;}
- try{localStorage.setItem(STORE_KEY+"_before_cloud_restore",JSON.stringify({chats:state.chats,activeId:state.activeId}));}catch(e){throw Error("تعذر حفظ نسخة احتياطية محلية؛ لم يتم استبدال المحادثات.");}
+ if(!(jokerStorage?jokerStorage.backupNow({chats:state.chats,activeId:state.activeId}):(()=>{try{localStorage.setItem(STORE_KEY+"_before_cloud_restore",JSON.stringify({chats:state.chats,activeId:state.activeId}));return true;}catch(e){return false;}})()))throw Error("تعذر حفظ نسخة احتياطية محلية؛ لم يتم استبدال المحادثات.");
  mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
  if(!active())newConversation(false);else{save();renderHistory();renderChat();}
  cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
 }
 function jokerRestoreLocal(){
- const raw=localStorage.getItem(STORE_KEY+"_before_cloud_restore");
- if(!raw)throw Error("لا توجد نسخة محلية سابقة.");
- const data=JSON.parse(raw);
+ const restored=jokerStorage?.restoreBackup();
+ const raw=restored?null:localStorage.getItem(STORE_KEY+"_before_cloud_restore");
+ if(!restored&&!raw)throw Error("لا توجد نسخة محلية سابقة.");
+ const data=restored||JSON.parse(raw);
  if(!Array.isArray(data.chats)||!data.chats.every(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)))throw Error("النسخة المحلية غير صالحة.");
  if(!window.confirm("استعادة النسخة المحلية السابقة؟ سيتم استبدال المحادثات الحالية."))return;
  mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
- if(!active())newConversation(false);else{save();renderHistory();renderChat();}
+ if(!active())newConversation(false);else{if(!restored)save();renderHistory();renderChat();}
  cloudStatus("تمت استعادة النسخة المحلية السابقة.");
 }
 function wireJokerCloud(){
