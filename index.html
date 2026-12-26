@@ -354,7 +354,8 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
-  <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
+  <p class="muted">المحادثات تُحفظ محليًا. الحفظ السحابي يتم عند الضغط على زر الحفظ فقط، وقد يستبدل النسخة السحابية السابقة.</p>
+ <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
  <section class="free-capabilities" aria-labelledby="freeCapabilitiesTitle" style="display:grid;gap:9px;margin-top:14px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
   <strong id="freeCapabilitiesTitle">✨ المميزات المجانية داخل Joker</strong>
@@ -422,7 +423,7 @@ const brainRouter=window.JokerBrainRouter?.create({
  }
 });
 function active(){return state.chats.find(c=>c.id===state.activeId)}
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(state.settings));}catch(e){}}
 function applySettings(){const s=state.settings;document.documentElement.dataset.theme=s.theme;document.documentElement.dataset.buttons=s.buttonShape;document.documentElement.style.setProperty("--accent",s.accent);document.documentElement.style.setProperty("--font",s.fontSize+"px");document.documentElement.style.setProperty("--wall",s.wallImage?'linear-gradient(#090d19aa,#090d19aa),url("'+s.wallImage+'")':s.wall);$("themeSelect").value=s.theme;$("persona").value=s.persona;$("accentSelect").value=s.accent;$("buttonShape").value=s.buttonShape;$("fontSize").value=s.fontSize;$("themeToggle").textContent=s.theme==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=s.theme==="dark"?"#090d19":"#f3f6fc";}
 function load(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(Array.isArray(d.chats))state.chats=d.chats;state.activeId=d.activeId;}catch(e){}try{Object.assign(state.settings,JSON.parse(localStorage.getItem(SET_KEY)||"{}"));}catch(e){}if(!active()){newConversation(false);}applySettings();renderHistory();renderChat();}
@@ -787,6 +788,7 @@ async function jokerGuestSignIn(){
 async function jokerCloudSave(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
+ if(!window.confirm("حفظ محادثات هذا الجهاز سحابيًا؟ سيتم استبدال النسخة السحابية السابقة لهذا الحساب."))return;
  await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});
  cloudStatus("تم حفظ المحادثات على حسابك السحابي.");
 }
