@@ -44,7 +44,7 @@ The draft PR branch `work/joker-capability-expansion` now contains additional im
 - Expanded offline Program Studio specifications with dedicated restaurant, hotel, gym, library, HR, repair-workshop, and delivery profiles; added a regression test covering these domains.
 - Expanded Cyber Lab with local SHA-256 file hashing (100 MB maximum, no upload) and a local parser for pasted HTTP security headers. Added frontend assertions for the new controls and local-only behavior.
 
-**Verification state:** these follow-up commits have not yet received a fresh GitHub Actions run in the available run/status results. Do not treat the new changes as CI-passed or device-tested. Vercel's current check results have shown the existing free daily deployment quota failure; no new Preview or Production deployment was made. The draft PR remains unmerged and the feature branch/main were not changed.
+**Verification state:** GitHub Actions run `51908312565` did start, but failed immediately while parsing `joker-local-brain.js` because one inserted line separator was escaped literally. That syntax separator was corrected in commit `6a0416ce6b93744f046ce9b253b5ac2adf39aa5f`, and the offline profile tests were strengthened afterward. No fresh GitHub Actions result for the corrected latest branch head is available yet. Do not treat these changes as CI-passed or device-tested. Vercel's current check results have shown the existing free daily deployment quota failure; no new Preview or Production deployment was made. The draft PR remains unmerged and the feature branch/main were not changed.
 
 ## Latest development changes
 
