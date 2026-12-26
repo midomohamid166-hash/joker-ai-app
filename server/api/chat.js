@@ -60,8 +60,9 @@ function validateMessages(body) {
     }
     messages.push({ role: item.role, content: item.content });
   }
+  if (messages[messages.length - 1]?.role !== "user") return { error: "The last message must be from the user.", status: 400 };
   const persona = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona) ? body.persona : "helpful";
-  return { messages: [{ role: "system", content: PERSONAS[persona] }, ...messages] };
+  return { messages: [{ role: "system", content: PERSONAS[persona] }, ...messages], hasImage: messages.some(m => !!m.image) };
 }
 
 // Keep the timeout active while the provider response body is read too.
@@ -70,8 +71,10 @@ async function providerFetch(url, options) {
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch(url, { ...options, signal: controller.signal });
-    const data = await response.json().catch(() => ({}));
-    return { ok: response.ok, status: response.status, headers: response.headers, data };
+    const responseText = await response.text().catch(() => "");
+    let data = {};
+    try { data = responseText ? JSON.parse(responseText) : {}; } catch {}
+    return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
   } finally {
     clearTimeout(timer);
   }
@@ -86,6 +89,15 @@ export default async function handler(req, res) {
   if (parsed.error) return res.status(parsed.status).json({ error: parsed.error });
   const messages = parsed.messages;
   const errors = [];
+  const groqModel = parsed.hasImage ? "qwen/qwen3.8-27b" : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
+  const groqMessages = messages.map(message => message.image ? {
+    role: message.role,
+    content: [
+      { type: "text", text: message.content },
+      { type: "image_url", image_url: { url: message.image } }
+    ]
+  } : { role: message.role, content: message.content });
+  const groqAttempts = [];
   let retryAfter = 0;
 
   for (const key of keys("GROQ_API_KEY")) {
@@ -94,21 +106,27 @@ export default async function handler(req, res) {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-          messages,
+          model: groqModel,
+          messages: groqMessages,
           temperature: 0.7,
           max_tokens: 3000
         })
       });
       const d = r.data;
       const reply = d?.choices?.[0]?.message?.content;
+      const rawError = d?.error?.message || d?.message || r.responseText || "";
+      const safeError = String(rawError)
+        .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+        .replace(/gsk_[A-Za-z0-9]+/g, "[REDACTED_GROQ_KEY]")
+        .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]");
+      groqAttempts.push({ provider: "Groq", model: groqModel, status: r.status, ...(r.ok ? {} : { error: safeError || "Empty Groq error response" }) });
       if (r.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({
           reply, message: reply, provider: "Groq",
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b"
+          model: groqModel
         });
       }
-      const message = d?.error?.message || `Groq ${r.status}`;
+      const message = d?.error?.message || d?.message || r.responseText || `Groq HTTP ${r.status}`;
       errors.push(message);
       if (r.status === 429) {
         const match = message.match(/try again in ([0-9.]+)s/i);
@@ -118,8 +136,20 @@ export default async function handler(req, res) {
           (match ? Math.ceil(Number(match[1])) : 15));
       }
     } catch (e) {
-      errors.push(e.name === "AbortError" ? "Groq request timed out." : "Groq request failed.");
+      const message = String(e?.message || e).replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]").slice(0, 8000);
+      errors.push(message);
+      groqAttempts.push({ provider: "Groq", model: groqModel, status: "NETWORK_ERROR", error: message });
     }
+  }
+
+  if (parsed.hasImage) {
+    return res.status(502).json({
+      ok: false,
+      error: "Groq vision request failed; image was not sent to a text-only model.",
+      provider: "Groq",
+      model: groqModel,
+      diagnostics: { attempts: groqAttempts }
+    });
   }
 
   const systemText = messages.find(m => m.role === "system")?.content || PERSONAS.helpful;
