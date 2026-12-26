@@ -69,12 +69,12 @@ test("Groq key pool tries every configured key and rotates its starting key", as
 
 
 test("provider network failures are reported without exposing error details", async (t) => {
-  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY = "test-secret-not-returned";
   t.after(() => {
-    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
   });
   t.mock.method(globalThis, "fetch", async () => { throw new Error("sensitive transport detail"); });
@@ -90,7 +90,7 @@ test("provider network failures are reported without exposing error details", as
 
 
 test("Groq answers directly before Gemini or OpenAI are contacted", async (t) => {
-  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   const oldModel = process.env.GROQ_MODEL;
   for (const k of names) delete process.env[k];
@@ -99,7 +99,7 @@ test("Groq answers directly before Gemini or OpenAI are contacted", async (t) =>
   process.env.OPENAI_API_KEY = "test-openai-must-not-run";
   delete process.env.GROQ_MODEL;
   t.after(() => {
-    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
     if (oldModel === undefined) delete process.env.GROQ_MODEL;
     else process.env.GROQ_MODEL = oldModel;
@@ -118,7 +118,7 @@ test("Groq answers directly before Gemini or OpenAI are contacted", async (t) =>
   assert.equal(res.body.model, "openai/gpt-oss-120b");
   assert.equal(res.body.reply, "رد Groq التجريبي");
   assert.equal(calls.length, 1, "successful Groq response must stop provider fallback");
-  assert.match(calls[0].url, /^https:\\/\\/api\\.groq\\.com\\/openai\\/v1\\/chat\\/completions$/);
+  assert.equal(calls[0].url, "https://api.groq.com/openai/v1/chat/completions");
   assert.equal(calls[0].options.headers.Authorization, "Bearer test-groq-success");
   const payload = JSON.parse(calls[0].options.body);
   assert.equal(payload.model, "openai/gpt-oss-120b");
