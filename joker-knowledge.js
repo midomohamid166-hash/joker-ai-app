@@ -78,10 +78,10 @@ function select(query,limit=3){
   .slice(0,max).map(x=>({...x.book,score:x.score}));
 }
 function sectionFor(content,query){
- const lines=String(content||"").split(/\\r?\\n/),sections=[];
+ const lines=String(content||"").split(/\r?\n/),sections=[];
  let current={title:"مقدمة",body:""};
  for(const line of lines){
-  const heading=line.match(/^#{2,3}\\s+(.+)$/);
+  const heading=line.match(/^#{2,3}\s+(.+)$/);
   if(heading){if(current.body.trim())sections.push(current);current={title:heading[1].trim(),body:""};}
   else current.body+=" "+line;
  }
