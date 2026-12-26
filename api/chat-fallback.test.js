@@ -51,6 +51,8 @@ test("Groq key pool rotates in bounded batches so configured keys all get a turn
     await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
     assert.equal(res.code, 200);
     assert.equal(res.body.provider, "Joker Local");
+    assert.ok(Array.isArray(res.body.diagnostics?.attempts));
+    assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && Number.isInteger(item.status)));
   }
   assert.deepEqual([...new Set(seen)].sort(), [
     "Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3"
