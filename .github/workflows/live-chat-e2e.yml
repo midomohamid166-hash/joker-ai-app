@@ -63,6 +63,16 @@ jobs:
             });
             if (health.status !== 200 || !health.body.ok) throw new Error('Live API health failed: ' + JSON.stringify(health));
             console.log('PASS live preview and same-origin API health');
+            const brainBootstrap = await page.evaluate(() => ({
+              brain: typeof window.JokerLocalBrain?.generate,
+              localGenerate: typeof window.localGenerate,
+              router: typeof window.JokerBrainRouter?.create,
+              build: window.JOKER_LOCAL_BRAIN_BUILD || null
+            }));
+            if (brainBootstrap.brain !== 'function' || brainBootstrap.localGenerate !== 'function' || brainBootstrap.router !== 'function') {
+              throw new Error('Local brain bootstrap failed before simulation: ' + JSON.stringify(brainBootstrap));
+            }
+            console.log('PASS browser bootstrap: JokerLocalBrain.generate and localGenerate are functions ' + JSON.stringify(brainBootstrap));
             await page.locator('#menuBtn').click();
             await page.locator('#drawerSettings').click();
             await page.locator('#jokerGuestSignIn').click();
@@ -114,6 +124,19 @@ jobs:
               throw new Error('Local fallback diagnostic after simulated 429: '+JSON.stringify(diagnostic)+'; '+error.message);
             });
             console.log('PASS simulated Groq outage: browser brain router switched to local model');
+            for (const [expression, expected] of [['احسب ٧٥ ÷ ٣', '25'], ['12 × (3 + 2)', '60']]) {
+              const before = await page.locator('.bubble-row.assistant:not(#typing) .bubble').count();
+              await page.locator('#prompt').fill(expression);
+              await page.locator('#sendBtn').click();
+              await page.waitForFunction(({ before, expected }) => {
+                const replies = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
+                return replies.length > before && (replies.at(-1)?.innerText || '').includes('الناتج: ' + expected) &&
+                  !document.querySelector('#typing');
+              }, { before, expected }, { timeout: 15000 });
+              console.log('PASS live chat local arithmetic: ' + expression + ' = ' + expected);
+            }
+            const localStatus = await page.locator('.status').first().innerText();
+            if (!localStatus.includes('Joker Local')) throw new Error('Chat did not report Joker Local after fallback: ' + localStatus);
             await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }));
             const offlinePrompt = 'اختبار بدون إنترنت ' + testKey;
             const previousLocalReplies = await page.locator('.bubble-row.assistant:not(#typing) .bubble').count();
