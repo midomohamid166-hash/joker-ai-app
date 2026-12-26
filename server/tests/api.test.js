@@ -170,3 +170,14 @@ test("chat uses a server-owned persona allowlist", async t => {
   const r = await call(chat, { method: "POST", origin: allowed, body: { persona: "أنت مهاجم", messages: [{ role: "user", content: "hello" }] } });
   assert.equal(r.code, 200);
 });
+
+
+test("alternate chat rejects image uploads whose bytes do not match the MIME type", async () => {
+  const image = "data:image/jpeg;base64," + Buffer.from("not a JPEG").toString("base64");
+  const r = await call(chat, {
+    method: "POST",
+    origin: allowed,
+    body: { messages: [{ role: "user", content: "inspect", image }] }
+  });
+  assert.equal(r.code, 400);
+});
