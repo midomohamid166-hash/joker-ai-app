@@ -200,7 +200,7 @@ module.exports = async function handler(req, res) {
       const reply = data?.choices?.[0]?.message?.content;
       providerAttempts.push({
         provider: "Groq", model, status: upstream.status,
-        ...(upstream.ok ? {} : { error: safeProviderError(upstream) })
+        ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) })
       });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
@@ -210,8 +210,9 @@ module.exports = async function handler(req, res) {
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
-    } catch (error) {
-      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR", error: String(error?.message || error).slice(0, 500) });
+    } catch {
+      // Network errors can contain URLs or credentials; expose only a safe status marker.
+      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
     }
   }
 
