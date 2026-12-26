@@ -9,7 +9,7 @@ Configure secrets in Vercel Project Settings; never commit or paste secret value
 - `GROQ_API_KEY` (or `GROQ_API_KEY_1` through `GROQ_API_KEY_8`) — primary chat provider.
 - `GROQ_MODEL` (optional; defaults to `openai/gpt-oss-120b`).
 - `GEMINI_API_KEY` (or `GEMINI_API_KEY_1` through `GEMINI_API_KEY_8`) — fallback provider.
-- `GEMINI_MODEL` (optional; defaults to `gemini-2.0-flash`).
+- `GEMINI_MODEL` (optional; defaults to `gemini-2.5-flash-lite`).
 - `ALLOWED_ORIGIN` (optional) — one additional exact HTTPS frontend origin allowed by CORS.
 
 ## Endpoints
