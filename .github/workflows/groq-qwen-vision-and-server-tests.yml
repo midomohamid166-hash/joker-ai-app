@@ -1,0 +1,109 @@
+# Manual verification trigger: 2026-12-26
+name: Direct Groq Qwen vision and full server tests
+
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+      - test/baseline-chat-before-fixes
+    paths:
+      - '.github/workflows/groq-qwen-vision-and-server-tests.yml'
+      - 'api/**'
+      - 'server/**'
+      - 'tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  direct-qwen-vision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a small PNG test image
+        run: |
+          python3 - <<'PY'
+          import struct, zlib
+          w=h=64
+          raw=b''.join(b'\x00'+b''.join(bytes((30,110,220,255)) for _ in range(w)) for _ in range(h))
+          def chunk(t,d):
+              return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+          png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+          open('/tmp/qwen-test.png','wb').write(png)
+          import base64
+          open('/tmp/qwen-test-image.b64','w').write(base64.b64encode(png).decode())
+          print(f'Created {w}x{h} PNG ({len(png)} bytes)')
+          PY
+      - name: Call Groq Qwen vision directly and print reply or provider error
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          set +x
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo 'GROQ_API_KEY secret is not configured for this repository/workflow.'
+            exit 1
+          fi
+          IMAGE_B64="$(cat /tmp/qwen-test-image.b64)"
+          jq -n --arg image "$IMAGE_B64" '{
+            model: "qwen/qwen3.8-27b",
+            messages: [{
+              role: "user",
+              content: [
+                {type:"text", text:"Describe the image in one short sentence."},
+                {type:"image_url", image_url:{url:("data:image/png;base64," + $image)}}
+              ]
+            }],
+            max_tokens: 100,
+            temperature: 0
+          }' > /tmp/groq-request.json
+          HTTP_CODE="$(curl -sS -o /tmp/groq-response.json -w '%{http_code}' \\
+            https://api.groq.com/openai/v1/chat/completions \\
+            -H "Authorization: Bearer $GROQ_API_KEY" \\
+            -H 'Content-Type: application/json' \\
+            --data-binary @/tmp/groq-request.json)"
+          echo "HTTP_CODE=$HTTP_CODE"
+          python3 - <<'PY'
+          import json, os
+          p='/tmp/groq-response.json'
+          raw=open(p,encoding='utf-8').read() if os.path.exists(p) else ''
+          key=os.environ.get('GROQ_API_KEY','')
+          if key: raw=raw.replace(key,'[REDACTED]')
+          try:
+              data=json.loads(raw)
+              choices=data.get('choices') or []
+              if choices:
+                  print('MODEL='+str(data.get('model','qwen/qwen3.8-27b')))
+                  print('QWEN_REPLY='+str(choices[0].get('message',{}).get('content','')))
+              else:
+                  print('GROQ_ERROR='+json.dumps(data.get('error',data),ensure_ascii=False))
+          except Exception:
+              print('GROQ_RAW_RESPONSE='+raw[:12000])
+          PY
+          case "$HTTP_CODE" in
+            2*) ;;
+            *) exit 1 ;;
+          esac
+
+  full-server-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run every server and related test command, preserving all results
+        shell: bash
+        run: |
+          set +e
+          npm --prefix server test
+          SERVER_TEST_EXIT=$?
+          node --test api/chat-fallback.test.js
+          CHAT_FALLBACK_EXIT=$?
+          node --test tests/joker-brain-router.test.cjs
+          BRAIN_ROUTER_EXIT=$?
+          echo "SERVER_TEST_EXIT=$SERVER_TEST_EXIT"
+          echo "CHAT_FALLBACK_EXIT=$CHAT_FALLBACK_EXIT"
+          echo "BRAIN_ROUTER_EXIT=$BRAIN_ROUTER_EXIT"
+          if [ "$SERVER_TEST_EXIT" -ne 0 ] || [ "$CHAT_FALLBACK_EXIT" -ne 0 ] || [ "$BRAIN_ROUTER_EXIT" -ne 0 ]; then
+            exit 1
+          fi
