@@ -42,6 +42,16 @@ test("generated game previews receive a no-network CSP before sandbox execution"
   assert.throws(() => safeHtml(fixture.replace("</head>", '<script src="https://bad.example/x.js"></script></head>')), /ملفات خارجية/);
 });
 
+test("Game Studio routes custom game prompts through Joker game-design skills", () => {
+  const scripts = inlineScripts(gameStudio);
+  assert.ok(scripts.length > 0, "expected a Game Studio controller");
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+  assert.match(gameStudio, /src="\\.\\/joker-skills\\.js"/);
+  assert.match(gameStudio, /JokerSkills\\?\\.contextFor/);
+  assert.match(gameStudio, /توجيه المهارات المتخصصة/);
+  assert.match(gameStudio, /صمم حلقة لعب قابلة للاكتمال/);
+});
+
 test("Joker Local browser bootstrap exposes a working localGenerate before routing", async () => {
   const localBrainSource = readFileSync(new URL("../../joker-local-brain.js", import.meta.url), "utf8");
   const routerSource = readFileSync(new URL("../../joker-brain-router.js", import.meta.url), "utf8");
