@@ -41,6 +41,9 @@ const assert = require("node:assert/strict");
     await page.locator("#sendBtn").click();
     await page.waitForFunction(() => [...document.querySelectorAll(".bubble-row.assistant .bubble")].some(node => node.innerText.includes("حفظت المعلومة")));
     assert.equal(await page.locator("#prompt").inputValue(), "", "memory command must clear the composer");
+    // Reload to prove both the explicit note and its storage survive a page restart.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#prompt").waitFor();
     const beforeMemoryQuestion = requests.length;
     await page.locator("#prompt").fill("اسأل ذاكرتي: ما رمز اختبار الذاكرة؟");
     const memoryResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST");
@@ -48,6 +51,7 @@ const assert = require("node:assert/strict");
     await memoryResponse;
     assert.equal(requests.length, beforeMemoryQuestion + 1);
     const memoryPayload = requests.at(-1).messages.at(-1).content;
+    assert.ok(memoryPayload.startsWith("ما رمز اختبار الذاكرة؟"), "the request must send the actual memory question, not the command wrapper");
     assert.ok(memoryPayload.includes(fact), "the second message must include the fact saved in the first message");
     assert.ok(memoryPayload.includes("ذاكرة جوكر المحلية"), "memory context header must be sent with the second message");
     console.log("PASS memory across two messages: saved fact was injected into the second request");
@@ -55,7 +59,7 @@ const assert = require("node:assert/strict");
     // 3) Select a real image file, verify browser-side conversion and upload payload.
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8l8AAAAASUVORK5CYII=", "base64");
     await page.locator("#imageInput").setInputFiles({ name: "pixel.png", mimeType: "image/png", buffer: png });
-    await page.waitForFunction(() => window.pendingImageForTest === true || document.querySelector("#imagePreview")?.innerText.includes("صورة جاهزة للإرسال"), undefined, { timeout: 10000 });
+    await page.locator("#imagePreview").waitFor({ state: "visible", timeout: 10000 });
     await page.locator("#prompt").fill("صف الصورة التجريبية");
     const imageResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST");
     await page.locator("#sendBtn").click();
