@@ -372,6 +372,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./supabase/client.js" defer></script>
 <script src="./mimo-chat-state.js"></script>
 <script src="./joker-memory.js"></script>
+<script src="./joker-brain-router.js"></script>
 <script src="./joker-skills.js"></script>
 <script>
 const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state=label;if(text)text.textContent="ميمو · "+label;syncMimoRig(state);}});
@@ -386,6 +387,30 @@ const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أج�
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
 const jokerSkills=window.JokerSkills;
+const brainRouter=window.JokerBrainRouter?.create({
+ isOnline:()=>navigator.onLine!==false,
+ cloud:async({messages,persona})=>{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),90000);
+  let response;
+  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages}),signal:controller.signal});}
+  finally{clearTimeout(timer);}
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok===false){
+   const details=Array.isArray(data.details)?data.details.join(" | "):"";
+   const error=new Error((data.error||data.message||("HTTP "+response.status))+(details?" — "+details:""));
+   error.status=response.status;
+   error.retryAfter=data.retryAfter||0;
+   throw error;
+  }
+  return data;
+ },
+ local:async({messages,persona,task})=>{
+  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
+   throw new Error("النموذج المحلي غير مثبّت على هذا الجهاز بعد؛ المحادثة والذاكرة محفوظتان، لكن يلزم تثبيت نموذج محلي حقيقي للعمل دون إنترنت.");
+  return await window.JokerLocalBrain.generate({messages,persona,task});
+ }
+});
 function active(){return state.chats.find(c=>c.id===state.activeId)}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(state.settings));}catch(e){}}
@@ -450,7 +475,9 @@ function buildChatPayload(history){
  }
  return out;
 }
-async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";const context=[relevantMemory,skillContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";if(response.status===429){const seconds=Math.max(1,Number(data.retryAfter)||60);let fallbackMissing=false;try{const health=await fetch(HEALTH,{cache:"no-store"});const status=await health.json();fallbackMissing=!status.providers?.gemini;}catch(_){}const wait=seconds>=60?Math.ceil(seconds/60)+" دقيقة":Math.ceil(seconds)+" ثانية";throw Error(fallbackMissing?"حصة Groq المجانية انتهت مؤقتًا. جرّب بعد "+wait+"، أو أضف مفتاح Gemini الاحتياطي باسم GEMINI_API_KEY في إعدادات Vercel (Preview وProduction) حتى يستمر الشات عند توقف Groq. لا ترسل المفتاح داخل المحادثة.":"حصة مزوّد الذكاء الاصطناعي ممتلئة مؤقتًا. جرّب بعد "+wait+"؛ جوكر سيحاول استخدام المزوّد الاحتياطي تلقائيًا إذا كان مهيّأ.");}throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);mimoRequest.reply(reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الوصول لخدمة المحادثة عبر "+API+" . قد يكون السبب الشبكة أو رفض المتصفح للطلب عبر النطاقات؛ لا يمكن تحديد السبب من المتصفح وحده.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
+async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";const context=[relevantMemory,skillContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:state.settings.persona,messages});
+const data=routed.result;
+const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);mimoRequest.reply(reply.trim());setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الوصول لخدمة المحادثة عبر "+API+" . قد يكون السبب الشبكة أو رفض المتصفح للطلب عبر النطاقات؛ لا يمكن تحديد السبب من المتصفح وحده.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
 function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
 function isProjectCreationRequest(text){
  const t=String(text||"");
