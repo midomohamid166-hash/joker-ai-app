@@ -26,6 +26,7 @@ module.exports = function handler(req, res) {
   const cloudConfigured = groq || gemini || openai;
   return res.status(200).json({
     ok: true,
+    commitSha: process.env.VERCEL_GIT_COMMIT_SHA || null,
     provider: groq ? "Groq" : (gemini ? "Gemini" : (openai ? "OpenAI" : "Joker Local")),
     configured: cloudConfigured || localReady,
     localReady,
