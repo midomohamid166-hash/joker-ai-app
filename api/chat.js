@@ -172,6 +172,7 @@ module.exports = async function handler(req, res) {
     ? "qwen/qwen3.8-27b"
     : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
   let retryAfter = 0;
+  let sawRateLimit = false;
   const providerAttempts = [];
   const providerKeyCounts = { groq: groqKeys.length, gemini: geminiKeys.length, openai: openaiKeys.length };
   const groqMessages = [
@@ -187,7 +188,7 @@ module.exports = async function handler(req, res) {
 
   // A smaller text-only model can remain available when the primary model is rate limited.
   // Never send images to a text-only fallback.
-  const groqModels = [...new Set([groqModel, ...(!parsed.hasImage ? ["openai/gpt-oss-20b"] : [])])];
+  const groqModels = [groqModel]; // One model attempt per configured key; do not multiply retries.
   const groqDeadline = geminiKeys.length ? Math.min(deadline, Date.now() + 14000) : deadline;
   for (const model of groqModels) {
   for (const key of groqKeys) {
@@ -207,6 +208,7 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
       }
       if (upstream.status === 429) {
+        sawRateLimit = true;
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
@@ -254,6 +256,7 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Gemini", model: geminiModel });
       }
       if (upstream.status === 429) {
+        sawRateLimit = true;
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
@@ -299,10 +302,10 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (await localFallback(parsed, res, retryAfter > 0 ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts })) return;
+  if (await localFallback(parsed, res, sawRateLimit ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts })) return;
 
-  if (retryAfter > 0) {
-    res.setHeader("Retry-After", String(retryAfter));
+  if (sawRateLimit) {
+    if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
     return res.status(429).json({ ok: false, error: "AI provider rate limit reached", retryAfter, details: providerAttempts.map(item => `${item.provider} (${item.model}): HTTP ${item.status}`) });
   }
   return res.status(503).json({ ok: false, error: "AI service is temporarily unavailable", details: providerAttempts.map(item => `${item.provider} (${item.model}): HTTP ${item.status}`) });
