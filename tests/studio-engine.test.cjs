@@ -97,9 +97,9 @@ test("data management includes portable JSON backup and guarded restore", () => 
   });
   assert.match(html, /نسخة JSON/);
   assert.match(html, /استيراد JSON/);
-  assert.match(html, /application\\/json/);
+  assert.match(html, /application\/json/);
   assert.match(html, /incoming.length>5000/);
-  assert.match(html, /file.size>5\\*1024\\*1024/);
+  assert.match(html, /file.size>5\*1024\*1024/);
   assert.match(html, /هل تريد المتابعة/);
 });
 
