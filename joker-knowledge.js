@@ -132,7 +132,17 @@ const books=[
 {id:"127",path:"knowledge/books/127.md",title:"Comedy Writing Guide",terms:["comedy writing","comic timing","setup punchline","situational comedy","humor writing","كتابة كوميديا وضحك"]},
 {id:"128",path:"knowledge/books/128.md",title:"Kids Content Guide",terms:["kids content","child safe content","age appropriate","child privacy","educational play","محتوى أطفال آمن"]},
 {id:"129",path:"knowledge/books/129.md",title:"Education Guide",terms:["education","learning objective","lesson design","formative assessment","educational feedback","تعليم وشرح بسيط"]},
-{id:"130",path:"knowledge/books/130.md",title:"Accessibility Guide",terms:["accessibility","screen reader","accessible design","color contrast","keyboard navigation","استخدام سهل لكل الناس"]}
+{id:"130",path:"knowledge/books/130.md",title:"Accessibility Guide",terms:["accessibility","screen reader","accessible design","color contrast","keyboard navigation","استخدام سهل لكل الناس"]},
+{id:"131",path:"knowledge/books/131.md",title:"Testing and QA Guide",terms:["testing and qa","test strategy","regression testing","acceptance criteria","quality assurance","اختبار وجودة"]},
+{id:"132",path:"knowledge/books/132.md",title:"Documentation Guide",terms:["documentation","readme guide","api documentation","technical writing","project documentation","توثيق وكتابة شرح الشغل"]},
+{id:"133",path:"knowledge/books/133.md",title:"Version Control Guide",terms:["version control","git commit","git branch","pull request","version tagging","نسخ الشغل وتاريخه"]},
+{id:"134",path:"knowledge/books/134.md",title:"Open Source Guide",terms:["open source","open source license","dependency audit","software license compliance","open source contribution","مكتبات مجانية مفتوحة"]},
+{id:"135",path:"knowledge/books/135.md",title:"Joker Project Guide",terms:["joker project","joker ai architecture","joker development rules","joker knowledge library","joker project workflow","مشروع جوكر نفسه وقواعده وشخصياته"]},
+{id:"136",path:"knowledge/books/136.md",title:"Google Pay Android Guide",terms:["google pay android","android payment integration","payment webhook","payment verification","wallet top up","الدفع الإلكتروني والمحافظ وشحن العملات بأمان"]},
+{id:"137",path:"knowledge/books/137.md",title:"Maps SDK for Android",terms:["maps sdk android","android map view","location permission","places api","maps directions","الخرائط والمواقع والمواصلات والأماكن القريبة"]},
+{id:"138",path:"knowledge/books/138.md",title:"Health Connect Guide",terms:["health connect","health connect permissions","step count records","health data access","fitness data android","الصحة والرياضة والخطوات والقلب والتمارين"]},
+{id:"139",path:"knowledge/books/139.md",title:"ML Kit Translation Guide",terms:["ml kit translation","on device translation","translation model download","language translation sdk","mlkit translate","الترجمة الفورية داخل التطبيق"]},
+{id:"140",path:"knowledge/books/140.md",title:"Android Speech Guide",terms:["android speech","speech recognizer","text to speech android","speech recognition","android microphone permission","تحويل الكلام إلى نص وتحويل النص إلى كلام"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
