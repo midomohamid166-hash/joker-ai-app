@@ -46,6 +46,7 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
     typeof window.JokerLocalBrain?.generate === "function" &&
     typeof window.localGenerate === "function" &&
     typeof window.JokerBrainRouter?.create === "function",
+    undefined,
     { timeout: 10000 }
   );
   const loaded = await page.evaluate(() => ({
@@ -62,7 +63,6 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
   await page.locator("#sendBtn").click();
   await page.getByText("الناتج: 60", { exact: true }).waitFor({ timeout: 10000 });
 
-  const status = await page.locator("#status").textContent().catch(() => "");
   const feed = await page.locator("#feed").innerText();
   assert.match(feed, /الناتج: 25/);
   assert.match(feed, /الناتج: 60/);
