@@ -1,0 +1,57 @@
+name: Joker Security Audit
+
+on:
+  push:
+    branches:
+      - review/joker-identity-fix
+      - feature/joker-full-upgrade
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: JavaScript syntax checks
+        run: |
+          node --check lib/server-security.js
+          node --check joker-backup.js
+          node --check api/chat.js
+          node --check api/dev-task.js
+          node --check api/runway.js
+          node --check api/evolution.js
+          node --check api/discovery-search.js
+          node --check server/api/chat.js
+          node --check server/api/agent/task.js
+          node --check tests/security-regression.test.cjs
+          node --check tests/backup.test.cjs
+      - name: Security and API regression tests
+        run: |
+          node --test             tests/security-regression.test.cjs             tests/backup.test.cjs             api/chat-fallback.test.js             tests/discovery-search.test.cjs             tests/evolution-cloud.test.cjs             server/tests/api.test.js             server/tests/root-api.test.js             server/tests/dev-task.test.js
+      - name: Audit declared npm dependencies
+        shell: bash
+        run: |
+          if [[ -f package-lock.json ]]; then npm audit --audit-level=high; else echo "No root package-lock.json; no root npm dependency tree is declared."; fi
+          if [[ -f server/package-lock.json ]]; then npm --prefix server audit --audit-level=high; else echo "No server package-lock.json; no server npm dependency tree is declared."; fi
+
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
