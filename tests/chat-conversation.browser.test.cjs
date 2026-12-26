@@ -85,6 +85,8 @@ const assert = require("node:assert/strict");
     console.log("PASS image attachment: selected file converted and included in the chat request");
 
     // 4) Real browser persistence: source attribution survives a full page reload.
+    console.log("JOKER KNOWLEDGE TYPE:", await page.evaluate(() => typeof window.JokerKnowledge));
+    console.log("PAGE ERRORS BEFORE KNOWLEDGE:", errors);
     await page.locator("#prompt").fill("ازاي اعمل شاشة اندرويد بكوتلن باستخدام ViewModel");
     const sourceResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/chat" && response.request().method() === "POST");
     await page.locator("#sendBtn").click();
