@@ -84,9 +84,6 @@ jobs:
             await page.locator('#closeSettings').click();
             const prompt = 'اختبار انقطاع ' + testKey + ': رد محلي فقط.';
             await page.evaluate(({ testKey }) => {
-              window.JokerLocalBrain = {
-                generate: async () => ({ reply: 'رد محلي اختباري محفوظ', provider: 'Local test brain' })
-              };
               window.JokerMemory.create().remember('ذاكرة اختبار انقطاع الشبكة ' + testKey);
             }, { testKey });
             await page.route('**/api/chat', route => route.fulfill({
@@ -104,18 +101,19 @@ jobs:
             if (chatResponse.status() !== 429) throw new Error('Expected simulated Groq HTTP 429, got ' + chatResponse.status());
             await page.waitForFunction(() => {
               const items = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
-              return !document.querySelector('#typing') && items.some(item => item.innerText.trim() === 'رد محلي اختباري محفوظ');
+              return !document.querySelector('#typing') && items.some(item => /أنا شغال محليًا|العقل المحلي المحدود/.test(item.innerText));
             }, undefined, { timeout: 15000 });
             console.log('PASS simulated Groq outage: browser brain router switched to local model');
             await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }));
             const offlinePrompt = 'اختبار بدون إنترنت ' + testKey;
+            const previousLocalReplies = await page.locator('.bubble-row.assistant:not(#typing) .bubble').count();
             await page.locator('#prompt').fill(offlinePrompt);
             await page.locator('#sendBtn').click();
-            await page.waitForFunction(() => {
+            await page.waitForFunction((count) => {
               const replies = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
-              return replies.filter(item => item.innerText.trim() === 'رد محلي اختباري محفوظ').length >= 2 &&
+              return replies.length > count && /أنا شغال محليًا|العقل المحلي المحدود/.test(replies.at(-1)?.innerText || '') &&
                 !document.querySelector('#typing');
-            }, undefined, { timeout: 15000 });
+            }, previousLocalReplies, { timeout: 15000 });
             const memorySurvived = await page.evaluate(testKey =>
               window.JokerMemory.create().search(testKey, 3).length > 0, testKey);
             if (!memorySurvived) throw new Error('Local memory was lost during cloud and offline failover');
