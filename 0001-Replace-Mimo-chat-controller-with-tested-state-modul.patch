@@ -1,0 +1,433 @@
+From d62be64bf879df8b2b2ee09c296c6d548509cb36 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 00:03:37 +0000
+Subject: [PATCH 1/2] Replace Mimo chat controller with tested state module
+
+---
+ index.html                           |   9 +-
+ mimo-chat-state.js                   | 100 +++++++++++---------
+ server/tests/frontend.test.js        | 133 +++++++++++++++++++++++----
+ server/tests/mimo-chat-state.test.js |  98 ++++++++++++++++++++
+ server/tests/mimo-wiring.test.js     |  12 +++
+ 5 files changed, 285 insertions(+), 67 deletions(-)
+ create mode 100644 server/tests/mimo-chat-state.test.js
+ create mode 100644 server/tests/mimo-wiring.test.js
+
+diff --git a/index.html b/index.html
+index 32d4e97..c4adcf5 100644
+--- a/index.html
++++ b/index.html
+@@ -274,6 +274,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
+ <script src="./supabase/client.js" defer></script>
+ <script src="./mimo-chat-state.js"></script>
+ <script>
++const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state=label;if(text)text.textContent="ميمو · "+label;}});
+ "use strict";
+ const API="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/chat";
+ const HEALTH="https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/health";
+@@ -289,15 +290,15 @@ function applySettings(){const s=state.settings;document.documentElement.dataset
+ function load(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(Array.isArray(d.chats))state.chats=d.chats;state.activeId=d.activeId;}catch(e){}try{Object.assign(state.settings,JSON.parse(localStorage.getItem(SET_KEY)||"{}"));}catch(e){}if(!active()){newConversation(false);}applySettings();renderHistory();renderChat();}
+ function setStatus(message,ok=null){$("statusText").textContent=message;$("statusDot").className="dot"+(ok===true?" ok":ok===false?" bad":"");}
+ async function checkHealth(){try{const r=await fetch(HEALTH,{method:"GET",cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"السيرفر رد بحالة "+r.status);setStatus("السيرفر متصل",true);}catch(e){setStatus("تعذر فحص السيرفر: "+(e.message||"اتصال غير متاح"),false);}}
+-function newConversation(focus=true){const c={id:uid(),title:"محادثة جديدة",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};state.chats.unshift(c);state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();if(focus)$("prompt").focus();}
+-function renderHistory(){for(const id of ["history","drawerHistory"]){const box=$(id);box.innerHTML="";if(!state.chats.length){box.innerHTML='<div class="empty">لا توجد محادثات محفوظة</div>';continue;}state.chats.forEach(c=>{const b=document.createElement("button");b.className="history-item"+(c.id===state.activeId?" active":"");const t=document.createElement("span");t.textContent=c.title||"محادثة جديدة";const x=document.createElement("small");x.textContent="›";b.append(t,x);b.onclick=()=>{state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();};box.append(b);});}}
++function newConversation(focus=true){mimoChat.reset();const c={id:uid(),title:"محادثة جديدة",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};state.chats.unshift(c);state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();if(focus)$("prompt").focus();}
++function renderHistory(){for(const id of ["history","drawerHistory"]){const box=$(id);box.innerHTML="";if(!state.chats.length){box.innerHTML='<div class="empty">لا توجد محادثات محفوظة</div>';continue;}state.chats.forEach(c=>{const b=document.createElement("button");b.className="history-item"+(c.id===state.activeId?" active":"");const t=document.createElement("span");t.textContent=c.title||"محادثة جديدة";const x=document.createElement("small");x.textContent="›";b.append(t,x);b.onclick=()=>{if(c.id!==state.activeId)mimoChat.reset();state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();};box.append(b);});}}
+ function renderChat(){const c=active();$("chatTitle").textContent=c?.title||"محادثة جديدة";const feed=$("feed");feed.innerHTML="";if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="bot">🤖</div><h1>أهلاً بيك في Joker AI</h1><p>أنا جوكر، مساعدك الذكي. اسألني أو اطلب مني أساعدك في أفكارك ومشاريعك.</p>';feed.append(w);return;}c.messages.forEach((m,i)=>renderMessage(m,i));feed.scrollTop=feed.scrollHeight;}
+ function renderMessage(m,index){const feed=$("feed"),row=document.createElement("div");row.className="bubble-row "+(m.role==="user"?"user":"assistant");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=m.content;row.append(bubble);if(m.role==="assistant"){const tools=document.createElement("div");tools.className="msg-tools";const copy=document.createElement("button");copy.textContent="نسخ";copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.content);copy.textContent="تم النسخ ✓";setTimeout(()=>copy.textContent="نسخ",1300);}catch(e){fallbackCopy(m.content);copy.textContent="تم النسخ ✓";}};tools.append(copy);if(index===active().messages.length-1){const regen=document.createElement("button");regen.textContent="إعادة التوليد";regen.onclick=()=>regenerate();tools.append(regen);}row.append(tools);}feed.append(row);}
+ function fallbackCopy(text){const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove();}
+ function addMessage(role,content){const c=active();const m={role,content,at:Date.now()};c.messages.push(m);c.updatedAt=Date.now();if(role==="user"&&c.title==="محادثة جديدة")c.title=content.slice(0,34)+(content.length>34?"…":"");save();renderHistory();renderChat();return m;}
+ function typing(){const row=document.createElement("div");row.className="bubble-row assistant";row.id="typing";row.innerHTML='<div class="bubble"><span class="muted">جوكر بيكتب دلوقتي</span><div class="typing"><i></i><i></i><i></i></div></div>';$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
+ function removeTyping(){$("typing")?.remove();}
+-async function requestReply(prompt,regenerateMode=false){if(state.busy)return;window.MimoChatState?.emit("start");const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();try{const messages=c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}));const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim());window.MimoChatState?.emit("reply");setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){window.MimoChatState?.emit("error");removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
++async function requestReply(prompt,regenerateMode=false){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}));const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim());mimoRequest.reply(reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){mimoRequest.error();removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
+ function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
+ function isProjectCreationRequest(text){
+  const t=String(text||"");
+@@ -544,7 +545,7 @@ async function jokerCloudLoad(){
+  const rows=await api.execute("loadRecord",{appKey:"joker-ai",recordKey:"conversations"});
+  const data=Array.isArray(rows)&&rows[0]&&rows[0].data;
+  if(!data||!Array.isArray(data.chats))throw Error("لا توجد نسخة محادثات محفوظة لهذا الحساب.");
+- state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
++ mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
+  if(!active())newConversation(false);else{save();renderHistory();renderChat();}
+  cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
+ }
+diff --git a/mimo-chat-state.js b/mimo-chat-state.js
+index a464cfc..820465d 100644
+--- a/mimo-chat-state.js
++++ b/mimo-chat-state.js
+@@ -1,47 +1,59 @@
+-/* Mimo chat-state controller — presentation state only. */
+-(() => {
++// Maps chat events to Mimo states. No DOM access: the page renders through onState(state, label).
++// Load with <script src="./mimo-chat-state.js"></script>, then call createMimoChatState().
++(function (root) {
+   "use strict";
+-  const STATES = Object.freeze({
+-    silent: "ساكت",
+-    welcome: "يرحب",
+-    happy: "سعيد",
+-    thinking: "بيفكر",
+-    speaking: "بيتكلم",
+-    apologizing: "بيعتذر"
+-  });
+-  let timer = 0;
+-  function setState(state, returnTo = null, delay = 0) {
+-    const chip = document.getElementById("mimoChip");
+-    const label = document.getElementById("mimoState");
+-    if (!chip || !label) return;
+-    const value = Object.prototype.hasOwnProperty.call(STATES, state) ? STATES[state] : state;
+-    chip.dataset.state = value;
+-    label.textContent = "ميمو · " + value;
+-    if (timer) window.clearTimeout(timer);
+-    if (returnTo && delay > 0) {
+-      timer = window.setTimeout(() => setState(returnTo), delay);
++  const LABELS = Object.freeze({ idle: "ساكت", think: "بيفكر", talk: "بيتكلم", sorry: "بيعتذر" });
++
++  function createMimoChatState({
++    onState = () => {},
++    setTimer = (fn, ms) => root.setTimeout(fn, ms),
++    clearTimer = id => root.clearTimeout(id),
++    msPerChar = 45,
++    minTalkMs = 1200,
++    maxTalkMs = 8000,
++    sorryMs = 3000,
++  } = {}) {
++    let state = "idle", timer = null, latest = 0;
++
++    function set(next) {
++      if (next === state) return;
++      state = next;
++      // A rendering bug must never break the chat request that reported the event.
++      try { onState(next, LABELS[next]); } catch (error) { root.console?.warn("Mimo render failed:", error); }
+     }
++    function stopTimer() {
++      if (timer !== null) clearTimer(timer);
++      timer = null;
++    }
++    function hold(next, ms) {
++      set(next);
++      timer = setTimer(() => { timer = null; set("idle"); }, ms);
++    }
++    function reset() {
++      latest++;
++      stopTimer();
++      set("idle");
++    }
++    // Call when a message is sent. The returned handle settles this request only once,
++    // and is ignored after a newer request or reset().
++    function startRequest() {
++      const id = ++latest;
++      let settled = false;
++      stopTimer();
++      set("think");
++      const settle = action => {
++        if (settled || id !== latest) return;
++        settled = true;
++        action();
++      };
++      return {
++        reply: text => settle(() => hold("talk", Math.min(maxTalkMs, Math.max(minTalkMs, String(text ?? "").length * msPerChar)))),
++        error: () => settle(() => hold("sorry", sorryMs)),
++        cancel: () => settle(() => set("idle")),
++      };
++    }
++    return { startRequest, reset, get state() { return state; } };
+   }
+-  function on(eventName, handler) {
+-    document.addEventListener(eventName, handler);
+-  }
+-  on("joker:chat-start", () => setState("thinking"));
+-  on("joker:chat-reply", () => setState("speaking", "happy", 2200));
+-  on("joker:chat-error", () => setState("apologizing", "silent", 3200));
+-  on("joker:chat-welcome", () => setState("welcome", "silent", 2600));
+-  on("joker:chat-idle", () => setState("silent"));
+-  window.MimoChatState = Object.freeze({
+-    set: setState,
+-    STATES,
+-    emit(name) { document.dispatchEvent(new CustomEvent("joker:chat-" + name)); }
+-  });
+-  if (document.readyState === "loading") {
+-    document.addEventListener("DOMContentLoaded", () => {
+-      const feed = document.getElementById("feed");
+-      if (feed && !feed.querySelector(".bubble-row")) setState("welcome", "silent", 2600);
+-    }, { once: true });
+-  } else {
+-    const feed = document.getElementById("feed");
+-    if (feed && !feed.querySelector(".bubble-row")) setState("welcome", "silent", 2600);
+-  }
+-})();
++
++  root.createMimoChatState = createMimoChatState;
++})(globalThis);
+diff --git a/server/tests/frontend.test.js b/server/tests/frontend.test.js
+index be5ae06..c7d9acb 100644
+--- a/server/tests/frontend.test.js
++++ b/server/tests/frontend.test.js
+@@ -64,26 +64,121 @@ test("Joker opens the dedicated interactive Mimo 3D experience", () => {
+   assert.match(mimo3d, /new THREE\.WebGLRenderer/);
+ });
+ 
+-test("Mimo 3D exposes all eight distinct states and state descriptions", () => {
+-  const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch"];
+-  for (const key of keys) {
+-    assert.match(mimo3d, new RegExp('data-state="' + key + '"'));
+-    assert.match(mimo3d, new RegExp(key + ':"[^"]+"'));
++const MIMO_STATES = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch"];
++const MIMO_LAYERS = ["cape", "body", "arm-left", "arm-right", "head", "crown", "eyes"];
++
++// Runs the real inline module of mimo-3d.html against a minimal fake DOM and fake three.js.
++async function runMimo({ clips = null, missingLayers = [] } = {}) {
++  const script = mimo3d.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm, "");
++  const config = JSON.parse(readFileSync(new URL("../../assets/mimo/mimo-animations.json", import.meta.url), "utf8"));
++  const log = { glbUrl: null, layerUrls: [], played: [], frames: [], renders: 0, updates: 0 };
++  const element = (dataset = {}) => {
++    const classes = new Set(), attrs = {}, listeners = {};
++    return {
++      dataset, attrs, listeners, textContent: "", hidden: false,
++      classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
++      setAttribute: (k, v) => { attrs[k] = v; },
++      addEventListener: (k, f) => { listeners[k] = f; },
++      getBoundingClientRect: () => ({ width: 300, height: 300 }),
++    };
++  };
++  const buttons = [...mimo3d.matchAll(/<button data-state="([^"]+)"/g)].map(m => element({ state: m[1] }));
++  const byId = {};
++  const get = id => (byId[id] ??= element());
++  const vector = () => ({ x: 0, y: 1, z: 0, set() {}, sub() {}, setScalar() {} });
++  class Thing { constructor() { this.position = vector(); } add() {} setPixelRatio() {} setSize() {} updateProjectionMatrix() {} render() { log.renders++; } }
++  const THREE = {
++    WebGLRenderer: Thing, Scene: Thing, HemisphereLight: Thing, DirectionalLight: Thing, PerspectiveCamera: Thing,
++    Vector3: function () { return vector(); },
++    Box3: class { setFromObject() { this.min = vector(); return this; } getSize() { return vector(); } getCenter() { return vector(); } },
++    Clock: class { start() {} getDelta() { return 0.016; } },
++    AnimationMixer: class {
++      update() { log.updates++; }
++      clipAction(clip) { const action = { reset: () => action, fadeIn: () => action, fadeOut: () => action, play: () => { log.played.push(clip.name); return action; } }; return action; }
++    },
++  };
++  class GLTFLoader {
++    async loadAsync(url) {
++      log.glbUrl = url;
++      if (!clips) throw new Error("404");
++      return { scene: { position: vector(), scale: vector() }, animations: clips.map(name => ({ name })) };
++    }
+   }
+-  assert.match(mimo3d, /const labels=\{/);
+-  assert.match(mimo3d, /const descriptions=\{/);
+-  assert.equal((mimo3d.match(/data-state="/g) || []).length, 8);
++  class Image { set src(url) { log.layerUrls.push(url); queueMicrotask(() => missingLayers.some(n => url.endsWith("/" + n + ".png")) ? this.onerror() : this.onload()); } }
++  vm.runInNewContext(script, {
++    THREE, GLTFLoader, Image,
++    document: { querySelector: s => get(s.slice(1)), querySelectorAll: () => buttons },
++    fetch: async () => ({ ok: true, json: async () => config }),
++    ResizeObserver: class { observe() {} },
++    requestAnimationFrame: f => log.frames.push(f),
++    devicePixelRatio: 1, console: { warn() {} },
++  });
++  for (let i = 0; i < 10; i++) await new Promise(setImmediate);
++  return { log, buttons, get, config };
++}
++
++test("Mimo 3D exposes all eight distinct states and state descriptions", async () => {
++  const names = Object.values(JSON.parse(readFileSync(new URL("../../assets/mimo/mimo-animations.json", import.meta.url), "utf8")).clips);
++  const { log, buttons, get, config } = await runMimo({ clips: names });
++  assert.deepEqual(buttons.map(b => b.dataset.state).sort(), [...MIMO_STATES].sort());
++  assert.deepEqual(Object.keys(config.clips).sort(), [...MIMO_STATES].sort());
++  assert.equal(new Set(names).size, 8, "each state needs its own clip");
++
++  const labels = new Set(), descriptions = new Set();
++  for (const button of buttons) {
++    const state = button.dataset.state;
++    log.played.length = 0;
++    button.listeners.click();
++    assert.equal(get("twoD").dataset.state, state);
++    assert.deepEqual(buttons.filter(b => b.attrs["aria-pressed"] === "true"), [button]);
++    assert.deepEqual(log.played, [config.clips[state]]);
++    assert.ok(get("liveState").textContent, state + " has no label");
++    assert.ok(get("stateInfo").textContent, state + " has no description");
++    labels.add(get("liveState").textContent);
++    descriptions.add(get("stateInfo").textContent);
++  }
++  assert.equal(labels.size, 8);
++  assert.equal(descriptions.size, 8);
++
++  // 2D mode: idle is the base animation; every other state needs its own, different CSS rule.
++  const rules = MIMO_STATES.slice(1).map(state => {
++    const rule = mimo3d.match(new RegExp('#twoD\\[data-state="' + state + '"\\]([^{]*\\{[^}]*\\})'));
++    assert.ok(rule, state + " has no 2D style");
++    return rule[1];
++  });
++  assert.equal(new Set(rules).size, rules.length);
+ });
+ 
+-test("Mimo 3D maps GLB animation clips and provides independent 2D layer motion hooks", () => {
+-  assert.match(mimo3d, /new THREE\.AnimationMixer\(model\)/);
+-  assert.match(mimo3d, /mixer\.clipAction\(clip\)/);
+-  assert.match(mimo3d, /fadeOut\(\.18\)/);
+-  assert.match(mimo3d, /fadeIn\(\.18\)\.play\(\)/);
+-  assert.match(mimo3d, /\.layer\.arm-right/);
+-  assert.match(mimo3d, /\.layer\.eyes/);
+-  assert.match(mimo3d, /@keyframes capeSway/);
+-  assert.match(mimo3d, /@keyframes blink/);
+-  assert.match(mimo3d, /assets\/mimo\/2d\//);
+-  assert.match(mimo3d, /mimo\.glb/);
++test("Mimo 3D loads the GLB and falls back to the 2D layers", async () => {
++  const clips = ["Idle", "Think", "Talk", "Hello", "Happy", "Surprise", "Sorry", "Touch"];
++  const ok = await runMimo({ clips });
++  assert.equal(ok.log.glbUrl, "./assets/mimo/mimo.glb");
++  assert.equal(ok.get("glbCanvas").classList.contains("active"), true);
++  assert.equal(ok.get("twoD").classList.contains("active"), false);
++  assert.equal(ok.get("assetNotice").hidden, true);
++  assert.deepEqual(ok.log.played, ["Idle"]);
++  assert.deepEqual(ok.log.layerUrls, []);
++  const before = { renders: ok.log.renders, updates: ok.log.updates };
++  ok.log.frames.at(-1)();
++  assert.equal(ok.log.renders, before.renders + 1);
++  assert.equal(ok.log.updates, before.updates + 1);
++
++  const expected = MIMO_LAYERS.map(n => "./assets/mimo/2d/" + n + ".png").sort();
++  // A missing GLB and a GLB without any mapped clip must both fall back.
++  for (const options of [{ clips: null }, { clips: ["Unknown"] }]) {
++    const fallback = await runMimo(options);
++    assert.equal(fallback.get("glbCanvas").classList.contains("active"), false);
++    assert.equal(fallback.get("twoD").classList.contains("active"), true);
++    assert.equal(fallback.get("modePill").textContent, "وضع 2D");
++    assert.deepEqual([...fallback.log.layerUrls].sort(), expected);
++    assert.match(fallback.get("assetNotice").textContent, /تم تحميل طبقات/);
++    assert.equal(fallback.get("assetNotice").hidden, false);
++  }
++  for (const layer of MIMO_LAYERS) {
++    const partial = await runMimo({ missingLayers: [layer] });
++    assert.doesNotMatch(partial.get("assetNotice").textContent, /تم تحميل طبقات/, layer);
++  }
++  for (const layer of MIMO_LAYERS) {
++    assert.ok(mimo3d.includes('src="./assets/mimo/2d/' + layer + '.png"'), layer + " is not in the page");
++  }
+ });
+diff --git a/server/tests/mimo-chat-state.test.js b/server/tests/mimo-chat-state.test.js
+new file mode 100644
+index 0000000..733cc57
+--- /dev/null
++++ b/server/tests/mimo-chat-state.test.js
+@@ -0,0 +1,98 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import vm from "node:vm";
++
++const source = readFileSync(new URL("../../mimo-chat-state.js", import.meta.url), "utf8");
++
++function setup(options = {}) {
++  let now = 0, nextId = 1;
++  const timers = new Map(), seen = [], warnings = [];
++  const context = { console: { warn: (...args) => warnings.push(args) } };
++  vm.runInNewContext(source, context);
++  const mimo = context.createMimoChatState({
++    onState: (state, label) => seen.push([state, label]),
++    setTimer: (fn, ms) => { timers.set(nextId, { fn, at: now + ms }); return nextId++; },
++    clearTimer: id => timers.delete(id),
++    ...options,
++  });
++  const advance = ms => {
++    now += ms;
++    for (const [id, t] of [...timers]) if (t.at <= now) { timers.delete(id); t.fn(); }
++  };
++  return { mimo, seen, timers, warnings, advance };
++}
++
++test("Mimo chat: send, reply, then back to idle", () => {
++  const { mimo, seen, advance } = setup();
++  assert.equal(mimo.state, "idle");
++  const request = mimo.startRequest();
++  assert.equal(mimo.state, "think");
++  advance(90000);
++  assert.equal(mimo.state, "think", "keeps thinking while waiting");
++  request.reply("أ".repeat(100));
++  advance(4499);
++  assert.equal(mimo.state, "talk");
++  advance(1);
++  assert.equal(mimo.state, "idle");
++  assert.deepEqual(seen, [["think", "بيفكر"], ["talk", "بيتكلم"], ["idle", "ساكت"]]);
++});
++
++test("Mimo chat: talking time is clamped", () => {
++  for (const [text, ms] of [["", 1200], ["x".repeat(5000), 8000]]) {
++    const { mimo, advance } = setup();
++    mimo.startRequest().reply(text);
++    advance(ms - 1);
++    assert.equal(mimo.state, "talk");
++    advance(1);
++    assert.equal(mimo.state, "idle");
++  }
++});
++
++test("Mimo chat: error apologizes, then back to idle", () => {
++  const { mimo, advance } = setup();
++  mimo.startRequest().error();
++  advance(2999);
++  assert.equal(mimo.state, "sorry");
++  advance(1);
++  assert.equal(mimo.state, "idle");
++});
++
++test("Mimo chat: a new message cancels the previous timer", () => {
++  const { mimo, timers, advance } = setup();
++  mimo.startRequest().error();
++  mimo.startRequest();
++  assert.equal(timers.size, 0);
++  advance(60000);
++  assert.equal(mimo.state, "think");
++});
++
++test("Mimo chat: stale or repeated results are ignored", () => {
++  const { mimo } = setup();
++  const old = mimo.startRequest();
++  const current = mimo.startRequest();
++  old.error();
++  assert.equal(mimo.state, "think");
++  current.reply("تمام");
++  current.error();
++  assert.equal(mimo.state, "talk");
++});
++
++test("Mimo chat: reset and cancel return to idle for good", () => {
++  const { mimo, timers } = setup();
++  const request = mimo.startRequest();
++  mimo.reset();
++  request.reply("متأخر");
++  assert.equal(mimo.state, "idle");
++  mimo.startRequest().cancel();
++  assert.equal(mimo.state, "idle");
++  assert.equal(timers.size, 0);
++});
++
++test("Mimo chat: a failing renderer does not throw into the chat", () => {
++  const { mimo, warnings, advance } = setup({ onState: () => { throw new Error("boom"); } });
++  assert.doesNotThrow(() => mimo.startRequest().reply("تمام"));
++  advance(60000);
++  assert.equal(mimo.state, "idle");
++  assert.equal(warnings.length, 3);
++});
+diff --git a/server/tests/mimo-wiring.test.js b/server/tests/mimo-wiring.test.js
+new file mode 100644
+index 0000000..bd62300
+--- /dev/null
++++ b/server/tests/mimo-wiring.test.js
+@@ -0,0 +1,12 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++
++const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
++
++test("chat page loads and wires the Mimo chat state", () => {
++  assert.ok(html.indexOf('<script src="./mimo-chat-state.js"></script>') < html.indexOf("const mimoChat=createMimoChatState("));
++  assert.ok(html.indexOf("const mimoChat=") < html.indexOf("load();checkHealth()"), "created before load()");
++  for (const call of ["mimoChat.startRequest()", "mimoRequest.reply(", "mimoRequest.error()"]) assert.ok(html.includes(call), call);
++  assert.equal(html.split("mimoChat.reset()").length - 1, 3, "new chat, history switch, cloud restore");
++});
+-- 
+2.43.0
+

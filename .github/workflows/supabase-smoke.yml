@@ -1,0 +1,74 @@
+name: Supabase integration smoke test
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: [.github/workflows/supabase-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test Supabase auth and project storage
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, uuid, secrets, sys
+          base = "https://ctwwrjpgijqtlcukhkde.supabase.co"
+          key = "sb_publishable_cSvb1FdOVmGEikwqgw-ynA_xgfSxeDD"
+          token = None
+          def call(path, method="GET", data=None, prefer=None):
+              headers = {"apikey":key,"Content-Type":"application/json"}
+              if token: headers["Authorization"]="Bearer "+token
+              if prefer: headers["Prefer"]=prefer
+              req=urllib.request.Request(base+path, data=None if data is None else json.dumps(data).encode(), headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as res:
+                      raw=res.read()
+                      return json.loads(raw) if raw else None
+              except urllib.error.HTTPError as e:
+                  body=e.read().decode("utf-8",errors="replace")
+                  # Never expose authentication credentials or tokens in logs.
+                  try:
+                      parsed=json.loads(body)
+                      def redact(obj):
+                          if isinstance(obj,dict): return {k:("[REDACTED]" if any(s in k.lower() for s in ("token","password","secret","apikey","authorization")) else redact(v)) for k,v in obj.items()}
+                          if isinstance(obj,list): return [redact(v) for v in obj]
+                          return obj
+                      body=json.dumps(redact(parsed),ensure_ascii=False)
+                  except (ValueError,TypeError):
+                      body="[Non-JSON response omitted]"
+                  print("Supabase HTTP status: "+str(e.code),flush=True)
+                  print("Supabase response: "+body,flush=True)
+                  raise RuntimeError("HTTP "+str(e.code)) from None
+          def check(name, fn):
+              try:
+                  result=fn()
+                  print(name+": PASS", flush=True)
+                  return result
+              except Exception as e:
+                  print(name+": FAIL ("+str(e)+")", flush=True)
+                  raise
+          try:
+              check("Connection", lambda: call("/auth/v1/health"))
+              session=check("Anonymous session creation",lambda:call("/auth/v1/signup","POST",{}))
+              if not session or not session.get("access_token") or not session.get("user",{}).get("id"):
+                  raise RuntimeError("Anonymous provider returned no access token or user ID")
+              token=session["access_token"]
+              uid=session["user"]["id"]
+              record=uuid.uuid4().hex
+              data={"title":"Joker anonymous smoke test","marker":record,"nested":{"text":"اختبار حفظ واسترجاع","count":3}}
+              saved=check("Save project",lambda:call("/rest/v1/app_records","POST",{"owner_id":uid,"app_key":"joker-anon-smoke","record_key":record,"data":data},"return=representation"))
+              if not saved or saved[0].get("data")!=data:
+                  raise RuntimeError("Insert response did not exactly match submitted data")
+              rows=check("Retrieve project",lambda:call("/rest/v1/app_records?select=owner_id,app_key,record_key,data&app_key=eq.joker-anon-smoke&record_key=eq."+record))
+              if len(rows)!=1 or rows[0].get("owner_id")!=uid or rows[0].get("data")!=data:
+                  raise RuntimeError("Retrieved row count, owner, or JSON payload mismatch")
+              print("Data match: PASS (exact JSON equality; owner verified)",flush=True)
+              check("Cleanup test row",lambda:call("/rest/v1/app_records?app_key=eq.joker-anon-smoke&record_key=eq."+record,"DELETE"))
+              print("FINAL RESULT: PASS — anonymous session, save, retrieve, exact data match",flush=True)
+          except Exception as e:
+              print("FINAL RESULT: FAIL — "+str(e),flush=True)
+              sys.exit(1)
+          PY

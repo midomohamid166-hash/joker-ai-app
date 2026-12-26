@@ -1,0 +1,15 @@
+{
+  "model": "mimo.glb",
+  "format": "glTF Binary (.glb)",
+  "clips": {
+    "idle": "Idle",
+    "think": "Think",
+    "talk": "Talk",
+    "hello": "Hello",
+    "happy": "Happy",
+    "surprise": "Surprise",
+    "sorry": "Sorry",
+    "touch": "Touch"
+  },
+  "notes": "Change clip values to the exact animation names embedded in mimo.glb. Each state should have its own looping animation clip. Keep the character proportions and approved gold crown, black glass face, cyan eyes, silver armor, purple cloak and gold footwear."
+}

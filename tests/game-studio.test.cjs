@@ -1,0 +1,83 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "game-studio.html"), "utf8");
+
+test("game preview remains isolated from the parent application", () => {
+  assert.match(source, /<iframe[^>]*sandbox="allow-scripts"/);
+  assert.doesNotMatch(source, /sandbox="[^"]*allow-same-origin/);
+});
+
+test("game generation requires real progression and mobile controls", () => {
+  for (const requirement of [
+    "3 مراحل أو مهام متدرجة",
+    "حالة لعب واضحة",
+    "أزرار لمس ظاهرة وكبيرة",
+    "Pointer Events",
+    "localStorage",
+    "visibilitychange",
+    "لوحة المفاتيح"
+  ]) {
+    assert.ok(source.includes(requirement), \`missing game requirement: \${requirement}\`);
+  }
+});
+
+test("generated games must declare a mobile viewport and inline game logic", () => {
+  assert.match(source, /const viewport=/);
+  assert.match(source, /viewport-fit=cover/);
+  
+  assert.match(source, /لم يتم إنشاء منطق لعب JavaScript/);
+});
+
+test("game output rejects external code and embedded browsing contexts", () => {
+  assert.match(source, /<script\b[^>]*\bsrc\s*=/);
+  assert.match(source, /<link\b[^>]*\bhref\s*=/);
+  assert.match(source, /<iframe\b|<object\b|<embed\b/);
+  assert.match(source, /connect-src 'none'/);
+});
+
+test("game smoke check listens for runtime errors and checks visible interaction", () => {
+  assert.match(source, /unhandledrejection/);
+  assert.match(source, /errors\.length===0&&visible&&interactive/);
+  assert.match(source, /لم تظهر لوحة لعب مرئية/);
+  assert.match(source, /لا توجد عناصر تحكم تفاعلية/);
+});
+
+test("game projects support local save, reopen, and standalone HTML export", () => {
+  assert.match(source, /joker\.game\.projects\.v2/);
+  assert.match(source, /localStorage\.setItem\(KEY/);
+  assert.match(source, /currentHtml=p\.html/);
+  assert.match(source, /type:"text\/html;charset=utf-8"/);
+});
+
+test("saved game projects reject malformed local records", () => {
+  const start = source.indexOf("function projects(){");
+  const end = source.indexOf("\nfunction refresh(", start);
+  assert.ok(start >= 0 && end > start);
+  const fn = source.slice(start, end);
+  const sandbox = {
+    KEY: "joker.game.projects.v2",
+    localStorage: {
+      getItem: () => JSON.stringify([
+        { id: "game-good-1", name: "لعبة سليمة", html: "<html>" + "x".repeat(1200) + "</html>" },
+        { id: "bad id <img>", name: "مشروع غير صالح", html: "<html>" + "x".repeat(1200) + "</html>" },
+        { id: "game-no-html", name: "ناقص", html: 123 },
+        null
+      ])
+    }
+  };
+  const projects = Function("KEY", "localStorage", fn + "; return projects;")(sandbox.KEY, sandbox.localStorage);
+  assert.deepEqual(projects().map(p => p.id), ["game-good-1"]);
+});
+
+test("opening a saved game revalidates HTML and reapplies the sandbox policy", () => {
+  assert.match(source, /currentHtml=safeHtml\(p\.html\)/);
+  assert.match(source, /المشروع المحفوظ غير صالح أو لا يجتاز فحص الأمان/);
+});
+
+test("saved project names are inserted as text, not HTML", () => {
+  assert.match(source, /new Option\(p\.name\.slice\(0,80\),p\.id\)/);
+  assert.doesNotMatch(source, /\$\("saved"\)\.innerHTML/);
+});

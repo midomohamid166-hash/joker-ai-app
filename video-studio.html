@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111d"><title>Joker Video Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#0c1b2b;--panel2:#10243a;--line:#1b3d56;--cyan:#00c5f4;--text:#eaf7ff;--muted:#8ba9bc;--danger:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#10324a 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#10263a;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(135deg,#00bce9,#0877a5);border:0;color:#00121b;font-weight:800}.top{display:flex;align-items:center;justify-content:space-between;padding:15px max(16px,calc((100vw - 1250px)/2));border-bottom:1px solid var(--line);background:#07111ddd;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}.brand{font-weight:900;letter-spacing:.5px}.brand span{color:var(--cyan)}.wrap{max-width:1250px;margin:auto;padding:20px 16px 50px}.intro h1{font-size:clamp(23px,4vw,34px);margin:5px 0}.intro p{color:var(--muted);margin:0 0 20px}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:16px}.panel{background:linear-gradient(160deg,#0e2031,#091725);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 14px 40px #0003}.preview{min-height:280px;display:grid;place-items:center;background:#03080e;border:1px solid #183247;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}.preview canvas{width:100%;height:100%;object-fit:contain}.empty{color:#7896aa;text-align:center;padding:30px}.empty b{display:block;font-size:42px;color:var(--cyan);margin-bottom:8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tools{display:grid;gap:14px}.field{display:grid;gap:7px}.field label{font-size:13px;color:#b9d1df}.field input[type=text],.field select{width:100%;background:#071522;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);min-width:0}.field input[type=range]{width:100%;accent-color:var(--cyan)}.muted{color:var(--muted);font-size:12px;line-height:1.6}.timeline{margin-top:14px;padding:13px;background:#071522;border:1px solid var(--line);border-radius:13px}.timeline-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.clip{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #20455e;border-radius:11px;background:#0b1d2d}.clip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.status{min-height:24px;color:#9ac7da;font-size:13px;margin-top:9px}.status.error{color:var(--danger)}.progress{height:7px;background:#142b3c;border-radius:99px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00bde9,#7ceaff);transition:width .15s}.hidden{display:none!important}.range-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.preview-actions{justify-content:space-between;margin-top:12px}.pill{border:1px solid #22506b;border-radius:99px;padding:4px 9px;color:#8fe8ff;font-size:11px}@media(max-width:850px){.layout{grid-template-columns:1fr}.preview{min-height:210px}.top{padding:12px 14px}}@media(max-width:420px){.wrap{padding:14px 10px 35px}.panel{padding:12px}.range-pair{grid-template-columns:1fr}}
+
+/* Joker Studio redesign — presentation only; editor behavior and export logic unchanged. */
+:root{--bg:#070713;--panel:#111027;--panel2:#171533;--line:#393064;--cyan:#43d9ff;--text:#f7f4ff;--muted:#aaa4c7;--danger:#ff8299}
+body{background:radial-gradient(ellipse at 12% 0%,#40207866,transparent 36%),radial-gradient(ellipse at 90% 12%,#063d6a55,transparent 34%),linear-gradient(145deg,#070713,#0b1024 55%,#080817);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:#090817ef;border-bottom:1px solid #4b3479;box-shadow:0 12px 40px #03020b88;padding-top:17px;padding-bottom:17px}
+.brand{font-size:19px;letter-spacing:1.5px;text-shadow:0 0 22px #a855f766}.brand span{color:#5de1ff}
+.top .pill{border-color:#6a4a9e;background:#1c1535;color:#d8c5ff;padding:7px 12px}
+.top a{color:#8beaff!important}
+.wrap{max-width:1380px;padding-top:30px}
+.intro h1{font-size:clamp(28px,4.5vw,42px);letter-spacing:-.7px;background:linear-gradient(90deg,#fff,#c8a8ff 52%,#68e4ff);background-clip:text;color:transparent}
+.intro p{font-size:15px;color:#b5b0d2;margin-bottom:24px}
+.layout{gap:19px;grid-template-columns:minmax(0,1.5fr) minmax(300px,.82fr)}
+.panel{padding:20px;border-radius:24px;background:linear-gradient(145deg,#17132d,#0b1225 75%);border:1px solid #42356c;box-shadow:0 22px 55px #02020b99,inset 0 1px #ffffff12}
+.preview{border-radius:18px;border:1px solid #51417f;box-shadow:0 12px 38px #0008;background:radial-gradient(ellipse at center,#121a36,#030610 72%)}
+.empty{color:#aaa4c7;font-size:15px;line-height:1.8}.empty b{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 15px;border-radius:24px;background:linear-gradient(145deg,#713bd1,#087eae);color:white;box-shadow:0 0 34px #8b5cf655}
+.preview-actions{margin-top:15px}.preview-actions .pill{border-color:#355d8c;background:#101b36;color:#8deaff}
+button{border-radius:13px;border-color:#45366f;background:linear-gradient(145deg,#211a3d,#111a31);transition:transform .16s,border-color .16s,filter .16s}
+button:hover:not(:disabled){border-color:#9d70eb;filter:brightness(1.12);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid #67ddff;outline-offset:3px}
+.primary{background:linear-gradient(110deg,#9b4dff,#5d5cf6 55%,#20bde9);color:#fff;border:0;box-shadow:0 8px 24px #7946d455,inset 0 1px #ffffff55;padding:12px 18px}
+.timeline{margin-top:17px;padding:16px;border-radius:17px;background:#080d1e;border:1px solid #393064}
+.timeline-head strong,.tools>strong{font-size:16px;color:#f3edff}
+.clip{border-color:#51417f;background:linear-gradient(90deg,#211744,#101b33);border-radius:13px}
+.field label{font-size:13px;color:#c7bce8;font-weight:650}
+.field input[type=text],.field select{background:#080d1e;border:1px solid #44386c;border-radius:13px;padding:13px;color:#f6f3ff;outline:none;transition:border-color .18s,box-shadow .18s}
+.field input[type=text]:focus,.field select:focus{border-color:#56dfff;box-shadow:0 0 0 3px #39d9ff20}
+.field input[type=range]{accent-color:#a855f7}
+.tools{gap:17px}.tools>strong{padding-bottom:12px;border-bottom:1px solid #393064}
+.muted{color:#aaa4c7}
+.status{padding-top:8px}.status.error{color:#ff8299}
+.progress{height:8px;background:#1b1837;border-radius:99px}.progress>i{background:linear-gradient(90deg,#a855f7,#36d7ff);box-shadow:0 0 12px #48dfff88}
+#download{display:inline-flex;padding:10px 12px;border:1px solid #3e7192;border-radius:12px;background:#10223b}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{padding:15px}.wrap{padding-top:20px}}
+@media(max-width:420px){.top{align-items:flex-start;gap:10px}.top .row{justify-content:flex-end;flex-wrap:wrap}.intro p{font-size:14px}}
+
+</style><link rel="stylesheet" href="./joker-royal.css">
+</head>
+<body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
+<header class="top"><div class="brand">JOKER <span>VIDEO</span> STUDIO</div><div class="row"><span class="pill">تجريبي · يعمل داخل المتصفح</span><a href="./index.html" style="color:#8fe8ff;text-decoration:none;font-size:13px">العودة إلى Joker</a></div></header>
+<main class="wrap">
+<section class="intro"><h1>استوديو صناعة الفيديو</h1><p>ارفع مقطعًا، حدّد الجزء المطلوب، أضف عنوانًا وتأثيرًا، ثم صدّر الفيديو من جهازك.</p></section>
+<div class="layout">
+<section class="panel">
+ <div class="preview" id="preview"><div class="empty" id="empty"><b>▶</b>ارفع فيديو للبدء<br><small>MP4 أو WebM مدعومان حسب المتصفح</small></div><canvas id="stage" class="hidden"></canvas></div>
+ <div class="row preview-actions"><div class="row"><button id="play" disabled>▶ تشغيل</button><button id="pause" disabled>Ⅱ إيقاف</button><span id="clock" class="muted">00:00 / 00:00</span></div><span class="pill" id="resolution">16:9 · 720p</span></div>
+ <div class="timeline">
+  <div class="timeline-head"><strong>المقطع الحالي</strong><span id="fileInfo" class="muted">لا يوجد ملف</span></div>
+  <div id="clip" class="clip hidden"><span>🎞</span><span id="clipName" class="clip-name"></span><button id="remove" title="إزالة المقطع">حذف</button></div>
+  <div class="row" style="margin-top:10px"><button id="addMedia" class="primary">＋ إضافة فيديو</button><input id="file" class="hidden" type="file" accept="video/*"></div>
+  <div class="range-pair" style="margin-top:14px">
+   <div class="field"><label for="trimStart">بداية القص <span id="startLabel">0.0ث</span></label><input id="trimStart" type="range" min="0" max="0" step=".1" value="0" disabled></div>
+   <div class="field"><label for="trimEnd">نهاية القص <span id="endLabel">0.0ث</span></label><input id="trimEnd" type="range" min="0" max="0" step=".1" value="0" disabled></div>
+  </div>
+ </div>
+ <div class="status" id="status" role="status">جاهز لاستيراد أول فيديو.</div><div class="progress"><i id="progress"></i></div>
+</section>
+<aside class="panel tools">
+ <strong>أدوات التصميم</strong>
+ <div class="field"><label for="titleText">عنوان على الفيديو</label><input id="titleText" type="text" maxlength="100" placeholder="اكتب عنوان الفيديو..."></div>
+ <div class="field"><label for="titleSize">حجم العنوان <span id="sizeLabel">36</span></label><input id="titleSize" type="range" min="18" max="72" value="36"></div>
+ <div class="field"><label for="titleColor">لون العنوان</label><select id="titleColor"><option value="#ffffff">أبيض</option><option value="#00d5ff">أزرق سماوي</option><option value="#ffd166">ذهبي</option><option value="#ff6584">وردي</option></select></div>
+ <div class="field"><label for="titlePosition">مكان العنوان</label><select id="titlePosition"><option value="bottom">أسفل</option><option value="center">المنتصف</option><option value="top">أعلى</option></select></div>
+ <div class="field"><label for="format">مقاس التصدير</label><select id="format"><option value="landscape">أفقي 16:9 · 1280×720</option><option value="portrait">رأسي 9:16 · 720×1280</option><option value="square">مربع 1:1 · 1080×1080</option></select></div>
+ <div class="field"><label for="fit">ملاءمة الصورة</label><select id="fit"><option value="cover">ملء الإطار</option><option value="contain">إظهار الفيديو كاملًا</option></select></div>
+ <div class="row"><button id="resetTitle">مسح العنوان</button><button id="export" class="primary" disabled>⬇ تصدير الفيديو</button></div>
+ <p class="muted">التصدير يتم محليًا على جهازك بصيغة WebM باستخدام إمكانيات المتصفح. الصوت الأصلي يُضمّن إذا كان المتصفح يدعم التقاط صوت الفيديو. لا يتم رفع ملفاتك إلى خادم.</p>
+ 
+ <section class="field" id="aiVideoPanel" style="border-top:1px solid var(--line);padding-top:16px;gap:12px">
+  <strong>صناعة فيديو بالذكاء الاصطناعي</strong>
+  <label for="aiPrompt">وصف الفيديو الذي تريد إنشاءه</label>
+  <input id="aiPrompt" type="text" maxlength="1000" placeholder="مثال: مدينة مستقبلية ليلًا، كاميرا تتحرك بين ناطحات السحاب..." style="width:100%;background:#080d1e;border:1px solid #44386c;border-radius:13px;padding:13px;color:var(--text)">
+  <div class="range-pair">
+   <div class="field"><label for="aiDuration">المدة</label><select id="aiDuration"><option value="4">4 ثوانٍ</option><option value="5">5 ثوانٍ</option><option value="8" selected>8 ثوانٍ</option><option value="10">10 ثوانٍ</option><option value="15">15 ثانية</option></select></div>
+   <div class="field"><label for="aiRatio">الأبعاد</label><select id="aiRatio"><option value="1920:1080">أفقي 16:9</option><option value="1080:1920">رأسي 9:16</option><option value="1440:1440">مربع 1:1</option></select></div>
+  </div>
+  <label class="row" style="gap:8px"><input id="aiAudio" type="checkbox" checked> إنشاء صوت مع الفيديو (إذا دعمه النموذج)</label>
+  <button id="aiGenerate" class="primary" type="button">✦ إنشاء فيديو بالذكاء الاصطناعي</button>
+  <div id="aiStatus" class="status" role="status" aria-live="polite">يتطلب إنشاء الفيديو اتصال Runway وإعداد مفتاح الخدمة على الخادم.</div>
+  <div class="progress"><i id="aiProgress"></i></div>
+  <video id="aiResult" class="hidden" controls playsinline style="width:100%;max-height:420px;border-radius:14px;background:#02040a"></video>
+  <a id="aiDownload" class="hidden" style="color:#8fe8ff" download="joker-ai-video.mp4">فتح / تنزيل الفيديو الناتج</a>
+  <p class="muted">تُرسل المطالبة فقط إلى مزود التوليد. لا ترفع فيديوهاتك المحلية من أداة القص. إذا لم يكن Runway متصلًا، سيظهر تنبيه واضح ولن يتم إنشاء نتيجة وهمية.</p>
+ </section>
+ <a id="download" class="hidden" style="color:#8fe8ff" download="joker-video.webm">تنزيل الفيديو الناتج</a>
+</aside>
+</div>
+</main>
+<video id="source" playsinline preload="metadata" class="hidden"></video>
+<script src="./supabase/client.js"></script>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);
+const video=$("source"),canvas=$("stage"),ctx=canvas.getContext("2d");
+let url=null,raf=0,recording=false,exportBusy=false,stream=null,recorder=null,chunks=[],duration=0;
+const fmt=n=>{n=Math.max(0,Number(n)||0);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0");};
+function status(t,error=false){$("status").textContent=t;$("status").classList.toggle("error",error);}
+function dimensions(){const f=$("format").value;return f==="portrait"?[720,1280]:f==="square"?[1080,1080]:[1280,720];}
+function paint(){
+ const [w,h]=dimensions();if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ ctx.fillStyle="#050b12";ctx.fillRect(0,0,w,h);
+ if(video.readyState>=2&&video.videoWidth){
+  const scale=$("fit").value==="cover"?Math.max(w/video.videoWidth,h/video.videoHeight):Math.min(w/video.videoWidth,h/video.videoHeight);
+  const dw=video.videoWidth*scale,dh=video.videoHeight*scale;
+  ctx.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);
+ }
+ const title=$("titleText").value.trim();
+ if(title){
+  const size=Number($("titleSize").value);ctx.font="800 "+size+"px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  const max=w*.86,words=title.split(/\s+/),lines=[];let line="";
+  for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);
+  const lineH=size*1.25,total=lines.length*lineH;
+  let y=$("titlePosition").value==="top"?h*.13+total/2:$("titlePosition").value==="center"?h/2:h*.86-total/2;
+  ctx.fillStyle="rgba(0,0,0,.48)";const widest=Math.min(max,Math.max(...lines.map(x=>ctx.measureText(x).width))+36);ctx.fillRect((w-widest)/2,y-total/2-8,widest,total+16);
+  ctx.fillStyle=$("titleColor").value;lines.forEach((x,i)=>ctx.fillText(x,w/2,y+(i-(lines.length-1)/2)*lineH,max));
+ }
+ $("clock").textContent=fmt(video.currentTime)+" / "+fmt(duration);
+}
+function loop(){paint();if(!video.paused&&!video.ended)raf=requestAnimationFrame(loop);}
+function updateTrim(){const a=Number($("trimStart").value),b=Number($("trimEnd").value);$("startLabel").textContent=a.toFixed(1)+"ث";$("endLabel").textContent=b.toFixed(1)+"ث";if(video.currentTime<a||video.currentTime>b)video.currentTime=a;paint();}
+function clearMedia(){if(url)URL.revokeObjectURL(url);url=null;video.pause();video.removeAttribute("src");video.load();duration=0;canvas.classList.add("hidden");$("empty").classList.remove("hidden");$("clip").classList.add("hidden");$("fileInfo").textContent="لا يوجد ملف";$("trimStart").disabled=$("trimEnd").disabled=$("play").disabled=$("pause").disabled=$("export").disabled=true;$("clock").textContent="00:00 / 00:00";paint();}
+$("addMedia").onclick=()=>$("file").click();
+$("file").onchange=()=>{
+ const file=$("file").files&&$("file").files[0];if(!file)return;
+ if(!file.type.startsWith("video/")){status("الملف المختار ليس فيديو.",true);return;}
+ if(file.size>500*1024*1024){status("حجم الفيديو أكبر من الحد التجريبي (500 ميجابايت).",true);$("file").value="";return;}
+ clearMedia();url=URL.createObjectURL(file);video.src=url;$("clipName").textContent=file.name;$("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";$("clip").classList.remove("hidden");status("جاري تحميل الفيديو...");
+};
+video.onloadedmetadata=()=>{
+ duration=video.duration;if(!Number.isFinite(duration)||duration<=0){status("تعذر قراءة مدة الفيديو.",true);clearMedia();return;}
+ $("trimStart").max=duration;$("trimEnd").max=duration;$("trimStart").value=0;$("trimEnd").value=duration;$("trimStart").disabled=$("trimEnd").disabled=false;
+ $("play").disabled=$("pause").disabled=$("export").disabled=false;$("empty").classList.add("hidden");canvas.classList.remove("hidden");paint();status("تم تحميل الفيديو. حرّك منزلقات القص ثم أضف عنوانك.");
+};
+video.onerror=()=>status("صيغة الفيديو غير مدعومة في هذا المتصفح.",true);
+$("remove").onclick=()=>{clearMedia();status("تم حذف المقطع.");};
+$("trimStart").oninput=()=>{if(Number($("trimStart").value)>Number($("trimEnd").value)-.1)$("trimEnd").value=$("trimStart").value;updateTrim();};
+$("trimEnd").oninput=()=>{if(Number($("trimEnd").value)<Number($("trimStart").value)+.1)$("trimStart").value=$("trimEnd").value;updateTrim();};
+$("play").onclick=async()=>{if(video.currentTime<Number($("trimStart").value)||video.currentTime>=Number($("trimEnd").value))video.currentTime=Number($("trimStart").value);try{await video.play();cancelAnimationFrame(raf);loop();}catch(e){status("تعذر تشغيل الفيديو: "+e.message,true);}};
+$("pause").onclick=()=>video.pause();
+video.ontimeupdate=()=>{if(!recording&&video.currentTime>=Number($("trimEnd").value)){video.pause();video.currentTime=Number($("trimStart").value);paint();}};
+["titleText","titleSize","titleColor","titlePosition","format","fit"].forEach(id=>$(id).addEventListener(id==="titleText"?"input":"change",()=>{if(id==="titleSize")$("sizeLabel").textContent=$("titleSize").value;if(id==="format")$("resolution").textContent=$("format").selectedOptions[0].textContent;paint();}));
+$("resetTitle").onclick=()=>{$("titleText").value="";paint();};
+$("export").onclick=async()=>{
+ if(exportBusy||recording||!url)return;
+ if(!window.MediaRecorder||!canvas.captureStream){status("التصدير غير مدعوم في هذا المتصفح. جرّب Chrome محدّثًا.",true);return;}
+ const [w,h]=dimensions();if(canvas.width!==w||canvas.height!==h)paint();
+ const start=Number($("trimStart").value),end=Number($("trimEnd").value);if(end-start<.2){status("حدد جزءًا لا يقل عن 0.2 ثانية.",true);return;}
+ exportBusy=true;
+ const locked=[...document.querySelectorAll("button,input,select,textarea")].map(el=>[el,el.disabled]);
+ locked.forEach(([el])=>el.disabled=true);
+ const unlock=()=>{exportBusy=false;locked.forEach(([el,disabled])=>el.disabled=disabled);};
+ try{
+ video.pause();
+ if(Math.abs(video.currentTime-start)>=.03){
+  await new Promise((resolve,reject)=>{
+   const done=()=>{clearTimeout(timer);video.removeEventListener("seeked",ok);video.removeEventListener("error",bad);};
+   const ok=()=>{done();resolve();},bad=()=>{done();reject(new Error("تعذر الوصول لبداية المقطع."));};
+   const timer=setTimeout(()=>{done();reject(new Error("انتهت مهلة تجهيز المقطع."));},10000);
+   video.addEventListener("seeked",ok,{once:true});video.addEventListener("error",bad,{once:true});video.currentTime=start;
+  });
+ }
+ paint();stream=canvas.captureStream(30);
+ }catch(e){unlock();status(e.message||"تعذر تجهيز التصدير.",true);return;}
+ try{const capture=video.captureStream?video.captureStream():video.mozCaptureStream?video.mozCaptureStream():null;if(capture){capture.getAudioTracks().forEach(t=>stream.addTrack(t));}}catch(_){}
+ const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
+ if(!mime){status("لا يوجد ترميز WebM مدعوم للتصدير.",true);stream.getTracks().forEach(t=>t.stop());unlock();return;}
+ try{chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});}catch(e){stream.getTracks().forEach(t=>t.stop());unlock();status("تعذر تجهيز مسجل الفيديو.",true);return;}recording=true;
+ $("export").disabled=true;$("progress").style.width="0%";status("جاري تصدير الفيديو...");
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+ recorder.onerror=e=>{recording=false;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(_){}$("export").disabled=false;unlock();status("حدث خطأ أثناء التصدير؛ تم إيقاف مسارات الوسائط.",true);};
+ recorder.onstop=()=>{
+  recording=false;stream.getTracks().forEach(t=>t.stop());unlock();const blob=new Blob(chunks,{type:mime});const out=URL.createObjectURL(blob);
+  const link=$("download");if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);link.dataset.url=out;link.href=out;link.classList.remove("hidden");$("export").disabled=false;$("progress").style.width="100%";status("اكتمل التصدير · "+(blob.size/1048576).toFixed(2)+" MB · "+(stream.getAudioTracks().length?"مع مسار صوت":"بدون صوت"));video.pause();video.currentTime=start;paint();
+ };
+ const durationMs=(end-start)*1000;let lastProgress=0;
+ const tick=()=>{if(!recording)return;paint();const pct=Math.min(100,((video.currentTime-start)/(end-start))*100);$("progress").style.width=pct+"%";if(video.currentTime>=end||video.ended){video.pause();if(recorder.state!=="inactive")recorder.stop();return;}raf=requestAnimationFrame(tick);};
+ try{await video.play();recorder.start(250);}catch(e){recording=false;video.pause();try{stream.getTracks().forEach(t=>t.stop());}catch(_){}$("export").disabled=false;unlock();status("تعذر بدء التصدير: "+(e.message||"المتصفح رفض التشغيل أو التسجيل."),true);return;}cancelAnimationFrame(raf);tick();
+};
+$("format").onchange=()=>{const [w,h]=dimensions();$("resolution").textContent=w+"×"+h;paint();};
+
+const aiButton=$("aiGenerate");
+let aiPollTimer=null;
+function aiStatus(message,error=false){$("aiStatus").textContent=message;$("aiStatus").classList.toggle("error",error);}
+async function aiRequest(action,payload={}){
+ const auth=await window.JokerSupabase.execute("getAuthContext");
+ const response=await fetch("/api/runway",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...payload,auth})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.ok)throw new Error(data.error||"تعذر الاتصال بخدمة إنشاء الفيديو.");
+ return data;
+}
+async function pollAiTask(taskId){
+ const started=Date.now();
+ while(Date.now()-started<10*60*1000){
+  await new Promise(resolve=>{aiPollTimer=setTimeout(resolve,5000);});
+  const task=await aiRequest("status",{taskId});
+  const state=String(task.status||"").toUpperCase();
+  if(["SUCCEEDED","COMPLETED"].includes(state)){
+   if(!task.output||!task.output.length)throw new Error("اكتمل التوليد لكن المزود لم يُرجع رابط الفيديو.");
+   const src=task.output[0];$("aiResult").src=src;$("aiResult").classList.remove("hidden");
+   $("aiDownload").href=src;$("aiDownload").classList.remove("hidden");$("aiProgress").style.width="100%";
+   aiStatus("اكتمل إنشاء الفيديو. يمكنك مشاهدته أو فتحه لتنزيله.");return;
+  }
+  if(["FAILED","CANCELLED"].includes(state))throw new Error("فشل مزود الفيديو في إنشاء المقطع. جرّب وصفًا آخر.");
+  $("aiProgress").style.width=Math.min(92,10+((Date.now()-started)/(10*60*1000))*82)+"%";
+  aiStatus("جاري إنشاء الفيديو… الحالة: "+(task.status||"قيد الانتظار"));
+ }
+ throw new Error("استغرق التوليد وقتًا أطول من المتوقع. أعد المحاولة لاحقًا.");
+}
+aiButton.onclick=async()=>{
+ const prompt=$("aiPrompt").value.trim();
+ if(!prompt||prompt.length>1000){aiStatus("اكتب وصفًا للفيديو من 1 إلى 1000 حرف.",true);return;}
+ aiButton.disabled=true;$("aiResult").classList.add("hidden");$("aiDownload").classList.add("hidden");$("aiProgress").style.width="3%";
+ try{
+  aiStatus("جارٍ التحقق من اتصال الحساب وخدمة Runway…");
+  const task=await aiRequest("video",{prompt,duration:Number($("aiDuration").value),ratio:$("aiRatio").value,audio:$("aiAudio").checked});
+  aiStatus("تم إرسال طلب التوليد. رقم المهمة: "+task.taskId);
+  await pollAiTask(task.taskId);
+ }catch(error){aiStatus(error.message||"تعذر إنشاء الفيديو.",true);}
+ finally{aiButton.disabled=false;if(aiPollTimer)clearTimeout(aiPollTimer);aiPollTimer=null;}
+};
+
+window.addEventListener("beforeunload",()=>{if(url)URL.revokeObjectURL(url);});
+paint();
+})();
+</script></body></html>

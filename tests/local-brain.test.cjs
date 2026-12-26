@@ -1,0 +1,76 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+require('../joker-local-brain.js');
+
+test('local brain exports generate()', () => {
+  assert.equal(typeof globalThis.JokerLocalBrain?.generate, 'function');
+});
+
+test('Arabic digits and division: ٧٥ ÷ ٣ = ٢٥', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{ role: 'user', content: '٧٥ ÷ ٣' }]
+  });
+  assert.equal(result.reply, 'الناتج: 25');
+});
+
+test('multiplication and parentheses: 12 × (3 + 2) = 60', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{ role: 'user', content: '12 × (3 + 2)' }]
+  });
+  assert.equal(result.reply, 'الناتج: 60');
+});
+
+test('division by zero is not reported as a valid calculation', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{ role: 'user', content: '12 ÷ 0' }]
+  });
+  assert.notEqual(result.reply, 'الناتج: Infinity');
+});
+
+
+test('local brain ignores injected memory and skill context when parsing the user request', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{
+      role: 'user',
+      content: 'احسب ٧٥ ÷ ٣\n\nتوجيه مهارة جوكر الحالية: مساعد عام. افهم الهدف وقسّمه إلى خطوات صغيرة.'
+    }]
+  });
+  assert.equal(result.reply, 'الناتج: 25');
+});
+
+test('offline program specs recognize inventory and build useful domain pages and fields', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    task: 'program-spec',
+    messages: [{ role: 'user', content: 'فكرة التطبيق المطلوب تنفيذها: نظام إدارة مخزون وموردين' }]
+  });
+  const spec = JSON.parse(result.reply);
+  assert.equal(result.model, 'local-spec-v2');
+  assert.ok(spec.pages.includes('المنتجات'));
+  assert.ok(spec.pages.includes('حركة المخزون'));
+  assert.ok(spec.fields.some(field => field.name === 'الكمية المتاحة'));
+  assert.ok(spec.fields.some(field => field.name === 'حد إعادة الطلب'));
+});
+
+test('offline program specs recognize school management', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    task: 'program-spec',
+    messages: [{ role: 'user', content: 'فكرة التطبيق المطلوب تنفيذها: نظام مدرسة لإدارة الطلاب والحضور والدرجات' }]
+  });
+  const spec = JSON.parse(result.reply);
+  assert.ok(spec.pages.includes('الطلاب'));
+  assert.ok(spec.pages.includes('الحضور'));
+  assert.ok(spec.fields.some(field => field.name === 'الدرجة'));
+});
+
+
+test('offline fallback ignores the injected local-memory context when classifying the user request', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{
+      role: 'user',
+      content: `اختبار انقطاع الشبكة: رد محلي فقط.\n\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً. استخدمها كسياق مساعد فقط: حقيقة محفوظة للاختبار`
+    }]
+  });
+  assert.match(result.reply, /^أنا شغال محليًا/);
+  assert.match(result.reply, /اختبار انقطاع الشبكة/);
+});

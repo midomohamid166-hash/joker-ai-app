@@ -1,0 +1,148 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import handler from "../../api/dev-task.js";
+
+function response() {
+  return {
+    code: 200, headers: {}, payload: null,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.code = code; return this; },
+    json(value) { this.payload = value; return this; }
+  };
+}
+async function call(body, method = "POST") {
+  const res = response();
+  await handler({ method, body }, res);
+  return res;
+}
+function jsonResponse(content, status = 200, headers = {}) {
+  return { ok: status >= 200 && status < 300, status,
+    headers: { get: name => headers[name.toLowerCase()] || null },
+    json: async () => ({ choices: [{ message: { content } }] }) };
+}
+const proposal = changes => JSON.stringify({
+  summary: "Add a scoped feature",
+  plan: ["Inspect current behavior", "Prepare a minimal change"],
+  risks: ["Review edge cases"],
+  tests: ["Run unit tests"],
+  changes
+});
+
+test("dev task endpoint rejects unsupported methods", async () => {
+  const r = await call({}, "GET");
+  assert.equal(r.code, 405);
+  assert.equal(r.headers.allow, "POST");
+});
+
+test("dev task endpoint rejects missing or invalid scope", async () => {
+  assert.equal((await call({ task: "change" })).code, 400);
+  assert.equal((await call({ task: "change", files: [{ path: "../main.js", content: "" }] })).code, 400);
+  assert.equal((await call({ task: "change", files: [{ path: "api/chat.js", content: "" }] })).code, 400);
+  assert.equal((await call({ task: "change", files: [{ path: "index.html", content: "" }, { path: "index.html", content: "" }] })).code, 400);
+});
+
+test("dev task endpoint never returns a fabricated proposal without a key", async t => {
+  const old = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  delete process.env.GROQ_API_KEY;
+  t.after(() => { if (old === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = old; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ id: "user-1" }) });
+  const r = await call({ task: "Add a button", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 503);
+  assert.equal(r.payload.ok, false);
+});
+
+test("dev task endpoint returns bounded proposal and explicitly does not apply it", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.messages[0].role, "system");
+    assert.match(sent.messages[0].content, /do NOT execute code/i);
+    assert.deepEqual(JSON.parse(sent.messages[1].content).allowedFiles, ["index.html"]);
+    return jsonResponse(proposal([{ path: "index.html", content: "<main>Updated</main>" }]));
+  };
+  const r = await call({ task: "Add a small feature", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.status, "pending_human_review");
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
+  assert.deepEqual(r.payload.changes, [{ path: "index.html", content: "<main>Updated</main>" }]);
+});
+
+test("dev task endpoint rejects model output that escapes the exact allowed file list", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async url => String(url).endsWith("/auth/v1/user")
+    ? { ok: true, json: async () => ({ id: "user-1" }) }
+    : jsonResponse(proposal([{ path: "main.js", content: "danger" }]));
+  const r = await call({ task: "change", files: [{ path: "index.html", content: "safe" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 502);
+  assert.equal(r.payload.ok, false);
+});
+
+test("dev task endpoint rejects malformed model output", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async url => String(url).endsWith("/auth/v1/user")
+    ? { ok: true, json: async () => ({ id: "user-1" }) }
+    : jsonResponse("not json");
+  const r = await call({ task: "change", files: [{ path: "index.html", content: "safe" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 502);
+});
+
+test("development workbench frontend script parses and is loaded by the app", async () => {
+  const { readFileSync } = await import("node:fs");
+  const ui = readFileSync(new URL("../../dev-workbench.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new Function(ui));
+  assert.ok(html.includes('<script src="./dev-workbench.js" defer></script>'));
+  assert.ok(ui.includes("pending_human_review"));
+  assert.ok(ui.includes("لا يكتب في GitHub ولا يشغّل أوامر ولا ينشر"));
+  assert.ok(ui.includes('execute("saveRecord"'));
+  assert.ok(ui.includes('execute("loadRecord"'));
+  assert.ok(ui.includes('appKey: "joker.agent"'));
+  assert.ok(ui.includes("لم يبدأ تنفيذها تلقائيًا"));
+});
+
+test("dev task endpoint requires a verified Supabase user session", async () => {
+  const missing = await call({ task: "change", files: [{ path: "index.html", content: "safe" }] });
+  assert.equal(missing.code, 401);
+  const invalidUrl = await call({ task: "change", files: [{ path: "index.html", content: "safe" }], auth: { url: "https://attacker.example", anonKey: "anon", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(invalidUrl.code, 401);
+});
+
+
+test("dev task endpoint falls back to Gemini when Groq is rate-limited", async t => {
+  const oldGroq = process.env.GROQ_API_KEY, oldGemini = process.env.GEMINI_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "groq-test-only";
+  process.env.GEMINI_API_KEY = "gemini-test-only";
+  t.after(() => {
+    if (oldGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldGroq;
+    if (oldGemini === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = oldGemini;
+    globalThis.fetch = oldFetch;
+  });
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
+    if (String(url).includes("api.groq.com")) return {
+      ok: false, status: 429, headers: { get: name => name === "retry-after" ? "30" : null },
+      json: async () => ({ error: { message: "rate limited" } })
+    };
+    assert.match(String(url), /generativelanguage.googleapis.com/);
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.generationConfig.responseMimeType, "application/json");
+    return {
+      ok: true, status: 200, headers: { get: () => null },
+      json: async () => ({ candidates: [{ content: { parts: [{ text: proposal([{ path: "index.html", content: "<main>Gemini proposal</main>" }]) }] } }] })
+    };
+  };
+  const r = await call({ task: "Add a small feature", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.status, "pending_human_review");
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
+  assert.equal(r.payload.changes[0].content, "<main>Gemini proposal</main>");
+});

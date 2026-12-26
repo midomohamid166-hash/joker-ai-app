@@ -1,0 +1,85 @@
+From abe41044524ddbf59d00657de2cf627ee83533f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 00:03:38 +0000
+Subject: [PATCH 2/2] Save chat replies in the conversation that asked
+
+---
+ index.html                       |  4 +--
+ server/tests/chat-switch.test.js | 48 ++++++++++++++++++++++++++++++++
+ 2 files changed, 50 insertions(+), 2 deletions(-)
+ create mode 100644 server/tests/chat-switch.test.js
+
+diff --git a/index.html b/index.html
+index c4adcf5..16882f1 100644
+--- a/index.html
++++ b/index.html
+@@ -295,10 +295,10 @@ function renderHistory(){for(const id of ["history","drawerHistory"]){const box=
+ function renderChat(){const c=active();$("chatTitle").textContent=c?.title||"محادثة جديدة";const feed=$("feed");feed.innerHTML="";if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="bot">🤖</div><h1>أهلاً بيك في Joker AI</h1><p>أنا جوكر، مساعدك الذكي. اسألني أو اطلب مني أساعدك في أفكارك ومشاريعك.</p>';feed.append(w);return;}c.messages.forEach((m,i)=>renderMessage(m,i));feed.scrollTop=feed.scrollHeight;}
+ function renderMessage(m,index){const feed=$("feed"),row=document.createElement("div");row.className="bubble-row "+(m.role==="user"?"user":"assistant");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=m.content;row.append(bubble);if(m.role==="assistant"){const tools=document.createElement("div");tools.className="msg-tools";const copy=document.createElement("button");copy.textContent="نسخ";copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.content);copy.textContent="تم النسخ ✓";setTimeout(()=>copy.textContent="نسخ",1300);}catch(e){fallbackCopy(m.content);copy.textContent="تم النسخ ✓";}};tools.append(copy);if(index===active().messages.length-1){const regen=document.createElement("button");regen.textContent="إعادة التوليد";regen.onclick=()=>regenerate();tools.append(regen);}row.append(tools);}feed.append(row);}
+ function fallbackCopy(text){const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove();}
+-function addMessage(role,content){const c=active();const m={role,content,at:Date.now()};c.messages.push(m);c.updatedAt=Date.now();if(role==="user"&&c.title==="محادثة جديدة")c.title=content.slice(0,34)+(content.length>34?"…":"");save();renderHistory();renderChat();return m;}
++function addMessage(role,content,c=active()){const m={role,content,at:Date.now()};c.messages.push(m);c.updatedAt=Date.now();if(role==="user"&&c.title==="محادثة جديدة")c.title=content.slice(0,34)+(content.length>34?"…":"");save();renderHistory();renderChat();return m;}
+ function typing(){const row=document.createElement("div");row.className="bubble-row assistant";row.id="typing";row.innerHTML='<div class="bubble"><span class="muted">جوكر بيكتب دلوقتي</span><div class="typing"><i></i><i></i><i></i></div></div>';$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
+ function removeTyping(){$("typing")?.remove();}
+-async function requestReply(prompt,regenerateMode=false){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}));const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim());mimoRequest.reply(reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){mimoRequest.error();removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
++async function requestReply(prompt,regenerateMode=false){if(state.busy)return;const c=active();if(!c)return;state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-24).map(m=>({role:m.role,content:m.content}));const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages}),signal:controller.signal});}finally{clearTimeout(timer);}const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail);}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");removeTyping();addMessage("assistant",reply.trim(),c);mimoRequest.reply(reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";}catch(e){mimoRequest.error();removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
+ function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
+ function isProjectCreationRequest(text){
+  const t=String(text||"");
+diff --git a/server/tests/chat-switch.test.js b/server/tests/chat-switch.test.js
+new file mode 100644
+index 0000000..bce8d29
+--- /dev/null
++++ b/server/tests/chat-switch.test.js
+@@ -0,0 +1,48 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import vm from "node:vm";
++
++const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
++const lines = read("../../index.html").split("\n");
++const fn = start => lines.find(line => line.startsWith(start));
++
++// Runs the page's real addMessage and requestReply, switching chats while the request is pending.
++async function send({ ok, switchChat }) {
++  const chats = ["a", "b"].map(id => ({ id, title: id, messages: [] }));
++  chats[0].messages.push({ role: "user", content: "سؤال" });
++  const state = { busy: false, settings: {}, chats, activeId: "a" };
++  const retries = [];
++  let finish;
++  const context = vm.createContext({
++    state, console, AbortController, setTimeout, clearTimeout, API: "",
++    active: () => chats.find(c => c.id === state.activeId),
++    $: () => ({ focus() {} }),
++    save() {}, renderHistory() {}, renderChat() {}, setStatus() {}, typing() {}, removeTyping() {},
++    showChatRetry: message => retries.push(message),
++    fetch: () => new Promise(resolve => { finish = () => resolve({ ok, status: ok ? 200 : 500, json: async () => ok ? { reply: "رد" } : { error: "x" } }); }),
++  });
++  vm.runInContext(read("../../mimo-chat-state.js"), context);
++  vm.runInContext("var mimoChat=createMimoChatState({setTimer:()=>1,clearTimer(){}});\n" + fn("function addMessage(") + "\n" + fn("async function requestReply("), context);
++  const pending = context.requestReply("سؤال");
++  if (switchChat) state.activeId = "b";
++  finish();
++  await pending;
++  return { a: chats[0].messages.map(m => m.content), b: chats[1].messages.map(m => m.content), retries, busy: state.busy };
++}
++
++test("a reply is saved in the chat that asked, after switching chats", async () => {
++  const result = await send({ ok: true, switchChat: true });
++  assert.deepEqual(result.a, ["سؤال", "رد"]);
++  assert.deepEqual(result.b, []);
++  assert.equal(result.busy, false);
++});
++
++test("a reply without switching is saved as before", async () => {
++  assert.deepEqual((await send({ ok: true, switchChat: false })).a, ["سؤال", "رد"]);
++});
++
++test("an error shows retry only in the chat that asked", async () => {
++  assert.equal((await send({ ok: false, switchChat: true })).retries.length, 0);
++  assert.equal((await send({ ok: false, switchChat: false })).retries.length, 1);
++});
+-- 
+2.43.0
+

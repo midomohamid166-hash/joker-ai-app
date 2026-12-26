@@ -1,0 +1,252 @@
+name: Live chat and cloud-memory E2E
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Exact Preview URL to test
+        required: false
+        default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
+      expected_commit_sha:
+        description: Expected deployed commit SHA (optional for manual runs)
+        required: false
+jobs:
+  live-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
+      EXPECTED_COMMIT_SHA: ${{ github.event_name == 'push' && github.sha || github.event.inputs.expected_commit_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - name: Install Chromium for browser smoke test
+        run: timeout 180s npx playwright install chromium
+      - name: Verify Preview deployment matches tested commit
+        id: preview
+        run: |
+          if [ -z "$EXPECTED_COMMIT_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            echo "Manual run without expected_commit_sha: deployment identity check skipped."
+            exit 0
+          fi
+          if ! health="$(curl -fsS --max-time 20 "$BASE_URL/api/health?check_commit=$GITHUB_SHA" 2>/dev/null)"; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview is unavailable (including Vercel daily deployment quota); live chat/cloud check deferred."
+            echo "Preview URL: $BASE_URL"
+            exit 0
+          fi
+          actual="$(printf '%s' "$health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);process.stdout.write(j.commitSha||'')}catch(e){process.exit(2)}})")"
+          if [ "$actual" != "$EXPECTED_COMMIT_SHA" ]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Preview deployment is stale; skipped live provider check."
+            echo "Expected commit: $EXPECTED_COMMIT_SHA"
+            echo "Deployed commit: ${actual:-unknown}"
+            exit 0
+          fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
+          echo "PASS Preview deployment matches commit $EXPECTED_COMMIT_SHA"
+      - name: Test live chat, anonymous login, cloud save and restore on mobile
+        if: steps.preview.outputs.current == 'true'
+        run: |
+          mkdir -p test-results/live-e2e
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({
+              viewport: { width: 390, height: 844 },
+              isMobile: true,
+              hasTouch: true,
+              recordVideo: { dir: 'test-results/live-e2e', size: { width: 390, height: 844 } }
+            });
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', error => { errors.push(error.message); console.log('BROWSER_PAGE_ERROR ' + error.message); });
+            page.on('console', message => console.log('BROWSER_CONSOLE ' + message.type() + ' ' + message.text()));
+            page.on('requestfailed', request => console.log('REQUEST_FAILED ' + request.url() + ' ' + (request.failure()?.errorText || 'unknown')));
+            page.on('response', response => {
+              if (response.url().includes('/supabase/client.js')) console.log('SUPABASE_SCRIPT_HTTP ' + response.status());
+            });
+            const base = process.env.BASE_URL.replace(/\/$/, '') + '/chat.html?chat=1';
+            const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
+            if (!response || !response.ok()) throw new Error('Preview page failed: HTTP ' + (response && response.status()));
+            await page.waitForTimeout(1500);
+            const diagnostic = await page.evaluate(() => ({
+              href: location.href,
+              title: document.title,
+              readyState: document.readyState,
+              bodyText: document.body?.innerText?.slice(0, 240) || '',
+              jokerSupabase: typeof window.JokerSupabase,
+              scripts: [...document.scripts].map(script => ({ src: script.src, ready: script.readyState || 'loaded' }))
+            }));
+            console.log('PAGE_DIAGNOSTIC ' + JSON.stringify(diagnostic));
+            await page.screenshot({ path: 'test-results/live-e2e/initial-page.png', fullPage: true });
+            if (diagnostic.jokerSupabase !== 'object') throw new Error('Supabase bridge did not initialize: ' + JSON.stringify(diagnostic));
+            const health = await page.evaluate(async () => {
+              const r = await fetch('/api/health', { cache: 'no-store' });
+              return { status: r.status, body: await r.json() };
+            });
+            if (health.status !== 200 || !health.body.ok) throw new Error('Live API health failed: ' + JSON.stringify(health));
+            console.log('PASS live preview and same-origin API health');
+            const groqSmoke = await page.evaluate(async () => {
+              const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ persona: 'helpful', messages: [{ role: 'user', content: 'أجب بكلمة واحدة: حاضر' }] })
+              });
+              const data = await response.json().catch(() => ({}));
+              return {
+                status: response.status,
+                provider: typeof data.provider === 'string' ? data.provider : null,
+                replyPresent: typeof data.reply === 'string' && data.reply.trim().length > 0,
+                error: typeof data.error === 'string' ? data.error.slice(0, 120) : null,
+                attempts: Array.isArray(data.diagnostics?.attempts) ? data.diagnostics.attempts : []
+              };
+            });
+            console.log('LIVE_CLOUD_PROVIDER_SMOKE ' + JSON.stringify(groqSmoke));
+            if (groqSmoke.status !== 200 || groqSmoke.provider !== 'Groq' || !groqSmoke.replyPresent) {
+              throw new Error('Current Preview GROQ_API_KEY did not return a Groq reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none') + ', attempts=' + JSON.stringify(groqSmoke.attempts));
+            }
+            console.log('PASS live Groq reply from current Preview environment');
+            const brainBootstrap = await page.evaluate(() => ({
+              brain: typeof window.JokerLocalBrain?.generate,
+              localGenerate: typeof window.localGenerate,
+              router: typeof window.JokerBrainRouter?.create,
+              build: window.JOKER_LOCAL_BRAIN_BUILD || null
+            }));
+            if (brainBootstrap.brain !== 'function' || brainBootstrap.localGenerate !== 'function' || brainBootstrap.router !== 'function') {
+              throw new Error('Local brain bootstrap failed before simulation: ' + JSON.stringify(brainBootstrap));
+            }
+            console.log('PASS browser bootstrap: JokerLocalBrain.generate and localGenerate are functions ' + JSON.stringify(brainBootstrap));
+            await page.locator('#menuBtn').click();
+            await page.locator('#drawerSettings').click();
+            await page.locator('#jokerGuestSignIn').click();
+            await page.waitForFunction(async () => (await window.JokerSupabase.execute('status')).signedIn, undefined, { timeout: 20000 });
+            const testKey = 'e2e-' + Date.now();
+            const appKey = 'joker-ai-e2e';
+            const installIsolatedRecordKey = () => page.evaluate(({ appKey, testKey }) => {
+              const api = window.JokerSupabase;
+              const original = api.execute.bind(api);
+              api.execute = (action, payload = {}) => {
+                if (action === 'saveRecord' || action === 'loadRecord') {
+                  return original(action, { ...payload, appKey, recordKey: testKey });
+                }
+                return original(action, payload);
+              };
+            }, { appKey, testKey });
+            await installIsolatedRecordKey();
+            console.log('PASS anonymous Supabase sign-in');
+            await page.locator('#closeSettings').click();
+            const prompt = 'اختبار انقطاع ' + testKey + ': رد محلي فقط.';
+            await page.evaluate(({ testKey }) => {
+              window.JokerMemory.create().remember('ذاكرة اختبار انقطاع الشبكة ' + testKey);
+            }, { testKey });
+            await page.route('**/api/chat', route => route.fulfill({
+              status: 429,
+              contentType: 'application/json',
+              body: JSON.stringify({ ok: false, error: 'Simulated Groq outage', retryAfter: 1 })
+            }));
+            const chatResponsePromise = page.waitForResponse(response =>
+              new URL(response.url()).pathname === '/api/chat' && response.request().method() === 'POST',
+              { timeout: 20000 }
+            );
+            await page.locator('#prompt').fill(prompt);
+            await page.locator('#sendBtn').click();
+            const chatResponse = await chatResponsePromise;
+            if (chatResponse.status() !== 429) throw new Error('Expected simulated Groq HTTP 429, got ' + chatResponse.status());
+            await page.waitForFunction(() => {
+              const items = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
+              return !document.querySelector('#typing') && items.some(item => /أنا شغال محليًا|العقل المحلي المحدود/.test(item.innerText));
+            }, undefined, { timeout: 15000 }).catch(async error => {
+              const diagnostic = await page.evaluate(() => ({
+                status: document.querySelector('#status')?.innerText || '',
+                bubbles: [...document.querySelectorAll('.bubble-row')].map(x => ({ className:x.className, text:x.innerText.slice(0,500) })),
+                localBrain: typeof window.JokerLocalBrain,
+                localGenerate: typeof window.JokerLocalBrain?.generate,
+                sendDisabled: document.querySelector('#sendBtn')?.disabled,
+                typing: !!document.querySelector('#typing')
+              }));
+              throw new Error('Local fallback diagnostic after simulated 429: '+JSON.stringify(diagnostic)+'; '+error.message);
+            });
+            console.log('PASS simulated Groq outage: browser brain router switched to local model');
+            for (const [expression, expected] of [['احسب ٧٥ ÷ ٣', '25'], ['12 × (3 + 2)', '60']]) {
+              const before = await page.locator('.bubble-row.assistant:not(#typing) .bubble').count();
+              await page.locator('#prompt').fill(expression);
+              await page.locator('#sendBtn').click();
+              await page.waitForFunction(({ before, expected }) => {
+                const replies = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
+                return replies.length > before && (replies.at(-1)?.innerText || '').includes('الناتج: ' + expected) &&
+                  !document.querySelector('#typing');
+              }, { before, expected }, { timeout: 15000 });
+              console.log('PASS live chat local arithmetic: ' + expression + ' = ' + expected);
+            }
+            const localStatus = await page.locator('.status').first().innerText();
+            if (!localStatus.includes('Joker Local')) throw new Error('Chat did not report Joker Local after fallback: ' + localStatus);
+            await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: false }));
+            const offlinePrompt = 'اختبار بدون إنترنت ' + testKey;
+            const previousLocalReplies = await page.locator('.bubble-row.assistant:not(#typing) .bubble').count();
+            await page.locator('#prompt').fill(offlinePrompt);
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction((count) => {
+              const replies = [...document.querySelectorAll('.bubble-row.assistant:not(#typing) .bubble')];
+              return replies.length > count && /أنا شغال محليًا|العقل المحلي المحدود/.test(replies.at(-1)?.innerText || '') &&
+                !document.querySelector('#typing');
+            }, previousLocalReplies, { timeout: 15000 });
+            const memorySurvived = await page.evaluate(testKey =>
+              window.JokerMemory.create().search(testKey, 3).length > 0, testKey);
+            if (!memorySurvived) throw new Error('Local memory was lost during cloud and offline failover');
+            console.log('PASS simulated internet cut: local conversation and independent memory continued');
+            await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { configurable: true, value: true }));
+            await page.locator('#menuBtn').click();
+            await page.locator('#drawerSettings').click();
+            await page.locator('#jokerCloudSave').click();
+            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم حفظ المحادثات'), undefined, { timeout: 20000 });
+            console.log('PASS cloud save from the interface');
+            await page.evaluate(() => localStorage.removeItem('joker.local.v1'));
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
+            await page.waitForFunction(() => !!window.JokerSupabase && typeof window.JokerSupabase.execute === 'function', undefined, { timeout: 15000 });
+            await page.evaluate(() => { if (typeof jokerCloudTimer !== 'undefined') clearTimeout(jokerCloudTimer); });
+            await installIsolatedRecordKey();
+            await page.locator('#menuBtn').click();
+            await page.locator('#drawerSettings').click();
+            await page.locator('#jokerCloudLoad').click();
+            await page.waitForFunction((expected) => {
+              const users = [...document.querySelectorAll('.bubble-row.user .bubble')];
+              const assistants = [...document.querySelectorAll('.bubble-row.assistant .bubble')];
+              return users.some(item => item.innerText.includes(expected)) && assistants.some(item => item.innerText.trim().length > 0);
+            }, prompt, { timeout: 25000 });
+            await page.waitForFunction(() => document.querySelector('#jokerAccountStatus')?.innerText.includes('تم استرجاع'), undefined, { timeout: 10000 });
+            console.log('PASS cloud restore after clearing local conversation cache');
+            const cleanup = await page.evaluate(async ({ appKey, testKey }) => {
+              const api = window.JokerSupabase;
+              const status = await api.execute('status');
+              await api.request('/rest/v1/app_records?owner_id=eq.' + encodeURIComponent(status.userId) +
+                '&app_key=eq.' + encodeURIComponent(appKey) +
+                '&record_key=eq.' + encodeURIComponent(testKey), { method: 'DELETE' });
+              await api.execute('signOut');
+              return { cleaned: true, signedOut: !(await api.execute('status')).signedIn };
+            }, { appKey, testKey });
+            if (!cleanup.cleaned || !cleanup.signedOut) throw new Error('Test data cleanup or sign-out failed');
+            console.log('PASS isolated cloud test record cleanup and sign-out');
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join('; '));
+            console.log('PASS no uncaught browser JavaScript errors');
+            await context.close();
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+      - name: Prove real model skill invention, Supabase persistence, and separate-request reuse
+        run: node tests/live-evolution.browser.test.cjs
+      - name: Upload live E2E video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-live-chat-e2e
+          path: test-results/live-e2e/*.webm
+          if-no-files-found: warn
+          retention-days: 7
+

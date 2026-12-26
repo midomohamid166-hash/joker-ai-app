@@ -1,0 +1,117 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+
+const API_BASE = (process.env.JOKER_LIVE_API_BASE || "https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app").replace(/\/+$/, "");
+const ALLOWED_ORIGIN = process.env.JOKER_FRONTEND_PREVIEW_ORIGIN || "https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app";
+
+async function readJson(response, label) {
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error(label + " returned non-JSON HTTP " + response.status + ": " + text.slice(0, 300)); }
+  return data;
+}
+
+(async () => {
+  const healthResponse = await fetch(API_BASE + "/api/health", { headers: { Origin: ALLOWED_ORIGIN }, cache: "no-store" });
+  const health = await readJson(healthResponse, "API health");
+  console.log("LIVE_API_HEALTH " + JSON.stringify({ status: healthResponse.status, ok: health.ok, server: health.server, version: health.version, chat: health.chat }));
+  assert.equal(healthResponse.status, 200);
+  assert.equal(health.ok, true);
+
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const upstreamCalls = [];
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  await page.route("**/api/health", async route => {
+    const upstream = await fetch(API_BASE + "/api/health", { headers: { Origin: ALLOWED_ORIGIN }, cache: "no-store" });
+    await route.fulfill({ status: upstream.status, headers: { "content-type": "application/json" }, body: await upstream.text() });
+  });
+  await page.route("**/api/chat", async route => {
+    const request = route.request();
+    const payload = request.postDataJSON();
+    const upstream = await fetch(API_BASE + "/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", Origin: ALLOWED_ORIGIN },
+      body: JSON.stringify(payload)
+    });
+    const body = await upstream.text();
+    let data = {};
+    try { data = JSON.parse(body); } catch {}
+    upstreamCalls.push({ status: upstream.status, provider: data.provider || null, model: data.model || null, reply: data.reply || null, error: data.error || null, payload });
+    console.log("LIVE_CHAT_UPSTREAM " + JSON.stringify({
+      status: upstream.status, provider: data.provider || null, model: data.model || null,
+      replyPresent: typeof data.reply === "string" && !!data.reply.trim(), error: data.error || null,
+      imageAttached: !!payload.messages?.some(message => !!message.image),
+      providerAttempts: data.diagnostics?.attempts || []
+    }));
+    await route.fulfill({ status: upstream.status, headers: { "content-type": "application/json" }, body });
+  });
+
+  try {
+    const pageResponse = await page.goto("http://127.0.0.1:8765/chat.html?chat=1", { waitUntil: "domcontentloaded", timeout: 30000 });
+    assert.ok(pageResponse?.ok(), "local current-branch chat UI must load");
+    await page.locator("#prompt").waitFor();
+
+    // 1. Real ordinary chat request to the existing Vercel Preview API.
+    await page.locator("#prompt").fill("اكتب كلمة حاضر فقط.");
+    const ordinaryPromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST");
+    await page.locator("#sendBtn").click();
+    await ordinaryPromise;
+    const ordinary = upstreamCalls.at(-1);
+    if (ordinary.status === 500 && /No AI key worked/i.test(ordinary.error || "")) {
+      console.log("SKIP LIVE provider assertions: Preview API is healthy, but no AI provider key is configured in this environment.");
+      return;
+    }
+    assert.equal(ordinary.status, 200);
+    assert.equal(ordinary.provider, "Groq", "ordinary live chat must return from Groq");
+    assert.ok(ordinary.reply?.trim());
+    assert.ok(ordinary.payload.messages.at(-1).content.startsWith("اكتب كلمة حاضر فقط."));
+    console.log("PASS LIVE ordinary message: Groq HTTP 200 and non-empty reply");
+
+    // 2. Save a local fact, reload the page, then ask for it in a second message.
+    const marker = "نسر-742";
+    await page.locator("#prompt").fill("احفظ في ذاكرة جوكر: رمز اختبار الذاكرة بين رسالتين هو " + marker);
+    await page.locator("#sendBtn").click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".bubble-row.assistant .bubble")].some(node => node.innerText.includes("حفظت المعلومة")));
+    assert.equal(await page.locator("#prompt").inputValue(), "", "memory command must clear composer");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#prompt").waitFor();
+    await page.locator("#prompt").fill("اسأل ذاكرتي: ما رمز اختبار الذاكرة؟ أجب بالرمز فقط.");
+    const memoryPromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST");
+    await page.locator("#sendBtn").click();
+    await memoryPromise;
+    const memory = upstreamCalls.at(-1);
+    const memoryMessage = memory.payload.messages.at(-1).content;
+    assert.ok(memoryMessage.startsWith("ما رمز اختبار الذاكرة؟ أجب بالرمز فقط."), "actual memory question must be sent to the API");
+    assert.ok(memoryMessage.includes(marker), "saved local memory must be attached to the second live request");
+    assert.equal(memory.status, 200);
+    assert.equal(memory.provider, "Groq");
+    assert.ok(memory.reply?.includes(marker), "live model should retrieve the saved marker from injected context");
+    console.log("PASS LIVE memory across reload and two messages: marker injected and recalled by Groq");
+
+    // 3. Attach a real browser-selected PNG; UI converts it to JPEG before sending.
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8l8AAAAASUVORK5CYII=", "base64");
+    await page.locator("#imageInput").setInputFiles({ name: "pixel.png", mimeType: "image/png", buffer: png });
+    await page.locator("#imagePreview").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator("#prompt").fill("صف الصورة المرفقة باختصار.");
+    const imagePromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST");
+    await page.locator("#sendBtn").click();
+    await imagePromise;
+    const image = upstreamCalls.at(-1);
+    const imageMessage = image.payload.messages.at(-1);
+    assert.equal(image.status, 200);
+    assert.equal(image.provider, "Groq", "image request must be handled by Groq vision model");
+    assert.ok(imageMessage.image.startsWith("data:image/jpeg;base64,"), "browser should convert the selected image to JPEG data URL");
+    assert.ok(image.reply?.trim());
+    console.log("PASS LIVE image: browser file conversion + Groq vision HTTP 200 + reply");
+
+    assert.deepEqual(pageErrors, [], "no uncaught browser page errors");
+    console.log("PASS LIVE chat suite: ordinary + memory + image; 3 real upstream calls; no browser page errors");
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

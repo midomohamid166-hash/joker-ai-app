@@ -1,0 +1,27 @@
+name: Server API tests
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: node --test api/chat-fallback.test.js
+        working-directory: .
+      - run: node --test tests/joker-brain-router.test.cjs
+        working-directory: .

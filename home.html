@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080611"><title>Joker AI — حيّ معاك</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#080611;color:#f7f1ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#2d1852 0,#10142b 38%,#070914 78%)}
+button{font:inherit;cursor:pointer;color:inherit}
+#home{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 14px 104px;position:relative;overflow:hidden}
+.brand{position:absolute;top:max(12px,env(safe-area-inset-top));right:18px;font-weight:900;letter-spacing:1px;color:#f2ca76;font-size:18px}.brand small{display:block;color:#a99bc9;font-size:10px;font-weight:500;letter-spacing:0}
+.top-actions{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;display:flex;gap:7px}.top-actions button{border:1px solid #4b3b70;background:#120f25;border-radius:13px;padding:8px 10px;font-size:12px}
+h1{font-size:clamp(22px,4vw,34px);margin:0 0 4px;text-align:center;background:linear-gradient(90deg,#fff,#e4c1ff,#76eaff);background-clip:text;color:transparent}
+.sub{font-size:13px;color:#b8b0d3;text-align:center;margin:0 0 8px}
+.stage{position:relative;width:min(94vw,520px);height:min(65vh,540px);min-height:380px;display:grid;place-items:center}
+.orbit{position:absolute;inset:0;border:1px solid #8c62c42c;border-radius:50%;transform:scale(.78,.82);box-shadow:0 0 70px #7b3fba18,inset 0 0 50px #7b3fba12}
+.orbit:before,.orbit:after{content:"";position:absolute;inset:8%;border:1px dashed #6edfff33;border-radius:50%;animation:spin 32s linear infinite}
+.orbit:after{inset:17%;animation-direction:reverse;animation-duration:45s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.avatar-wrap{position:relative;width:clamp(170px,39vw,245px);aspect-ratio:1;display:grid;place-items:center;z-index:2}
+.avatar-glow{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#8d4cfb55 0,#1a9fc833 42%,transparent 72%);filter:blur(14px);animation:breathe 2.8s ease-in-out infinite}
+.avatar{position:relative;width:100%;height:100%;filter:drop-shadow(0 12px 26px #0009);animation:float 3.8s ease-in-out infinite}
+.avatar .head{transform-origin:200px 210px;animation:head 5s ease-in-out infinite}
+.avatar .robe{transform-origin:200px 300px;animation:robe 4.2s ease-in-out infinite}
+.avatar .arm{transform-origin:292px 280px;animation:arm 4.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.7}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes head{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(-3px)}}
+@keyframes robe{50%{transform:scaleX(1.025) skewX(-1deg)}}
+@keyframes arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+.voice-rings{position:absolute;inset:-16%;border:2px solid #58ddff66;border-radius:50%;opacity:0;transform:scale(.84);pointer-events:none}
+.voice-rings.r2{inset:-27%;border-color:#b77cff66}
+#home.speaking .voice-rings{animation:ring 1.45s ease-out infinite}
+#home.speaking .voice-rings.r2{animation-delay:.55s}
+#home.speaking .avatar-glow{animation:breathe .6s ease-in-out infinite}
+#home.speaking .avatar{animation:float .8s ease-in-out infinite}
+@keyframes ring{0%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(1.23)}}
+.sound-bars{position:absolute;bottom:-12px;display:flex;align-items:center;gap:4px;height:28px;opacity:.65}
+.sound-bars i{display:block;width:3px;height:7px;border-radius:9px;background:#6feaff;box-shadow:0 0 10px #2acbff}
+#home.speaking .sound-bars i{animation:wave .55s ease-in-out infinite alternate}
+.sound-bars i:nth-child(2n){animation-delay:.13s}.sound-bars i:nth-child(3n){animation-delay:.27s}
+@keyframes wave{to{height:24px}}
+.orbit-btn{position:absolute;z-index:5;width:58px;height:58px;border-radius:19px;border:1px solid #73529b;background:linear-gradient(145deg,#24183b,#0c1b30);box-shadow:0 8px 24px #0007,0 0 16px #8c52ca22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:.18s}
+.orbit-btn span{font-size:22px;line-height:1.1}.orbit-btn small{font-size:9px;color:#d7c7ed;white-space:nowrap}
+.orbit-btn:active{transform:scale(.93);border-color:#6eeaff}
+.p1{top:4%;left:50%;transform:translateX(-50%)}.p2{top:19%;right:5%}.p3{top:50%;right:0;transform:translateY(-50%)}.p4{bottom:17%;right:6%}.p5{bottom:3%;left:50%;transform:translateX(-50%)}.p6{bottom:17%;left:6%}.p7{top:50%;left:0;transform:translateY(-50%)}.p8{top:19%;left:5%}
+.p1:active,.p5:active{transform:translateX(-50%) scale(.93)}.p3:active,.p7:active{transform:translateY(-50%) scale(.93)}
+.center-label{position:absolute;bottom:0;z-index:6;text-align:center;color:#d4c5eb;font-size:12px}
+.center-label b{color:#ffe19a}
+.mic{position:relative;z-index:7;border:1px solid #49c9f4;background:linear-gradient(120deg,#126184,#4c36a2);border-radius:999px;padding:12px 23px;font-weight:800;box-shadow:0 8px 28px #138dc844}
+.mic.listening{background:linear-gradient(120deg,#9a2f67,#5a2fa4);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #cf55ff22,0 0 35px #cf55ff55}}
+#voiceStatus{height:22px;margin-top:8px;font-size:12px;color:#a9dff2;text-align:center}
+#sectionView{display:none;position:absolute;inset:0 0 90px;background:#090b16;z-index:20}
+#sectionView.show{display:block}
+#sectionFrame{border:0;width:100%;height:100%;background:#090b16}
+#backHome{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:25;border:1px solid #a27ad0;background:#17102b;border-radius:12px;padding:8px 12px}
+.music{position:fixed;z-index:100;bottom:0;left:0;right:0;min-height:88px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:linear-gradient(100deg,#100b20f5,#0b1b2af5);border-top:1px solid #5e4383;box-shadow:0 -12px 35px #0008;display:grid;grid-template-columns:118px minmax(100px,1fr) auto;align-items:center;gap:12px;backdrop-filter:blur(18px)}
+#ytPlayer{width:118px;height:66px;border-radius:10px;overflow:hidden;background:#000}
+.track-info{min-width:0}.track-info strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f7e9ff}.track-info small{font-size:10px;color:#a9a0bf}
+.controls{display:flex;align-items:center;gap:7px;direction:ltr}.controls button{width:38px;height:38px;border-radius:50%;border:1px solid #5d4a7b;background:#211735;font-size:16px}.controls #play{width:44px;height:44px;background:linear-gradient(135deg,#a64cff,#287ab7);border:0;font-size:19px}
+.track-select{position:absolute;top:-31px;right:12px;max-width:62vw;font-size:10px;color:#e5d6f7;background:#151027;border:1px solid #554276;border-radius:9px;padding:4px 7px}
+.music-status{position:absolute;left:12px;top:-26px;color:#8fdef2;font-size:10px}
+@media(max-width:520px){
+ #home{padding:64px 8px 105px}
+ .stage{width:min(98vw,420px);height: min(60vh,490px);min-height:360px}
+ .avatar-wrap{width:clamp(150px,42vw,190px)}
+ .orbit-btn{width:51px;height:51px;border-radius:16px}.orbit-btn span{font-size:20px}.orbit-btn small{font-size:8px}
+ .p2,.p8{top:20%}.p3,.p7{top:49%}.p4,.p6{bottom:19%}
+ .music{grid-template-columns:74px minmax(70px,1fr) auto;gap:8px;min-height:82px;padding-inline:7px}
+ #ytPlayer{width:74px;height:48px}
+ .controls{gap:4px}.controls button{width:32px;height:32px;font-size:13px}.controls #play{width:38px;height:38px}
+ .track-info strong{font-size:11px}.track-info small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* Portrait-first Joker home: larger touch targets, calmer hierarchy. */
+#home{height:100dvh;min-height:0;overflow-y:auto;justify-content:flex-start;gap:7px;padding:calc(58px + env(safe-area-inset-top)) 16px 150px;scrollbar-width:thin}
+.brand{right:16px;top:max(12px,env(safe-area-inset-top));font-size:20px}
+.top-actions{left:12px;top:max(10px,env(safe-area-inset-top));gap:6px}
+.top-actions button{min-height:40px;padding:8px 12px;font-size:12px}
+h1{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:3px 0}
+.sub{font-size:14px;line-height:1.5;margin:0 0 4px}
+.stage{width:min(100%,480px);height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(4,auto);gap:9px;margin:0 auto}
+.orbit{display:none}
+.avatar-wrap{grid-column:1/-1;grid-row:1;width:clamp(154px,43vw,205px);margin:3px auto 13px}
+.avatar{max-height:230px}
+.voice-rings{inset:-12%}.voice-rings.r2{inset:-20%}
+.orbit-btn{position:relative;inset:auto;width:100%;height:auto;min-height:62px;border-radius:17px;transform:none!important;display:flex;flex-direction:row;justify-content:flex-start;gap:11px;padding:10px 13px;text-align:right;border:1px solid #554477;background:linear-gradient(110deg,#211738,#102337);box-shadow:0 6px 18px #0005}
+.orbit-btn span{font-size:25px;flex:0 0 30px}
+.orbit-btn small{font-size:14px;font-weight:750;white-space:normal;color:#f0e7ff}
+.orbit-btn:active{transform:scale(.98)!important}
+.center-label{display:none}
+.mic{min-height:52px;width:min(100%,340px);font-size:16px;padding:13px 20px;margin:6px auto 0}
+#voiceStatus{height:auto;min-height:20px;font-size:12px;margin:2px 0 0}
+#sectionView{inset:0 0 132px;padding-top:calc(54px + env(safe-area-inset-top));box-sizing:border-box}#sectionFrame{display:block;width:100%;height:100%}#backHome{top:max(5px,env(safe-area-inset-top));min-height:40px}
+#backHome{min-height:42px;font-size:14px}
+.music{min-height:122px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:7px 10px;padding:8px 12px max(8px,env(safe-area-inset-bottom));}
+.music-top{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-width:0}
+.music-top strong{font-size:13px;color:#e8d9ff;white-space:nowrap}
+#musicStatus{font-size:10px;color:#9bdff1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pick-audio{border:1px solid #7556a0;border-radius:11px;background:#24183c;padding:8px 10px;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
+.track-info strong{font-size:13px}.track-info small{font-size:10px}
+.controls{gap:6px}.controls button{width:38px;height:38px}.controls #play{width:44px;height:44px}
+#localAudio{display:none}
+@media(min-width:700px){#home{padding-bottom:150px}.stage{width:min(94vw,500px)}}
+@media(max-width:390px){#home{padding-inline:11px}.stage{gap:7px}.orbit-btn{min-height:57px;padding:8px 10px}.orbit-btn small{font-size:13px}.music{padding-inline:8px}.music-top strong{font-size:12px}.pick-audio{font-size:11px;padding:7px 8px}.controls{gap:4px}.controls button{width:34px;height:34px}.controls #play{width:40px;height:40px}}
+
+.brand.brand-with-mimo{display:flex;align-items:center;gap:9px;direction:rtl;right:16px;top:max(8px,env(safe-area-inset-top));z-index:3;padding:5px 11px 5px 7px;border:1px solid #7652a8;border-radius:17px;background:linear-gradient(110deg,#100b22eF,#121d31eF);box-shadow:0 8px 25px #0006,0 0 22px #8c52ca24;backdrop-filter:blur(12px);font-size:19px}
+.brand-with-mimo span{display:block;line-height:1.2}
+.brand-with-mimo small{font-size:10px}
+.brand-mimo{width:42px;height:54px;object-fit:cover;object-position:center 18%;border-radius:11px;border:1px solid #d9ad54;box-shadow:0 0 14px #a855f744}
+@media(max-width:520px){.brand.brand-with-mimo{right:9px;top:max(7px,env(safe-area-inset-top));gap:7px;font-size:16px;padding:4px 8px 4px 5px}.brand-mimo{width:35px;height:45px}.brand-with-mimo small{font-size:9px}}
+
+
+/* Flagship workspace dashboard: desktop becomes a real module grid; phone keeps its compact touch layout. */
+.section-heading{width:min(1100px,100%);margin:8px auto 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#eee5ff;font-weight:800;font-size:14px}
+.section-heading small{font-size:11px;font-weight:500;color:#a99fc2}
+@media(min-width:761px){
+ #home{justify-content:flex-start;gap:9px;padding:76px 28px 150px;overflow-y:auto}
+ .brand.brand-with-mimo{right:26px}
+ .top-actions{left:26px}
+ #home h1{margin-top:10px;font-size:clamp(30px,3vw,44px)}
+ .sub{font-size:15px;margin-bottom:2px}
+ .section-heading{font-size:16px;margin-top:10px}
+ .stage{width:min(1100px,100%);height:auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(86px,auto);gap:13px;margin:0 auto}
+ .stage .orbit{display:none}
+ .stage .avatar-wrap{grid-column:1/-1;grid-row:1;width:clamp(150px,18vw,205px);margin:0 auto 4px}
+ .stage .avatar{max-height:210px}
+ .stage .orbit-btn{position:relative;inset:auto;width:100%;height:100%;min-height:88px;transform:none!important;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:13px;padding:15px 19px;border-radius:20px;border:1px solid #554477;background:linear-gradient(115deg,#211738,#102337);box-shadow:0 10px 26px #0005,inset 0 1px #ffffff12;text-align:right}
+ .stage .orbit-btn span{font-size:28px;flex:0 0 34px}
+ .stage .orbit-btn small{font-size:15px;font-weight:800;white-space:normal;color:#f0e7ff}
+ .stage .orbit-btn:hover{border-color:#70e7ff;transform:translateY(-2px)!important;box-shadow:0 14px 30px #0006,0 0 22px #42dfff20}
+ .stage .orbit-btn:focus-visible{outline:3px solid #70e7ff;outline-offset:3px}
+ .center-label{display:none}
+ #talk{margin:10px auto 0}
+}
+@media(min-width:761px) and (max-height:760px){
+ #home{padding-top:68px}
+ .stage .avatar-wrap{width:135px}
+ .stage{grid-auto-rows:minmax(72px,auto)}
+ .stage .orbit-btn{min-height:72px;padding:10px 15px}
+}
+
+.audio-progress{display:flex;align-items:center;gap:7px;margin-top:4px;color:#9bdff1;font-size:9px;direction:ltr}.audio-progress input{width:100%;min-width:40px;accent-color:#53ddff;height:16px}.controls #repeat,.controls #clearPlaylist{width:34px;height:34px;font-size:13px}.controls #clearPlaylist{border-color:#79506a;background:#2a1727}@media(max-width:520px){.audio-progress{gap:4px;margin-top:2px}.controls #repeat,.controls #clearPlaylist{width:29px;height:29px;font-size:11px}.music{grid-template-columns:minmax(0,1fr) auto}.controls{gap:3px}}
+.download-panel{position:fixed;z-index:120;right:12px;bottom:150px;width:min(430px,calc(100vw - 24px));max-height:min(55dvh,440px);overflow:auto;padding:12px;border:1px solid #70539a;border-radius:18px;background:linear-gradient(145deg,#17112bfa,#0d1b2afa);box-shadow:0 18px 55px #000b;color:#f7f1ff}.download-panel[hidden]{display:none}.download-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.download-head button{width:34px;height:34px;border:1px solid #574675;border-radius:10px;background:#241a3b;color:#fff}.download-items{display:grid;gap:7px}.download-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:10px;border:1px solid #3d345a;border-radius:12px;background:#ffffff08}.download-item strong{overflow-wrap:anywhere;font-size:12px}.download-item small{color:#a9a1c7;font-size:10px}.download-item .download-state{grid-column:1/-1;color:#8fe8ff;font-size:11px}.download-empty{margin:6px 0;color:#a9a1c7;font-size:12px}.downloads-open{border:1px solid #5a4779;border-radius:10px;background:#211833;color:#dff8ff;padding:7px 9px;font-size:11px;font-weight:750;white-space:nowrap}.downloads-open span{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:99px;background:#49306c;margin-inline-start:4px}@media(max-width:520px){.download-panel{right:8px;bottom:174px;width:calc(100vw - 16px);max-height:45dvh}.music-top{flex-wrap:wrap}.downloads-open{padding:6px 7px;font-size:10px}}
+</style>
+</head>
+<body>
+<main id="home">
+ <div class="brand brand-with-mimo"><img class="brand-mimo" src="data:image/jpeg;base64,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" alt="ميمو"/><span>♛ JOKER AI <small>مساعدك الذكي الحي</small></span></div>
+ <div class="top-actions"><button id="voiceToggle">🔊 صوت جوكر: يعمل</button><button id="openChat">💬 المحادثة</button></div>
+ <h1>أنا جوكر… تحت أمرك</h1><p class="sub">اتكلم معايا أو اختار أي قسم من حواليّ</p>
+ <div class="section-heading"><span>مساحات العمل</span><small>اختار القسم وابدأ مشروعك</small></div>
+ <section class="stage" aria-label="مساعد جوكر والأقسام">
+  <div class="orbit"></div>
+  <button class="orbit-btn p1" data-page="chat.html"><span>💬</span><small>الشات</small></button>
+  <button class="orbit-btn p2" data-page="program-studio.html"><span>💻</span><small>البرامج</small></button>
+  <button class="orbit-btn p3" data-page="game-studio.html"><span>🎮</span><small>الألعاب</small></button>
+  <button class="orbit-btn p4" data-page="store.html"><span>🛍️</span><small>المتجر</small></button>
+  <button class="orbit-btn p5" data-page="media-studio.html"><span>🎨</span><small>الصور</small></button>
+  <button class="orbit-btn p6" data-page="video-studio.html"><span>🎬</span><small>الفيديو</small></button>
+  <button class="orbit-btn p7" data-page="cyber-lab.html"><span>🛡️</span><small>الأمان</small></button>
+  <button class="orbit-btn" data-page="discovery-lab.html"><span>🔎</span><small>اكتشاف الاختراعات</small></button>
+  <button class="orbit-btn p8" data-page="mimo-3d.html"><span>👑</span><small>ميمو</small></button>
+  <div class="avatar-wrap">
+   <div class="avatar-glow"></div><div class="voice-rings"></div><div class="voice-rings r2"></div>
+   <svg class="avatar" viewBox="0 0 400 520" role="img" aria-label="جوكر بتاج ذهبي ودرع فضي وعباءة بنفسجية">
+    <defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff1a4"/><stop offset=".5" stop-color="#dba63e"/><stop offset="1" stop-color="#88551d"/></linearGradient><linearGradient id="silver" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#a6b7ce"/><stop offset="1" stop-color="#536780"/></linearGradient><linearGradient id="purple" x2="1" y2="1"><stop stop-color="#bd70ff"/><stop offset="1" stop-color="#30104e"/></linearGradient><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#13263d"/><stop offset="1" stop-color="#02040b"/></linearGradient><filter id="eyeGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g class="robe"><path d="M110 255 Q42 300 42 480 Q200 540 358 480 Q358 300 290 255Z" fill="url(#purple)" stroke="#d7a1ff" stroke-width="8"/><path d="M150 268 200 325 250 268 280 480 120 480Z" fill="url(#silver)" stroke="#647a98" stroke-width="7"/><path d="M200 325 252 365 230 465 200 490 170 465 148 365Z" fill="#657b98" stroke="#f1f7ff" stroke-width="6"/></g>
+    <g><path d="M112 285 Q65 300 78 405 L112 438 153 360 145 300Z" fill="url(#silver)" stroke="#71849b" stroke-width="7"/><path d="M78 400 57 463 94 480 125 428Z" fill="#b9c9dc" stroke="#71849b" stroke-width="6"/></g>
+    <g class="arm"><path d="M288 285 Q335 300 322 405 L288 438 247 360 255 300Z" fill="url(#silver)" stroke="#71849b" stroke-width="7"/><path d="M322 400 343 463 306 480 275 428Z" fill="#b9c9dc" stroke="#71849b" stroke-width="6"/></g>
+    <g class="head"><path d="M200 58 Q104 58 105 150 L118 244 Q135 292 200 298 Q265 292 282 244 L295 150 Q296 58 200 58Z" fill="url(#silver)" stroke="#71849b" stroke-width="8"/><path d="M119 132 Q200 95 281 132 L267 222 Q200 276 133 222Z" fill="url(#glass)" stroke="#24344c" stroke-width="7"/><g fill="#5be9ff" filter="url(#eyeGlow)"><path d="M145 170 Q168 142 190 171 L182 199 Q156 204 145 170Z"/><path d="M210 171 Q232 142 255 170 Q244 204 218 199Z"/></g><path d="M174 237 Q200 252 226 237" fill="none" stroke="#63eaff" stroke-width="8" stroke-linecap="round"/></g>
+    <path d="M110 104 86 17 145 59 200 0 255 59 314 17 290 104Z" fill="url(#gold)" stroke="#ffeb9c" stroke-width="9" stroke-linejoin="round"/><path d="M111 91 Q200 67 289 91 L284 119 Q200 95 116 119Z" fill="#8e5b21" stroke="#ffdf83" stroke-width="6"/><path d="M200 23 216 50 200 74 184 50Z" fill="#9c4eea" stroke="#f6dfff" stroke-width="4"/>
+   </svg>
+   <div class="sound-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="center-label">♛ <b>JOKER</b> · بيفهم أمرك ويفتح القسم</div>
+ </section>
+ <button class="mic" id="talk">🎙️ اتكلم مع جوكر</button><div id="voiceStatus">اضغط الميكروفون وقل: افتح المتجر أو صانع الألعاب…</div>
+</main>
+<section id="sectionView"><button id="backHome">← رجوع لجوكر</button><iframe id="sectionFrame" title="قسم من Joker AI" allow="microphone;camera;clipboard-read;clipboard-write;autoplay;fullscreen" allowfullscreen></iframe></section>
+<aside id="downloadPanel" class="download-panel" hidden aria-label="مركز التنزيلات"><div class="download-head"><strong>مركز التنزيلات</strong><button id="closeDownloads" type="button" aria-label="إغلاق">×</button></div><div id="downloadItems" class="download-items"><p class="download-empty">التنزيلات التي تصدرها من استوديوهات Joker ستظهر هنا.</p></div></aside>
+<footer class="music" aria-label="مشغل الموسيقى المحلي">
+ <div class="music-top"><strong>♫ موسيقى من موبايلك</strong><span id="musicStatus">اختار ملفات صوتية من جهازك</span><button class="downloads-open" id="openDownloads" type="button">⬇ التنزيلات <span id="downloadCount">0</span></button><label class="pick-audio" for="audioFiles">＋ اختيار الأغاني</label><input id="audioFiles" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></div>
+ <div class="track-info"><strong id="trackTitle">مفيش أغنية مختارة</strong><small id="trackArtist">ملفاتك بتفضل على جهازك</small><div class="audio-progress"><span id="audioElapsed">0:00</span><input id="audioSeek" type="range" min="0" max="1000" value="0" aria-label="تقدم الأغنية" disabled><span id="audioDuration">0:00</span></div></div>
+ <div class="controls"><button id="prev" aria-label="السابق" disabled>⏮</button><button id="play" aria-label="تشغيل" disabled>▶</button><button id="next" aria-label="التالي" disabled>⏭</button><button id="repeat" aria-label="تكرار الأغنية" aria-pressed="false">🔁</button><button id="clearPlaylist" aria-label="مسح قائمة التشغيل">🗑</button></div>
+ <audio id="localAudio" preload="metadata"></audio>
+</footer>
+<script src="./joker-downloads.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let playlist=[],current=0,voiceEnabled=true,repeatMode=false,dbPromise=null;
+let playlistRevision=0;
+const audio=$("localAudio"),MEDIA_DB="joker-local-media-v1",MAX_TRACKS=40,MAX_BYTES=120*1024*1024;
+function openMediaDB(){if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{if(!("indexedDB"in window)){reject(Error("التخزين المحلي غير مدعوم"));return;}const req=indexedDB.open(MEDIA_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("tracks"))db.createObjectStore("tracks",{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error("تعذر فتح التخزين المحلي"));req.onblocked=()=>reject(Error("التخزين مشغول في نافذة أخرى"));});dbPromise=dbPromise.catch(error=>{dbPromise=null;throw error;});return dbPromise;}
+function saveTracks(files){return openMediaDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction("tracks","readwrite"),store=tx.objectStore("tracks");store.clear();files.forEach((file,index)=>store.put({id:index,name:file.name,type:file.type||"audio/*",size:file.size,blob:file}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("تعذر حفظ قائمة التشغيل"));tx.onabort=()=>reject(tx.error||Error("تم إلغاء الحفظ"));}));}
+function readTracks(){return openMediaDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction("tracks","readonly"),req=tx.objectStore("tracks").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error||Error("تعذر استعادة الأغاني"));}));}
+function clearSavedTracks(){return openMediaDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction("tracks","readwrite");tx.objectStore("tracks").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("تعذر مسح القائمة"));}));}
+function formatTime(value){if(!Number.isFinite(value)||value<0)return"0:00";const m=Math.floor(value/60),sec=Math.floor(value%60);return m+":"+String(sec).padStart(2,"0");}
+function renderProgress(){const duration=Number.isFinite(audio.duration)?audio.duration:0;$("audioElapsed").textContent=formatTime(audio.currentTime);$("audioDuration").textContent=formatTime(duration);$("audioSeek").disabled=!duration;$("audioSeek").value=duration?String(Math.round(audio.currentTime/duration*1000)):0;}
+function releasePlaylist(){playlist.forEach(x=>{if(x.url)URL.revokeObjectURL(x.url);});playlist=[];current=0;audio.pause();audio.removeAttribute("src");audio.load();$("trackTitle").textContent="مفيش أغنية مختارة";$("trackArtist").textContent="ملفاتك بتفضل على جهازك";$("play").disabled=$("prev").disabled=$("next").disabled=$("audioSeek").disabled=true;$("play").textContent="▶";renderProgress();}
+function setTrack(n,autoplay=false){if(!playlist.length)return;current=(n+playlist.length)%playlist.length;const item=playlist[current];audio.src=item.url;$("trackTitle").textContent=item.name;$("trackArtist").textContent=(current+1)+" من "+playlist.length+" · محفوظ على الجهاز";$("play").disabled=false;$("prev").disabled=playlist.length<2;$("next").disabled=playlist.length<2;renderProgress();$("musicStatus").textContent="قائمة محلية محفوظة على جهازك · لا يتم رفع الملفات";if(autoplay)audio.play().catch(()=>{$("musicStatus").textContent="اضغط تشغيل للسماح بالصوت";});else audio.pause();}
+function next(){if(playlist.length)setTrack(current+1,true)}function prev(){if(playlist.length)setTrack(current-1,true)}
+async function restorePlaylist(){const revision=playlistRevision;try{const saved=await readTracks();if(revision!==playlistRevision||!saved.length)return;const total=saved.reduce((sum,x)=>sum+(Number(x.size)||0),0);if(saved.length>MAX_TRACKS||total>MAX_BYTES){$("musicStatus").textContent="القائمة المحفوظة أكبر من الحد الحالي؛ لم يتم حذفها. يمكنك مسحها أو اختيار قائمة جديدة.";return;}playlist=saved.sort((a,b)=>a.id-b.id).map(x=>({name:x.name,url:URL.createObjectURL(x.blob)}));setTrack(0,false);$("musicStatus").textContent="استعدت "+playlist.length+" أغنية من التخزين المحلي";}catch(error){$("musicStatus").textContent="تعذر استعادة الأغاني المحفوظة؛ اختارها من جديد";}}
+$("audioFiles").addEventListener("change",async e=>{const files=[...e.target.files||[]].filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name));e.target.value="";if(!files.length){$("musicStatus").textContent="اختار ملف صوت صالح";return;}const total=files.reduce((sum,f)=>sum+f.size,0);if(files.length>MAX_TRACKS||total>MAX_BYTES){$("musicStatus").textContent="الحد الأقصى 40 ملفًا وبإجمالي 120 ميجابايت لتجنب امتلاء مساحة الهاتف";return;}try{playlistRevision++;await saveTracks(files);releasePlaylist();playlist=files.map(f=>({name:f.name,url:URL.createObjectURL(f)}));setTrack(0,false);$("musicStatus").textContent="تم حفظ "+playlist.length+" ملف محليًا · لا رفع للسيرفر";}catch(error){$("musicStatus").textContent="تعذر الحفظ المحلي: "+(error.message||"مساحة التخزين غير كافية");}});
+$("play").onclick=()=>{if(!playlist.length)return;if(audio.paused)audio.play().catch(()=>{$("musicStatus").textContent="تعذر تشغيل الملف؛ جرّب صيغة صوت مدعومة";});else audio.pause();};
+$("next").onclick=next;$("prev").onclick=prev;$("repeat").onclick=()=>{repeatMode=!repeatMode;$("repeat").setAttribute("aria-pressed",String(repeatMode));$("repeat").style.borderColor=repeatMode?"#65dfff":"";$("musicStatus").textContent=repeatMode?"تكرار الأغنية مفعّل":"تكرار الأغنية متوقف";};
+$("clearPlaylist").onclick=async()=>{if(!window.confirm("تمسح قائمة الأغاني المحفوظة في جوكر على الجهاز؟ ملفاتك الأصلية مش هتتمسح."))return;const button=$("clearPlaylist");button.disabled=true;try{playlistRevision++;await clearSavedTracks();releasePlaylist();$("musicStatus").textContent="تم مسح قائمة التشغيل من جوكر، والملفات الأصلية لم تتغير";}catch(error){$("musicStatus").textContent="تعذر مسح القائمة المحفوظة؛ لم يتم إيقاف التشغيل";}finally{button.disabled=false;}};
+$("audioSeek").addEventListener("input",()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number($("audioSeek").value)/1000)*audio.duration;});
+audio.addEventListener("timeupdate",renderProgress);audio.addEventListener("loadedmetadata",renderProgress);audio.addEventListener("ended",()=>{if(repeatMode){audio.currentTime=0;audio.play().catch(()=>{});}else if(current<playlist.length-1)next();else{$("play").textContent="▶";}});
+audio.addEventListener("play",()=>{$("play").textContent="Ⅱ";});audio.addEventListener("pause",()=>{$("play").textContent="▶";});
+restorePlaylist();
+function openSection(page){const target=new URL(page,location.href);if(target.origin!==location.origin||!/^\/(?:chat|program-studio|game-studio|store|media-studio|video-studio|cyber-lab|discovery-lab|mimo-3d)\.html$/.test(target.pathname))return;if(target.pathname==="/chat.html")target.searchParams.set("chat","1");$("sectionFrame").src=target.href;$("sectionView").classList.add("show");$("home").style.visibility="hidden";$("home").style.pointerEvents="none";}
+function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").style.visibility="visible";$("home").style.pointerEvents="auto";}
+// Keep the shell (and local audio) alive when a workspace links back home.
+$("sectionFrame").addEventListener("load",()=>{
+ const frame=$("sectionFrame");
+ try{
+  const doc=frame.contentDocument;if(!doc||frame.src==="about:blank")return;
+  doc.addEventListener("click",e=>{
+   const a=e.target.closest?.("a[href]");if(!a)return;
+   const u=new URL(a.href,frame.contentWindow.location.href);
+   if(u.origin!==location.origin)return;
+   if(/\/(?:home|index)\.html$/.test(u.pathname)){e.preventDefault();closeSection();}
+  });
+ }catch{}
+});
+document.querySelectorAll(".orbit-btn").forEach(b=>b.onclick=()=>openSection(b.dataset.page));
+$("openChat").onclick=()=>openSection("chat.html");$("backHome").onclick=closeSection;
+let recognizer=null;
+$("talk").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceStatus").textContent="المتصفح لا يدعم التعرف على الصوت. افتح التطبيق في Chrome وحدّثه.";return;}if(recognizer){recognizer.stop();recognizer=null;return;}recognizer=new SR();recognizer.lang="ar-EG";recognizer.interimResults=false;recognizer.maxAlternatives=1;$("talk").classList.add("listening");$("talk").textContent="🎙️ بسمعك…";$("voiceStatus").textContent="اتكلم دلوقتي";recognizer.onresult=e=>{const text=e.results[0][0].transcript.trim();$("voiceStatus").textContent="سمعتك: "+text;handleVoice(text);};recognizer.onerror=e=>{$("voiceStatus").textContent="تعذر سماع الأمر: "+e.error;};recognizer.onend=()=>{$("talk").classList.remove("listening");$("talk").textContent="🎙️ اتكلم مع جوكر";recognizer=null;};recognizer.start();};
+function handleVoice(text){const q=text.toLowerCase();const routes=[
+ [/متجر|التسوق|المنتجات|السلة/,"store.html"],[/لعب|ألعاب|لعبة|جيم/,"game-studio.html"],[/برنامج|برامج|تطبيق|موقع|صانع البرامج/,"program-studio.html"],[/صور|صورة|تصميم صورة/,"media-studio.html"],[/فيديو|فيديوهات|مونتاج/,"video-studio.html"],[/أمان|حماية|فحص أمني|سايبر/,"cyber-lab.html"],[/ميمو|الشخصية/,"mimo-3d.html"],[/محادثة|شات|كلم جوكر|دردشة/,"chat.html"],[/مشروع|مشاريعي/,"game-studio.html#saved"]
+];const route=routes.find(([re])=>re.test(q));if(route){openSection(route[1]);}else{openSection("chat.html?voice="+encodeURIComponent(text));}}
+window.addEventListener("message",e=>{if(e.origin!==location.origin||e.data?.type!=="joker-assistant-speaking")return;$("home").classList.add("speaking");if(voiceEnabled&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(e.data.text||""));u.lang="ar-EG";u.rate=1;u.onend=()=>$("home").classList.remove("speaking");speechSynthesis.speak(u);}else setTimeout(()=>$("home").classList.remove("speaking"),2500);});
+$("voiceToggle").onclick=()=>{voiceEnabled=!voiceEnabled;$("voiceToggle").textContent=voiceEnabled?"🔊 صوت جوكر: يعمل":"🔇 صوت جوكر: صامت";if(!voiceEnabled&&"speechSynthesis"in window)speechSynthesis.cancel();};
+</script>
+</body></html>

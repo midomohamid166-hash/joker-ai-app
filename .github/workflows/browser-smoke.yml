@@ -1,0 +1,297 @@
+name: Mobile browser smoke and demo video
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test local memory and skill routing
+        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/home-media.test.cjs tests/downloads.test.cjs tests/cyber-lab.test.cjs
+      - name: Check studio pages and record mobile navigation
+        run: |
+          mkdir -p test-results/videos
+          python3 -m http.server 8765 &
+          node tests/chat-conversation.browser.test.cjs
+          node tests/home-media.browser.test.cjs
+          node tests/storefront-ui.test.cjs
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const context=await browser.newContext({
+              viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+              recordVideo:{dir:'test-results/videos',size:{width:390,height:844}}
+            });
+            const page=await context.newPage();
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            for(const path of ['home.html','index.html','chat.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
+              const res=await page.goto('http://127.0.0.1:8765/'+path);
+              if(!res.ok()) throw Error(path+' HTTP '+res.status());
+              if(!await page.locator('body').innerText()) throw Error(path+' empty');
+              const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+              if(overflow) throw Error(path+' horizontal overflow');
+              if(path==='program-studio.html'){
+                const royal=await page.evaluate(()=>[...document.styleSheets].some(s=>s.href&&s.href.endsWith('/joker-royal.css')));
+                if(!royal) throw Error('Program studio missing shared Joker Royal stylesheet');
+              }
+              console.log('Loaded '+path);
+            }
+            await page.goto('http://127.0.0.1:8765/home.html');
+            const sections=await page.locator('.orbit-btn[data-page]').count();
+            if(sections!==9) throw Error('Expected 9 section controls, found '+sections);
+            for(let i=0;i<sections;i++){
+              const button=page.locator('.orbit-btn[data-page]').nth(i);
+              const label=await button.innerText();
+              await button.scrollIntoViewIfNeeded();
+              const expectedPath=await button.getAttribute('data-page');
+              await button.evaluate(el=>el.click());
+              await page.waitForFunction(expected=>{const f=document.querySelector('#sectionFrame');if(!f||!f.getAttribute('src'))return false;try{return new URL(f.getAttribute('src'),location.href).pathname.endsWith('/'+expected);}catch{return false;}},expectedPath,{timeout:10000}).catch(async()=>{const state=await page.evaluate(()=>({src:document.querySelector('#sectionFrame')?.getAttribute('src'),visible:document.querySelector('#sectionView')?.className,homeVisibility:getComputedStyle(document.querySelector('#home')).visibility}));throw Error('Section did not navigate to '+expectedPath+' for '+label+': '+JSON.stringify(state));});
+              await page.waitForTimeout(200);
+              console.log('Opened section: '+label);
+              if(label.includes('💬')||label.includes('الشات')){
+                await page.frameLocator('#sectionFrame').locator('#prompt').waitFor({state:'visible',timeout:15000});
+                console.log('Verified chat composer inside the home dashboard');
+              }
+              await page.locator('#backHome').click();
+              await page.waitForTimeout(250);
+            }
+            await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments. Public discussion signal, not proof of market demand.'}]})}));
+            await page.goto('http://127.0.0.1:8765/discovery-lab.html');
+            await page.locator('#problem').fill('أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون');
+            await page.locator('#audience').fill('أصحاب المتاجر الصغيرة');
+            await page.locator('#research').click();
+            await page.waitForSelector('#researchResults button');
+            const sourceText=await page.locator('#researchResults').innerText();
+            if(!sourceText.includes('هاكر نيوز')||!sourceText.includes('التقييم: 12 نقطة')||sourceText.includes('points')||sourceText.includes('comments')) throw Error('Research source metadata was not localized to Arabic: '+sourceText);
+            await page.locator('#researchResults button').filter({hasText:'أضف للمصادر'}).click();
+            await page.locator('#add').click();
+            await page.waitForFunction(()=>document.querySelector('#items')?.innerText.includes('أصحاب المتاجر الصغيرة'));
+            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('مصادر مضافة')&&t.includes('التقييم: 12 نقطة')&&!t.includes('points')&&!t.includes('comments'))) throw Error('Discovery opportunity score, evidence label, or localized saved source notes missing');
+            const clickStatus=async(label)=>{const button=page.locator('#items button').filter({hasText:label}).first();await button.click();await page.waitForTimeout(80);if(!await page.locator('#items').innerText().then(t=>t.includes(label)))throw Error('Arabic status label missing: '+label);};
+            const storedStatus=async(expected)=>{const status=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.discovery.v1')||'[]')[0]?.status);if(status!==expected)throw Error('Internal status changed: expected '+expected+', got '+status);};
+            if(!await page.locator('#items').innerText().then(t=>t.includes('مرشحة'))) throw Error('Candidate status not rendered in Arabic');
+            await clickStatus('متوقفة');await storedStatus('paused');
+            await clickStatus('مرشحة');await storedStatus('candidate');
+            await clickStatus('قيد البحث');await storedStatus('researching');
+            await clickStatus('نموذج أولي');await storedStatus('prototype');
+            await clickStatus('قيد المراجعة');await storedStatus('review');
+            await clickStatus('معتمدة');await storedStatus('approved');
+            await clickStatus('مؤرشفة');await storedStatus('archived');
+            console.log('PASS discovery lab: all seven Arabic status labels with unchanged English storage values');
+            await page.locator('#items button').filter({hasText:'جهّز مواصفات برنامج'}).click();
+            await page.waitForSelector('#items .spec');
+            if(!await page.locator('#items .spec').innerText().then(v=>v.includes('شروط القبول')&&v.includes('خطة الاختبار')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('App prototype specification missing acceptance criteria or audience');
+            await page.locator('#items .spec button').click();
+            await page.waitForSelector('#idea');
+            if(!await page.locator('#idea').inputValue().then(v=>v.includes('شروط القبول')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery app specification handoff failed');
+            const gameFixture='<!doctype html><html><head><meta charset="utf-8"><title>اختبار لعبة</title><style>body{font:18px sans-serif}canvas{display:block;width:320px;height:180px;background:#222}button{padding:12px}</style></head><body><main><h1>لعبة اختبار متكاملة</h1><canvas id="game" width="320" height="180"></canvas><button id="play">ابدأ اللعب</button><p>'+('مستوى اللعبة ومهامها ونظام التقدم والمكافآت يعمل على الهاتف والكمبيوتر. ').repeat(8)+'</p></main><script>document.querySelector("#play").addEventListener("click",()=>document.body.dataset.playing="yes");<\/script></body></html>';
+            await page.route('**/api/chat',async route=>{
+              const request=route.request().postDataJSON();
+              const reply=request.task==='program-spec'?JSON.stringify({name:'برنامج اختبار المخزون',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'},{name:'الكمية',type:'number'}],login:true}):request.task==='game-html'?gameFixture:JSON.stringify({error:'Unexpected task '+request.task});
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});
+            });
+            await page.locator('#build').click();
+            await page.waitForFunction(()=>{const value=JSON.parse(localStorage.getItem('joker.discovery.v1')||'[]').find(x=>x.prototype?.type==='app')?.prototype;return value?.test==='not-run'&&value?.name==='برنامج اختبار المخزون';},{timeout:15000});
+            if(!await page.locator('#discoveryReturn').count()) throw Error('Program Studio return-to-discovery link missing');
+            await page.locator('#save').click();
+            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.studio.v2')||'[]').length)) throw Error('Program Studio local save regressed');
+            // Exercise the generated app itself, not only its studio preview/save controls.
+            const generatedApp=page.frameLocator('#preview');
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#add').click();
+            await generatedApp.locator('#record input[name="f0"]').fill('منتج تجريبي');
+            await generatedApp.locator('#record input[name="f1"]').fill('17');
+            await generatedApp.locator('#record button:first-of-type').click();
+            await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
+            if(!await generatedApp.locator('#notice').innerText().then(v=>v.includes('تم الحفظ المحلي'))) throw Error('Local preview save failed');
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
+            await generatedApp.locator('#search').fill('منتج تجريبي');
+            if(!await generatedApp.locator('#records').innerText().then(v=>v.includes('17'))) throw Error('Generated app record search/read failed');
+            const csvDownload=page.waitForEvent('download');
+            await generatedApp.locator('#csv').click();
+            if(!(await csvDownload).suggestedFilename().endsWith('.csv')) throw Error('Generated app CSV export failed');
+            console.log('PASS generated app runtime: demo login, page navigation, create/read/search record, and CSV export');
+            const programDownload=page.waitForEvent('download');
+            await page.locator('#export').click();
+            if(!(await programDownload).suggestedFilename().endsWith('.html')) throw Error('Program Studio HTML export regressed');
+            console.log('PASS generated app prototype returns as not-run, links back, saves and exports');
+            await page.goto('http://127.0.0.1:8765/discovery-lab.html');
+            await page.locator('#items button').filter({hasText:'جهّز مواصفات لعبة'}).click();
+            await page.waitForSelector('#items .spec');
+            if(!await page.locator('#items .spec').innerText().then(v=>v.includes('حلقة لعب')&&v.includes('خطة الاختبار'))) throw Error('Game prototype specification missing game loop or tests');
+            await page.locator('#items .spec button').click();
+            await page.waitForSelector('#idea');
+            if(!await page.locator('#idea').inputValue().then(v=>v.includes('حلقة لعب')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery game specification handoff failed');
+            console.log('PASS discovery app/game specifications, acceptance criteria, and studio handoff');
+            // Exercise a generated game end-to-end with a deterministic local AI fixture.
+            const playableGame='<!doctype html><html><head><meta charset="utf-8"><title>لعبة اختبار جوكر</title><style>body{font:18px sans-serif;background:#111;color:white}canvas{display:block;width:320px;height:180px;background:#222}button{padding:12px}</style></head><body><main><h1>لعبة اختبار جوكر</h1><canvas id="game" width="320" height="180"></canvas><button id="play">ابدأ اللعب</button><p>'+('مستويات ومهام ونظام تقدم ومكافآت وتحكم باللمس ولوحة نتائج وحفظ تقدم. ').repeat(30)+'</p></main><script>document.querySelector("#play").addEventListener("click",()=>document.body.dataset.playing="yes");</scr'+'ipt></body></html>';
+            await page.route('**/api/chat',async route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:playableGame})}));
+            await page.goto('http://127.0.0.1:8765/game-studio.html');
+            await page.locator('#idea').fill('لعبة مغامرة بمراحل ومهام ونظام مكافآت وتحكم باللمس');
+            await page.locator('#build').click();
+            await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            await page.frameLocator('#frame').locator('#play').click();
+            const playing=await page.frameLocator('#frame').locator('body').getAttribute('data-playing');
+            if(playing!=='yes') throw Error('Generated game control did not respond to touch/click input');
+            await page.locator('#save').click();
+            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.game.projects.v2')||'[]').length)) throw Error('Game Studio local save failed');
+            await page.locator('#saved').selectOption({index:1});
+            await page.locator('#open').click();
+            await page.frameLocator('#frame').locator('#play').click();
+            if(await page.frameLocator('#frame').locator('body').getAttribute('data-playing')!=='yes') throw Error('Saved game did not reopen as an interactive game');
+            const gameDownload=page.waitForEvent('download');
+            await page.locator('#export').click();
+            if(!(await gameDownload).suggestedFilename().endsWith('.html')) throw Error('Game Studio HTML export failed');
+            console.log('PASS generated game: runtime probe, interactive control, local save/reopen, and HTML export');
+            await page.goto('http://127.0.0.1:8765/chat.html?chat=1');
+            await page.waitForSelector('#prompt');
+            await page.waitForFunction(()=>!!window.JokerMemory);
+            await context.setOffline(true);
+            await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: اختبار العمل دون إنترنت نجح');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>document.querySelectorAll('.bubble-row.assistant .bubble').length>0);
+            const savedReply=await page.locator('.bubble-row.assistant .bubble').last().innerText();
+            if(!savedReply.includes('حفظت المعلومة')) throw Error('Offline save command failed: '+savedReply);
+            const previousReplies=await page.locator('.bubble-row.assistant .bubble').count();
+            await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: المشروع يستخدم Groq للردود');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(count=>document.querySelectorAll('.bubble-row.assistant .bubble').length>count,previousReplies);
+            await page.locator('#prompt').fill('اعرض ذاكرة جوكر');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('اختبار العمل دون إنترنت نجح')));
+            console.log('PASS offline local memory save and search with network disabled');
+            await context.setOffline(false);
+            await page.reload({waitUntil:'domcontentloaded'});
+            await page.waitForSelector('#prompt');
+            await context.setOffline(true);
+            await page.locator('#prompt').fill('ابحث في ذاكرة جوكر: دون إنترنت');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('اختبار العمل دون إنترنت نجح')));
+            console.log('PASS offline memory persistence after reload');
+            await context.setOffline(false);
+            let capturedMemoryRequest=null;
+            await page.route('**/api/chat',async route=>{
+              capturedMemoryRequest=route.request().postDataJSON();
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:'تم اختبار استرجاع الذاكرة بنجاح.'})});
+            });
+            await page.locator('#prompt').fill('ما هو Groq في المشروع؟');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('تم اختبار استرجاع الذاكرة بنجاح.')));
+            const recalledMessage=capturedMemoryRequest?.messages?.at(-1)?.content||'';
+            if(!recalledMessage.includes('ملاحظات من ذاكرة جوكر المحلية')||!recalledMessage.includes('المشروع يستخدم Groq للردود')) throw Error('Automatic relevant memory was not attached to the AI request: '+recalledMessage);
+            if(recalledMessage.includes('اختبار العمل دون إنترنت نجح')) throw Error('Unrelated memory was included in the AI request');
+            console.log('PASS automatic recall sends only relevant local notes to the AI request');
+            await context.setOffline(false);
+            await page.waitForTimeout(500);
+            await context.close();
+            await browser.close();
+            if(errors.length) throw Error(errors.join('; '));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Verify Mimo rig and capture visual preview
+        run: |
+          mkdir -p test-results/videos
+          python3 -m http.server 8766 >/tmp/mimo-http.log 2>&1 &
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const context=await browser.newContext({
+              viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+              recordVideo:{dir:'test-results/videos',size:{width:390,height:844}}
+            });
+            const page=await context.newPage();
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            const response=await page.goto('http://127.0.0.1:8766/mimo-3d.html');
+            if(!response || !response.ok()) throw Error('Mimo page HTTP failure');
+            await page.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('تم تحميل طبقات ميمو'),undefined,{timeout:20000});
+            const states=page.locator('#states [data-state]');
+            const count=await states.count();
+            if(count!==12) throw Error('Expected 12 Mimo states, found '+count);
+            const pixels=await page.locator('#mimo').evaluate(canvas=>{
+              const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+              let visible=0;
+              for(let i=3;i<data.length;i+=4) if(data[i]>0) visible++;
+              return visible;
+            });
+            if(pixels<1000) throw Error('Mimo rig canvas appears blank; visible pixels='+pixels);
+            for(let i=0;i<count;i++){
+              const button=states.nth(i);
+              const state=await button.getAttribute('data-state');
+              await button.click();
+              if(await button.getAttribute('aria-pressed')!=='true') throw Error('State did not activate: '+state);
+              await page.waitForTimeout(180);
+            }
+            await page.locator('#auto').click();
+            await page.waitForTimeout(500);
+            if(!await page.locator('#auto').innerText().then(t=>t.includes('إيقاف'))) throw Error('Auto animation control did not start');
+            await page.locator('#reset').click();
+            if(await page.locator('[data-state="idle"]').getAttribute('aria-pressed')!=='true') throw Error('Reset did not restore idle state');
+            await page.waitForTimeout(900);
+            await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS Mimo visual smoke: layers loaded, canvas rendered '+pixels+' visible pixels, 12 states activated, auto cycle and reset verified.');
+            await context.close();
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Verify live chat drives the embedded Mimo rig
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.route('**/api/health',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,providers:{groq:true,gemini:false}})}));
+            await page.route('**/api/chat',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:'رد اختبار ميمو',provider:'Mock'})}));
+            const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
+            if(!response||!response.ok()) throw Error('Chat page HTTP failure');
+            await page.locator('#prompt').waitFor({timeout:15000});
+            await page.locator('#mimoChip').click();
+            const rig=page.frameLocator('iframe[title="ميمو المتحرك"]');
+            await rig.locator('#status').waitFor({timeout:15000});
+            await rig.locator('#status').waitFor({state:'visible'});
+            // The Mimo viewer is a modal dialog by design; close it before using the chat composer.
+            await page.getByRole('button',{name:'إغلاق ميمو'}).click();
+            await page.locator('#prompt').fill('اختبار ربط ميمو');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>document.querySelector('#mimoState')?.innerText.includes('بيتكلم'),undefined,{timeout:10000});
+            // Reopen the viewer to verify that the updated state is synchronized into its iframe.
+            await page.locator('#mimoChip').click();
+            await page.waitForFunction(()=>{
+              const frame=document.querySelector('iframe[title="ميمو المتحرك"]');
+              return frame?.contentDocument?.querySelector('#status')?.innerText.includes('بيتكلم');
+            },undefined,{timeout:10000});
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS chat-to-Mimo integration: mocked chat reply changed the chip and the open rig viewer to speaking.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Upload mobile walkthrough video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-mobile-walkthrough
+          path: |
+            test-results/videos/*.webm
+            test-results/mimo-preview.png
+          if-no-files-found: warn
+          retention-days: 7

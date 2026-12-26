@@ -1,0 +1,62 @@
+(function(root,factory){
+  "use strict";
+  const api=factory();
+  root.JokerBrainRouter=api;
+  if(typeof module==="object"&&module.exports)module.exports=api;
+})(globalThis,function(){
+  "use strict";
+  function create(options){
+    options=options||{};
+    const cloud=typeof options.cloud==="function"?options.cloud:null;
+    const local=typeof options.local==="function"?options.local:null;
+    const online=typeof options.isOnline==="function"?options.isOnline:()=>true;
+    const now=typeof options.now==="function"?options.now:()=>Date.now();
+    const cooldownMs=Math.max(1000,Number(options.cooldownMs)||15000);
+    let cloudBlockedUntil=0;
+    let wasOnline=!!online();
+    let lastRoute={provider:"none",reason:"not_started",at:0};
+    function status(){
+      return Object.freeze({online:!!online(),cloudAvailable:!!cloud&&now()>=cloudBlockedUntil,cloudBlockedUntil,localAvailable:!!local,lastRoute:{...lastRoute}});
+    }
+    async function generate(input){
+      input=input||{};
+      const messages=Array.isArray(input.messages)?input.messages:[];
+      const image=messages.some(m=>!!(m&&m.image));
+      const onlineNow=!!online();
+      if(onlineNow&&!wasOnline)cloudBlockedUntil=0;
+      wasOnline=onlineNow;
+      let cloudError=null,localError=null;
+      if(onlineNow&&cloud&&now()>=cloudBlockedUntil){
+        try{
+          const result=await cloud({...input,task:input.task||(image?"vision":"general")});
+          if(!result||(!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())))throw new Error("Cloud provider returned an empty response");
+          cloudBlockedUntil=0;
+          lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
+          return {provider:result.provider||"cloud",model:result.model||null,result};
+        }catch(error){
+          cloudError=error instanceof Error?error:new Error(String(error));
+          cloudBlockedUntil=now()+cooldownMs;
+        }
+      }
+      if(local){
+        try{
+          const result=await local({...input,task:input.task||(image?"vision":"general")});
+          const normalized=typeof result==="string"?{reply:result}:result;
+          if(!normalized||(!(typeof normalized.reply==="string"&&normalized.reply.trim())&&!(typeof normalized.text==="string"&&normalized.text.trim())))throw new Error("Local model returned an empty response");
+          lastRoute={provider:normalized.provider||"Local",reason:onlineNow?"cloud_fallback":"offline_local",at:now()};
+          return {provider:normalized.provider||"Local",model:normalized.model||"on-device",result:normalized};
+        }catch(error){localError=error instanceof Error?error:new Error(String(error));}
+      }
+      const reason=!onlineNow?"Internet is unavailable":cloudError?cloudError.message:"No cloud provider is configured";
+      const localReason=localError?localError.message:"Local model is not installed or ready";
+      lastRoute={provider:"none",reason:"all_routes_failed",at:now()};
+      const failure=new Error(reason+"; "+localReason);
+      failure.code="BRAIN_UNAVAILABLE";
+      failure.cloudError=cloudError;
+      failure.localError=localError;
+      throw failure;
+    }
+    return Object.freeze({generate,status});
+  }
+  return Object.freeze({create});
+});

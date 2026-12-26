@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Mimo — Joker AI</title><desc id="desc">Friendly robot with gold crown, purple gems, luminous blue eyes, silver armor and purple robe.</desc>
+<defs>
+ <linearGradient id="robe" x2="0.8" y2="1"><stop stop-color="#9b58d2"/><stop offset="1" stop-color="#32145d"/></linearGradient>
+ <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#f4f7ff"/><stop offset=".5" stop-color="#91a4bd"/><stop offset="1" stop-color="#53647d"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a2"/><stop offset=".45" stop-color="#e7b63d"/><stop offset="1" stop-color="#9c641b"/></linearGradient>
+ <radialGradient id="glass"><stop stop-color="#152b42"/><stop offset="1" stop-color="#020711"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="120" cy="224" rx="68" ry="9" fill="#080713" opacity=".55"/>
+<path d="M62 124 38 151 24 205 49 219 75 184 85 226 155 226 165 184 191 219 216 205 202 151 178 124Z" fill="url(#robe)" stroke="#d8a64c" stroke-width="4"/>
+<path d="M81 139 120 154 159 139 149 215 91 215Z" fill="#552c88" stroke="#e5b953" stroke-width="3"/>
+<path d="M99 160 120 174 141 160 136 204 104 204Z" fill="url(#silver)" stroke="#e7c56c" stroke-width="3"/>
+<path d="M107 178h26l-4 10h-18Z" fill="#10182b"/><text x="120" y="186" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="#75eaff">JOKER AI</text>
+<path d="M78 117 63 139 79 157 97 142M162 117 177 139 161 157 143 142" fill="url(#silver)" stroke="#53657d" stroke-width="4"/>
+<path d="M82 63 76 109Q79 133 120 137 161 133 164 109L158 63Q120 45 82 63Z" fill="url(#silver)" stroke="#e6edf7" stroke-width="4"/>
+<path d="M88 74Q120 57 152 74L149 108Q120 128 91 108Z" fill="url(#glass)" stroke="#263b57" stroke-width="3"/>
+<g filter="url(#glow)" fill="#56eaff"><ellipse cx="105" cy="91" rx="8" ry="5"/><ellipse cx="135" cy="91" rx="8" ry="5"/></g>
+<path d="M108 110Q120 117 132 110" fill="none" stroke="#62dcff" stroke-width="3" stroke-linecap="round"/>
+<path d="M76 62 69 27 95 43 120 10 145 43 171 27 164 62Z" fill="url(#gold)" stroke="#ffe49a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M84 56Q120 64 156 56L159 69Q120 78 81 69Z" fill="#b47a26" stroke="#ffe08a" stroke-width="3"/>
+<path d="m120 25 9 12-9 12-9-12Z" fill="#8956db" stroke="#e1c5ff" stroke-width="2"/>
+<circle cx="91" cy="48" r="5" fill="#8b5bd8" stroke="#e4c9ff"/><circle cx="149" cy="48" r="5" fill="#8b5bd8" stroke="#e4c9ff"/>
+<path d="M46 202 58 184 72 194 64 215 48 218ZM194 202 182 184 168 194 176 215 192 218Z" fill="url(#silver)" stroke="#e8eef8" stroke-width="3"/>
+</svg>

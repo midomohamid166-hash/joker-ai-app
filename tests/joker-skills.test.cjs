@@ -1,0 +1,16 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+const sandbox = { String, Object, RegExp };
+sandbox.globalThis = sandbox;
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-skills.js"),"utf8"),sandbox);
+const skills=sandbox.JokerSkills;
+test("routes security requests to defensive review",()=>assert.equal(skills.classify("راجع أمان تسجيل الدخول و XSS").id,"security"));
+test("routes software tasks to engineering",()=>assert.equal(skills.classify("اصلح خطأ JavaScript في التطبيق").id,"coding"));
+test("routes game tasks to game design",()=>assert.equal(skills.classify("صمم لعبة سباق بمراحل").id,"game"));
+test("routes visual tasks to UI design",()=>assert.equal(skills.classify("حسن تصميم واجهة الموبايل").id,"design"));
+test("routes research tasks to analysis",()=>assert.equal(skills.classify("ابحث وقارن أحدث الأدوات").id,"research"));
+test("falls back safely for empty and general prompts",()=>{assert.equal(skills.classify("").id,"general");assert.equal(skills.classify("مرحبا").id,"general");});
+test("skill context discloses it is guidance, not a separate agent",()=>assert.match(skills.contextFor("اكتب كود"),/ليست ادعاءً بوجود وكيل منفصل/));
