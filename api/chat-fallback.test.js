@@ -148,7 +148,7 @@ test("Groq answers directly before Gemini or OpenAI are contacted", async (t) =>
     Object.assign(process.env, saved);
     if (oldModel === undefined) delete process.env.GROQ_MODEL;
     else process.env.GROQ_MODEL = oldModel;
-  }));
+  });
 
   const calls = [];
   t.mock.method(globalThis, "fetch", withSecurityMocks(async (url, options = {}) => {
