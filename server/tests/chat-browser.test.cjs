@@ -20,7 +20,7 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
       return res.end(JSON.stringify({ ok: true }));
     }
     const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    const relative = pathname.replace(/^\\/+/, "");
+    const relative = pathname.startsWith("/") ? pathname.slice(1) : pathname;
     const file = path.resolve(root, relative);
     if (!file.startsWith(root + path.sep) && file !== path.join(root, "chat.html")) {
       res.writeHead(403); return res.end("Forbidden");
