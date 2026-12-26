@@ -142,6 +142,7 @@ h1{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:3px 0}
 }
 
 .audio-progress{display:flex;align-items:center;gap:7px;margin-top:4px;color:#9bdff1;font-size:9px;direction:ltr}.audio-progress input{width:100%;min-width:40px;accent-color:#53ddff;height:16px}.controls #repeat,.controls #clearPlaylist{width:34px;height:34px;font-size:13px}.controls #clearPlaylist{border-color:#79506a;background:#2a1727}@media(max-width:520px){.audio-progress{gap:4px;margin-top:2px}.controls #repeat,.controls #clearPlaylist{width:29px;height:29px;font-size:11px}.music{grid-template-columns:minmax(0,1fr) auto}.controls{gap:3px}}
+.download-panel{position:fixed;z-index:120;right:12px;bottom:150px;width:min(430px,calc(100vw - 24px));max-height:min(55dvh,440px);overflow:auto;padding:12px;border:1px solid #70539a;border-radius:18px;background:linear-gradient(145deg,#17112bfa,#0d1b2afa);box-shadow:0 18px 55px #000b;color:#f7f1ff}.download-panel[hidden]{display:none}.download-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.download-head button{width:34px;height:34px;border:1px solid #574675;border-radius:10px;background:#241a3b;color:#fff}.download-items{display:grid;gap:7px}.download-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:10px;border:1px solid #3d345a;border-radius:12px;background:#ffffff08}.download-item strong{overflow-wrap:anywhere;font-size:12px}.download-item small{color:#a9a1c7;font-size:10px}.download-item .download-state{grid-column:1/-1;color:#8fe8ff;font-size:11px}.download-empty{margin:6px 0;color:#a9a1c7;font-size:12px}.downloads-open{border:1px solid #5a4779;border-radius:10px;background:#211833;color:#dff8ff;padding:7px 9px;font-size:11px;font-weight:750;white-space:nowrap}.downloads-open span{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:99px;background:#49306c;margin-inline-start:4px}@media(max-width:520px){.download-panel{right:8px;bottom:174px;width:calc(100vw - 16px);max-height:45dvh}.music-top{flex-wrap:wrap}.downloads-open{padding:6px 7px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -178,12 +179,14 @@ h1{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:3px 0}
  <button class="mic" id="talk">🎙️ اتكلم مع جوكر</button><div id="voiceStatus">اضغط الميكروفون وقل: افتح المتجر أو صانع الألعاب…</div>
 </main>
 <section id="sectionView"><button id="backHome">← رجوع لجوكر</button><iframe id="sectionFrame" title="قسم من Joker AI" allow="microphone;camera;clipboard-read;clipboard-write;autoplay;fullscreen" allowfullscreen></iframe></section>
+<aside id="downloadPanel" class="download-panel" hidden aria-label="مركز التنزيلات"><div class="download-head"><strong>مركز التنزيلات</strong><button id="closeDownloads" type="button" aria-label="إغلاق">×</button></div><div id="downloadItems" class="download-items"><p class="download-empty">التنزيلات التي تصدرها من استوديوهات Joker ستظهر هنا.</p></div></aside>
 <footer class="music" aria-label="مشغل الموسيقى المحلي">
- <div class="music-top"><strong>♫ موسيقى من موبايلك</strong><span id="musicStatus">اختار ملفات صوتية من جهازك</span><label class="pick-audio" for="audioFiles">＋ اختيار الأغاني</label><input id="audioFiles" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></div>
+ <div class="music-top"><strong>♫ موسيقى من موبايلك</strong><span id="musicStatus">اختار ملفات صوتية من جهازك</span><button class="downloads-open" id="openDownloads" type="button">⬇ التنزيلات <span id="downloadCount">0</span></button><label class="pick-audio" for="audioFiles">＋ اختيار الأغاني</label><input id="audioFiles" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></div>
  <div class="track-info"><strong id="trackTitle">مفيش أغنية مختارة</strong><small id="trackArtist">ملفاتك بتفضل على جهازك</small><div class="audio-progress"><span id="audioElapsed">0:00</span><input id="audioSeek" type="range" min="0" max="1000" value="0" aria-label="تقدم الأغنية" disabled><span id="audioDuration">0:00</span></div></div>
  <div class="controls"><button id="prev" aria-label="السابق" disabled>⏮</button><button id="play" aria-label="تشغيل" disabled>▶</button><button id="next" aria-label="التالي" disabled>⏭</button><button id="repeat" aria-label="تكرار الأغنية" aria-pressed="false">🔁</button><button id="clearPlaylist" aria-label="مسح قائمة التشغيل">🗑</button></div>
  <audio id="localAudio" preload="metadata"></audio>
 </footer>
+<script src="./joker-downloads.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let playlist=[],current=0,voiceEnabled=true,repeatMode=false,dbPromise=null;
