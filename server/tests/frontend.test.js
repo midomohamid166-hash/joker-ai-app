@@ -297,3 +297,19 @@ test("store checkout delegates final price and stock validation to the database 
   assert.match(migration, /v_product\.price \* v_quantity/);
   assert.match(migration, /stock = stock - v_quantity/);
 });
+
+
+test("creator cards render model or user supplied labels as text, never HTML", () => {
+  for (const [name, page] of [["index", html], ["chat", chatHtml]]) {
+    const start = page.indexOf("function renderCreatorCards");
+    const end = page.indexOf("\nfunction prepareCreatorForIdea", start);
+    assert.ok(start >= 0 && end > start, name + " creator renderer should exist");
+    const renderer = page.slice(start, end);
+    assert.match(renderer, /Object\.prototype\.hasOwnProperty\.call\(scenes,item\.id\)/);
+    assert.match(renderer, /fallback\.textContent=String\(item\.icon/);
+    assert.match(renderer, /title\.textContent=String\(item\.name/);
+    assert.match(renderer, /description\.textContent=String\(item\.desc/);
+    assert.doesNotMatch(renderer, /<strong>'\+item\.name/);
+    assert.doesNotMatch(renderer, /<small>'\+item\.desc/);
+  }
+});
