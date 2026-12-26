@@ -1,8 +1,8 @@
 // Health describes the app shell separately from optional cloud providers.
 // Local fallback is bundled in the client and requires no provider credentials.
-const providerKeys = name => [
+const providerKeys = (name, numberedCount = 11) => [
   process.env[name],
-  ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
+  ...Array.from({ length: numberedCount }, (_, i) => process.env[`${name}_${i + 1}`])
 ].some(value => typeof value === "string" && value.trim().length > 0);
 
 module.exports = function handler(req, res) {
@@ -13,7 +13,7 @@ module.exports = function handler(req, res) {
   }
   const groq = providerKeys("GROQ_API_KEY");
   const gemini = providerKeys("GEMINI_API_KEY");
-  const openai = providerKeys("OPENAI_API_KEY");
+  const openai = providerKeys("OPENAI_API_KEY", 8);
   const cloudConfigured = groq || gemini || openai;
   return res.status(200).json({
     ok: true,
