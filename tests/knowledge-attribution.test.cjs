@@ -233,7 +233,7 @@ test("registers and retrieves the complete approved book batch 031-040", async (
     return { ok: true, text: async () => bodiesById[id] };
   };
   try {
-    const queries = ["monobehaviour gameobject prefab unity scene","godot gdscript signals godot node","game loop core loop game mechanics","level design greybox blockout pacing","character design silhouette character rig archetype","rigidbody collider gravity impulse physics","sprite tilemap orthographic camera 2d platformer","mesh material lighting transform 3d camera","touch controls battery optimization mobile performance","authoritative server matchmaking lobby latency synchronization"];
+    const queries = ["behavior tree finite state machine pathfinding enemy ai","godot gdscript signals godot node","game loop core loop game mechanics","level design greybox blockout pacing","character design silhouette character rig archetype","rigidbody collider gravity impulse physics","sprite tilemap orthographic camera 2d platformer","mesh material lighting transform 3d camera","touch controls battery optimization mobile performance","authoritative server matchmaking lobby latency synchronization"];
     for (let i = 0; i < expected.length; i++) {
       global.JokerKnowledge.clear();
       const [id, title] = expected[i];
