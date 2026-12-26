@@ -68,6 +68,39 @@ test("Groq key pool tries every configured key and rotates its starting key", as
 });
 
 
+
+test("Groq and Gemini key pools read and try the high-numbered _20 keys", async (t) => {
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  for (const k of names) delete process.env[k];
+  process.env.GROQ_API_KEY_20 = "test-groq-high-20";
+  process.env.GEMINI_API_KEY_20 = "test-gemini-high-20";
+  t.after(() => {
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    Object.assign(process.env, saved);
+  });
+
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    calls.push({ url: String(url), authorization: options.headers?.Authorization || "" });
+    if (String(url).includes("api.groq.com")) {
+      return new Response(JSON.stringify({ error: { message: "Rate limited" } }), { status: 429 });
+    }
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Gemini high key worked" }] } }] }), { status: 200 });
+  });
+
+  const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
+  await handler({ method: "POST", headers: {}, body: { message: "Test high key" } }, res);
+
+  assert.equal(res.code, 200);
+  assert.equal(res.body.provider, "Gemini");
+  assert.equal(res.body.reply, "Gemini high key worked");
+  assert.ok(calls.some(call => call.url.includes("api.groq.com") && call.authorization === "Bearer test-groq-high-20"),
+    "GROQ_API_KEY_20 must be sent to Groq");
+  assert.ok(calls.some(call => call.url.includes("generativelanguage.googleapis.com") && call.url.includes("test-gemini-high-20")),
+    "GEMINI_API_KEY_20 must be sent to Gemini");
+});
+
 test("provider network failures are reported without exposing error details", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
