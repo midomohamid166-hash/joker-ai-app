@@ -82,7 +82,7 @@ test("does not inject unrelated notes into a memory question", () => {
 test("recovers safely from corrupted local storage", () => {
   const { memory, storage } = createMemory();
   storage.setItem("joker.memory.v1", "{broken json");
-  assert.deepEqual(memory.list(), []);
-  assert.deepEqual(memory.search("أي شيء"), []);
+  assert.equal(Array.from(memory.list()).length, 0);
+  assert.equal(Array.from(memory.search("أي شيء")).length, 0);
   assert.equal(memory.remember("معلومة بعد تلف التخزين").text, "معلومة بعد تلف التخزين");
 });
