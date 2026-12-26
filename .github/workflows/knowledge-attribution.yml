@@ -28,3 +28,5 @@ jobs:
         run: node --check joker-knowledge.js
 
 # Run focused source attribution and persistence checks on every review-branch update.
+
+# Re-run checks after the persistence assertion adjustment.
