@@ -170,7 +170,7 @@
     }
   }
   window.JokerSupabase = {
-    configure(value) { if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام."); localStorage.setItem(CFG, JSON.stringify({ url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() })); },
+    configure(value) { if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام."); const next = { url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() }; const previous = config(); if (previous.url !== next.url || previous.anonKey !== next.anonKey) { saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); } localStorage.setItem(CFG, JSON.stringify(next)); },
     getConfig: config, clearConfig() { localStorage.removeItem(CFG); saveSession(null); },
     execute, request
   };
