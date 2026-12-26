@@ -1,0 +1,30 @@
+(function(root){
+"use strict";
+function escapeHTML(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function lastUser(messages){for(let i=(messages||[]).length-1;i>=0;i--)if(messages[i]?.role==="user")return String(messages[i].content||"");return "";}
+function buildProject(prompt){
+ const p=String(prompt||"").toLowerCase(), game=/لعبة|لعبه|game|سباق|سيارات|عربيات/.test(p);
+ const title=game?"لعبة التحدي":"تطبيق جوكر المحلي";
+ const safe=escapeHTML(title);
+ if(game)return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe}</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef4ff;font-family:system-ui;text-align:center;padding:18px}main{max-width:720px;margin:auto}canvas{width:100%;max-width:560px;background:linear-gradient(#14294a,#07101d);border:1px solid #456;border-radius:18px;touch-action:none}button{padding:13px 24px;border:0;border-radius:12px;background:#08bde8;color:#00121b;font-weight:800;font-size:17px}p{color:#b9c8dd}</style></head><body><main><h1>${safe}</h1><p>حرّك اللاعب واجمع النجوم. تعمل دون إنترنت.</p><h2>النقاط: <b id="score">0</b></h2><canvas id="game" width="560" height="420"></canvas><p><button id="start">ابدأ / أعد اللعب</button></p><p>المس يمين أو يسار الشاشة لتحريك اللاعب.</p></main><script>
+const c=document.getElementById('game'),x=c.getContext('2d'),scoreEl=document.getElementById('score');let px=280,items=[],score=0,running=false,last=0;
+function reset(){px=280;items=[];score=0;scoreEl.textContent='0';running=true;last=0;requestAnimationFrame(loop)}
+function loop(t){if(!running)return;if(t-last>650){items.push({x:20+Math.random()*520,y:-10});last=t}x.clearRect(0,0,560,420);x.fillStyle='#46d9ff';x.fillRect(px-18,365,36,30);for(const a of items){a.y+=3;x.fillStyle='#ffd45c';x.beginPath();x.arc(a.x,a.y,9,0,7);x.fill();if(Math.abs(a.x-px)<25&&Math.abs(a.y-380)<25){score++;scoreEl.textContent=score;a.y=500}}items=items.filter(a=>a.y<440);requestAnimationFrame(loop)}
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();px=Math.max(18,Math.min(542,(e.clientX-r.left)/r.width*560))});document.getElementById('start').onclick=reset;reset();
+</script></body></html>`;
+ return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe}</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef4ff;font-family:system-ui;padding:22px}main{max-width:680px;margin:5vh auto;background:#151f33;padding:22px;border-radius:20px}input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #40516d}input{width:100%;margin:10px 0;background:#0b1425;color:white}button{background:#08bde8;color:#00121b;font-weight:800}li{padding:10px;border-bottom:1px solid #34435c}</style></head><body><main><h1>${safe}</h1><p>نموذج محلي قابل للتفاعل والحفظ على الجهاز.</p><form id="f"><input id="v" placeholder="اكتب عنصرًا جديدًا" required><button>إضافة</button></form><ul id="list"></ul><script>const f=document.getElementById('f'),v=document.getElementById('v'),l=document.getElementById('list');let data=[];try{data=JSON.parse(localStorage.getItem('joker-local-project')||'[]')}catch(e){}function draw(){l.replaceChildren();data.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button');li.append(document.createTextNode(s+' '));b.textContent='حذف';b.onclick=()=>{data.splice(i,1);save()};li.append(b);l.append(li)})}function save(){localStorage.setItem('joker-local-project',JSON.stringify(data));draw()}f.onsubmit=e=>{e.preventDefault();if(v.value.trim()){data.push(v.value.trim());v.value='';save()}};draw();</script></main></body></html>`;
+}
+async function generate(input){
+ const messages=input?.messages||[], user=lastUser(messages), task=input?.task||"general";
+ if(task==="creator"||/<!doctype html|أنشئ.*(?:لعبة|تطبيق)|اصنع.*(?:لعبة|تطبيق)/i.test(user)){
+  return {provider:"Joker Local Builder",model:"template-engine-v1",reply:buildProject(user)};
+ }
+ const t=user.trim();
+ if(!t)return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا جوكر المحلي. اكتب طلبك وسأساعدك بالوظائف المتاحة دون اتصال."};
+ if(/اعرض.*ذاكرة|ذاكرة جوكر/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"الذاكرة المحلية تُدار داخل التطبيق وتظل مستقلة عن مزود الذكاء. استخدم: احفظ في ذاكرة جوكر: ثم المعلومة، أو اعرض ذاكرة جوكر."};
+ if(/مرحبا|السلام عليكم|اهلا|أهلا|هاي|hello/i.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"أهلًا بيك! أنا جوكر في وضع التشغيل المحلي. أقدر أكمل المهام الأساسية وأحفظ محادثتك على الجهاز، لكن قدراتي هنا أبسط من نموذج لغوي كبير."};
+ if(/من أنت|انت مين|مين انت/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا Joker Local، وضع احتياطي مدمج داخل التطبيق. أعمل دون مفاتيح أو إنترنت، وأوفر ردودًا أساسية وإنشاء نماذج تطبيقات وألعاب بسيطة. لست نموذجًا لغويًا كبيرًا."};
+ return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا شغال محليًا من غير مفتاح أو إنترنت. أقدر أساعدك بالمهام الأساسية، وأبني نموذج تطبيق أو لعبة بسيطة من الاستوديو. لكن محركي المحلي الحالي محدود وليس بديلًا مكافئًا لعقل سحابي متقدم. طلبك: «"+t.slice(0,700)+"». لو عايز تنفيذًا، اكتب «اصنع تطبيق» أو «اصنع لعبة» وافتح الاستوديو."};
+}
+root.JokerLocalBrain=Object.freeze({generate,buildProject,version:1});
+})(globalThis);
