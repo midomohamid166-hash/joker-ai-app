@@ -107,3 +107,5 @@ jobs:
           if [ "$SERVER_TEST_EXIT" -ne 0 ] || [ "$CHAT_FALLBACK_EXIT" -ne 0 ] || [ "$BRAIN_ROUTER_EXIT" -ne 0 ]; then
             exit 1
           fi
+
+# Trigger baseline comparison run
