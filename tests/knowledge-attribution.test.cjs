@@ -346,3 +346,47 @@ test("registers and retrieves approved books 051-060 from their real files", asy
     global.JokerKnowledge.clear();
   }
 });
+
+
+test("registers and retrieves approved books 061-070 from their real files", async () => {
+  const expected = [
+    ["061","TikTok Content Guide","tiktok content tiktok video content hook creator analytics"],
+    ["062","Short Video Guide","short video vertical video video hook retention"],
+    ["063","Live Streaming Guide","live streaming livestream broadcast stream bitrate"],
+    ["064","Live Gifts Guide","live gifts virtual gifts live coins creator payout"],
+    ["065","Social Media Marketing Guide","social media marketing content calendar campaign analytics"],
+    ["066","YouTube Guide","youtube channel youtube studio thumbnail channel analytics"],
+    ["067","Video Streaming Guide","video streaming hls mpeg dash adaptive bitrate buffering"],
+    ["068","Chat and Messaging Guide","chat messaging websocket message delivery conversation history"],
+    ["069","Comments and Community Guide","comments community moderation follow system report content"],
+    ["070","Recommendation System Guide","recommendation system recommender content ranking cold start"]
+  ];
+  const originalFetch=global.fetch;
+  global.fetch=async url=>{
+    const id=String(url).match(/(\\d{3})\\.md$/)?.[1];
+    assert.ok(id, `expected a numbered knowledge file URL: ${url}`);
+    return {ok:true,text:async()=>fs.readFileSync(path.join(__dirname,`../knowledge/books/${id}.md`),"utf8")};
+  };
+  try{
+    const catalog=global.JokerKnowledge.catalog();
+    for(const [id,title,query] of expected){
+      global.JokerKnowledge.clear();
+      const item=catalog.find(book=>book.id===id);
+      assert.ok(item,`catalog must include ${id}`);
+      assert.equal(item.title,title);
+      assert.equal(item.path,`knowledge/books/${id}.md`);
+      const plan=global.JokerKnowledge.analyze(query,1);
+      assert.equal(plan.selectedBook?.id,id,`query should select ${id}`);
+      const found=await global.JokerKnowledge.find(query,1);
+      assert.equal(found[0].id,id);
+      assert.ok(found[0].content.length>500);
+      const attribution=global.JokerKnowledge.attribute(found,plan,query);
+      assert.equal(attribution.sources[0].id,id);
+      assert.equal(attribution.sources[0].title,title);
+      assert.notEqual(attribution.sources[0].section,"غير محدد");
+    }
+  } finally {
+    global.fetch=originalFetch;
+    global.JokerKnowledge.clear();
+  }
+});
