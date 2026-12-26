@@ -29,3 +29,5 @@ jobs:
         run: node --test tests/studio-engine.test.cjs
       - name: Test Joker 32-skill router
         run: node --test tests/joker-skills.test.cjs
+      - name: Test frontend and Cyber Lab security controls
+        run: node --test server/tests/frontend.test.js
