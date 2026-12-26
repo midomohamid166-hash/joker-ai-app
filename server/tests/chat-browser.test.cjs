@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
+const assetPath = name => path.join(root, name);
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8" };
 
 test("real browser loads chat brain, falls back on Groq 429, and calculates both examples", async t => {
@@ -19,7 +20,8 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
       return res.end(JSON.stringify({ ok: true }));
     }
     const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    const file = path.resolve(root, "." + pathname);
+    const relative = pathname.replace(/^\\/+/, "");
+    const file = path.resolve(root, relative);
     if (!file.startsWith(root + path.sep) && file !== path.join(root, "chat.html")) {
       res.writeHead(403); return res.end("Forbidden");
     }
@@ -34,11 +36,13 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
 
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await browser.newPage({ serviceWorkers: "block" });
   const pageErrors = [];
   let chatRequests = 0;
+  const assetResponses = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("request", request => { if (request.url().includes("/api/chat")) chatRequests++; });
+  page.on("response", response => { if (/\\/(chat\\.html|joker-local-brain\\.js|joker-brain-router\\.js)$/.test(new URL(response.url()).pathname)) assetResponses.push({url:response.url(),status:response.status()}); });
 
   await page.goto("http://127.0.0.1:" + server.address().port + "/chat.html", { waitUntil: "load" });
   await page.waitForFunction(() =>
@@ -55,9 +59,10 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
       localGenerate: typeof window.localGenerate,
       router: typeof window.JokerBrainRouter?.create,
       scripts: [...document.scripts].map(script => script.src || "inline"),
+      location: location.href,
       pageErrors: window.__jokerTestErrors || []
     }));
-    throw new Error("Browser bootstrap diagnostic: " + JSON.stringify(diagnostic) + "; " + error.message);
+    throw new Error("Browser bootstrap diagnostic: " + JSON.stringify(diagnostic) + "; assets=" + JSON.stringify(assetResponses) + "; root=" + root + "; " + error.message);
   });
   const loaded = await page.evaluate(() => ({
     brain: typeof window.JokerLocalBrain?.generate,
