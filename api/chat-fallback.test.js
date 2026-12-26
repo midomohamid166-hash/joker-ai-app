@@ -37,6 +37,14 @@ test("Groq key pool tries every configured key and rotates its starting key", as
   process.env.GROQ_API_KEY_1 = "test-groq-1";
   process.env.GROQ_API_KEY_2 = "test-groq-2";
   process.env.GROQ_API_KEY_3 = "test-groq-3";
+  process.env.GROQ_API_KEY_4 = "test-groq-4";
+  process.env.GROQ_API_KEY_5 = "test-groq-5";
+  process.env.GROQ_API_KEY_6 = "test-groq-6";
+  process.env.GROQ_API_KEY_7 = "test-groq-7";
+  process.env.GROQ_API_KEY_8 = "test-groq-8";
+  process.env.GROQ_API_KEY_9 = "test-groq-9";
+  process.env.GROQ_API_KEY_10 = "test-groq-10";
+  process.env.GROQ_API_KEY_11 = "test-groq-11";
   t.after(() => {
     for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
@@ -54,15 +62,9 @@ test("Groq key pool tries every configured key and rotates its starting key", as
     assert.ok(Array.isArray(res.body.diagnostics?.attempts));
     assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
-  assert.deepEqual(seen.slice(0, 4), [
-    "Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3"
-  ]);
-  assert.deepEqual(seen.slice(8, 12), [
-    "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-0"
-  ]);
-  assert.deepEqual([...new Set(seen)].sort(), [
-    "Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3"
-  ]);
+  assert.deepEqual(seen.slice(0, 12), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
+  assert.deepEqual(seen.slice(24, 36), ["Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0"]);
+  assert.deepEqual([...new Set(seen)].sort(), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9"]);
 });
 
 
