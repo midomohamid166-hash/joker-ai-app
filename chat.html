@@ -388,6 +388,13 @@ const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أج�
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
 const jokerSkills=window.JokerSkills;
+async function localGenerate({messages,persona,task}){
+ if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
+  throw new Error("Joker Local Brain script is not loaded.");
+ return await window.JokerLocalBrain.generate({messages,persona,task});
+}
+window.localGenerate=localGenerate;
+window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
 const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
  cloud:async({messages,persona})=>{
@@ -406,11 +413,7 @@ const brainRouter=window.JokerBrainRouter?.create({
   }
   return data;
  },
- local:async({messages,persona,task})=>{
-  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
-   throw new Error("النموذج المحلي غير مثبّت على هذا الجهاز بعد؛ المحادثة والذاكرة محفوظتان، لكن يلزم تثبيت نموذج محلي حقيقي للعمل دون إنترنت.");
-  return await window.JokerLocalBrain.generate({messages,persona,task});
- }
+ local:localGenerate
 });
 function active(){return state.chats.find(c=>c.id===state.activeId)}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
