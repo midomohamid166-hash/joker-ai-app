@@ -47,9 +47,18 @@ async function generate(input){
  const messages=input?.messages||[], user=lastUser(messages), task=input?.task||"general";
  if(messages.some(m=>m?.image)&&task==="vision")return {provider:"Joker Local",model:"offline-rules-v1",reply:"وصلتني الصورة، لكن إصدار العقل المحلي الحالي لا يحتوي على نموذج رؤية يعمل دون إنترنت؛ أقدر أساعدك في النصوص والإنشاء المحلي، أما تحليل محتوى الصورة فيحتاج نموذج رؤية مثبتًا على الجهاز."};
  if(task==="program-spec"){
-  const title=(user.match(/(?:الفكرة|التعديل):\\s*([^\\n]+)/i)?.[1]||"تطبيقي").trim().slice(0,70);
-  const spec={name:title||"تطبيقي",pages:["الرئيسية","لوحة التحكم","إدارة البيانات"],fields:[{name:"الاسم",type:"text"},{name:"التفاصيل",type:"textarea"},{name:"الحالة",type:"text"},{name:"التاريخ",type:"date"}],login:false};
-  return {provider:"Joker Local Builder",model:"local-spec-v1",reply:JSON.stringify(spec)};
+  const match=user.match(/(?:فكرة التطبيق المطلوب تنفيذها|فكرة التطبيق|الفكرة|التعديل المطلوب|التعديل):\\s*([^\\n]+)/i);
+  const idea=(match?.[1]||user).trim().slice(0,100);
+  const has=(re)=>re.test(user);
+  let pages=["الرئيسية","لوحة التحكم","إدارة البيانات"],fields=[{name:"العنوان",type:"text"},{name:"الوصف",type:"textarea"},{name:"الحالة",type:"text"},{name:"تاريخ الإنشاء",type:"date"}];
+  if(has(/مخزون|مستودع|منتج|بضاعة|inventory|stock/)){pages=["الرئيسية","لوحة التحكم","المنتجات","حركة المخزون","الموردون","التقارير"];fields=[{name:"اسم المنتج",type:"text"},{name:"رمز المنتج",type:"text"},{name:"الكمية المتاحة",type:"number"},{name:"حد إعادة الطلب",type:"number"},{name:"سعر الوحدة",type:"number"},{name:"المورد",type:"text"},{name:"تاريخ التحديث",type:"date"}];}
+  else if(has(/متجر|مبيعات|طلبات|بيع|تجارة|shop|store|sales/)){pages=["الرئيسية","لوحة التحكم","المنتجات","الطلبات","العملاء","التقارير"];fields=[{name:"رقم الطلب",type:"text"},{name:"اسم العميل",type:"text"},{name:"المنتج",type:"text"},{name:"الكمية",type:"number"},{name:"الإجمالي",type:"number"},{name:"حالة الطلب",type:"text"},{name:"تاريخ الطلب",type:"date"}];}
+  else if(has(/مدرسة|طلاب|طالب|تعليم|دروس|school|student/)){pages=["الرئيسية","لوحة التحكم","الطلاب","الحضور","الدرجات","الفصول"];fields=[{name:"اسم الطالب",type:"text"},{name:"رقم الطالب",type:"text"},{name:"الفصل",type:"text"},{name:"الحضور",type:"text"},{name:"الدرجة",type:"number"},{name:"تاريخ التسجيل",type:"date"}];}
+  else if(has(/عيادة|مرضى|مريض|طبيب|حجز|clinic|patient/)){pages=["الرئيسية","لوحة التحكم","المرضى","المواعيد","الزيارات","التقارير"];fields=[{name:"اسم المريض",type:"text"},{name:"رقم الملف",type:"text"},{name:"موعد الزيارة",type:"date"},{name:"سبب الزيارة",type:"textarea"},{name:"الطبيب",type:"text"},{name:"حالة الموعد",type:"text"}];}
+  else if(has(/مهام|مشروع|فريق|task|project|team/)){pages=["الرئيسية","لوحة التحكم","المشروعات","المهام","أعضاء الفريق","التقارير"];fields=[{name:"اسم المهمة",type:"text"},{name:"المشروع",type:"text"},{name:"المسؤول",type:"text"},{name:"الأولوية",type:"text"},{name:"الحالة",type:"text"},{name:"موعد التسليم",type:"date"},{name:"التفاصيل",type:"textarea"}];}
+  else if(has(/مصروف|ميزانية|حسابات|مالية|ماليات|finance|budget/)){pages=["الرئيسية","لوحة التحكم","الإيرادات","المصروفات","التصنيفات","التقارير"];fields=[{name:"البيان",type:"text"},{name:"نوع الحركة",type:"text"},{name:"التصنيف",type:"text"},{name:"المبلغ",type:"number"},{name:"تاريخ الحركة",type:"date"},{name:"ملاحظات",type:"textarea"}];}
+  const spec={name:idea||"تطبيقي",pages,fields,login:false};
+  return {provider:"Joker Local Builder",model:"local-spec-v2",reply:JSON.stringify(spec)};
  }
  if(task==="creator"||task==="game-html"||/<!doctype html|أنشئ.*(?:لعبة|تطبيق)|اصنع.*(?:لعبة|تطبيق)/i.test(user)){
   return {provider:"Joker Local Builder",model:"template-engine-v1",reply:buildProject(user)};
