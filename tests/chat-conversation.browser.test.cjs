@@ -25,6 +25,20 @@ const assert = require("node:assert/strict");
     const response = await page.goto("http://127.0.0.1:8765/chat.html?chat=1", { waitUntil: "domcontentloaded" });
     assert.ok(response?.ok(), "chat page must load");
     await page.locator("#prompt").waitFor();
+    const knowledgePreflight = await page.evaluate(async () => {
+      if (!window.JokerKnowledge) return { available: false };
+      const question = "ازاي اعمل شاشة اندرويد بكوتلن باستخدام ViewModel";
+      const selected = window.JokerKnowledge.select(question, 2);
+      try {
+        const loaded = await window.JokerKnowledge.find(question, 2);
+        return { available: true, selected: selected.map(book => book.id), loaded: loaded.map(book => book.id) };
+      } catch (error) {
+        return { available: true, selected: selected.map(book => book.id), error: error.message };
+      }
+    });
+    console.log("KNOWLEDGE PREFLIGHT:", JSON.stringify(knowledgePreflight));
+    assert.ok(knowledgePreflight.available, "knowledge engine script must load in the browser");
+    assert.ok(knowledgePreflight.loaded?.includes("001"), "Kotlin book must load before chat attribution");
 
     // 1) Ordinary text message reaches the same-origin chat endpoint and renders its reply.
     await page.locator("#prompt").fill("رسالة عادية لاختبار المحادثة");
