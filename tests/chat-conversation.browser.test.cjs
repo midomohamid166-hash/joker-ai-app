@@ -94,7 +94,6 @@ const assert = require("node:assert/strict");
     await sourceResponse;
     await page.locator(".knowledge-attribution").last().waitFor({ state: "visible", timeout: 10000 });
     const attributionBeforeReload = await page.locator(".knowledge-attribution").last().innerText();
-    console.log("ATTRIBUTION DEBUG:", attributionBeforeReload);
     assert.ok(attributionBeforeReload.includes("001"), "source card must identify book 001");
     assert.ok(attributionBeforeReload.includes("Kotlin Programming Guide"), "source card must show the book title");
     assert.ok(attributionBeforeReload.includes("درس تطبيقي"), "source card must show the matched section");
