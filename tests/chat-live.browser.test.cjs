@@ -99,7 +99,7 @@ async function readJson(response, label) {
     const imageMessage = image.payload.messages.at(-1);
     assert.equal(image.status, 200);
     assert.equal(image.provider, "Groq", "image request must be handled by Groq vision model");
-    assert.match(imageMessage.image, /^data:image\\/jpeg;base64,/);
+    assert.ok(imageMessage.image.startsWith("data:image/jpeg;base64,"), "browser should convert the selected image to JPEG data URL");
     assert.ok(image.reply?.trim());
     console.log("PASS LIVE image: browser file conversion + Groq vision HTTP 200 + reply");
 
