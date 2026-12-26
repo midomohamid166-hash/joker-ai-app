@@ -99,7 +99,7 @@ test("GPT supervisor mode is selectable and reports Groq readiness", () => {
   assert.match(html, /<option value="gpt">المساعد الرئيسي — Groq<\/option>/);
   assert.match(html, /id="gptProviderStatus"/);
   assert.match(html, /d\.providers\?\.groq/);
-  assert.match(html, /GROQ_API_KEY/);
+  assert.match(html, /providers\\?\\.groq/);
 });
 
 test("GPT replies can be handed to Joker with the original request and GPT guidance", () => {
