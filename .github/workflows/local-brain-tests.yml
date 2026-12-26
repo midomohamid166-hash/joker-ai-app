@@ -1,0 +1,28 @@
+name: Joker local brain tests
+
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-brain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test offline calculator and local brain export
+        run: node --test tests/local-brain.test.cjs
