@@ -3,6 +3,16 @@
 // Lightweight on-device semantic-ish retrieval: normalized Arabic/English terms,
 // domain synonyms, weighted token overlap, and a tiny LRU cache. Book bodies load on demand.
 const books=[
+{id:"031",path:"knowledge/books/031.md",title:"Unity Game Development Guide",terms:["unity engine","monobehaviour","gameobject","prefab","unity scene","صناعة ألعاب بيونيتي"]},
+{id:"032",path:"knowledge/books/032.md",title:"Godot Game Development Guide",terms:["godot","gdscript","godot node","godot scene","signals","صناعة ألعاب بجودوت"]},
+{id:"033",path:"knowledge/books/033.md",title:"Game Design Guide",terms:["game design","game loop","core loop","game mechanics","game rules","تصميم اللعبة وقوانينها"]},
+{id:"034",path:"knowledge/books/034.md",title:"Level Design Guide",terms:["level design","greybox","blockout","level pacing","level flow","تصميم المراحل"]},
+{id:"035",path:"knowledge/books/035.md",title:"Character Design Guide",terms:["character design","silhouette","character archetype","character rig","character personality","تصميم الشخصيات"]},
+{id:"036",path:"knowledge/books/036.md",title:"Game Physics Guide",terms:["game physics","rigidbody","collider","gravity","velocity","impulse","فيزياء وحركة الألعاب"]},
+{id:"037",path:"knowledge/books/037.md",title:"2D Game Guide",terms:["2d game","sprite","tilemap","orthographic camera","2d platformer","ألعاب ثنائية الأبعاد"]},
+{id:"038",path:"knowledge/books/038.md",title:"3D Game Guide",terms:["3d game","mesh","material","lighting","3d camera","transform","ألعاب ثلاثية الأبعاد"]},
+{id:"039",path:"knowledge/books/039.md",title:"Mobile Game Guide",terms:["mobile game","touch controls","battery optimization","mobile performance","offline mobile game","ألعاب موبايل خفيفة وسريعة"]},
+{id:"040",path:"knowledge/books/040.md",title:"Multiplayer Game Guide",terms:["multiplayer networking","authoritative server","matchmaking","lobby","network latency","state synchronization","لعب جماعي أونلاين"]},
 {id:"021",path:"knowledge/books/021.md",title:"Android Navigation Guide",terms:["navigation component","navhost","navcontroller","backstack","deeplink","التنقل بين الشاشات"]},
 {id:"022",path:"knowledge/books/022.md",title:"Android Storage Guide",terms:["datastore","sharedpreferences","internal storage","external storage","preferences datastore","حفظ البيانات في الموبايل"]},
 {id:"023",path:"knowledge/books/023.md",title:"Room Database Guide",terms:["room database","dao","entity","migration","sqlite","قاعدة بيانات أندرويد"]},
