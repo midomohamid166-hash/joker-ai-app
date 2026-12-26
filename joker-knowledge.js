@@ -142,7 +142,7 @@ const books=[
 {id:"137",path:"knowledge/books/137.md",title:"Maps SDK for Android",terms:["maps sdk android","android map view","location permission","places api","maps directions","الخرائط والمواقع والمواصلات والأماكن القريبة"]},
 {id:"138",path:"knowledge/books/138.md",title:"Health Connect Guide",terms:["health connect","health connect permissions","step count records","health data access","fitness data android","الصحة والرياضة والخطوات والقلب والتمارين"]},
 {id:"139",path:"knowledge/books/139.md",title:"ML Kit Translation Guide",terms:["ml kit translation","on device translation","translation model download","language translation sdk","mlkit translate","الترجمة الفورية داخل التطبيق"]},
-{id:"140",path:"knowledge/books/140.md",title:"Android Speech Guide",terms:["android speech","speech recognizer","text to speech android","speech recognition","android microphone permission","تحويل الكلام إلى نص وتحويل النص إلى كلام"]}
+{id:"140",path:"knowledge/books/140.md",title:"Android Speech Guide",terms:["speech recognizer intent","android tts engine","text to speech engine","speech recognition listener","spoken text output","تحويل الكلام إلى نص وتحويل النص إلى كلام"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
