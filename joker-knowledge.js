@@ -135,7 +135,7 @@ const books=[
 {id:"130",path:"knowledge/books/130.md",title:"Accessibility Guide",terms:["accessibility","screen reader","accessible design","color contrast","keyboard navigation","استخدام سهل لكل الناس"]},
 {id:"131",path:"knowledge/books/131.md",title:"Testing and QA Guide",terms:["testing and qa","test strategy","regression testing","acceptance criteria","quality assurance","اختبار وجودة"]},
 {id:"132",path:"knowledge/books/132.md",title:"Documentation Guide",terms:["documentation","readme guide","api documentation","technical writing","project documentation","توثيق وكتابة شرح الشغل"]},
-{id:"133",path:"knowledge/books/133.md",title:"Version Control Guide",terms:["version control","git commit","git branch","pull request","version tagging","نسخ الشغل وتاريخه"]},
+{id:"133",path:"knowledge/books/133.md",title:"Version Control Guide",terms:["version control history","release tagging","protected branch rules","repository history","commit graph","نسخ الشغل وتاريخه"]},
 {id:"134",path:"knowledge/books/134.md",title:"Open Source Guide",terms:["open source","open source license","dependency audit","software license compliance","open source contribution","مكتبات مجانية مفتوحة"]},
 {id:"135",path:"knowledge/books/135.md",title:"Joker Project Guide",terms:["joker project","joker ai architecture","joker development rules","joker knowledge library","joker project workflow","مشروع جوكر نفسه وقواعده وشخصياته"]},
 {id:"136",path:"knowledge/books/136.md",title:"Google Pay Android Guide",terms:["google pay android","android payment integration","payment webhook","payment verification","wallet top up","الدفع الإلكتروني والمحافظ وشحن العملات بأمان"]},
