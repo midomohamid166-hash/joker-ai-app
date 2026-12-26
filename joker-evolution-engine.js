@@ -6,8 +6,9 @@
     const memory=options.memory||(root.JokerMemory&&root.JokerMemory.create());
     const now=options.now||(()=>Date.now());
     if(!memory||typeof memory.remember!=="function"||typeof memory.list!=="function")throw new Error("Joker Evolution needs the existing JokerMemory store.");
-    const clean=s=>String(s==null?"":s).replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim().slice(0,3000);
-    const words=s=>(clean(s).toLocaleLowerCase().match(/[\\p{L}\\p{N}]{2,}/gu)||[]).filter(w=>!new Set(["على","من","في","إلى","عن","مع","هذا","هذه","التي","الذي","أن","إن","هو","هي","the","and","for","with","from","that","this"]).has(w));
+    const clean=s=>String(s==null?"":s).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,3000);
+    const stop=new Set(["على","من","في","إلى","عن","مع","هذا","هذه","التي","الذي","أن","إن","هو","هي","the","and","for","with","from","that","this"]);
+    const words=s=>(clean(s).toLocaleLowerCase().match(/[\p{L}\p{N}]{2,}/gu)||[]).filter(w=>!stop.has(w));
     const unique=a=>Array.from(new Set(a));
     function records(){return memory.list(100).filter(x=>x.text.startsWith(PREFIX)).map(x=>{try{return {record:x,skill:JSON.parse(x.text.slice(PREFIX.length))}}catch(_){return null}}).filter(Boolean);}
     function listSkills(){const seen=new Set(),out=[];for(const x of records()){if(!seen.has(x.skill.name)){seen.add(x.skill.name);out.push({id:x.skill.id,name:x.skill.name,purpose:x.skill.purpose,uses:x.skill.uses||0,createdAt:x.skill.createdAt})}}return out;}
@@ -27,7 +28,7 @@
       const found=records().find(x=>x.skill.name===clean(name));
       if(!found)throw new Error("Skill not found in persistent Joker memory: "+clean(name));
       const skill=found.skill;
-      const sentences=clean(task).split(/(?<=[.!؟?؛;])\\s+|\\n+/).map(clean).filter(Boolean);
+      const sentences=clean(task).split(/(?<=[.!؟?؛;])\s+|\n+/).map(clean).filter(Boolean);
       const items=sentences.map(sentence=>{const ws=unique(words(sentence));let best=null,bestScore=0;for(const [label,rule] of Object.entries(skill.categories)){const hits=ws.filter(w=>rule.keywords.includes(w)).length;const score=hits/Math.max(1,Math.min(ws.length,rule.keywords.length));if(hits&&score>bestScore){best={label,hits,score:Number(score.toFixed(3))};bestScore=score;}}return {requirement:sentence,category:best?best.label:"unclassified",confidence:best?best.score:0,acceptanceCheck:"تحقق من تنفيذ المتطلب واختبره: "+sentence};});
       skill.uses=(skill.uses||0)+1;
       memory.remove(found.record.id);
