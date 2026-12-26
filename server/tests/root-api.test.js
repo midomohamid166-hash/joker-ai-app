@@ -102,7 +102,7 @@ test("same-origin chat tries all configured Groq keys before returning", async t
   const seen = [];
   globalThis.fetch = async (url, options) => {
     seen.push(options.headers.Authorization);
-    if (seen.length === 1) return jsonResponse({ error: { message: "invalid key" } }, 401);
+    if (seen.length <= 2) return jsonResponse({ error: { message: "invalid key" } }, 401);
     const sent = JSON.parse(options.body);
     assert.equal(sent.model, "openai/gpt-oss-120b");
     assert.equal(sent.messages[0].role, "system");
