@@ -6,7 +6,7 @@ function calculate(input){
  const normalized=String(input||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/٫/g,".").replace(/[×x]/gi,"*").replace(/÷/g,"/");
  const expression=normalized.replace(/^(?:احسب(?:لي)?|كم يساوي|ما ناتج|calculate|what is)\s*/i,"").replace(/=\s*\?$/," ").trim();
  if(!expression||!/^[0-9+*/%^().\s-]+$/.test(expression))return null;
- const tokens=expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/%^]/g)||[];
+ const tokens=expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|[-+*\/%^()]/g)||[];
  if(tokens.join("").replace(/\s/g,"")!==expression.replace(/\s/g,""))return null;
  let i=0;
  function primary(){
