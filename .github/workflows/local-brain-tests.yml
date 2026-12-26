@@ -24,5 +24,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Test offline calculator and local brain export
+      - name: Test offline calculator and domain-aware program generation
         run: node --test tests/local-brain.test.cjs
+      - name: Test generated program engine and data portability
+        run: node --test tests/studio-engine.test.cjs
