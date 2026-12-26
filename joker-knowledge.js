@@ -162,7 +162,12 @@ const books=[
 {id:"157",path:"knowledge/books/157.md",title:"Vehicle Design Guide",terms:["vehicle design","aerodynamics vehicle","vehicle dynamics","vehicle materials","vehicle center of gravity","تصميم السيارات والطائرات والسفن وأشكالها وحركتها"]},
 {id:"158",path:"knowledge/books/158.md",title:"Wikibooks Cookbook",terms:["wikibooks cookbook","cooking recipes","food preparation","food safety","cooking techniques","الطبخ والوصفات والمطاعم"]},
 {id:"159",path:"knowledge/books/159.md",title:"Psychology OpenStax",terms:["psychology openstax","psychology motivation","learning psychology","attention memory","player engagement psychology","علم النفس ودوافع اللاعبين والملل والتفاعل"]},
-{id:"160",path:"knowledge/books/160.md",title:"Chess Wikibook",terms:["chess wikibook","chess tactics","chess opening principles","chess endgame","chess analysis","الشطرنج وألعاب التفكير والاستراتيجيات"]}
+{id:"160",path:"knowledge/books/160.md",title:"Chess Wikibook",terms:["chess wikibook","chess tactics","chess opening principles","chess endgame","chess analysis","الشطرنج وألعاب التفكير والاستراتيجيات"]},
+{id:"161",path:"knowledge/books/161.md",title:"Card Games Wikibook",terms:["card games wikibook","playing card rules","card game strategy","card game design","card game probabilities","ألعاب الورق والألغاز وقواعدها"]},
+{id:"162",path:"knowledge/books/162.md",title:"Business Law Guide",terms:["business law","company law","business contracts","employment rights","commercial obligations","القانون والشركات والعقود وحقوق العمل"]},
+{id:"163",path:"knowledge/books/163.md",title:"Dive into Deep Learning",terms:["dive into deep learning","deep learning training","backpropagation","neural network optimization","deep learning architectures","تدريب نماذج الذكاء الاصطناعي والتعلم العميق"]},
+{id:"164",path:"knowledge/books/164.md",title:"Mathematics for Machine Learning",terms:["mathematics for machine learning","linear algebra ml","gradient descent mathematics","probability for machine learning","pca mathematics","الرياضيات المستخدمة في تعلم الآلة والذكاء الاصطناعي"]},
+{id:"165",path:"knowledge/books/165.md",title:"Advanced Cybersecurity Guide",terms:["advanced cybersecurity","security threat modeling","zero trust architecture","cloud security hardening","vulnerability management","الأمن السيبراني المتقدم وحماية السيرفرات والشبكات"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
