@@ -29,7 +29,7 @@ test("same-origin chat falls back to Gemini when Groq is throttled", async (t) =
 });
 
 
-test("Groq key pool rotates in bounded batches so configured keys all get a turn", async (t) => {
+test("Groq key pool tries every configured key and rotates its starting key", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
@@ -54,6 +54,12 @@ test("Groq key pool rotates in bounded batches so configured keys all get a turn
     assert.ok(Array.isArray(res.body.diagnostics?.attempts));
     assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
+  assert.deepEqual(seen.slice(0, 4), [
+    "Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3"
+  ]);
+  assert.deepEqual(seen.slice(8, 12), [
+    "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-0"
+  ]);
   assert.deepEqual([...new Set(seen)].sort(), [
     "Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3"
   ]);
