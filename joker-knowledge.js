@@ -1,21 +1,74 @@
 (function(root){
 "use strict";
-// Metadata only: book bodies are fetched individually on demand.
-const books=[{"id":"001","path":"knowledge/books/001.md"},{"id":"002","path":"knowledge/books/002.md"},{"id":"003","path":"knowledge/books/003.md"},{"id":"004","path":"knowledge/books/004.md"},{"id":"005","path":"knowledge/books/005.md"},{"id":"006","path":"knowledge/books/006.md"},{"id":"007","path":"knowledge/books/007.md"},{"id":"008","path":"knowledge/books/008.md"},{"id":"009","path":"knowledge/books/009.md"},{"id":"010","path":"knowledge/books/010.md"}];
-const keywords=[["kotlin","كوتلن","أندرويد","اندرويد","android"],["java","جافا","jvm"],["python","بايثون","csv"],["javascript","جافا سكريبت","dom"],["typescript","تايب سكريبت"],["html","css","تصميم","flexbox"],["dart","flutter","فلاتر","دارت"],["c#","c sharp","سي شارب",".net"],["sql","قواعد البيانات","استعلام"],["git","github","جيت","كوميت"]];
+// Lightweight on-device semantic-ish retrieval: normalized Arabic/English terms,
+// domain synonyms, weighted token overlap, and a tiny LRU cache. Book bodies load on demand.
+const books=[
+{id:"001",path:"knowledge/books/001.md",title:"Kotlin Programming Guide",terms:["kotlin","كوتلن","اندرويد","android","تطبيقات اندرويد","برمجة اندرويد","viewmodel","متغيرات"]},
+{id:"002",path:"knowledge/books/002.md",title:"Java Programming Guide",terms:["java","جافا","jvm","arraylist","كائنات","برمجة جافا"]},
+{id:"003",path:"knowledge/books/003.md",title:"Python Programming Guide",terms:["python","بايثون","csv","تحليل البيانات","اتمتة","automation","ملفات","قوائم","قواميس"]},
+{id:"004",path:"knowledge/books/004.md",title:"JavaScript Guide",terms:["javascript","جافاسكريبت","جافا سكريبت","dom","متصفح","browser","async","وعود","احداث"]},
+{id:"005",path:"knowledge/books/005.md",title:"TypeScript Guide",terms:["typescript","تايب سكريبت","انواع","types","واجهات","interfaces","generics","جافاسكريبت"]},
+{id:"006",path:"knowledge/books/006.md",title:"HTML and CSS Guide",terms:["html","css","تصميم","مواقع","صفحات ويب","flexbox","grid","متجاوب","واجهات","نماذج"]},
+{id:"007",path:"knowledge/books/007.md",title:"Dart and Flutter Guide",terms:["dart","flutter","فلاتر","دارت","موبايل","تطبيق جوال","widgets","واجهات الهاتف"]},
+{id:"008",path:"knowledge/books/008.md",title:"C Sharp Programming Guide",terms:["c#","c sharp","سي شارب","dotnet",".net","العاب","برمجة الالعاب","لاعب","نقاط","جولة"]},
+{id:"009",path:"knowledge/books/009.md",title:"SQL Guide",terms:["sql","قواعد البيانات","قاعدة بيانات","استعلام","جداول","join","select","علاقات","معاملات"]},
+{id:"010",path:"knowledge/books/010.md",title:"Git and GitHub Guide",terms:["git","github","جيت","جيت هب","كوميت","commit","فرع","branch","نسخ","مراجعة كود","pull request"]}
+];
+const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
+const synonyms={
+"اندرويد":["android","كوتلن","موبايل"],"android":["اندرويد","kotlin","موبايل"],
+"تطبيق":["برنامج","موبايل","واجهات"],"برنامج":["تطبيق","برمجة"],"موبايل":["android","flutter","dart"],
+"موقع":["html","css","javascript","صفحات ويب"],"ويب":["html","css","javascript","متصفح"],
+"بيانات":["sql","python","csv","قواعد البيانات"],"قاعدة":["sql","جداول","استعلام"],
+"لعبة":["العاب","c#","سي شارب","نقاط"],"العاب":["لعبة","c#","سي شارب"],
+"مستودع":["git","github","نسخ"],"تغييرات":["git","commit","كوميت"],
+"نوع":["typescript","انواع"],"تصميم":["html","css","واجهات"]
+};
+function normalize(value){
+ return String(value||"").toLowerCase().normalize("NFKC")
+ .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+ .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+ .replace(/ئ/g,"ي").replace(/[^\p{L}\p{N}#+.]+/gu," ").trim();
+}
+function tokens(value){
+ const raw=normalize(value).split(/\s+/).filter(t=>t.length>1&&!stop.has(t));
+ const expanded=new Set(raw);
+ for(const t of raw)(synonyms[t]||[]).forEach(x=>expanded.add(normalize(x)));
+ return [...expanded];
+}
+function scoreBook(book,queryTokens,normalizedQuery){
+ const terms=book.terms.map(normalize);
+ let score=0;
+ for(const token of queryTokens){
+  if(terms.includes(token))score+=3;
+  else if(terms.some(term=>term.includes(token)||token.includes(term)))score+=1;
+ }
+ const title=normalize(book.title);
+ for(const token of queryTokens)if(title.includes(token))score+=2;
+ if(normalizedQuery.length>3&&normalize(book.title).includes(normalizedQuery))score+=5;
+ return score;
+}
+function select(query,limit=3){
+ const normalizedQuery=normalize(query),queryTokens=tokens(query);
+ if(!queryTokens.length)return [];
+ const max=Math.max(1,Math.min(5,Number(limit)||3));
+ return books.map(book=>({book,score:scoreBook(book,queryTokens,normalizedQuery)}))
+  .filter(x=>x.score>=3)
+  .sort((a,b)=>b.score-a.score||a.book.id.localeCompare(b.book.id))
+  .slice(0,max).map(x=>({...x.book,score:x.score}));
+}
 const cache=new Map();
-function select(q){q=String(q||"").toLowerCase();return books.filter((b,i)=>keywords[i].some(k=>q.includes(k.toLowerCase()))).slice(0,1);}
-async function find(q){
- const selected=select(q);
- return Promise.all(selected.map(async b=>{
-  if(cache.has(b.id)){const hit=cache.get(b.id);cache.delete(b.id);cache.set(b.id,hit);return hit;}
-  const response=await fetch(b.path,{cache:"no-cache"});
-  if(!response.ok)throw Error("تعذر تحميل المصدر "+b.path);
-  const item={...b,content:await response.text()};
-  cache.set(b.id,item);
-  while(cache.size>1)cache.delete(cache.keys().next().value);
+async function find(query,limit=3){
+ const selected=select(query,limit);
+ return Promise.all(selected.map(async book=>{
+  if(cache.has(book.id)){const hit=cache.get(book.id);cache.delete(book.id);cache.set(book.id,hit);return hit;}
+  const response=await fetch(book.path,{cache:"force-cache"});
+  if(!response.ok)throw Error("تعذر تحميل المصدر "+book.path);
+  const item={id:book.id,path:book.path,title:book.title,score:book.score,content:await response.text()};
+  cache.set(book.id,item);
+  while(cache.size>2)cache.delete(cache.keys().next().value);
   return item;
  }));
 }
-root.JokerKnowledge=Object.freeze({find,select,clear:()=>cache.clear()});
+root.JokerKnowledge=Object.freeze({find,select,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
 })(globalThis);
