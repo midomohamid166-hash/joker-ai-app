@@ -1,0 +1,47 @@
+name: Joker Preview DAST
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Authorized Joker AI Preview branch URL"
+        required: true
+        type: string
+        default: "https://joker-ai-app-git-review-joker-identity-fix-joker-994d.vercel.app"
+
+permissions:
+  contents: read
+
+jobs:
+  passive-dast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Validate the authorized preview target
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET_URL" != "https://joker-ai-app-git-review-joker-identity-fix-joker-994d.vercel.app" ]]; then
+            echo "Refusing to scan a host outside the approved Joker preview alias."
+            exit 1
+          fi
+      - name: Verify preview serves this exact commit
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          HEALTH="$(curl --fail --silent --show-error --max-time 20 "$TARGET_URL/api/health")"
+          ACTUAL_SHA="$(node -e 'const d=JSON.parse(process.argv[1]); process.stdout.write(String(d.commitSha || ""));' "$HEALTH")"
+          if [[ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "Preview commit mismatch. Expected $EXPECTED_SHA, got $ACTUAL_SHA."
+            exit 1
+          fi
+      - name: OWASP ZAP passive baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ inputs.target_url }}
+          fail_action: true
+          cmd_options: "-a"
+          artifact_name: joker-preview-zap-report
