@@ -70,13 +70,13 @@ test("Groq key pool tries every configured key and rotates its starting key", as
 
 
 test("Groq and Gemini key pools read and try the high-numbered _20 keys", async (t) => {
-  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY_20 = "test-groq-high-20";
   process.env.GEMINI_API_KEY_20 = "test-gemini-high-20";
   t.after(() => {
-    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
   });
 
