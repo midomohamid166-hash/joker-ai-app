@@ -48,3 +48,11 @@ test("large downloads are capped and active downloads can be cancelled", () => {
   assert.match(downloads, /global\.JokerDownloads=\{downloadBlob,downloadUrl,cancel,record\}/);
   assert.match(downloads, /تم إلغاء التنزيل/);
 });
+
+test("active downloads expose an accessible cancel control in the fixed shelf", () => {
+  assert.match(downloads, /activeDownloads\.has\(item\.name\)/);
+  assert.match(downloads, /className="download-cancel"/);
+  assert.match(downloads, /setAttribute\("aria-label","إلغاء تنزيل "/);
+  assert.match(downloads, /addEventListener\("click",\(\)=>cancel\(item\.name\)\)/);
+  assert.match(downloads, /recordProgress\(filename,"جارٍ بدء التنزيل"\)/);
+});
