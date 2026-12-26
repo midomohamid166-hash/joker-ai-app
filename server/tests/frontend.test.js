@@ -313,3 +313,12 @@ test("creator cards render model or user supplied labels as text, never HTML", (
     assert.doesNotMatch(renderer, /<small>'\+item\.desc/);
   }
 });
+
+
+test("browser assets do not embed server provider credentials or Supabase service-role keys", () => {
+  const pages = [html, chatHtml, gameStudio, storeHtml, videoStudio, mediaStudio, cyberLab];
+  for (const page of pages) {
+    assert.doesNotMatch(page, /(?:GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?\\s*[:=]\\s*["'][^"']{8,}/i);
+    assert.doesNotMatch(page, /SUPABASE_SERVICE_ROLE_KEY\\s*[:=]\\s*["'][^"']{8,}/i);
+  }
+});
