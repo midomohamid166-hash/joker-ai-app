@@ -108,3 +108,9 @@ test("failed local bridge saves are not reported as successful", () => {
   assert.ok(html.includes("if(!cloudKey&&!localKey&&window.parent!==window)"));
   assert.match(html, /فشل الحفظ/);
 });
+
+test("CSV export has one safe implementation with spreadsheet-formula escaping and real line breaks", () => {
+  assert.equal((source.match(/function exportCSV\\(\\)/g) || []).length, 1);
+  assert.match(source, /\^\[=\+@\\\\-\\\\t\\\\r\]/);
+  assert.match(source, /join\\('\\\\r\\\\n'\\)/);
+});
