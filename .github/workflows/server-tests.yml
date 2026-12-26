@@ -19,3 +19,5 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: node --test api/chat-fallback.test.js
+        working-directory: .
