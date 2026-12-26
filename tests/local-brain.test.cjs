@@ -39,6 +39,16 @@ test('local brain ignores injected memory and skill context when parsing the use
   assert.equal(result.reply, 'الناتج: 25');
 });
 
+test('local brain strips plural skill-router context from the calculation prompt', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{
+      role: 'user',
+      content: 'احسب ٧٥ ÷ ٣\\n\\nتوجيه مهارات جوكر للمهمة الحالية: مساعد عام (general): افهم الهدف والقيود، وقسّم المهمة إلى خطوات قابلة للتحقق. هذه إرشادات توجيه وليست ادعاءً بوجود وكلاء أو أدوات منفصلة مكتملة.'
+    }]
+  });
+  assert.equal(result.reply, 'الناتج: 25');
+});
+
 test('offline program specs recognize inventory and build useful domain pages and fields', async () => {
   const result = await globalThis.JokerLocalBrain.generate({
     task: 'program-spec',
