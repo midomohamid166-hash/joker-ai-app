@@ -40,7 +40,7 @@
       }
       if(local){
         try{
-          const result=await local({...input,task:image?"vision":"general"});
+          const result=await local({...input,task:input.task||(image?"vision":"general")});
           const normalized=typeof result==="string"?{reply:result}:result;
           if(!normalized||(!(typeof normalized.reply==="string"&&normalized.reply.trim())&&!(typeof normalized.text==="string"&&normalized.text.trim())))throw new Error("Local model returned an empty response");
           lastRoute={provider:normalized.provider||"Local",reason:onlineNow?"cloud_fallback":"offline_local",at:now()};
