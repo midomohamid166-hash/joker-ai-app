@@ -399,13 +399,13 @@ const jokerSkills=window.JokerSkills;
 const jokerLearning=window.JokerLearning;
 const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
- cloud:async({messages,persona})=>{
+ cloud:async({messages,persona,task})=>{
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),90000);
   let response;
-  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages}),signal:controller.signal});}
+  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,task}),signal:controller.signal});}
   finally{clearTimeout(timer);}
-  const data=data||await response.json().catch(()=>({}));
+  const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok===false){
    const details=Array.isArray(data.details)?data.details.join(" | "):"";
    const error=new Error((data.error||data.message||("HTTP "+response.status))+(details?" — "+details:""));
