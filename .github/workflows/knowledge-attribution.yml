@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check knowledge engine syntax before browser startup
+        run: node --check joker-knowledge.js
       - name: Install Chromium for real browser reload test
         run: |
           npm install --no-save playwright

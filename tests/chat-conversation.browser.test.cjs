@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
   const requests = [];
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") console.log("BROWSER CONSOLE ERROR:", message.text()); });
   await page.route("**/api/health", route => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ ok: true, providers: { groq: true, gemini: false } })
