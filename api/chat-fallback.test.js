@@ -122,7 +122,7 @@ test("provider network failures are reported without exposing error details", as
     for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
   });
-  t.mock.method(globalThis, "fetch", withSecurityMocks(async () => { throw new Error("sensitive transport detail"); });
+  t.mock.method(globalThis, "fetch", withSecurityMocks(async () => { throw new Error("sensitive transport detail"); }));
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
   assert.equal(res.code, 200);
