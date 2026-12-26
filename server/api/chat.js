@@ -129,7 +129,7 @@ export default async function handler(req, res) {
   }));
   for (const key of keys("GEMINI_API_KEY")) {
     try {
-      const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+      const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
       const r = await providerFetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
         {
