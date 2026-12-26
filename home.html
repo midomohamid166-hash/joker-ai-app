@@ -210,7 +210,7 @@ $("audioSeek").addEventListener("input",()=>{if(Number.isFinite(audio.duration)&
 audio.addEventListener("timeupdate",renderProgress);audio.addEventListener("loadedmetadata",renderProgress);audio.addEventListener("ended",()=>{if(repeatMode){audio.currentTime=0;audio.play().catch(()=>{});}else if(current<playlist.length-1)next();else{$("play").textContent="▶";}});
 audio.addEventListener("play",()=>{$("play").textContent="Ⅱ";});audio.addEventListener("pause",()=>{$("play").textContent="▶";});
 restorePlaylist();
-function openSection(page){const target=new URL(page,location.href);if(target.origin!==location.origin||!/^\/(?:chat|program-studio|game-studio|store|media-studio|video-studio|cyber-lab|discovery-lab|mimo-3d)\.html$/.test(target.pathname))return;$("sectionFrame").src=target.href;$("sectionView").classList.add("show");$("home").style.visibility="hidden";$("home").style.pointerEvents="none";}
+function openSection(page){const target=new URL(page,location.href);if(target.origin!==location.origin||!/^\/(?:chat|program-studio|game-studio|store|media-studio|video-studio|cyber-lab|discovery-lab|mimo-3d)\.html$/.test(target.pathname))return;if(target.pathname==="/chat.html")target.searchParams.set("chat","1");$("sectionFrame").src=target.href;$("sectionView").classList.add("show");$("home").style.visibility="hidden";$("home").style.pointerEvents="none";}
 function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").style.visibility="visible";$("home").style.pointerEvents="auto";}
 // Keep the shell (and local audio) alive when a workspace links back home.
 $("sectionFrame").addEventListener("load",()=>{
