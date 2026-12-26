@@ -393,7 +393,6 @@ test("three dummy cloud keys each return 429, then Joker Local responds without 
   assert.match(r.payload.reply, /محلي|أقدر|Joker|جوكر/);
 });
 
-const testAuth = { url: "https://joker-test.supabase.co", anonKey: "public-anon-key", accessToken: "test-access-token" };
 
 test("Runway status exposes configuration without exposing credentials", async t => {
   isolateKeys(t);
