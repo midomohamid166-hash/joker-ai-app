@@ -77,6 +77,39 @@ function select(query,limit=3){
   .sort((a,b)=>b.score-a.score||a.book.id.localeCompare(b.book.id))
   .slice(0,max).map(x=>({...x.book,score:x.score}));
 }
+function sectionFor(content,query){
+ const lines=String(content||"").split(/\\r?\\n/),sections=[];
+ let current={title:"مقدمة",body:""};
+ for(const line of lines){
+  const heading=line.match(/^#{2,3}\\s+(.+)$/);
+  if(heading){if(current.body.trim())sections.push(current);current={title:heading[1].trim(),body:""};}
+  else current.body+=" "+line;
+ }
+ if(current.body.trim())sections.push(current);
+ if(!sections.length)return "غير محدد";
+ const queryTokens=tokens(query);
+ const ranked=sections.map(section=>{
+  const titleTokens=tokens(section.title),bodyTokens=new Set(tokens(section.body));
+  const titleHits=queryTokens.filter(t=>titleTokens.some(x=>x===t||x.includes(t)||t.includes(x))).length;
+  const bodyHits=queryTokens.filter(t=>bodyTokens.has(t)).length;
+  return {title:section.title,score:titleHits*4+bodyHits};
+ }).sort((a,b)=>b.score-a.score);
+ return ranked[0]?.score>0?ranked[0].title:sections[0].title;
+}
+function attribute(library,plan,query){
+ const sources=(Array.isArray(library)?library:[]).map(book=>({
+  id:String(book.id||"").padStart(3,"0"),title:String(book.title||"كتاب بدون عنوان"),
+  path:String(book.path||""),section:sectionFor(book.content,query),
+  retrievalScore:Number(book.score)||0
+ }));
+ const confidence=sources.length?Math.max(0,Math.min(1,Number(plan?.confidence)||0)):0;
+ return {
+  kind:sources.length?"library":"not-retrieved",sources,
+  confidencePercent:Math.round(confidence*100),
+  confidenceLabel:!sources.length?"غير متاح":confidence>=0.7?"مرتفع":confidence>=0.4?"متوسط":"محدود",
+  note:sources.length?"تقدير لقوة تطابق السؤال مع المصادر المسترجعة، وليس ضمانًا لصحة كل تفاصيل الإجابة.":"لم يتم استرجاع كتاب مناسب؛ لا يمكن نسبة الإجابة إلى مكتبة Joker."
+ };
+}
 const cache=new Map();
 async function find(query,limit=3){
  const selected=select(query,limit);
@@ -90,5 +123,5 @@ async function find(query,limit=3){
   return item;
  }));
 }
-root.JokerKnowledge=Object.freeze({find,select,classifyIntent,analyze,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
+root.JokerKnowledge=Object.freeze({find,select,classifyIntent,analyze,attribute,clear:()=>cache.clear(),catalog:()=>books.map(({id,path,title})=>({id,path,title}))});
 })(globalThis);
