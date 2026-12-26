@@ -31,8 +31,9 @@
       const sentences=clean(task).split(/(?<=[.!؟?؛;])\s+|\n+/).map(clean).filter(Boolean);
       const items=sentences.map(sentence=>{const ws=unique(words(sentence));let best=null,bestScore=0;for(const [label,rule] of Object.entries(skill.categories)){const hits=ws.filter(w=>rule.keywords.includes(w)).length;const score=hits/Math.max(1,Math.min(ws.length,rule.keywords.length));if(hits&&score>bestScore){best={label,hits,score:Number(score.toFixed(3))};bestScore=score;}}return {requirement:sentence,category:best?best.label:"unclassified",confidence:best?best.score:0,acceptanceCheck:"تحقق من تنفيذ المتطلب واختبره: "+sentence};});
       skill.uses=(skill.uses||0)+1;
+      const updated=memory.remember(PREFIX+JSON.stringify(skill));
+      if(!updated)throw new Error("Skill was used but its updated usage count could not be persisted.");
       memory.remove(found.record.id);
-      if(!memory.remember(PREFIX+JSON.stringify(skill)))throw new Error("Skill was used but its updated usage count could not be persisted.");
       return {skill:skill.name,usedPersistedSkill:true,items,summary:{total:items.length,classified:items.filter(x=>x.category!=="unclassified").length,unclassified:items.filter(x=>x.category==="unclassified").length}};
     }
     return Object.freeze({inventSkill,useSkill,listSkills,storageKey:"joker.memory.v1"});
