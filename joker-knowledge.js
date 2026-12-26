@@ -112,7 +112,17 @@ const books=[
 {id:"107",path:"knowledge/books/107.md",title:"Fraud Prevention Guide",terms:["fraud prevention","account takeover","fraud signals","transaction risk","fraud review","منع النصب والاحتيال"]},
 {id:"108",path:"knowledge/books/108.md",title:"Account Security Guide",terms:["account security","session management","multi factor authentication","account recovery","active sessions","حماية الحسابات"]},
 {id:"109",path:"knowledge/books/109.md",title:"Network Security Guide",terms:["network security","firewall rules","network segmentation","tls security","wireless security","حماية الشبكات"]},
-{id:"110",path:"knowledge/books/110.md",title:"Secure Coding Guide",terms:["secure coding","sql injection prevention","xss prevention","csrf protection","input validation","كود آمن من الثغرات"]}
+{id:"110",path:"knowledge/books/110.md",title:"Secure Coding Guide",terms:["secure coding","sql injection prevention","xss prevention","csrf protection","input validation","كود آمن من الثغرات"]},
+{id:"111",path:"knowledge/books/111.md",title:"Marketing Guide",terms:["marketing strategy","market research","value proposition","customer acquisition","marketing analytics","تسويق عام"]},
+{id:"112",path:"knowledge/books/112.md",title:"Advertising Guide",terms:["advertising campaign","ad creative","campaign objective","ad budget","advertising compliance","إعلانات"]},
+{id:"113",path:"knowledge/books/113.md",title:"Google Ads Guide",terms:["google ads","search campaign","keyword match type","negative keywords","conversion tracking","إعلانات جوجل"]},
+{id:"114",path:"knowledge/books/114.md",title:"AdMob Guide",terms:["admob","google mobile ads sdk","rewarded ad","interstitial ad","banner ad","إعلانات جوه التطبيق"]},
+{id:"115",path:"knowledge/books/115.md",title:"Business Guide",terms:["business management","business model","cash flow","business operations","customer retention","إدارة بيزنس"]},
+{id:"116",path:"knowledge/books/116.md",title:"Startup Guide",terms:["startup","minimum viable product","mvp","startup validation","product market fit","تأسيس مشروع"]},
+{id:"117",path:"knowledge/books/117.md",title:"Money and Finance Guide",terms:["money and finance","cash flow management","break even point","financial statements","expense tracking","فلوس وحسابات"]},
+{id:"118",path:"knowledge/books/118.md",title:"Pricing Guide",terms:["pricing strategy","value based pricing","pricing tiers","contribution margin","price elasticity","تسعير وبيع"]},
+{id:"119",path:"knowledge/books/119.md",title:"Project Management Guide",terms:["project management","project scope","milestone planning","critical path","project risk register","إدارة مشاريع ووقت"]},
+{id:"120",path:"knowledge/books/120.md",title:"Teamwork Guide",terms:["teamwork","task ownership","responsibility matrix","peer review","team collaboration","شغل جماعي وتقسيم مهام"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
