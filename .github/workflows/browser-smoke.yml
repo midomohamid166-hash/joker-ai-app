@@ -254,7 +254,7 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             await page.route('**/api/health',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,providers:{groq:true,gemini:false}})}));
             await page.route('**/api/chat',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:'رد اختبار ميمو',provider:'Mock'})}));
-            const response=await page.goto('http://127.0.0.1:8766/chat.html');
+            const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
             if(!response||!response.ok()) throw Error('Chat page HTTP failure');
             await page.locator('#prompt').waitFor({timeout:15000});
             await page.locator('#mimoChip').click();
