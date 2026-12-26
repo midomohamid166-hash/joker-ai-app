@@ -115,3 +115,29 @@ test("CSV export has one implementation with formula escaping and a downloadable
   assert.ok(source.includes("s.replace(/"));
   assert.ok(source.includes("records.csv"));
 });
+
+test("validation supports practical native fields including checkbox", () => {
+  const spec = studio.validate({
+    name: "متابعة المهام",
+    pages: ["الرئيسية", "المهام"],
+    fields: [
+      { name: "العنوان", type: "text" },
+      { name: "موعد التنفيذ", type: "time" },
+      { name: "مكتملة", type: "checkbox" },
+      { name: "رابط", type: "url" }
+    ],
+    login: false
+  });
+  assert.deepEqual(spec.fields.map(field => field.type), ["text", "time", "checkbox", "url"]);
+});
+
+test("generated app renders checkbox state and persists its boolean value", () => {
+  const html = studio.render({
+    name: "المهام",
+    pages: ["الرئيسية", "المهام"],
+    fields: [{ name: "مكتملة", type: "checkbox" }],
+    login: false
+  });
+  assert.match(html, /type='checkbox'/);
+  assert.match(html, /el\.checked/);
+});
