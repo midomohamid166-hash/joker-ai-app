@@ -41,6 +41,29 @@ test("generated game previews receive a no-network CSP before sandbox execution"
   assert.throws(() => safeHtml(fixture.replace("</head>", '<script src="https://bad.example/x.js"></script></head>')), /ملفات خارجية/);
 });
 
+test("Joker Local browser bootstrap exposes a working localGenerate before routing", async () => {
+  const localBrainSource = readFileSync(new URL("../../joker-local-brain.js", import.meta.url), "utf8");
+  const routerSource = readFileSync(new URL("../../joker-brain-router.js", import.meta.url), "utf8");
+  const sandbox = { Date, Math, Set, Map, JSON, String, Error, Object, Array, Number, RegExp };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(localBrainSource, sandbox, { filename: "joker-local-brain.js" });
+  vm.runInNewContext(routerSource, sandbox, { filename: "joker-brain-router.js" });
+  assert.equal(typeof sandbox.JokerLocalBrain?.generate, "function");
+  const localGenerate = input => sandbox.JokerLocalBrain.generate(input);
+  assert.equal(typeof localGenerate, "function");
+  const router = sandbox.JokerBrainRouter.create({
+    isOnline: () => true,
+    cloud: async () => { const error = new Error("simulated Groq 429"); error.status = 429; throw error; },
+    local: localGenerate
+  });
+  const a = await router.generate({ messages: [{ role: "user", content: "احسب ٧٥ ÷ ٣" }] });
+  const b = await router.generate({ messages: [{ role: "user", content: "12 × (3 + 2)" }] });
+  assert.equal(a.provider, "Joker Local");
+  assert.equal(a.result.reply, "الناتج: 25");
+  assert.equal(b.provider, "Joker Local");
+  assert.equal(b.result.reply, "الناتج: 60");
+});
+
 test("Live chat route loads the local brain before the router and preserves independent memory", () => {
   const localBrainScript = chatHtml.indexOf('<script src="./joker-local-brain.js"></script>');
   const routerScript = chatHtml.indexOf('<script src="./joker-brain-router.js"></script>');
