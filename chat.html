@@ -805,6 +805,7 @@ function wireJokerCloud(){
  bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
 }
 
+if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
 load();checkHealth();setInterval(checkHealth,60000);
 wireJokerCloud();
 const voiceText=new URLSearchParams(location.search).get("voice");
