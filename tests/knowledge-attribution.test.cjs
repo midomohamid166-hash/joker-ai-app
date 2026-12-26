@@ -183,7 +183,7 @@ test("registers and retrieves the complete approved book batch 021-030", async (
     return { ok: true, text: async () => bodiesById[id] };
   };
   try {
-    const queries = ["navigation component navhost navcontroller backstack","datastore sharedpreferences internal storage","room database dao entity migration sqlite","connectivity manager http request network callback","retrofit okhttp converter factory service interface","notification channel notificationmanager pendingintent","runtime permission camera permission microphone permission rationale","camerax imagecapture preview use case","media3 exoplayer media player audio playback","google play console android app bundle app signing"];
+    const queries = ["navigation component navhost navcontroller backstack","datastore sharedpreferences internal storage","room database dao entity migration sqlite","connectivity manager http request network callback","retrofit okhttp converter factory service interface","notification channel notificationmanager pendingintent","runtime permission camera permission microphone permission rationale","camerax imagecapture preview use case","media3 exoplayer media player audio playback","google play console app signing release track"];
     for (let i = 0; i < expected.length; i++) {
       global.JokerKnowledge.clear();
       const [id, title] = expected[i];
