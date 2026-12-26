@@ -116,7 +116,7 @@ test("registers and retrieves the complete approved book batch 011-020", async (
 
   const originalFetch = global.fetch;
   global.fetch = async url => {
-    const id = String(url).match(/(\\d{3})\\.md$/)?.[1];
+    const id = String(url).match(/(\d{3})\.md$/)?.[1];
     assert.ok(id && bodiesById[id], `requested known book path: ${url}`);
     return { ok: true, text: async () => bodiesById[id] };
   };
