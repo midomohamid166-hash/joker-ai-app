@@ -141,3 +141,17 @@ test("generated app renders checkbox state and persists its boolean value", () =
   assert.match(html, /type='checkbox'/);
   assert.match(html, /el\.checked/);
 });
+
+test("generated multi-page apps isolate records and retain legacy single-list data", () => {
+  const html = studio.render({
+    name: "إدارة المتجر",
+    pages: ["الرئيسية", "المنتجات", "الطلبات"],
+    fields: [{ name: "الاسم", type: "text" }],
+    login: false
+  });
+  assert.match(html, /pageRows=\{\}/);
+  assert.match(html, /pageRows\[String\(page\)\]=rows/);
+  assert.match(html, /restoreData\(data\)/);
+  assert.match(html, /Array\.isArray\(data\)/);
+  assert.match(html, /JSON\.stringify\(\{pages:pageRows,rows\}\)/);
+});
