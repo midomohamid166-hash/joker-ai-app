@@ -28,7 +28,11 @@ function validImageData(value) {
   return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
 }
 function rateLimited(req) {
-  const ip = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  const rawIp = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+  // Vercel supplies a client IP. Do not put every local/test request into one
+  // shared "unknown" bucket; durable per-user Supabase limits still apply.
+  if (!rawIp) return false;
+  const ip = rawIp;
   const now = Date.now();
   const recent = (starts.get(ip) || []).filter(t => now - t < 60_000);
   if (recent.length >= 3) return true;
