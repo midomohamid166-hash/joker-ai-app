@@ -76,7 +76,8 @@ function validate(body) {
     ? body.persona : "helpful";
   const requestedTokens = Number(body.max_tokens);
   const maxTokens = Number.isInteger(requestedTokens) ? Math.min(10000, Math.max(1000, requestedTokens)) : 3000;
-  return { persona: PERSONAS[persona], personaId: persona, messages, hasImage: messages.some(item => !!item.image), maxTokens };
+  const task = typeof body.task === "string" && /^[a-z-]{1,40}$/i.test(body.task) ? body.task : "general";
+  return { persona: PERSONAS[persona], personaId: persona, messages, hasImage: messages.some(item => !!item.image), maxTokens, task };
 }
 
 function retrySeconds(response, data) {
@@ -93,6 +94,25 @@ async function providerFetch(url, options, deadline) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(15000, remaining)) });
   const data = await response.json().catch(() => ({}));
   return { ok: response.ok, status: response.status, headers: response.headers, data };
+}
+
+let localBrain = null;
+try {
+  require("../joker-local-brain.js");
+  localBrain = globalThis.JokerLocalBrain || null;
+} catch (_) {}
+
+async function localFallback(parsed, res, reason) {
+  if (!localBrain || typeof localBrain.generate !== "function") return false;
+  try {
+    const result = await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
+    const reply = typeof result === "string" ? result : (result?.reply || result?.text);
+    if (typeof reply !== "string" || !reply.trim()) return false;
+    res.setHeader("X-Joker-Brain", "local");
+    res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true });
+    return true;
+  } catch (_) { return false; }
 }
 
 module.exports = async function handler(req, res) {
@@ -112,7 +132,8 @@ module.exports = async function handler(req, res) {
   const groqKeys = providerKeys("GROQ_API_KEY");
   const geminiKeys = providerKeys("GEMINI_API_KEY");
   if (!groqKeys.length && !geminiKeys.length) {
-    return res.status(503).json({ ok: false, error: "AI keys are not configured" });
+    if (await localFallback(parsed, res, "no_cloud_keys")) return;
+    return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
   }
 
   const deadline = Date.now() + 75000;
@@ -201,6 +222,8 @@ module.exports = async function handler(req, res) {
       // Continue through the configured Gemini key pool.
     }
   }
+
+  if (await localFallback(parsed, res, retryAfter > 0 ? "cloud_rate_limited" : "cloud_unavailable")) return;
 
   if (retryAfter > 0) {
     res.setHeader("Retry-After", String(retryAfter));
