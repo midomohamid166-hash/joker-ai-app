@@ -49,7 +49,7 @@ test("Game Studio routes custom game prompts through Joker game-design skills", 
   assert.ok(gameStudio.includes('src="./joker-skills.js"'));
   assert.ok(gameStudio.includes("JokerSkills?.contextFor"));
   assert.match(gameStudio, /توجيه المهارات المتخصصة/);
-  assert.match(gameStudio, /صمم حلقة لعب قابلة للاكتمال/);
+  assert.match(jokerSkills, /صمم حلقة لعب قابلة للاكتمال/);
 });
 
 test("Joker Local browser bootstrap exposes a working localGenerate before routing", async () => {
