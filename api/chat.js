@@ -120,7 +120,7 @@ function safeProviderError(upstream, credentials = []) {
   const error = upstream?.data?.error;
   const raw = error?.message || upstream?.data?.message || upstream?.responseText || "";
   let safeMessage = String(raw)
-    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+    .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
     .replace(/gsk_[A-Za-z0-9]+/g, "[REDACTED_GROQ_KEY]")
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]");
   // Provider error bodies can echo the submitted credential verbatim (or URL-encoded).
