@@ -13,7 +13,7 @@
   if(!items.length){const p=document.createElement("p");p.className="download-empty";p.textContent="التنزيلات التي تصدرها من استوديوهات Joker ستظهر هنا.";box.append(p);return;}
   items.forEach(item=>{const row=document.createElement("div");row.className="download-item";const name=document.createElement("strong");name.textContent=item.name;const size=document.createElement("small");size.textContent=bytes(item.size);const state=document.createElement("div");state.className="download-state";state.textContent=item.state;row.append(name,size,state);box.append(row);});
  }
- function record(name,size,state){items.unshift({name:safeName(name),size:Number(size)||0,state:String(state||"تم إرسال الملف إلى تنزيلات المتصفح"),at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
+ function record(name,size,state){const filename=safeName(name),existing=items.find(x=>x.name===filename);if(existing){existing.size=Number(size)||existing.size||0;existing.state=String(state||"تم إرسال الملف إلى تنزيلات المتصفح");existing.at=Date.now();}else items.unshift({name:filename,size:Number(size)||0,state:String(state||"تم إرسال الملف إلى تنزيلات المتصفح"),at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
  function trigger(blob,name){
   if(!(blob instanceof Blob))throw new TypeError("ملف التنزيل غير صالح");
   const filename=safeName(name),url=URL.createObjectURL(blob),a=document.createElement("a");
