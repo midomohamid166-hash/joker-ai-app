@@ -28,7 +28,7 @@
       let cloudError=null,localError=null;
       if(onlineNow&&cloud&&now()>=cloudBlockedUntil){
         try{
-          const result=await cloud({...input,task:image?"vision":"general"});
+          const result=await cloud({...input,task:input.task||(image?"vision":"general")});
           if(!result||(!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())))throw new Error("Cloud provider returned an empty response");
           cloudBlockedUntil=0;
           lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
