@@ -34,3 +34,19 @@ jobs:
         run: node --check api/evolution.js
       - name: Test model-generated skills and Supabase persistence contract
         run: node --test tests/evolution-cloud.test.cjs
+
+  evolution-cloud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check cloud evolution endpoint syntax
+        run: node --check api/evolution.js
+      - name: Test model skill generation contract and Supabase persistence
+        run: node --test tests/evolution-cloud.test.cjs
+      - name: Test browser evolution bridge syntax
+        run: node --check joker-evolution-cloud.js
