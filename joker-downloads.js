@@ -11,7 +11,7 @@
   if(count)count.textContent=String(items.length);
   box.replaceChildren();
   if(!items.length){const p=document.createElement("p");p.className="download-empty";p.textContent="التنزيلات التي تصدرها من استوديوهات Joker ستظهر هنا.";box.append(p);return;}
-  items.forEach(item=>{const row=document.createElement("div");row.className="download-item";const name=document.createElement("strong");name.textContent=item.name;const size=document.createElement("small");size.textContent=bytes(item.size);const state=document.createElement("div");state.className="download-state";state.textContent=item.state;row.append(name,size,state);box.append(row);});
+  items.forEach(item=>{const row=document.createElement("div");row.className="download-item";const name=document.createElement("strong");name.textContent=item.name;const size=document.createElement("small");size.textContent=bytes(item.size);const state=document.createElement("div");state.className="download-state";state.textContent=item.state;row.append(name,size,state);if(activeDownloads.has(item.name)){const stop=document.createElement("button");stop.type="button";stop.className="download-cancel";stop.textContent="إلغاء";stop.setAttribute("aria-label","إلغاء تنزيل "+item.name);stop.addEventListener("click",()=>cancel(item.name));row.append(stop);}box.append(row);});
  }
  function record(name,size,state){const filename=safeName(name),existing=items.find(x=>x.name===filename);if(existing){existing.size=Number(size)||existing.size||0;existing.state=String(state||"تم إرسال الملف إلى تنزيلات المتصفح");existing.at=Date.now();}else items.unshift({name:filename,size:Number(size)||0,state:String(state||"تم إرسال الملف إلى تنزيلات المتصفح"),at:Date.now()});items=items.slice(0,MAX_ITEMS);persist();render();}
  function trigger(blob,name){
@@ -28,7 +28,7 @@
   const parsed=new URL(String(url),location.href),filename=safeName(name||parsed.pathname.split("/").pop()||"joker-download");
   if(!/^https?:$/.test(parsed.protocol)||parsed.origin!==location.origin)throw new Error("مركز التنزيلات يقبل روابط Joker من نفس النطاق فقط؛ استخدم تنزيل المتصفح للرابط الخارجي.");
   if(activeDownloads.has(filename))throw new Error("يوجد تنزيل نشط بالفعل بهذا الاسم.");
-  const controller=new AbortController();activeDownloads.set(filename,controller);
+  const controller=new AbortController();activeDownloads.set(filename,controller);recordProgress(filename,"جارٍ بدء التنزيل");
   let reader=null;
   try{
    const response=await fetch(parsed.href,{credentials:"same-origin",cache:"no-store",signal:controller.signal});
