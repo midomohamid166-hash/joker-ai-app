@@ -52,7 +52,7 @@ const books=[
 {id:"007",path:"knowledge/books/007.md",title:"Dart and Flutter Guide",terms:["dart","flutter","فلاتر","دارت","موبايل","تطبيق جوال","widgets","واجهات الهاتف"]},
 {id:"008",path:"knowledge/books/008.md",title:"C Sharp Programming Guide",terms:["c#","c sharp","سي شارب","dotnet",".net","العاب","برمجة الالعاب","لاعب","نقاط","جولة"]},
 {id:"009",path:"knowledge/books/009.md",title:"SQL Guide",terms:["sql","قواعد البيانات","قاعدة بيانات","استعلام","جداول","join","select","علاقات","معاملات"]},
-{id:"010",path:"knowledge/books/010.md",title:"Git and GitHub Guide",terms:["git","github","جيت","جيت هب","كوميت","commit","فرع","branch","نسخ","مراجعة كود","pull request"]}
+{id:"010",path:"knowledge/books/010.md",title:"Git and GitHub Guide",terms:["git","github","جيت","جيت هب","كوميت","commit","فرع","branch","نسخ","مراجعة كود","pull request"]},
 {id:"051",path:"knowledge/books/051.md",title:"Screenwriting Guide",terms:["screenwriting","screenplay","screenplay format","scene heading","dialogue","beat sheet","كتابة سيناريو أفلام"]},
 {id:"052",path:"knowledge/books/052.md",title:"Film Making Guide",terms:["film making","filmmaking","shot list","storyboard","camera blocking","production planning","صناعة أفلام"]},
 {id:"053",path:"knowledge/books/053.md",title:"Video Editing Guide",terms:["video editing","timeline editing","cuts","transitions","color correction","audio sync","مونتاج فيديو"]},
@@ -62,7 +62,7 @@ const books=[
 {id:"057",path:"knowledge/books/057.md",title:"Logo and Branding Guide",terms:["logo branding","brand identity","logo design","brand guidelines","visual identity","typography","لوجو وهوية بصرية"]},
 {id:"058",path:"knowledge/books/058.md",title:"Photoshop and Image Editing Guide",terms:["photoshop","image editing","layers","masking","retouching","selection tools","تعديل صور"]},
 {id:"059",path:"knowledge/books/059.md",title:"UI UX Design Guide",terms:["ui ux","user experience","usability","wireframe","prototype","user flow","accessibility","تجربة المستخدم وسهولة الاستخدام"]},
-{id:"060",path:"knowledge/books/060.md",title:"Color Theory Guide",terms:["color theory","color wheel","hue saturation value","complementary colors","color harmony","contrast","نظرية الألوان"]},,
+{id:"060",path:"knowledge/books/060.md",title:"Color Theory Guide",terms:["color theory","color wheel","hue saturation value","complementary colors","color harmony","contrast","نظرية الألوان"]},
 {id:"061",path:"knowledge/books/061.md",title:"TikTok Content Guide",terms:["tiktok content","tiktok video","content hook","short form content","creator analytics","محتوى تيك توك وانتشار"]},
 {id:"062",path:"knowledge/books/062.md",title:"Short Video Guide",terms:["short video","vertical video","short form video","video hook","video retention","فيديوهات قصيرة"]},
 {id:"063",path:"knowledge/books/063.md",title:"Live Streaming Guide",terms:["live streaming","livestream","broadcast","stream bitrate","live chat moderation","بث مباشر ولايفات"]},
