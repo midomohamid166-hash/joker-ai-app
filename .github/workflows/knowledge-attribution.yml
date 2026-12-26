@@ -1,0 +1,28 @@
+name: Joker knowledge attribution tests
+
+on:
+  push:
+    branches:
+      - review/joker-identity-fix
+  pull_request:
+    branches:
+      - review/joker-identity-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: review/joker-identity-fix
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test source attribution and persistence
+        run: node --test tests/knowledge-attribution.test.cjs
+      - name: Check knowledge engine syntax
+        run: node --check joker-knowledge.js
