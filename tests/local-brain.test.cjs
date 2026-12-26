@@ -27,3 +27,14 @@ test('division by zero is not reported as a valid calculation', async () => {
   });
   assert.notEqual(result.reply, 'الناتج: Infinity');
 });
+
+
+test('local brain ignores injected memory and skill context when parsing the user request', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{
+      role: 'user',
+      content: 'احسب ٧٥ ÷ ٣\\n\\nتوجيه مهارة جوكر الحالية: مساعد عام. افهم الهدف وقسّمه إلى خطوات صغيرة.'
+    }]
+  });
+  assert.equal(result.reply, 'الناتج: 25');
+});
