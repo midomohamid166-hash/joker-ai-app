@@ -63,7 +63,8 @@ test("Groq key pool tries every configured key and rotates its starting key", as
     assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
   assert.deepEqual(seen.slice(0, 12), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
-  assert.deepEqual(seen.slice(24, 36), ["Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0"]);
+  assert.deepEqual(seen.slice(12, 24), ["Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0"]);
+  assert.deepEqual(seen.slice(24, 36), ["Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0", "Bearer test-groq-1"]);
   assert.deepEqual([...new Set(seen)].sort(), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9"]);
 });
 
