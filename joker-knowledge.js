@@ -82,7 +82,7 @@ const books=[
 {id:"077",path:"knowledge/books/077.md",title:"Node.js Guide",terms:["node.js","nodejs","event loop","npm package","node server","سيرفرات جافا سكريبت"]},
 {id:"078",path:"knowledge/books/078.md",title:"Firebase Guide",terms:["firebase","firestore","firebase authentication","firebase storage","security rules","فايربيز وقواعد البيانات"]},
 {id:"079",path:"knowledge/books/079.md",title:"REST API Guide",terms:["rest api","http methods","api endpoint","http status code","idempotency key","ربط التطبيق بالسيرفر"]},
-{id:"080",path:"knowledge/books/080.md",title:"Database Design Guide",terms:["database design","database normalization","foreign key","database index","database transaction","تصميم قواعد البيانات"]}
+{id:"080",path:"knowledge/books/080.md",title:"Database Design Guide",terms:["database design","database normalization","foreign key","database index","database transaction","تصميم قواعد البيانات"]},
 {id:"081",path:"knowledge/books/081.md",title:"Cloud Computing Guide",terms:["cloud computing","cloud server","iaas paas saas","auto scaling","cloud infrastructure","سيرفرات سحابية"]},
 {id:"082",path:"knowledge/books/082.md",title:"Server Management Guide",terms:["server management","server monitoring","ssh administration","system updates","server hardening","إدارة سيرفرات"]},
 {id:"083",path:"knowledge/books/083.md",title:"Docker Guide",terms:["docker","dockerfile","container image","docker compose","container volumes","تشغيل الشغل في حاويات"]},
