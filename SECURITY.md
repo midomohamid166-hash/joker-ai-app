@@ -13,6 +13,7 @@
 - Supabase access and refresh tokens are stored in tab-scoped `sessionStorage`, not persistent `localStorage`. This reduces persistence after closing the tab but does not make tokens safe from an active same-origin XSS.
 - Local and cloud backup exports use PBKDF2-SHA256 (310,000 iterations) and AES-256-GCM. Cloud backups are encrypted before upload; the passphrase is never sent to Supabase. Backups deliberately exclude login tokens and service credentials.
 - CI runs API/server regression tests, encrypted-backup tests, shared security-helper tests, CodeQL, and dependency auditing. Dependabot checks npm and GitHub Actions updates weekly.
+- Vercel Firewall has a verified Preview-only rule: POST requests under `/api/` are denied above 60 requests per minute per client IP. Its condition explicitly requires `environment = preview`; it is not intended to match Production. The project's managed SQLi/XSS signatures are currently in log mode, not deny mode.
 
 ## Required Supabase setup before enabling protected cloud APIs
 
