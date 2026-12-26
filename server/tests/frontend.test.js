@@ -286,6 +286,8 @@ test("store cart validates restored local rows and offers stock-bounded quantity
   assert.match(storeHtml, /وصلت للكمية المتاحة من هذا المنتج/);
   assert.match(storeHtml, /تقليل كمية /);
   assert.match(storeHtml, /زيادة كمية /);
+  assert.match(storeHtml, /minus\.onclick=\(\)=>\{if\(p\.quantity<=1\)return;p\.quantity--;drawCart\(\);persistCart\(\);\}/);
+  assert.match(storeHtml, /p\.quantity\+\+;drawCart\(\);persistCart\(\);/);
 });
 
 test("store checkout delegates final price and stock validation to the database order function", () => {
