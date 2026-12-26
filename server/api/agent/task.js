@@ -1,3 +1,5 @@
+import serverSecurity from "../../../lib/server-security.js";
+const { setApiSecurityHeaders } = serverSecurity;
 import { timingSafeEqual } from "node:crypto";
 
 const origins = [
@@ -28,6 +30,18 @@ const keys = (name) => [...new Set([
   process.env[name],
   ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
 ].filter(Boolean))];
+
+const recentAgentRequests = new Map();
+function rateLimited(req) {
+  const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ip = forwarded || "unknown";
+  const now = Date.now();
+  const hits = (recentAgentRequests.get(ip) || []).filter(time => now - time < 60000);
+  if (hits.length >= 5) { recentAgentRequests.set(ip, hits); return true; }
+  hits.push(now);
+  recentAgentRequests.set(ip, hits);
+  return false;
+}
 
 const SYSTEM = `You are Joker, a cautious software engineering agent assisting with the Joker AI repository.
 Analyze the user's task and return ONLY valid JSON with this shape:
@@ -108,6 +122,7 @@ function parsePlan(raw) {
 }
 
 export default async function handler(req, res) {
+  setApiSecurityHeaders(res);
   if (!cors(req, res)) return res.status(403).json({ error: "Origin not allowed." });
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
@@ -115,6 +130,12 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: "Agent bridge is not configured. Add JOKER_AGENT_TOKEN in the server's Preview environment." });
   }
   if (!authorized(req)) return res.status(401).json({ error: "Unauthorized." });
+  if (rateLimited(req)) {
+    res.setHeader("Retry-After", "60");
+    console.info(JSON.stringify({ event: "agent_rate_limited", endpoint: "agent_plan", requestId: String(req.headers["x-vercel-id"] || "").slice(0, 128) }));
+    return res.status(429).json({ error: "Agent request limit reached. Retry in one minute." });
+  }
+  console.info(JSON.stringify({ event: "agent_plan_requested", endpoint: "agent_plan", requestId: String(req.headers["x-vercel-id"] || "").slice(0, 128) }));
 
   const task = req.body?.task;
   if (typeof task !== "string" || !task.trim()) return res.status(400).json({ error: "task is required." });
