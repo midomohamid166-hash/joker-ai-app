@@ -186,12 +186,10 @@ module.exports = async function handler(req, res) {
     } : { role: message.role, content: message.content })
   ];
 
-  // A smaller text-only model can remain available when the primary model is rate limited.
-  // Never send images to a text-only fallback.
-  const groqModels = [groqModel]; // One model attempt per configured key; do not multiply retries.
+  // One Groq model attempt per configured key; do not multiply retries.
   const groqDeadline = geminiKeys.length ? Math.min(deadline, Date.now() + 14000) : deadline;
-  for (const model of groqModels) {
   for (const key of groqKeys) {
+    const model = groqModel;
     try {
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -215,8 +213,6 @@ module.exports = async function handler(req, res) {
     } catch (error) {
       providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR", error: String(error?.message || error).slice(0, 500) });
     }
-  }
-
   }
 
   // During image-path diagnosis, never mask a failed Groq Vision request with another provider/local brain.
@@ -293,6 +289,7 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenAI", model: openaiModel });
       }
       if (upstream.status === 429) {
+        sawRateLimit = true;
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
       }
