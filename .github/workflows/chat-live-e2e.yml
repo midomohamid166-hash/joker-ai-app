@@ -7,7 +7,7 @@ on:
       api_base_url:
         description: Existing server Preview API URL (no deployment is created)
         required: false
-        default: https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app
+        default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
       frontend_origin:
         description: Preview frontend origin allowed by server CORS
         required: false
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      JOKER_LIVE_API_BASE: ${{ github.event.inputs.api_base_url || 'https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app' }}
+      JOKER_LIVE_API_BASE: ${{ github.event.inputs.api_base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
       JOKER_FRONTEND_PREVIEW_ORIGIN: ${{ github.event.inputs.frontend_origin || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
     steps:
       - uses: actions/checkout@v4
