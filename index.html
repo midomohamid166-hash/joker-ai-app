@@ -379,6 +379,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./supabase/client.js" defer></script>
 <script src="./mimo-chat-state.js"></script>
 <script src="./joker-memory.js"></script>
+<script src="./joker-brain-router.js"></script>
 <script src="./joker-skills.js"></script>
 <script src="./joker-learning.js"></script>
 <script>
@@ -395,6 +396,30 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
 const jokerSkills=window.JokerSkills;
 const jokerLearning=window.JokerLearning;
+const brainRouter=window.JokerBrainRouter?.create({
+ isOnline:()=>navigator.onLine!==false,
+ cloud:async({messages,persona})=>{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),90000);
+  let response;
+  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages}),signal:controller.signal});}
+  finally{clearTimeout(timer);}
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok===false){
+   const details=Array.isArray(data.details)?data.details.join(" | "):"";
+   const error=new Error((data.error||data.message||("HTTP "+response.status))+(details?" — "+details:""));
+   error.status=response.status;
+   error.retryAfter=data.retryAfter||0;
+   throw error;
+  }
+  return data;
+ },
+ local:async({messages,persona,task})=>{
+  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
+   throw new Error("النموذج المحلي غير مثبّت على هذا الجهاز بعد؛ المحادثة والذاكرة محفوظتان، لكن يلزم تثبيت نموذج محلي حقيقي للعمل دون إنترنت.");
+  return await window.JokerLocalBrain.generate({messages,persona,task});
+ }
+});
 function active(){return state.chats.find(c=>c.id===state.activeId)}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(state.settings));}catch(e){}}
@@ -416,6 +441,14 @@ async function checkHealth(){
   setStatus("تعذر فحص السيرفر: "+(e.message||"اتصال غير متاح"),false);
  }
 }
+window.addEventListener("offline",()=>{
+ const localReady=!!window.JokerLocalBrain&&typeof window.JokerLocalBrain.generate==="function";
+ setStatus(localReady?"الإنترنت فصل · العقل المحلي جاهز":"الإنترنت فصل · النموذج المحلي غير مثبت بعد",localReady?true:false);
+});
+window.addEventListener("online",()=>{
+ setStatus("الإنترنت رجع · هختبر العقل السحابي تلقائيًا في الرسالة التالية",null);
+ checkHealth();
+});
 function newConversation(focus=true){mimoChat.reset();const c={id:uid(),title:"محادثة جديدة",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};state.chats.unshift(c);state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();if(focus)$("prompt").focus();}
 function renderHistory(){for(const id of ["history","drawerHistory"]){const box=$(id);box.innerHTML="";if(!state.chats.length){box.innerHTML='<div class="empty">لا توجد محادثات محفوظة</div>';continue;}state.chats.forEach(c=>{const b=document.createElement("button");b.className="history-item"+(c.id===state.activeId?" active":"");const t=document.createElement("span");t.textContent=c.title||"محادثة جديدة";const x=document.createElement("small");x.textContent="›";b.append(t,x);b.onclick=()=>{if(c.id!==state.activeId)mimoChat.reset();state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();};box.append(b);});}}
 function renderChat(){const c=active();$("chatTitle").textContent=c?.title||"محادثة جديدة";const feed=$("feed");feed.innerHTML="";if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="bot mimo-welcome"><svg class="mimo-portrait" viewBox="0 0 160 160" role="img" aria-label="ميمو، روبوت بتاج ذهبي ودرع فضي" xmlns="http://www.w3.org/2000/svg"><path d="M30 153 38 106 56 92 104 92 122 106 130 153Z" fill="#6636a0" stroke="#b68af1" stroke-width="3"/><path d="M51 105 66 96 94 96 109 105 102 145 58 145Z" fill="#b9c8db" stroke="#61758d" stroke-width="3"/><path d="M59 112 80 123 101 112 96 139 64 139Z" fill="#8297af"/><path d="M37 48Q38 28 80 28Q122 28 123 48L118 83Q112 103 80 105Q48 103 42 83Z" fill="#a9bbcf" stroke="#52657e" stroke-width="4"/><path d="M45 51Q80 37 115 51L110 80Q103 94 80 96Q57 94 50 80Z" fill="#07101e" stroke="#293d54" stroke-width="3"/><path d="M51 55Q76 45 106 53" fill="none" stroke="#587c94" stroke-width="3" opacity=".65"/><g class="mimo-eyes" fill="#44d9ff"><path d="M54 65Q64 59 73 67L70 74Q60 76 55 70Z"/><path d="M87 67Q96 59 106 65L105 70Q100 76 90 74Z"/></g><path class="mimo-mouth" d="M68 83Q80 89 92 83" fill="none" stroke="#4bdfff" stroke-width="3" stroke-linecap="round"/><path d="M44 39 38 15 59 27 79 8 98 27 122 15 116 39Z" fill="#e9b642" stroke="#ffe28a" stroke-width="3" stroke-linejoin="round"/><path d="M45 36Q80 30 115 36L114 44Q80 38 46 44Z" fill="#c78925" stroke="#ffda72" stroke-width="2"/><path d="m80 18 5 7-5 7-5-7Z" fill="#7951d4"/><path d="M36 112 23 135 31 151 45 142 51 119M124 112 137 135 129 151 115 142 109 119" fill="#9bacc3" stroke="#586d85" stroke-width="3"/></svg></div><h1>أهلاً بيك في Joker AI</h1><p>أنا جوكر، مساعدك الذكي. اسألني أو افتح الاستوديو المناسب لبناء مشروعك.</p><div class="module-launcher" aria-label="استوديوهات Joker"><button type="button" id="welcomeCreator"><span class="module-icon">🛠️</span><span>صانع البرامج<small>ابنِ تطبيقات ومواقع من فكرتك</small></span></button><a href="./game-studio.html"><span class="module-icon">🎮</span><span>استوديو الألعاب<small>إنشاء لعبة كاملة بالذكاء الاصطناعي</small></span></a><a href="./store.html"><span class="module-icon">🛍️</span><span>المتجر<small>كتالوج وسلة وبائعون وطلبات</small></span></a><a href="./cyber-lab.html"><span class="module-icon">🛡️</span><span>الأمن السيبراني<small>أدوات حماية وفحص دفاعي</small></span></a><a href="./media-studio.html"><span class="module-icon">🖼️</span><span>استوديو الصور والفيديو AI<small>تعديل صور ورسومات وسيناريوهات</small></span></a><a href="./video-studio.html"><span class="module-icon">🎬</span><span>محرر الفيديو<small>قص وعناوين وتصدير محلي</small></span></a></div>';feed.append(w);const openCreator=w.querySelector("#welcomeCreator");if(openCreator)openCreator.onclick=()=>{$("creatorModal").classList.add("show");prepareCreatorForIdea("");$("creatorPrompt").focus();};return;}c.messages.forEach((m,i)=>renderMessage(m,i));feed.scrollTop=feed.scrollHeight;}
@@ -459,7 +492,8 @@ function buildChatPayload(history){
  }
  return out;
 }
-async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;$("chatRetry")?.remove();state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";const learningContext=jokerLearning?.contextFor(prompt)||"";const context=[relevantMemory,skillContext,learningContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);let response,data;try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:state.settings.persona,messages}),signal:controller.signal});data=await response.json().catch(()=>({}));}finally{clearTimeout(timer);}if(!response.ok||data.ok===false){const detail=data.details?(" — "+(Array.isArray(data.details)?data.details.join(" | "):JSON.stringify(data.details))):"";throw Error((data.error||data.message||("HTTP "+response.status))+detail+(Number(data.retryAfter)>0?(" — جرّب مرة أخرى بعد "+Math.ceil(Number(data.retryAfter)/60)+" دقيقة تقريبًا."):""));}const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c);mimoRequest.reply(reply.trim());setStatus("متصل · "+(data.provider||"Joker"),true);state.lastFailedPrompt="";return true;}catch(e){mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الوصول لخدمة المحادثة عبر "+API+" . قد يكون السبب الشبكة أو رفض المتصفح للطلب عبر النطاقات؛ لا يمكن تحديد السبب من المتصفح وحده.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);return false;}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
+async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;$("chatRetry")?.remove();state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing();const mimoRequest=mimoChat.startRequest();try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";const learningContext=jokerLearning?.contextFor(prompt)||"";const context=[relevantMemory,skillContext,learningContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:state.settings.persona,messages});
+const data=routed.result;const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c);mimoRequest.reply(reply.trim());setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);state.lastFailedPrompt="";return true;}catch(e){mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الوصول لخدمة المحادثة عبر "+API+" . قد يكون السبب الشبكة أو رفض المتصفح للطلب عبر النطاقات؛ لا يمكن تحديد السبب من المتصفح وحده.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);return false;}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
 function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
 function isProjectCreationRequest(text){
  const t=String(text||"");
