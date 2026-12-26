@@ -1,3 +1,4 @@
+const { setApiSecurityHeaders, sameOriginRequest, verifySupabaseUser, consumeRateLimit, recordSecurityEvent } = require("../lib/server-security");
 const MAX_FILES = 5;
 const MAX_FILE_CHARS = 30000;
 const MAX_TASK_CHARS = 4000;
@@ -53,7 +54,8 @@ function parseModelJson(content) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+  setApiSecurityHeaders(res);
+  if (!sameOriginRequest(req)) return res.status(403).json({ ok: false, error: "Origin not allowed" });
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -65,21 +67,17 @@ module.exports = async function handler(req, res) {
   }
   const input = validate(body);
   if (!input) return res.status(400).json({ ok: false, error: "Invalid task or file scope" });
-  const auth = validateAuth(body?.auth);
-  if (!auth) return res.status(401).json({ ok: false, error: "Sign in to Joker before requesting a development proposal" });
-  try {
-    const identity = await fetch(auth.url + "/auth/v1/user", {
-      method: "GET",
-      headers: { apikey: auth.anonKey, Authorization: "Bearer " + auth.accessToken },
-      signal: AbortSignal.timeout(10000)
-    });
-    const user = await identity.json().catch(() => ({}));
-    if (!identity.ok || typeof user?.id !== "string") {
-      return res.status(401).json({ ok: false, error: "Your Joker session is invalid or expired. Sign in again." });
-    }
-  } catch {
-    return res.status(503).json({ ok: false, error: "Could not verify your Joker sign-in session" });
+  const auth = await verifySupabaseUser(body?.auth);
+  if (!auth) return res.status(401).json({ ok: false, error: "Your Joker session is invalid or expired. Sign in again." });
+  let allowed;
+  try { allowed = await consumeRateLimit(auth, "dev_task", 6, 60); }
+  catch { return res.status(503).json({ ok: false, error: "Security rate limiting is not configured. Apply supabase/security-hardening.sql before using this endpoint." }); }
+  if (!allowed) {
+    await recordSecurityEvent(auth, "rate_limited", "dev_task", 429, req, { limit: 6, windowSeconds: 60 });
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ ok: false, error: "تم تجاوز حد طلبات التطوير مؤقتًا.", retryAfter: 60 });
   }
+  await recordSecurityEvent(auth, "development_proposal_requested", "dev_task", 202, req, { fileCount: input.files.length });
   const groqKeys = providerKeys("GROQ_API_KEY");
   const geminiKeys = providerKeys("GEMINI_API_KEY");
   if (!groqKeys.length && !geminiKeys.length) return res.status(503).json({ ok: false, error: "No AI provider keys are configured" });
