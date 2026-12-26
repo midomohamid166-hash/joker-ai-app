@@ -1,3 +1,5 @@
+import serverSecurity from "../../lib/server-security.js";
+const { setApiSecurityHeaders, verifySupabaseUser, consumeRateLimit, recordSecurityEvent } = serverSecurity;
 const configuredOrigins = [
   "https://joker-ai-app.vercel.app",
   process.env.ALLOWED_ORIGIN
@@ -97,12 +99,24 @@ async function providerFetch(url, options) {
 }
 
 export default async function handler(req, res) {
+  setApiSecurityHeaders(res);
   if (!cors(req, res)) return res.status(403).json({ error: "Origin not allowed." });
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
 
   const parsed = validateMessages(req.body || {});
   if (parsed.error) return res.status(parsed.status).json({ error: parsed.error });
+  const auth = await verifySupabaseUser(req.body?.auth);
+  if (!auth) return res.status(401).json({ error: "A valid Joker sign-in session is required." });
+  let allowed;
+  try { allowed = await consumeRateLimit(auth, "chat", 20, 60); }
+  catch { return res.status(503).json({ error: "Security rate limiting is not configured." }); }
+  if (!allowed) {
+    await recordSecurityEvent(auth, "rate_limited", "chat", 429, req, { limit: 20, windowSeconds: 60 });
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ error: "Message rate limit reached. Retry in one minute.", retryAfter: 60 });
+  }
+  await recordSecurityEvent(auth, "chat_request_accepted", "chat", 202, req, { hasImage: parsed.hasImage, messageCount: parsed.messages.length });
   const messages = parsed.messages;
   const errors = [];
   const groqModel = parsed.hasImage ? "qwen/qwen3.8-27b" : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
