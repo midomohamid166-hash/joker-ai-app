@@ -42,7 +42,7 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
   const assetResponses = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("request", request => { if (request.url().includes("/api/chat")) chatRequests++; });
-  page.on("response", response => { if (/\\/(chat\\.html|joker-local-brain\\.js|joker-brain-router\\.js)$/.test(new URL(response.url()).pathname)) assetResponses.push({url:response.url(),status:response.status()}); });
+  page.on("response", response => { if (/\/(chat\.html|joker-local-brain\.js|joker-brain-router\.js)$/.test(new URL(response.url()).pathname)) assetResponses.push({url:response.url(),status:response.status()}); });
 
   await page.goto("http://127.0.0.1:" + server.address().port + "/chat.html", { waitUntil: "load" });
   await page.waitForFunction(() =>
