@@ -72,7 +72,8 @@ test("keeps attribution metadata under the real chat storage key after reload", 
 
 test("the actual reply path attaches attribution and persists the full message", () => {
   assert.ok(chatSource.includes("function addMessage(role,content,c=active(),image=null,source=null)"));
-  assert.ok(chatSource.includes("c.messages.push(m);c.updatedAt=Date.now();save();"));
+  assert.ok(chatSource.includes("c.messages.push(m);"));
+  assert.ok(chatSource.includes("save();renderHistory();"));
   assert.ok(chatSource.includes("window.JokerKnowledge?.attribute(library,knowledgePlan,question)"));
   assert.ok(chatSource.includes("knowledge:knowledgeAttribution"));
   assert.ok(chatSource.includes("localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}))"));
