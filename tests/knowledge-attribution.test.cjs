@@ -131,7 +131,7 @@ test("registers and retrieves the complete approved book batch 011-020", async (
       "android activity lifecycle",
       "emulator logcat gradle",
       "compose composable state",
-      "accessibility ux android ui",
+      "accessibility ux responsive layout",
       "typography elevation dynamic color"
     ];
     for (let i = 0; i < expected.length; i++) {
