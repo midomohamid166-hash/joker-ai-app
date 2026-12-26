@@ -37,3 +37,14 @@ test("program and game exports are routed to the shared download shelf", () => {
   assert.match(games, /window\.parent\.JokerDownloads\?\.downloadBlob/);
   assert.match(programs, /window\.parent\.JokerDownloads\?\.downloadBlob/);
 });
+
+test("large downloads are capped and active downloads can be cancelled", () => {
+  assert.match(downloads, /MAX_DOWNLOAD_BYTES=100\*1024\*1024/);
+  assert.match(downloads, /total>MAX_DOWNLOAD_BYTES/);
+  assert.match(downloads, /received>MAX_DOWNLOAD_BYTES/);
+  assert.match(downloads, /new AbortController\(\)/);
+  assert.match(downloads, /signal:controller\.signal/);
+  assert.match(downloads, /function cancel\(name\)/);
+  assert.match(downloads, /global\.JokerDownloads=\{downloadBlob,downloadUrl,cancel,record\}/);
+  assert.match(downloads, /تم إلغاء التنزيل/);
+});
