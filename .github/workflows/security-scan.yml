@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 20
       - name: Run API and server security tests
-        run: node --test api/*.test.js server/api/*.test.js server/api/agent/*.test.js server/tests/*.test.js
+        run: node --test api/*.test.js server/api/*.test.js server/api/agent/*.test.js server/tests/*.test.js tests/backup.test.cjs tests/security-regression.test.cjs
       - name: Audit installed dependency manifests
         shell: bash
         run: |
