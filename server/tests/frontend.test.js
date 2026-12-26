@@ -111,8 +111,8 @@ test("GPT replies can be handed to Joker with the original request and GPT guida
 });
 
 test("brain router sends only a persona ID and conversation turns to the cloud gateway", () => {
-  assert.match(html, /brainRouter\\.generate\\(\\{persona:state\\.settings\\.persona,messages\\}\\)/);
-  assert.match(html, /JSON\\.stringify\\(\\{persona,messages\\}\\)/);
+  assert.ok(html.includes("brainRouter.generate({persona:state.settings.persona,messages}"));
+  assert.ok(html.includes("JSON.stringify({persona,messages})"));
   assert.doesNotMatch(html, /role:\\s*["']system["']/);
 });
 
