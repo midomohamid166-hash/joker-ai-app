@@ -1,7 +1,7 @@
 "use strict";
 const CACHE_NAME="joker-shell-v1";
 const CORE_FILES=[
-  "/","/index.html","/chat.html","/joker-brain-router.js",
+  "/","/index.html","/chat.html","/joker-brain-router.js","/joker-local-brain.js",
   "/joker-memory.js","/joker-skills.js","/joker-learning.js",
   "/mimo-chat-state.js","/dev-workbench.js","/supabase/client.js"
 ];
