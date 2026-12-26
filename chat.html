@@ -522,9 +522,9 @@ function handleJokerMemoryCommand(command){
 async function sendPrompt(text,image=pendingImage){
  text=text.trim();if((!text&&!image)||state.busy)return;
  if(!text&&image)text="حلّل الصورة المرفقة واشرح ما يظهر فيها.";
+ $("prompt").value="";$("prompt").style.height="auto";
  const memoryCommand=!image&&jokerMemory?jokerMemory.parseCommand(text):null;
  if(memoryCommand){addMessage("user",text,active());if(handleJokerMemoryCommand(memoryCommand))return;if(memoryCommand.type==="ask"){const memoryContext=jokerMemory.contextFor(memoryCommand.query,5);if(!memoryContext){addMessage("assistant","ملقيتش معلومات مرتبطة بالسؤال في ذاكرتي المحلية. تقدر تحفظ معلومة أولًا باستخدام: احفظ في ذاكرة جوكر: المعلومة",active());return;}await requestReply(memoryCommand.query,false,memoryContext);return;}}
- $("prompt").value="";$("prompt").style.height="auto";
  if(!image&&isProjectCreationRequest(text)){
   $("creatorPrompt").value=text;
   prepareCreatorForIdea(text);
