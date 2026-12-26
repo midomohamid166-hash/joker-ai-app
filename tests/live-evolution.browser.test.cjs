@@ -29,6 +29,15 @@ const TASK_TWO = "A remote island has a three-day diesel shortage. Several neigh
     }
     if (!signedIn.signedIn) throw new Error("No authenticated Supabase session after anonymous sign-in.");
 
+    const chatSmoke = await page.evaluate(async () => {
+      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persona: "helpful", messages: [{ role: "user", content: "أجب بكلمة واحدة: حاضر" }] }) });
+      const body = await response.json().catch(() => ({}));
+      return { status: response.status, provider: body.provider || null, model: body.model || null,
+        replyPresent: typeof body.reply === "string" && !!body.reply.trim(), details: body.details || body.diagnostics?.attempts || [] };
+    });
+    console.log("LIVE_CHAT_PROVIDER_SMOKE " + JSON.stringify(chatSmoke));
+
     const sendCommand = async (command, action) => {
       const responsePromise = page.waitForResponse(response =>
         new URL(response.url()).pathname === "/api/evolution" &&
