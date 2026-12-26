@@ -30,3 +30,7 @@ jobs:
         run: node --test tests/studio-engine.test.cjs
       - name: Test Joker Evolution skill invention, persistence and reuse
         run: node --test tests/joker-evolution-engine.test.cjs
+      - name: Check model-driven cloud evolution endpoint syntax
+        run: node --check api/evolution.js
+      - name: Test model-generated skills and Supabase persistence contract
+        run: node --test tests/evolution-cloud.test.cjs
