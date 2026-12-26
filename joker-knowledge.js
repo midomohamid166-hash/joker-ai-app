@@ -142,7 +142,17 @@ const books=[
 {id:"137",path:"knowledge/books/137.md",title:"Maps SDK for Android",terms:["maps sdk android","android map view","location permission","places api","maps directions","الخرائط والمواقع والمواصلات والأماكن القريبة"]},
 {id:"138",path:"knowledge/books/138.md",title:"Health Connect Guide",terms:["health connect","health connect permissions","step count records","health data access","fitness data android","الصحة والرياضة والخطوات والقلب والتمارين"]},
 {id:"139",path:"knowledge/books/139.md",title:"ML Kit Translation Guide",terms:["ml kit translation","on device translation","translation model download","language translation sdk","mlkit translate","الترجمة الفورية داخل التطبيق"]},
-{id:"140",path:"knowledge/books/140.md",title:"Android Speech Guide",terms:["speech recognizer intent","android tts engine","text to speech engine","speech recognition listener","spoken text output","تحويل الكلام إلى نص وتحويل النص إلى كلام"]}
+{id:"140",path:"knowledge/books/140.md",title:"Android Speech Guide",terms:["speech recognizer intent","android tts engine","text to speech engine","speech recognition listener","spoken text output","تحويل الكلام إلى نص وتحويل النص إلى كلام"]},
+{id:"141",path:"knowledge/books/141.md",title:"ML Kit Face Detection Guide",terms:["ml kit face detection","face landmarks","face contour","face tracking","face filter","اكتشاف الوجوه وفلاتر الوجه"]},
+{id:"142",path:"knowledge/books/142.md",title:"Android XR / VR Guide",terms:["android xr","virtual reality android","vr headset","mixed reality","xr spatial interaction","الواقع الافتراضي والنظارات وعوالم 3d"]},
+{id:"143",path:"knowledge/books/143.md",title:"Matter Smart Home Guide",terms:["matter smart home","matter protocol","thread smart home","matter device pairing","smart home controller","البيت الذكي والتحكم في الأجهزة من الهاتف"]},
+{id:"144",path:"knowledge/books/144.md",title:"Robotics with Android Guide",terms:["robotics with android","android robot control","robot telemetry","robot motor control","robot sensor android","الروبوتات والتحكم فيها من الهاتف"]},
+{id:"145",path:"knowledge/books/145.md",title:"Learning C++ by Building Games",terms:["learning c++ games","c++ game development","c++ game loop","raii game programming","cmake game project","لغة c++ وتطوير الألعاب الثقيلة"]},
+{id:"146",path:"knowledge/books/146.md",title:"The Rust Programming Language",terms:["rust programming language","rust ownership","rust borrowing","cargo crates","rust result option","لغة rust والسرعة وأمان الذاكرة"]},
+{id:"147",path:"knowledge/books/147.md",title:"Unreal Engine Documentation",terms:["unreal engine documentation","unreal engine android","unreal blueprints","unreal c++","unreal profiling","محرك unreal وألعاب 3d كبيرة على android"]},
+{id:"148",path:"knowledge/books/148.md",title:"Generative AI Guide",terms:["generative ai","ai image generation","ai video generation","ai audio generation","multimodal generation","توليد الصور والفيديو والصوت بالذكاء الاصطناعي"]},
+{id:"149",path:"knowledge/books/149.md",title:"Customer Support Guide",terms:["customer support","support ticket","customer service workflow","support escalation","customer issue triage","خدمة العملاء والرد على المستخدمين وحل المشكلات"]},
+{id:"150",path:"knowledge/books/150.md",title:"Software Quality Guide",terms:["software quality","quality gate","defect prevention","software reliability","quality metrics","جودة البرمجيات وتقليل الأخطاء والاختبار"]}
 ];
 const stop=new Set(["من","في","على","عن","الى","الي","ما","ماذا","كيف","ازاي","عايز","عاوز","محتاج","اعمل","اعمللي","اشرح","لي","هو","هي","ده","دي","هذا","هذه","مع","و","the","a","an","and","or","to","for","of","is","how","what","make","build","please"]);
 const synonyms={
