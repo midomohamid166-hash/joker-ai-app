@@ -361,7 +361,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button><button type="button" id="jokerRestoreLocal">استعادة النسخة المحلية السابقة</button></div>
   <p class="muted">المحادثات تُحفظ محليًا. الحفظ السحابي يتم عند الضغط على زر الحفظ فقط، وقد يستبدل النسخة السحابية السابقة.</p>
  <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
@@ -800,13 +800,24 @@ async function jokerCloudLoad(){
  if(!data||!Array.isArray(data.chats))throw Error("لا توجد نسخة محادثات محفوظة لهذا الحساب.");
  if(!data.chats.every(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)))throw Error("نسخة المحادثات غير صالحة للاسترجاع.");
  if(!window.confirm("استرجاع النسخة السحابية هيستبدل المحادثات الموجودة على الجهاز. هل تريد المتابعة؟")){cloudStatus("تم إلغاء الاسترجاع، المحادثات المحلية لم تتغير.");return;}
+ try{localStorage.setItem(STORE_KEY+"_before_cloud_restore",JSON.stringify({chats:state.chats,activeId:state.activeId}));}catch(e){throw Error("تعذر حفظ نسخة احتياطية محلية؛ لم يتم استبدال المحادثات.");}
  mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
  if(!active())newConversation(false);else{save();renderHistory();renderChat();}
  cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
 }
+function jokerRestoreLocal(){
+ const raw=localStorage.getItem(STORE_KEY+"_before_cloud_restore");
+ if(!raw)throw Error("لا توجد نسخة محلية سابقة.");
+ const data=JSON.parse(raw);
+ if(!Array.isArray(data.chats)||!data.chats.every(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)))throw Error("النسخة المحلية غير صالحة.");
+ if(!window.confirm("استعادة النسخة المحلية السابقة؟ سيتم استبدال المحادثات الحالية."))return;
+ mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
+ if(!active())newConversation(false);else{save();renderHistory();renderChat();}
+ cloudStatus("تمت استعادة النسخة المحلية السابقة.");
+}
 function wireJokerCloud(){
  const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
- bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+ bind("jokerRestoreLocal",jokerRestoreLocal);bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
 }
 
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
