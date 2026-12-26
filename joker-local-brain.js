@@ -16,7 +16,13 @@ c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();px=Math.m
 }
 async function generate(input){
  const messages=input?.messages||[], user=lastUser(messages), task=input?.task||"general";
- if(task==="creator"||/<!doctype html|أنشئ.*(?:لعبة|تطبيق)|اصنع.*(?:لعبة|تطبيق)/i.test(user)){
+ if(messages.some(m=>m?.image)&&task==="vision")return {provider:"Joker Local",model:"offline-rules-v1",reply:"وصلتني الصورة، لكن إصدار العقل المحلي الحالي لا يحتوي على نموذج رؤية يعمل دون إنترنت؛ أقدر أساعدك في النصوص والإنشاء المحلي، أما تحليل محتوى الصورة فيحتاج نموذج رؤية مثبتًا على الجهاز."};
+ if(task==="program-spec"){
+  const title=(user.match(/(?:الفكرة|التعديل):\\s*([^\\n]+)/i)?.[1]||"تطبيقي").trim().slice(0,70);
+  const spec={name:title||"تطبيقي",pages:["الرئيسية","لوحة التحكم","إدارة البيانات"],fields:[{name:"الاسم",type:"text"},{name:"التفاصيل",type:"textarea"},{name:"الحالة",type:"text"},{name:"التاريخ",type:"date"}],login:false};
+  return {provider:"Joker Local Builder",model:"local-spec-v1",reply:JSON.stringify(spec)};
+ }
+ if(task==="creator"||task==="game-html"||/<!doctype html|أنشئ.*(?:لعبة|تطبيق)|اصنع.*(?:لعبة|تطبيق)/i.test(user)){
   return {provider:"Joker Local Builder",model:"template-engine-v1",reply:buildProject(user)};
  }
  const t=user.trim();
