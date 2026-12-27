@@ -54,6 +54,8 @@ const book200 = fs.readFileSync(path.join(__dirname, "../docs/books/200-real-tim
 const summary200 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/200-real-time-audio-video-communication.summary.md"), "utf8");
 const book201 = fs.readFileSync(path.join(__dirname, "../docs/books/201-video-encoding-transcoding-media-processing.md"), "utf8");
 const summary201 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/201-video-encoding-transcoding-media-processing.summary.md"), "utf8");
+const book202 = fs.readFileSync(path.join(__dirname, "../docs/books/202-webrtc-real-time-communication-engineering.md"), "utf8");
+const summary202 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/202-webrtc-real-time-communication-engineering.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -62,7 +64,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 28);
+  assert.equal(api.books().length, 29);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -382,4 +384,16 @@ test("Book 201 retrieves keyframe alignment guidance for adaptive bitrate", () =
   assert.equal(retrieved.source, "docs/books/201-video-encoding-transcoding-media-processing.md");
   assert.ok(retrieved.evidence.some(part => /keyframes/i.test(part)));
   assert.match(summary201, /محاذاة keyframes بين مستويات الجودة/);
+});
+
+test("Book 202 retrieves STUN versus TURN source evidence", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "WebRTC STUN TURN relay NAT";
+  const retrieved = api.retrieve(question, book202);
+  assert.equal(retrieved.book.id, 202);
+  assert.equal(retrieved.source, "docs/books/202-webrtc-real-time-communication-engineering.md");
+  assert.ok(retrieved.evidence.some(part => /STUN|TURN/i.test(part)));
+  assert.match(summary202, /STUN يساعد الجهاز.*TURN يعمل كـrelay/);
 });
