@@ -71,3 +71,23 @@ test("Groq daily quota returns a local reply with a clear Arabic notice and retr
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"هذه إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.match(res.body.diagnostics.notice,/انتهت الحصة اليومية لـ Groq/);assert.match(res.body.diagnostics.notice,/864 ثانية/);}
  finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
+
+
+test("Joker and Mimo use separate live personas and carry the selected book reference",async()=>{
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY;const requests=[];
+ process.env.GROQ_API_KEY="gsk_test_PERSONA_BOOK";
+ global.fetch=async(_url,options)=>{const sent=JSON.parse(options.body);requests.push(sent);const isMimo=sent.messages[0].content.includes("أنت Mimo");return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:isMimo?"أنا ميمو. المصدر: الكتاب 165 — Advanced Cybersecurity Guide.":"أنا جوكر. المصدر: الكتاب 165 — Advanced Cybersecurity Guide."}}]})};};
+ const learning_context="الكتاب المرجعي: 165 — Advanced Cybersecurity Guide\nمصدر المعرفة: 165 — knowledge/books/165.md\n";
+ try{
+  const joker=response();await handler({method:"POST",body:{persona:"helpful",messages:[{role:"user",content:"اذكر قاعدة الدفاع متعدد الطبقات من المرجع."}],learning_context}},joker);
+  const mimo=response();await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح لي قاعدة الدفاع متعدد الطبقات من المرجع."}],learning_context}},mimo);
+  assert.equal(joker.statusCode,200);assert.equal(mimo.statusCode,200);
+  assert.equal(joker.body.provider,"Groq");assert.equal(mimo.body.provider,"Groq");
+  assert.equal(joker.body.learning_reference.id,165);assert.equal(mimo.body.learning_reference.id,165);
+  assert.equal(joker.body.learning_reference.path,"knowledge/books/165.md");assert.equal(mimo.body.learning_reference.path,"knowledge/books/165.md");
+  assert.ok(requests[0].messages[0].content.includes("أنت Joker"));
+  assert.ok(requests[1].messages[0].content.includes("أنت Mimo"));
+  assert.notEqual(requests[0].messages[0].content,requests[1].messages[0].content);
+  assert.ok(requests.every(item=>item.messages[0].content.includes("المصدر: الكتاب 165")));
+ }finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
+});
