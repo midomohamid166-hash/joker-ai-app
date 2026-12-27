@@ -53,3 +53,17 @@ test("the program studio requires a complete library report before accepting gen
  assert.ok(html.includes("renderProgramBookReport(d?.programBookReport||null)"));
  assert.ok(html.includes("تقرير مراجع المكتبة"));
 });
+
+test("API returns program book reports for every model provider and blocks missing references",()=>{
+ const api=fs.readFileSync(path.join(__dirname,"..","api","chat.js"),"utf8");
+ assert.ok(api.includes("programBookReport = loaded.report"));
+ assert.ok(api.includes("blockedProgramBooks:programBookReport"));
+ assert.ok(api.includes("programBookReport: parsed.programBookReport"));
+ assert.ok(api.includes('provider: "Groq"'));
+ assert.ok(api.includes('provider: "Gemini"'));
+ assert.ok(api.includes('provider: "OpenAI"'));
+});
+test("report gate rejects missing section headings",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+ assert.ok(html.includes("section.headings.length>0"));
+});
