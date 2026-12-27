@@ -53,7 +53,7 @@ jobs:
             const cards=page.locator('.cards .card[data-page]');
             const count=await cards.count();
             if(count!==6) throw Error('Expected six approved feature cards, found '+count);
-            const expected=['program-studio.html','game-studio.html','store.html','projects.html','cyber-lab.html','video-studio.html'];
+            const expected=['store.html','game-studio.html','program-studio.html','projects.html','video-studio.html','cyber-lab.html'];
             for(let i=0;i<expected.length;i++){
               const card=cards.nth(i);
               const href=await card.getAttribute('href');
@@ -66,7 +66,7 @@ jobs:
               await page.goto('http://127.0.0.1:8765/home.html');
             }
             const navLabels=await page.locator('.bottom-nav').innerText();
-            for(const label of ['الرئيسية','المحادثة','مشاريعي','الأقسام']) if(!navLabels.includes(label)) throw Error('Missing bottom navigation label: '+label);
+            for(const label of ['المحادثة','الرئيسية','مشاريعي','المزيد']) if(!navLabels.includes(label)) throw Error('Missing bottom navigation label: '+label);
             await page.screenshot({path:'test-results/joker-home-mobile.png',fullPage:true});
             await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments. Public discussion signal, not proof of market demand.'}]})}));
             await page.goto('http://127.0.0.1:8765/discovery-lab.html');
