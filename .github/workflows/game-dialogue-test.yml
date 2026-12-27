@@ -25,3 +25,5 @@ jobs:
           el('approveIdea').onclick();assert(!el('build').disabled);
           console.log(log());console.log('PASS: approval gate');
           NODE
+
+# Retest corrected harness
