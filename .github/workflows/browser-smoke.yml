@@ -22,6 +22,7 @@ jobs:
           node tests/chat-conversation.browser.test.cjs
           node tests/home-media.browser.test.cjs
           node tests/storefront-ui.test.cjs
+          node tests/admin-dashboard-ui.test.cjs
           node <<'NODE'
           const {chromium}=require('playwright');
           (async()=>{

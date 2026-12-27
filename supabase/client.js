@@ -158,6 +158,20 @@
         if (!Array.isArray(rows) || !rows.length) throw new Error("لم يتم تحديث الطلب؛ تأكد أنك بائع المنتج.");
         return rows[0];
       }
+      case "getAdminDashboard": {
+        if (!userId) throw new Error("سجّل الدخول لفتح لوحة الإدارة.");
+        return request("/rest/v1/rpc/get_admin_dashboard", { method: "POST", body: JSON.stringify({ p_limit: Math.max(1, Math.min(50, Number(p.limit) || 20)) }) });
+      }
+      case "adminUpdateOrderStatus": {
+        if (!userId) throw new Error("سجّل الدخول لتحديث الطلب.");
+        const allowed = ["paid", "processing", "shipped", "completed", "cancelled"];
+        if (!isUuid(p.orderId) || !allowed.includes(p.status)) throw new Error("بيانات تحديث الطلب غير صحيحة.");
+        return request("/rest/v1/rpc/admin_update_order_status", { method: "POST", body: JSON.stringify({ p_order_id: p.orderId, p_new_status: p.status }) });
+      }
+      case "getAdminAudit": {
+        if (!userId) throw new Error("سجّل الدخول لعرض سجل التدقيق.");
+        return request("/rest/v1/rpc/get_admin_audit_log", { method: "POST", body: JSON.stringify({ p_limit: Math.max(1, Math.min(100, Number(p.limit) || 50)) }) });
+      }
       case "saveRecord": {
         if (!userId) throw new Error("سجّل الدخول لحفظ بيانات التطبيق.");
         return request("/rest/v1/app_records?on_conflict=owner_id,app_key,record_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ owner_id: userId, app_key: String(p.appKey || "default"), record_key: String(p.recordKey || "main"), data: p.data || {}, updated_at: new Date().toISOString() }) });

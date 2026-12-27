@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080713"><title>Joker Admin Dashboard</title>
+<link rel="stylesheet" href="./joker-royal.css">
+<style>
+:root{color-scheme:dark;--bg:#080713;--panel:#15132a;--line:#403366;--text:#f8f5ff;--muted:#aaa4c7;--cyan:#62dfff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#55258b55,transparent 38%),linear-gradient(145deg,#080713,#0d1024);color:var(--text);font:15px system-ui,sans-serif}
+a{color:#8deaff;text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;padding:14px max(12px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#090817ef}
+.wrap{max-width:1180px;margin:auto;padding:22px 14px 48px}h1{font-size:clamp(25px,4vw,38px);margin:8px 0}.muted{color:var(--muted);line-height:1.6;font-size:13px}
+.panel{background:linear-gradient(145deg,#17132d,#0b1225);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric{padding:15px;border:1px solid #403366;border-radius:15px;background:#111027}.metric strong{display:block;font-size:25px;color:var(--cyan);margin-top:8px}
+button,select{font:inherit;color:var(--text);background:#211a3d;border:1px solid #55447e;border-radius:11px;padding:10px 13px}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #62dfff;outline-offset:3px}button:disabled{opacity:.5}
+.primary{background:linear-gradient(110deg,#9b4dff,#5d5cf6 55%,#20bde9);border:0;font-weight:800}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:right;padding:11px;border-bottom:1px solid #332951}th{color:#cbbaf1}
+.status{min-height:24px;color:#a4edff}.status.bad{color:#ff8ca0}.hidden{display:none!important}
+@media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-inline:10px}.wrap{padding:14px 10px 34px}.panel{padding:12px}}
+</style></head>
+<body>
+<header class="top"><strong>JOKER <span style="color:#62dfff">ADMIN</span></strong><a href="./store.html">العودة إلى المتجر</a></header>
+<main class="wrap">
+<h1>لوحة إدارة Joker</h1>
+<p class="muted">تتطلب دورًا موثوقًا في JWT app_metadata. إخفاء الأزرار ليس وسيلة حماية؛ قاعدة البيانات تتحقق من كل طلب.</p>
+<section class="panel"><div class="row"><strong>حالة الوصول</strong><span id="role" class="muted">لم يتم التحقق بعد</span></div><div class="row" style="margin-top:12px"><button id="loadDashboard" class="primary">تحميل لوحة الإدارة</button><button id="loadAudit">سجل التدقيق (Admin فقط)</button></div><p id="status" class="status" role="status" aria-live="polite"></p></section>
+<section id="metricsPanel" class="panel hidden"><strong>مؤشرات التشغيل</strong><div id="metrics" class="metrics" style="margin-top:12px"></div></section>
+<section id="ordersPanel" class="panel hidden"><div class="row" style="justify-content:space-between"><strong>أحدث الطلبات</strong><span id="permission" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>الحالة</th><th>الإجمالي</th><th>الإجراء</th></tr></thead><tbody id="orders"></tbody></table></div></section>
+<section id="auditPanel" class="panel hidden"><strong>سجل التدقيق</strong><div id="audit" class="muted"></div></section>
+</main>
+<script src="./supabase/client.js" defer></script>
+<script>
+"use strict";
+(()=> {
+ const $=id=>document.getElementById(id);
+ let dashboard=null;
+ const money=value=>Number(value||0).toFixed(2)+" جنيه";
+ function showError(error){$("status").textContent=error.message||String(error);$("status").classList.add("bad");}
+ function setStatus(message){$("status").textContent=message;$("status").classList.remove("bad");}
+ function render(data){
+  dashboard=data;$("role").textContent="الدور الموثوق: "+data.role;
+  const metrics=[["إجمالي الطلبات",data.metrics.ordersTotal],["طلبات معلقة",data.metrics.pendingOrders],["المنتجات",data.metrics.productsTotal],["المبيعات",data.permissions.canViewSales?money(data.metrics.salesTotal):"غير مصرح"]];
+  $("metrics").replaceChildren();
+  for(const [label,value] of metrics){const card=document.createElement("article");card.className="metric";const title=document.createElement("span");title.className="muted";title.textContent=label;const strong=document.createElement("strong");strong.textContent=value;$("metrics").append(card);card.append(title,strong);}
+  $("orders").replaceChildren();
+  for(const order of data.recentOrders||[]){const tr=document.createElement("tr");const id=document.createElement("td");id.textContent=String(order.id).slice(0,8);const state=document.createElement("td");state.textContent=order.status;const total=document.createElement("td");total.textContent=data.permissions.canViewSales?money(order.total):"—";const action=document.createElement("td");
+   if(data.permissions.canManageOrders){const select=document.createElement("select");select.setAttribute("aria-label","حالة الطلب "+String(order.id).slice(0,8));for(const [value,label] of [["paid","مدفوع"],["processing","قيد التجهيز"],["shipped","تم الشحن"],["completed","مكتمل"],["cancelled","ملغي"]]){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}select.value=order.status==="pending"?"paid":order.status;const button=document.createElement("button");button.textContent="تحديث";button.onclick=async()=>{button.disabled=true;try{await window.JokerSupabase.execute("adminUpdateOrderStatus",{orderId:order.id,status:select.value});setStatus("تم تحديث الطلب وتسجيل العملية في سجل التدقيق.");await loadDashboard();}catch(e){showError(e);}finally{button.disabled=false;}};action.append(select,button);}else action.textContent="عرض فقط";
+   tr.append(id,state,total,action);$("orders").append(tr);
+  }
+  $("permission").textContent=data.permissions.canManageOrders?"يمكنك إدارة الطلبات":"صلاحية قراءة فقط";
+  $("metricsPanel").classList.remove("hidden");$("ordersPanel").classList.remove("hidden");
+ }
+ async function loadDashboard(){try{setStatus("جارٍ التحقق من الصلاحيات وتحميل البيانات…");const status=await window.JokerSupabase.execute("status");if(!status.signedIn)throw Error("سجّل الدخول إلى Joker أولًا.");const data=await window.JokerSupabase.execute("getAdminDashboard",{limit:20});render(data);setStatus("تم تحميل البيانات المسموح بها من قاعدة البيانات.");}catch(e){$("metricsPanel").classList.add("hidden");$("ordersPanel").classList.add("hidden");showError(e);}}
+ $("loadDashboard").addEventListener("click",loadDashboard);
+ $("loadAudit").addEventListener("click",async()=>{try{const rows=await window.JokerSupabase.execute("getAdminAudit",{limit:50});$("audit").textContent=JSON.stringify(rows,null,2);$("auditPanel").classList.remove("hidden");setStatus("تم تحميل سجل التدقيق.");}catch(e){showError(e);}});
+ window.JokerAdminDashboard=Object.freeze({loadDashboard,render});
+})();
+</script></body></html>
