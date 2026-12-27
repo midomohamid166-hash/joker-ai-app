@@ -173,7 +173,7 @@ module.exports = async function handler(req, res) {
 
   // Joker AI uses Groq only. Do not read or call Gemini/OpenAI credentials.
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
-  const providerKeyCounts = { groq: groqKeys.length, gemini: 0, openai: 0 };
+  const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: [] })) return;
     return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING", configured: providerKeyCounts, details: ["Groq: no configured API key"] });
