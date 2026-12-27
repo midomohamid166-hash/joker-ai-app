@@ -1,0 +1,49 @@
+name: Book 179 local live providers
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: ['.github/workflows/book179-local.yml']
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY_1: ${{ secrets.OPENROUTER_API_KEY_1 }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run actual chat handler and query both personas
+        run: |
+          node <<'NODE'
+          const http = require('node:http');
+          const handler = require('./api/chat.js');
+          const server = http.createServer(async (req,res) => {
+            let body=''; for await (const chunk of req) body+=chunk;
+            try {
+              req.body=JSON.parse(body);
+              res.status = code => {res.statusCode=code;return res};
+              res.json = data => {res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));return res};
+              await handler(req,res);
+            } catch {res.statusCode=500;res.end('{}')}
+          });
+          server.listen(0,'127.0.0.1',async()=>{
+            let passed=true;
+            for(const persona of ['helpful','mimo']){
+              try{
+                const r=await fetch('http://127.0.0.1:'+server.address().port+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({persona,messages:[{role:'user',content:'من الكتاب 179، اشرح الفرق بين authoritative server و relay، وماذا يحدث عند إعادة اتصال اللاعب؟ اذكر المصدر.'}]})});
+                const d=await r.json();
+                console.log(JSON.stringify({persona,status:r.status,provider:d.provider,model:d.model,fallback:d.fallback,reply:d.reply,reference:d.learning_reference,diagnostics:d.diagnostics,code:d.code,configured:d.configured,details:d.details}));
+                if(!r.ok || !['Groq','Gemini','OpenRouter'].includes(d.provider) || !d.reply || d.learning_reference?.id!==179) passed=false;
+              }catch(e){console.log('Request failed:',persona,e.message);passed=false}
+            }
+            server.close();if(!passed)process.exitCode=1;
+          });
+          NODE
