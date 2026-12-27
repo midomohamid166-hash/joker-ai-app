@@ -326,7 +326,6 @@ module.exports = async function handler(req, res) {
   if (!groqKeys.length) {
     if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING" });
     const attempts = [];
-    if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (!parsed.hasImage && await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (!parsed.hasImage && await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
