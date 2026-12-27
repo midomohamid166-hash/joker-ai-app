@@ -20,7 +20,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
 });
 
 test("Book 174 has all named sections and the sandbox example", () => {
-  for (const heading of ["نطاق المتجر ودورة الشراء","كتالوج المنتجات ودورة حياة المنتج","المخزون والحجز الذري","السلة والمزامنة","بيانات العميل والتحقق من المدخلات","إنشاء الطلب ونموذج الحالات","أمن قاعدة البيانات وملكية السجلات","الدفع وبيئة Sandbox","منع التكرار والموثوقية","إدارة البائع والوفاء بالطلب","تجربة الهاتف وإمكانية الوصول","الاختبارات ومعايير القبول"]) assert.ok(book.includes("### "+heading), "Missing section: "+heading);
+  for (const [index,heading] of ["نطاق المتجر ودورة الشراء","كتالوج المنتجات ودورة حياة المنتج","المخزون والحجز الذري","السلة والمزامنة","بيانات العميل والتحقق من المدخلات","إنشاء الطلب ونموذج الحالات","أمن قاعدة البيانات وملكية السجلات","الدفع وبيئة Sandbox","منع التكرار والموثوقية","إدارة البائع والوفاء بالطلب","تجربة الهاتف وإمكانية الوصول","الاختبارات ومعايير القبول"].entries()) assert.ok(book.includes("### "+(index+1)+". "+heading), "Missing section: "+heading);
   assert.match(book, /لا توجد بوابة دفع أو عملية مالية فعلية/);
   assert.match(book, /Declined/);
   assert.match(book, /Cancelled/);
@@ -28,7 +28,7 @@ test("Book 174 has all named sections and the sandbox example", () => {
 });
 
 test("Sandbox helper is local-only and has no real payment provider or card fields", () => {
-  assert.match(storePage, /store-sandbox-payment\\.js/);
+  assert.ok(storePage.includes("store-sandbox-payment.js"), "Store page must load the Sandbox helper");
   assert.match(sandbox, /Sandbox/);
   assert.doesNotMatch(sandbox, /stripe|paypal|checkout\.com|cardNumber|cvv|secret_key/i);
   assert.match(sandbox, /declined/);
