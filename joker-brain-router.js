@@ -33,7 +33,7 @@
           if(result.fallback){
             const attempts=Array.isArray(result.diagnostics?.attempts)?result.diagnostics.attempts:[];
             const detail=attempts.map(item=>`${item.provider||"Provider"} ${item.status||"ERROR"}${item.error?.code?" ["+item.error.code+"]":""}${item.error?.message?" — "+item.error.message:""}`).join(" | ");
-            const message="Cloud provider unavailable; local response returned."+(detail?" "+detail:"");
+            const message=result.diagnostics?.notice||("تعذر الاتصال بسحابة Groq؛ تم إرجاع إجابة محلية."+(detail?" "+detail:""));
             const status=attempts.some(item=>Number(item.status)===429)?429:503;
             cloudBlockedUntil=now()+Math.max(cooldownMs,Math.min(86400000,Number(result.retryAfter||0)*1000));
             lastRoute={provider:result.provider||"Local",reason:"cloud_fallback",at:now()};
