@@ -136,6 +136,26 @@ jobs:
             await generatedApp.locator('#csv').click();
             if(!(await csvDownload).suggestedFilename().endsWith('.csv')) throw Error('Generated app CSV export failed');
             console.log('PASS generated app runtime: demo login, page navigation, create/read/search record, and CSV export');
+            // Verify editing and deletion persist across reopening the generated project.
+            await generatedApp.locator('#records article .edit').first().click();
+            await generatedApp.locator('#record input[name="f1"]').fill('23');
+            await generatedApp.locator('#record button:first-of-type').click();
+            await generatedApp.locator('#records article').filter({hasText:'23'}).waitFor();
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records article').filter({hasText:'23'}).waitFor();
+            page.once('dialog',dialog=>dialog.accept());
+            await generatedApp.locator('#records article .del').first().click();
+            await generatedApp.locator('#records').getByText('لا توجد سجلات مطابقة.').waitFor();
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records').getByText('لا توجد سجلات مطابقة.').waitFor();
+            console.log('PASS generated app edit/delete persist after reopening');
+
             const programDownload=page.waitForEvent('download');
             await page.locator('#export').click();
             if(!(await programDownload).suggestedFilename().endsWith('.html')) throw Error('Program Studio HTML export regressed');
