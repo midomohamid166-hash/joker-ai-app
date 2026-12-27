@@ -254,6 +254,32 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
+  // A forced OpenRouter probe is available only on Preview deployments and only
+  // when a separate Preview-only secret is configured. It never disables providers
+  // for ordinary requests and must not be configured in Production.
+  const previewProbeToken = (process.env.JOKER_PREVIEW_OPENROUTER_TEST_TOKEN || "").trim();
+  const suppliedProbeToken = typeof req.headers?.["x-joker-preview-openrouter-test"] === "string"
+    ? req.headers["x-joker-preview-openrouter-test"] : "";
+  const previewProbeEnabled = process.env.VERCEL_ENV === "preview" &&
+    previewProbeToken.length >= 32 && suppliedProbeToken.length === previewProbeToken.length &&
+    (() => {
+      let diff = 0;
+      for (let i = 0; i < previewProbeToken.length; i++) diff |= previewProbeToken.charCodeAt(i) ^ suppliedProbeToken.charCodeAt(i);
+      return diff === 0;
+    })();
+  if (previewProbeEnabled) {
+    const attempts = [];
+    const configured = { groq: 0, gemini: 0, openrouter: 0 };
+    if (await openRouterFallback(parsed, res, attempts, configured, "preview_forced_probe")) return;
+    return res.status(502).json({
+      ok: false,
+      error: "Preview OpenRouter probe failed; no other provider was attempted.",
+      code: "PREVIEW_OPENROUTER_PROBE_FAILED",
+      configured,
+      attempts
+    });
+  }
+
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
   const providerKeyCounts = { groq: groqKeys.length };
