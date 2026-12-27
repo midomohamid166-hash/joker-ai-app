@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 const envNames = [
   "GROQ_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
   "GEMINI_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GEMINI_API_KEY_${i + 1}`),
-  "OPENAI_API_KEY", "RUNWAYML_API_SECRET", "RUNWAY_API_KEY"
+  "OPENAI_API_KEY", "GROQ_MODEL", "GROQ_VISION_MODEL", "GEMINI_MODEL", "RUNWAYML_API_SECRET", "RUNWAY_API_KEY"
 ];
 function isolateKeys(t) {
   const previous = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
