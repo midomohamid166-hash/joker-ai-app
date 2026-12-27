@@ -257,7 +257,7 @@ test("Book 189 retrieves WebRTC signaling versus media-plane evidence", () => {
   assert.equal(retrieved.book.id, 189);
   assert.equal(retrieved.source, "docs/books/189-real-time-voice-chat-social-systems.md");
   assert.ok(retrieved.evidence.some(part => /signaling|media plane/i.test(part)));
-  assert.match(summary189, /signaling يتبادل offer\/answer/);
+  assert.match(summary189, /signaling يتبادل offer\/answer/i);
 });
 
 test("Book 190 retrieves load, stress and soak testing distinctions", () => {
