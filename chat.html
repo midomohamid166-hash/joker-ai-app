@@ -824,15 +824,15 @@ async function jokerAccount(action){
  if(action==="signUp"){
   let current=await api.execute("status");
   if(!current.signedIn){await api.execute("signInAnonymously");current=await api.execute("status");}
-  if(!current.isAnonymous&&current.signedIn)throw Error("أنت داخل حساب دائم بالفعل. سجّل الخروج أولًا قبل إنشاء حساب مختلف.");
+  if(!current.isAnonymous&&current.signedIn&&String(current.email||"").toLowerCase()!==email.toLowerCase())throw Error("أنت داخل حساب دائم مختلف. سجّل الخروج أولًا قبل إنشاء حساب آخر.");
  }
  if(action==="signIn"){
   const current=await api.execute("status");
   if(current.signedIn&&current.isAnonymous)throw Error("للحفاظ على مشاريع وذاكرة جلسة الضيف، استخدم «إنشاء حساب / ربط حساب الضيف» بدل تسجيل الدخول بحساب آخر.");
  }
  const result=await api.execute(action,{email,password,displayName});
- if(action==="signUp"&&result.linkedGuest&&result.needsEmailConfirmation)cloudStatus("تم ربط البريد بحساب الضيف مع الحفاظ على معرّفه وبياناته. افتح رسالة التأكيد؛ بعد تأكيد البريد ستصبح الجلسة حسابًا دائمًا.");
- else if(action==="signUp"&&result.linkedGuest)cloudStatus("تم تحويل جلسة الضيف إلى حساب دائم مع الحفاظ على نفس المعرّف والمشاريع والذاكرة.");
+ if(action==="signUp"&&result.linkedGuest&&result.needsEmailConfirmation)cloudStatus("تم ربط البريد بحساب الضيف مع الحفاظ على معرّفه وبياناته. افتح رسالة التأكيد، ثم ارجع واكتب كلمة المرور واضغط زر الربط مرة أخرى لإكمال إنشاء الحساب.");
+ else if(action==="signUp"&&result.linkedGuest&&result.passwordSet)cloudStatus("اكتمل تحويل جلسة الضيف إلى حساب دائم مع الحفاظ على نفس المعرّف والمشاريع والذاكرة.");
  else if(action==="signUp"&&result.needsEmailConfirmation)cloudStatus("تم إنشاء الحساب. افتح بريدك وأكد الحساب ثم سجّل الدخول.");
  else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول بنجاح.");
  $("jokerAccountPassword").value="";
