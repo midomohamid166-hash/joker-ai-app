@@ -672,7 +672,7 @@ test("self-development rejects an anonymous guest session even if its UUID match
   assert.equal(proposalCalled, false);
 });
 
-test("Supabase account creation upgrades the existing guest identity without losing its UUID", async () => {
+test("Supabase account creation links the email first, then sets password after confirmation without changing guest UUID", async () => {
   const source = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
   const values = new Map();
   const requests = [];
@@ -690,9 +690,14 @@ test("Supabase account creation upgrades the existing guest identity without los
         user: { id: "same-guest-uuid", is_anonymous: true }
       }) };
     }
+    if (String(url).includes("/auth/v1/user") && options.method === "PUT" && requests.length === 2) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({
+        id: "same-guest-uuid", email: "person@example.test", is_anonymous: true
+      }) };
+    }
     if (String(url).endsWith("/auth/v1/user") && options.method === "PUT") {
       return { ok: true, status: 200, text: async () => JSON.stringify({
-        id: "same-guest-uuid", email: "person@example.test", is_anonymous: false
+        id: "same-guest-uuid", email: "person@example.test", email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: false
       }) };
     }
     throw new Error("Unexpected auth request");
@@ -703,13 +708,26 @@ test("Supabase account creation upgrades the existing guest identity without los
   const before = await api.execute("status");
   assert.equal(before.isAnonymous, true);
   const linked = await api.execute("signUp", { email: "person@example.test", password: "never-store-this", displayName: "Test" });
-  const after = await api.execute("status");
+  const afterLink = await api.execute("status");
   assert.equal(linked.linkedGuest, true);
-  assert.equal(after.userId, "same-guest-uuid");
-  assert.equal(after.isAnonymous, false);
-  assert.equal(requests[1].method, "PUT");
+  assert.equal(linked.needsEmailConfirmation, true);
+  assert.equal(afterLink.userId, "same-guest-uuid");
+  assert.equal(afterLink.isAnonymous, true);
+  assert.match(requests[1].url, /redirect_to=/);
   assert.equal(requests[1].headers.Authorization, "Bearer guest-access-token");
-  assert.equal(requests[1].body.password, "never-store-this");
+  assert.deepEqual(requests[1].body, { email: "person@example.test", data: { display_name: "Test" } });
+  assert.equal([...values.values()].join(" ").includes("never-store-this"), false);
+
+  // Simulate Supabase confirming the email and refreshing the same user session.
+  const session = JSON.parse(values.get("joker.supabase.session.v1"));
+  session.user = { id: "same-guest-uuid", email: "person@example.test", email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: false };
+  values.set("joker.supabase.session.v1", JSON.stringify(session));
+  const completed = await api.execute("signUp", { email: "person@example.test", password: "never-store-this", displayName: "Test" });
+  const afterPassword = await api.execute("status");
+  assert.equal(completed.passwordSet, true);
+  assert.equal(afterPassword.userId, "same-guest-uuid");
+  assert.equal(afterPassword.isAnonymous, false);
+  assert.deepEqual(requests[2].body, { password: "never-store-this" });
   assert.equal([...values.values()].join(" ").includes("never-store-this"), false);
 });
 
