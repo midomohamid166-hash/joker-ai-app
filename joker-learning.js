@@ -75,6 +75,11 @@
   function legacyTokens(value){return legacyNormalize(value).split(/\s+/).filter(token=>token.length>1&&!LEGACY_STOPWORDS.has(token));}
   const LEGACY_DF = new Map();
   for(const book of LEGACY_BOOKS){for(const token of new Set([...legacyTokens(book.title),...legacyTokens(book.topic)]))LEGACY_DF.set(token,(LEGACY_DF.get(token)||0)+1);}
+  function matchLegacyExactBook(value){
+    const query=legacyNormalize(value);
+    if(!query)return null;
+    return LEGACY_BOOKS.find(book=>query===legacyNormalize(book.title)||query===legacyNormalize(book.topic))||null;
+  }
   function matchLegacyBook(value){
     const query=legacyNormalize(value),terms=[...new Set(legacyTokens(value))];
     if(!terms.length)return null;
@@ -90,6 +95,8 @@
   }
   function bookFor(value){
     const text=String(value||"");
+    const exactLegacy=matchLegacyExactBook(text);
+    if(exactLegacy)return exactLegacy;
     const rules=[
       [210,/production observability|SRE|incident management|مراقبة الإنتاج|إدارة الحوادث|error budget|SLI SLO SLA|postmortem|on-call rotation/i],
       [209,/large-scale data processing|caching systems|معالجة البيانات واسعة النطاق|أنظمة التخزين المؤقت|cache stampede|OLTP OLAP|batch stream processing|cache invalidation/i],
