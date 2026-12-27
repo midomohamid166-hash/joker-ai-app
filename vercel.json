@@ -39,14 +39,9 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/api/chat",
-      "destination": "https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/chat"
-    },
-    {
-      "source": "/api/health",
-      "destination": "https://joker-ai-server-v2-git-feature-joker-full-upgrade-joker-994d.vercel.app/api/health"
+  "functions": {
+    "api/chat.js": {
+      "includeFiles": "{docs/books/**,knowledge/books/**}"
     }
-  ]
+  }
 }
