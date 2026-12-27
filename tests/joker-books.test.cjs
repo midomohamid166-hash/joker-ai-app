@@ -22,6 +22,8 @@ const book184 = fs.readFileSync(path.join(__dirname, "../docs/books/184-game-ser
 const summary184 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/184-game-server-scaling-cloud-infrastructure.summary.md"), "utf8");
 const book185 = fs.readFileSync(path.join(__dirname, "../docs/books/185-multiplayer-game-security-anti-cheat.md"), "utf8");
 const summary185 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/185-multiplayer-game-security-anti-cheat.summary.md"), "utf8");
+const book186 = fs.readFileSync(path.join(__dirname, "../docs/books/186-network-monitoring-performance-reliability.md"), "utf8");
+const summary186 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/186-network-monitoring-performance-reliability.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -30,7 +32,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 12);
+  assert.equal(api.books().length, 13);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -158,4 +160,16 @@ test("Book 185 retrieves server-authority and client-tampering defenses", () => 
   assert.equal(retrieved.source, "docs/books/185-multiplayer-game-security-anti-cheat.md");
   assert.ok(retrieved.evidence.some(part => /client integrity|الخادم المرجع النهائي/i.test(part)));
   assert.match(summary185, /فحوص العميل وحدها قابلة للتجاوز/);
+});
+
+test("Book 186 retrieves evidence distinguishing network RTT from server tick time", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "network monitoring RTT packet loss server tick duration";
+  const retrieved = api.retrieve(question, book186);
+  assert.equal(retrieved.book.id, 186);
+  assert.equal(retrieved.source, "docs/books/186-network-monitoring-performance-reliability.md");
+  assert.ok(retrieved.evidence.some(part => /server tick|RTT/i.test(part)));
+  assert.match(summary186, /ظل server tick duration طبيعيًا/);
 });
