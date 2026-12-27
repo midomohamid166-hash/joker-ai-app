@@ -4,7 +4,7 @@ on:
     branches:
       - work/joker-repair-from-review
     paths:
-      - 'studio-engine.js'
+      - 'studio-engine.js'\n      - 'joker-program-books.js'\n      - 'joker-game-books.js'
       - 'program-studio.html'
       - 'game-studio.html'
       - 'tests/**'
@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run studio regression tests
-        run: node --test tests/studio-engine.test.cjs tests/game-books.test.cjs tests/game-book-report.test.cjs tests/game-studio.test.cjs
+        run: node --test tests/studio-engine.test.cjs tests/game-books.test.cjs tests/game-book-report.test.cjs tests/game-studio.test.cjs tests/program-book-report.test.cjs
