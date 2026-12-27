@@ -71,6 +71,8 @@ jobs:
             tests/security-regression.test.cjs \
             tests/storefront-ui.test.cjs \
             tests/studio-engine.test.cjs
+      - name: Run game studio mobile gameplay browser regression
+        run: node tests/game-studio.browser.test.cjs
       - name: Run chat browser regression
         run: node tests/chat-conversation.browser.test.cjs
       - name: Run server API tests
