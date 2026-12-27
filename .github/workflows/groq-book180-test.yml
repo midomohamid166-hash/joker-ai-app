@@ -21,7 +21,7 @@ jobs:
           node <<'NODE'
           const handler=require('./api/chat.js');
           require('./joker-local-brain.js');
-          const message='عندي كم سنة ومنين؟';
+          const message='عندى كم سنه ومنين؟';
           (async()=>{
             if(!process.env.GROQ_API_KEY) throw Error('Groq key missing');
             for(const k of Object.keys(process.env)) if(/^(GEMINI|OPENROUTER|GROQ_API_KEY_)/.test(k)) delete process.env[k];
@@ -29,10 +29,10 @@ jobs:
             for(const persona of ['gpt','mimo']){
               let status,data;
               const res={setHeader(){},status(n){status=n;return this},json(v){data=v;return this}};
-              await handler({method:'POST',headers:{},body:{persona,message}},res);
+              await handler({method:'POST',headers:{},body:{persona,message,max_tokens:1000}},res);
               console.log(JSON.stringify({persona,status,provider:data.provider,model:data.model,reply:data.reply,code:data.code}).split(process.env.GROQ_API_KEY).join('[REDACTED]'));
               if(!data.ok||data.provider!=='Groq'||data.model!=='openai/gpt-oss-20b')process.exitCode=1;
-              const local=globalThis.JokerLocalBrain.generate({messages:[{role:'user',content:message}],persona});
+              const local=await globalThis.JokerLocalBrain.generate({messages:[{role:'user',content:message}],persona});
               console.log(JSON.stringify({persona,offline:local}));
               if(!local.reply.includes('الغربية')||!local.reply.includes('محمد العربي'))process.exitCode=1;
             }
