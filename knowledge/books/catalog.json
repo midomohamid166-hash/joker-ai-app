@@ -839,5 +839,185 @@
       "السياق والإدراك",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 61,
+    "title": "TikTok Content Guide",
+    "topic": "محتوى تيك توك وانتشار",
+    "path": "knowledge/books/061.md",
+    "summaryPath": "knowledge/books/summaries/061.summary.md",
+    "sections": [
+      "فهم الجمهور والهدف",
+      "الفكرة والخطاف",
+      "الإيقاع والوضوح",
+      "الاتساق والتحليل",
+      "الحقوق والسلامة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 62,
+    "title": "Short Video Guide",
+    "topic": "فيديوهات قصيرة",
+    "path": "knowledge/books/062.md",
+    "summaryPath": "knowledge/books/summaries/062.summary.md",
+    "sections": [
+      "رسالة واحدة",
+      "البناء المختصر",
+      "التصوير العمودي",
+      "التحرير والترجمة",
+      "القياس والتحسين",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 63,
+    "title": "Live Streaming Guide",
+    "topic": "بث مباشر ولايفات",
+    "path": "knowledge/books/063.md",
+    "summaryPath": "knowledge/books/summaries/063.summary.md",
+    "sections": [
+      "التخطيط والتحضير",
+      "الاتصال والجودة",
+      "إدارة التفاعل",
+      "الصوت والصورة",
+      "الطوارئ والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 64,
+    "title": "Live Gifts Guide",
+    "topic": "هدايا اللايف والعملات",
+    "path": "knowledge/books/064.md",
+    "summaryPath": "knowledge/books/summaries/064.summary.md",
+    "sections": [
+      "فهم الهدايا والعملات",
+      "الشفافية",
+      "إدارة الإيرادات",
+      "حماية الحساب",
+      "القاصرين والامتثال",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 65,
+    "title": "Social Media Marketing Guide",
+    "topic": "تسويق سوشيال ميديا",
+    "path": "knowledge/books/065.md",
+    "summaryPath": "knowledge/books/summaries/065.summary.md",
+    "sections": [
+      "الهدف والجمهور",
+      "استراتيجية المحتوى",
+      "التقويم والتحضير",
+      "القياس والتحليل",
+      "المجتمع وخدمة العملاء",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 66,
+    "title": "YouTube Guide",
+    "topic": "يوتيوب وقنوات وفيديوهات",
+    "path": "knowledge/books/066.md",
+    "summaryPath": "knowledge/books/summaries/066.summary.md",
+    "sections": [
+      "هوية القناة",
+      "تخطيط الفيديو",
+      "العنوان والصورة المصغرة",
+      "التحليل والتحسين",
+      "الحقوق والسياسات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 67,
+    "title": "Video Streaming Guide",
+    "topic": "تشغيل فيديو أونلاين",
+    "path": "knowledge/books/067.md",
+    "summaryPath": "knowledge/books/summaries/067.summary.md",
+    "sections": [
+      "مفهوم البث",
+      "HLS وDASH",
+      "التخزين المؤقت والتكيف",
+      "الخادم والتوزيع",
+      "تجربة المستخدم والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 68,
+    "title": "Chat and Messaging Guide",
+    "topic": "شات ورسائل",
+    "path": "knowledge/books/068.md",
+    "summaryPath": "knowledge/books/summaries/068.summary.md",
+    "sections": [
+      "نموذج المحادثة",
+      "الإرسال والاستقبال",
+      "حفظ المحادثات",
+      "الخصوصية والأمان",
+      "تجربة الاستخدام",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 69,
+    "title": "Comments and Community Guide",
+    "topic": "تعليقات ومجتمع ومتابعين",
+    "path": "knowledge/books/069.md",
+    "summaryPath": "knowledge/books/summaries/069.summary.md",
+    "sections": [
+      "تصميم المجتمع",
+      "التعليقات والردود",
+      "المتابعة والعلاقات",
+      "الإشراف ومكافحة الإساءة",
+      "القياس والشفافية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 70,
+    "title": "Recommendation System Guide",
+    "topic": "اقتراح فيديوهات لكل واحد",
+    "path": "knowledge/books/070.md",
+    "summaryPath": "knowledge/books/summaries/070.summary.md",
+    "sections": [
+      "هدف التوصية",
+      "جمع الإشارات",
+      "الترشيح والترتيب",
+      "التنوع والعدالة",
+      "التقييم والمراقبة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 71,
+    "title": "Content Moderation Guide",
+    "topic": "مراجعة المحتوى",
+    "path": "knowledge/books/071.md",
+    "summaryPath": "knowledge/books/summaries/071.summary.md",
+    "sections": [
+      "مبادئ الإشراف",
+      "دورة المراجعة",
+      "أدوات الإشراف",
+      "الأتمتة والمراجعة البشرية",
+      "الشفافية والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 72,
+    "title": "User Profile Guide",
+    "topic": "صفحات المستخدمين",
+    "path": "knowledge/books/072.md",
+    "summaryPath": "knowledge/books/summaries/072.summary.md",
+    "sections": [
+      "مكونات الملف الشخصي",
+      "إعدادات الخصوصية",
+      "التحقق والتحديث",
+      "الصور والملفات",
+      "الأداء والوصول",
+      "تطبيق عملي"
+    ]
   }
 ]
