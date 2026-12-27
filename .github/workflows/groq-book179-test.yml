@@ -16,6 +16,8 @@ jobs:
           node-version: '20'
       - name: Test actual chat handler with Groq only
         env:
+          GROQ_MODEL: llama-3.1-8b-instant
+          JOKER_GROQ_ONLY_TEST: "1"
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           node <<'NODE'
@@ -32,11 +34,11 @@ jobs:
             for (const [persona, message] of questions) {
               let status, data;
               const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
-              await handler({method:'POST',headers:{},body:{persona,message}},res);
+              await handler({method:'POST',headers:{},body:{persona,message,max_tokens:3000}},res);
               const out={persona,status,...data};
               const secret=process.env.GROQ_API_KEY;
               console.log(JSON.stringify(out).split(secret).join('[REDACTED]'));
-              if(!data?.ok || data.provider!=='Groq' || data.learning_reference?.id!==179) process.exitCode=1;
+              if(!data?.ok || data.provider!=='Groq' || data.learning_reference?.id!==179 || data.model!=='llama-3.1-8b-instant' || data.finish_reason!=='stop' || !data.reply || data.reply.replace(/المصدر[^\n]*/g,'').trim().length<100) process.exitCode=1;
             }
           })().catch(()=>{console.log('Test execution failed');process.exitCode=1;});
           NODE
