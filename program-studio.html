@@ -83,4 +83,5 @@ window.addEventListener('message',e=>{
   e.source.postMessage({type:'studio-response',id:requestId,ok:true,result},'*');
  }catch(err){e.source.postMessage({type:'studio-response',id:requestId,ok:false,error:err.message},'*')}
 });
+const requestedProject=new URLSearchParams(location.search).get('project');if(requestedProject){if(list().some(p=>p.id===requestedProject)){$('saved').value=requestedProject;$('open').click();}else status('المشروع المحلي غير موجود.');}
 </script></body></html>
