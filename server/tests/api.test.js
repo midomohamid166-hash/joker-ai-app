@@ -100,7 +100,7 @@ test("chat preserves Groq retry timing and does not call a fallback provider", a
     globalThis.fetch = oldFetch;
   });
   process.env.GROQ_API_KEY = "test-groq";
-  process.env.GEMINI_API_KEY = "test-gemini";
+  delete process.env.GEMINI_API_KEY;
   delete process.env.GEMINI_MODEL;
   const requestedUrls = [];
   globalThis.fetch = async (url, options) => {
