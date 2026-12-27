@@ -119,6 +119,7 @@ test("same-origin chat tries all configured Groq keys before returning", async t
   assert.equal(sent.messages[0].role, "system");
   assert.match(sent.messages[0].content, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
   assert.match(sent.messages[0].content, /لا تدّعِ أنك GPT-6 أو نموذج OpenAI/);
+  assert.match(sent.messages[0].content, /محمد العربي، من محافظة الغربية، مواليد 7\/4\/1996/);\n  assert.match(sent.messages[0].content, /صانع Joker وMimo وصاحب مشروع Joker AI/);
   assert.match(sent.messages[0].content, /لا تخترع حقائق أو مصادر أو نتائج اختبارات/);
   assert.equal(sent.messages.at(-1).content, "hello");
   assert.equal(r.code, 200);
@@ -504,4 +505,26 @@ test("Joker Local performs safe offline arithmetic with Arabic digits and preced
     assert.equal(r.payload.provider, "Joker Local");
     assert.match(r.payload.reply, new RegExp(expected + "$"));
   }
+});
+
+test("Mimo persona preserves the same project creator identity", async t => {
+  isolateKeys(t);
+  const oldFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = oldFetch; });
+  process.env.GROQ_API_KEY = "mimo-test-key";
+  let systemPrompt = "";
+  globalThis.fetch = async (url, options) => {
+    const payload = JSON.parse(options.body);
+    systemPrompt = payload.messages[0].content;
+    return jsonResponse({ choices: [{ message: { content: "Mimo reply" } }] });
+  };
+  const r = await call(chat, {
+    method: "POST",
+    body: { persona: "mimo", messages: [{ role: "user", content: "Who created you?" }] }
+  });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.reply, "Mimo reply");
+  assert.match(systemPrompt, /أنت Mimo/);
+  assert.match(systemPrompt, /محمد العربي، من محافظة الغربية، مواليد 7\/4\/1996/);
+  assert.match(systemPrompt, /صانع Joker وMimo وصاحب مشروع Joker AI/);
 });
