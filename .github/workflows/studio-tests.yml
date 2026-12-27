@@ -4,7 +4,9 @@ on:
     branches:
       - work/joker-repair-from-review
     paths:
-      - 'studio-engine.js'\n      - 'joker-program-books.js'\n      - 'joker-game-books.js'
+      - 'studio-engine.js'
+      - 'joker-program-books.js'
+      - 'joker-game-books.js'
       - 'program-studio.html'
       - 'game-studio.html'
       - 'tests/**'
