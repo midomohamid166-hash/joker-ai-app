@@ -25,7 +25,7 @@ const {chromium}=require("playwright");
   const res=await page.goto("http://127.0.0.1:8765/admin-dashboard.html");assert.ok(res&&res.ok(),"dashboard must load");
   await page.locator("#loadDashboard").click();await page.locator("#ordersPanel").waitFor({state:"visible"});
   await page.waitForFunction(()=>document.querySelectorAll("#orders tr").length===4);
-  assert.match(await page.locator("#orders").innerText(),/pending[\s\S]*processing[\s\S]*shipped[\s\S]*completed/);
+  assert.match(await page.locator("#orders").innerText(),/جديد[\s\S]*قيد التحضير[\s\S]*تم الشحن[\s\S]*تم التوصيل/);
   return{context,page,calls,errors};
  };
  const managerMobile=await setup("manager",{width:390,height:844});
