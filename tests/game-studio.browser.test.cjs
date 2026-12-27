@@ -11,7 +11,11 @@ const assert = require("node:assert/strict");
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() !== "error") return;
+    // The deliberately simulated 503 is expected; retain all other errors.
+    const url = message.location().url || "";
+    if (url.endsWith("/api/chat") && /503/.test(message.text())) return;
+    errors.push(message.text());
   });
   // Keep the local fallback's star positions deterministic in every frame.
   await page.addInitScript(() => { Math.random = () => 0.5; });
