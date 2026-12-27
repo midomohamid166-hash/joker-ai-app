@@ -2282,5 +2282,143 @@
       "التحليل والتواصل",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 157,
+    "title": "Vehicle Design Guide",
+    "topic": "تصميم السيارات والطائرات والسفن وأشكالها وحركتها",
+    "path": "knowledge/books/157.md",
+    "summaryPath": "knowledge/books/summaries/157.summary.md",
+    "sections": [
+      "متطلبات التصميم",
+      "الشكل والديناميكا الهوائية",
+      "المواد والبنية",
+      "الحركة والدفع",
+      "السلامة والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 158,
+    "title": "Wikibooks Cookbook",
+    "topic": "الطبخ والوصفات والمطاعم",
+    "path": "knowledge/books/158.md",
+    "summaryPath": "knowledge/books/summaries/158.summary.md",
+    "sections": [
+      "قراءة الوصفة",
+      "تجهيز المطبخ",
+      "تقنيات الطهي",
+      "سلامة الغذاء",
+      "التقديم والتغذية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 159,
+    "title": "Psychology OpenStax",
+    "topic": "علم النفس ودوافع اللاعبين والملل والتفاعل",
+    "path": "knowledge/books/159.md",
+    "summaryPath": "knowledge/books/summaries/159.summary.md",
+    "sections": [
+      "دراسة السلوك",
+      "الدافعية والتعلم",
+      "الانتباه والذاكرة",
+      "التفاعل والملل في الألعاب",
+      "الأخلاقيات والحدود",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 160,
+    "title": "Chess Wikibook",
+    "topic": "الشطرنج وألعاب التفكير والاستراتيجيات",
+    "path": "knowledge/books/160.md",
+    "summaryPath": "knowledge/books/summaries/160.summary.md",
+    "sections": [
+      "قواعد اللعبة",
+      "المبادئ الافتتاحية",
+      "التكتيك",
+      "التخطيط ونهاية اللعب",
+      "تحليل المباريات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 161,
+    "title": "Card Games Wikibook",
+    "topic": "ألعاب الورق والألغاز وقواعدها",
+    "path": "knowledge/books/161.md",
+    "summaryPath": "knowledge/books/summaries/161.summary.md",
+    "sections": [
+      "أنواع ألعاب الورق",
+      "القواعد وتسلسل الدور",
+      "الاستراتيجية والاحتمالات",
+      "تصميم لعبة رقمية",
+      "اللعب العادل",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 162,
+    "title": "Business Law Guide",
+    "topic": "القانون والشركات والعقود وحقوق العمل",
+    "path": "knowledge/books/162.md",
+    "summaryPath": "knowledge/books/summaries/162.summary.md",
+    "sections": [
+      "الإطار القانوني",
+      "تأسيس الشركات",
+      "العقود والالتزامات",
+      "حقوق العمل",
+      "حماية المستهلك والبيانات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 163,
+    "title": "Dive into Deep Learning",
+    "topic": "تدريب نماذج الذكاء الاصطناعي والتعلم العميق",
+    "path": "knowledge/books/163.md",
+    "summaryPath": "knowledge/books/summaries/163.summary.md",
+    "sections": [
+      "أساسيات التعلم العميق",
+      "التدريب والانتشار العكسي",
+      "البيانات والتعميم",
+      "معماريات شائعة",
+      "التقييم والتكلفة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 164,
+    "title": "Mathematics for Machine Learning",
+    "topic": "الرياضيات المستخدمة في تعلم الآلة والذكاء الاصطناعي",
+    "path": "knowledge/books/164.md",
+    "summaryPath": "knowledge/books/summaries/164.summary.md",
+    "sections": [
+      "الجبر الخطي",
+      "التفاضل والتحسين",
+      "الاحتمالات والإحصاء",
+      "التحويلات والتمثيل",
+      "تطبيق الرياضيات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 165,
+    "title": "Advanced Cybersecurity Guide",
+    "topic": "الأمن السيبراني المتقدم وحماية السيرفرات والشبكات",
+    "path": "knowledge/books/165.md",
+    "summaryPath": "knowledge/books/summaries/165.summary.md",
+    "sections": [
+      "هندسة الأمن",
+      "حماية البنية السحابية والسيرفرات",
+      "إدارة الثغرات",
+      "الهوية والصلاحيات",
+      "حماية التطبيقات والبيانات",
+      "الرصد والاستجابة",
+      "اختبار أمني قانوني",
+      "النسخ والتعافي",
+      "تطبيق عملي"
+    ]
   }
 ]
