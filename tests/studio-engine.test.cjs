@@ -474,3 +474,13 @@ test("dashboard does not navigate to a summary as a data section", () => {
   assert.match(engine,/\$\('go'\)\.disabled=dataPage<0/);
   assert.match(engine,/if\(writing\|\|dataPage<0\)return;page=dataPage/);
 });
+
+test("record backup import rejects sections outside the project", () => {
+  const engine=fs.readFileSync(path.join(__dirname,"..","studio-engine.js"),"utf8");
+  assert.ok(engine.includes("Number(pageId)>=S.pages.length"));
+  assert.ok(engine.includes("قسم غير موجود في هذا المشروع."));
+  const start=engine.indexOf("function importJSON("),end=engine.indexOf("\nload();",start);
+  assert.ok(start>=0&&end>start);
+  const section=engine.slice(start,end);
+  assert.ok(section.indexOf("Number(pageId)>=S.pages.length")<section.indexOf("pageRows=cleanedPages"));
+});
