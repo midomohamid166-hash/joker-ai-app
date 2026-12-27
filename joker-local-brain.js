@@ -64,6 +64,19 @@ async function generate(input){
   return {provider:"Joker Local Builder",model:"template-engine-v1",reply:buildProject(user)};
  }
  const t=user.trim();
+ // Explicitly configured project-owner facts; not facts about arbitrary chat users.
+ if(/(?:عند[يى]|عندى|عمري|عمرى|سني|سنى|سن[هة]|مواليد|اتولدت|ولدت|منين|من اي[نـ]|من أي|محافظة)/i.test(t) && !/كتاب|قسم|لعبة|لعبه|تطبيق|احسب/.test(t)){
+   const ownerName="محمد العربي", governorate="الغربية", dob="7/4/1996";
+   const now=new Date(), birthdayPassed=(now.getMonth()>3 || (now.getMonth()===3 && now.getDate()>=7));
+   const age=now.getFullYear()-1996-(birthdayPassed?0:1);
+   const ageAsked=/عمر|سن[يىه]|سنه|سنة|سنوات/.test(t), originAsked=/منين|من اي|من أي|محافظة/.test(t), birthAsked=/مواليد|اتولدت|ولدت/.test(t);
+   const parts=[];
+   if(ageAsked)parts.push("عمرك "+age+" سنة");
+   if(originAsked)parts.push("أنت من محافظة "+governorate);
+   if(birthAsked)parts.push("تاريخ ميلادك "+dob);
+   if(parts.length)return {provider:"Joker Local",model:"offline-rules-v1",reply:"بحسب بيانات صاحب المشروع المحفوظة محليًا: "+ownerName+"، "+parts.join("، ")+". في حالة إن المتحدث مش صاحب المشروع، البيانات دي تخص صاحب المشروع فقط."};
+ }
+ if(/اسمي ايه|اسمى ايه|انا مين|أنا مين/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"اسم صاحب المشروع محمد العربي. البيانات دي تخص صاحب المشروع فقط."};
  const math=calculate(t);
  if(math!==null)return {provider:"Joker Local",model:"offline-math-v1",reply:"الناتج: "+math};
  if(!t)return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا جوكر المحلي. اكتب طلبك وسأساعدك بالوظائف المتاحة دون اتصال."};
