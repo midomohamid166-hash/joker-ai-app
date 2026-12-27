@@ -484,3 +484,13 @@ test("record backup import rejects sections outside the project", () => {
   const section=engine.slice(start,end);
   assert.ok(section.indexOf("Number(pageId)>=S.pages.length")<section.indexOf("pageRows=cleanedPages"));
 });
+
+test("project restore validates section bounds and record shape before saving", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+  const start=page.indexOf("$('projectFile').onchange="),end=page.indexOf("$('duplicateProject').onclick=",start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  assert.ok(section.includes("Number(k)>=next.pages.length"));
+  assert.ok(section.includes("v.some(row=>!row||typeof row!=='object'||Array.isArray(row))"));
+  assert.ok(section.indexOf("Number(k)>=next.pages.length")<section.indexOf("localStorage.setItem"));
+});
