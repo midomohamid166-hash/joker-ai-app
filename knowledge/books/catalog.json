@@ -324,5 +324,174 @@
       "العمل دون اتصال",
       "تطبيق واختبار"
     ]
+  },
+  {
+    "id": 25,
+    "title": "Retrofit Guide",
+    "topic": "جلب البيانات من السيرفر",
+    "path": "knowledge/books/025.md",
+    "summaryPath": "knowledge/books/summaries/025.summary.md",
+    "sections": [
+      "دور Retrofit",
+      "تعريف الخدمات",
+      "OkHttp وConverters",
+      "معالجة النتائج والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 26,
+    "title": "Android Notifications Guide",
+    "topic": "الإشعارات",
+    "path": "knowledge/books/026.md",
+    "summaryPath": "knowledge/books/summaries/026.summary.md",
+    "sections": [
+      "تصميم الإشعار",
+      "Notification Channels",
+      "NotificationManager وPendingIntent",
+      "أذونات الإشعارات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 27,
+    "title": "Android Permissions Guide",
+    "topic": "أذونات الكاميرا والمايك والمكان",
+    "path": "knowledge/books/027.md",
+    "summaryPath": "knowledge/books/summaries/027.summary.md",
+    "sections": [
+      "أقل صلاحية لازمة",
+      "Runtime Permissions",
+      "الكاميرا والميكروفون",
+      "الموقع",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 28,
+    "title": "Android Camera Guide",
+    "topic": "الكاميرا والتصوير",
+    "path": "knowledge/books/028.md",
+    "summaryPath": "knowledge/books/summaries/028.summary.md",
+    "sections": [
+      "CameraX",
+      "Preview وImageCapture",
+      "الأذونات ودورة الحياة",
+      "الخصوصية والأخطاء",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 29,
+    "title": "Android Media Guide",
+    "topic": "فيديو وصوت وصور",
+    "path": "knowledge/books/029.md",
+    "summaryPath": "knowledge/books/summaries/029.summary.md",
+    "sections": [
+      "تشغيل الوسائط",
+      "Media3 وExoPlayer",
+      "التحكم في التشغيل",
+      "الصوت في الخلفية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 30,
+    "title": "Google Play Publishing Guide",
+    "topic": "نشر التطبيق على جوجل بلاي",
+    "path": "knowledge/books/030.md",
+    "summaryPath": "knowledge/books/summaries/030.summary.md",
+    "sections": [
+      "الاستعداد للنشر",
+      "Android App Bundle",
+      "App Signing",
+      "Play Console ومسارات الإصدار",
+      "السياسات والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 31,
+    "title": "Unity Game Development Guide",
+    "topic": "صناعة ألعاب بيونيتي",
+    "path": "knowledge/books/031.md",
+    "summaryPath": "knowledge/books/summaries/031.summary.md",
+    "sections": [
+      "بنية Unity",
+      "MonoBehaviour",
+      "Prefabs",
+      "الفيزياء والأداء",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 32,
+    "title": "Godot Game Development Guide",
+    "topic": "صناعة ألعاب بجودوت",
+    "path": "knowledge/books/032.md",
+    "summaryPath": "knowledge/books/summaries/032.summary.md",
+    "sections": [
+      "مشروع Godot",
+      "GDScript",
+      "Nodes وScenes",
+      "Signals",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 33,
+    "title": "Game Design Guide",
+    "topic": "تصميم اللعبة وقوانينها",
+    "path": "knowledge/books/033.md",
+    "summaryPath": "knowledge/books/summaries/033.summary.md",
+    "sections": [
+      "فكرة اللعبة والهدف",
+      "Game Loop",
+      "القواعد والميكانيكيات",
+      "التوازن والتدرج",
+      "نموذج أولي واختبار"
+    ]
+  },
+  {
+    "id": 34,
+    "title": "Level Design Guide",
+    "topic": "تصميم المراحل",
+    "path": "knowledge/books/034.md",
+    "summaryPath": "knowledge/books/summaries/034.summary.md",
+    "sections": [
+      "هدف المرحلة",
+      "Greybox وBlockout",
+      "تدفق المرحلة والإيقاع",
+      "نقاط الحفظ والعودة",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 35,
+    "title": "Character Design Guide",
+    "topic": "تصميم الشخصيات",
+    "path": "knowledge/books/035.md",
+    "summaryPath": "knowledge/books/summaries/035.summary.md",
+    "sections": [
+      "دور الشخصية",
+      "Silhouette والشكل",
+      "الشخصية والسلوك",
+      "Rig والحركة",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 36,
+    "title": "Game Physics Guide",
+    "topic": "فيزياء وحركة الألعاب",
+    "path": "knowledge/books/036.md",
+    "summaryPath": "knowledge/books/summaries/036.summary.md",
+    "sections": [
+      "مفاهيم الحركة",
+      "Rigidbody وCollider",
+      "Gravity وImpulse",
+      "الاستقرار والتصادم",
+      "تطبيق واختبار"
+    ]
   }
 ]
