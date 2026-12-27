@@ -168,32 +168,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const systemText = messages.find(m => m.role === "system")?.content || PERSONAS.helpful;
-  const contents = messages.filter(m => m.role !== "system").map(m => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }]
-  }));
-  for (const key of keys("GEMINI_API_KEY")) {
-    try {
-      const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-      const r = await providerFetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: systemText }] }, contents })
-        }
-      );
-      const d = r.data;
-      const reply = d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("");
-      if (r.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ reply, message: reply, provider: "Gemini", model });
-      }
-      errors.push(d?.error?.message || `Gemini ${r.status}`);
-    } catch (e) {
-      errors.push(e.name === "AbortError" ? "Gemini request timed out." : "Gemini request failed.");
-    }
-  }
+  // Groq is the only configured cloud provider. No Gemini or OpenAI fallback.
 
   if (retryAfter) {
     res.setHeader("Retry-After", String(retryAfter));
