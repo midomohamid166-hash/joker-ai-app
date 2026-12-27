@@ -1,4 +1,4 @@
-const assert=require("node:assert/strict");
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true});
@@ -18,6 +18,8 @@ const {chromium}=require("playwright");
  await page.goto("http://127.0.0.1:8765/admin-dashboard.html");
  await page.locator("#loadDashboard").click();
  await page.locator("#metricsPanel").waitFor({state:"visible"});
+ fs.mkdirSync("test-results",{recursive:true});
+ await page.screenshot({path:path.join("test-results","book-175-admin-dashboard-mobile.png"),fullPage:true});
  assert.match(await page.locator("#role").innerText(),/manager/);
  assert.match(await page.locator("#metrics").innerText(),/875/);
  await page.locator("#orders select").selectOption("processing");
