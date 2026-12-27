@@ -25,6 +25,7 @@ jobs:
           node tests/admin-dashboard-evidence.test.cjs
           node tests/offline-sync-ui.test.cjs
           node tests/notification-delivery-ui.test.cjs
+          node tests/design-gallery.browser.test.cjs
           node <<'NODE'
           const {chromium}=require('playwright');
           (async()=>{
@@ -36,7 +37,7 @@ jobs:
             const page=await context.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            for(const path of ['home.html','index.html','chat.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
+            for(const path of ['home.html','index.html','chat.html','design-gallery.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res.ok()) throw Error(path+' HTTP '+res.status());
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
