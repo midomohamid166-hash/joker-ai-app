@@ -1,0 +1,25 @@
+const assert=require("node:assert/strict"),{chromium}=require("playwright");
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const cases=[
+  ["program-studio.html",["idea","build","save","open","export"]],
+  ["game-studio.html",["idea","build","saved-projects","save","export","testGame"]],
+  ["store.html",["catalogSearch","products","cart","checkout","submitOrder"]],
+  ["projects.html",["programs","games","refresh","newProgram","newGame"]],
+  ["cyber-lab.html",["password","makePassword","makeHash","checkUrl","auditChecks"]],
+  ["video-studio.html",["clip","addMedia","export","aiPrompt","aiGenerate"]]
+ ];
+ for(const [file,ids] of cases){
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const cssLoads=[];page.on("response",r=>{if(r.url().endsWith("/joker-royal.css"))cssLoads.push(r.status())});
+  const response=await page.goto("http://127.0.0.1:8765/"+file,{waitUntil:"domcontentloaded"});
+  assert.ok(response&&response.ok(),file+" must load");
+  assert.ok(await page.locator('link[href="./joker-royal.css"]').count(),file+" must share Joker identity stylesheet");
+  await page.waitForTimeout(100);
+  assert.ok(cssLoads.includes(200),file+" shared stylesheet must load");
+  for(const id of ids)assert.ok(await page.locator("#"+id).count(),file+" missing working control #"+id);
+  await page.close();
+ }
+ console.log("PASS section screens: all six pages load, share Joker Royal CSS, and expose their core controls.");
+ await browser.close();
+})().catch(error=>{console.error(error);process.exit(1);});
