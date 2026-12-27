@@ -147,7 +147,7 @@
     const terms=String(value||"").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>2);
     const section=String(value||"").match(/(?:القسم|section)\s*([0-9٠-٩]+)/i);
     let scoped=documentText;
-    if(section){const n=Number(section[1].replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)));const lines=documentText.split("\n");const start=lines.findIndex(l=>new RegExp("^#{1,6}\\s+"+n+"[.\\s]").test(l));if(start>=0){let end=start+1;while(end<lines.length&&!/^#{1,6}\s+\d+[.\s]/.test(lines[end]))end++;scoped=lines.slice(start,end).join("\n");}}
+    if(section){const n=Number(section[1].replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)));const lines=documentText.split("\n");const start=lines.findIndex(l=>new RegExp("^#{1,6}\\s+"+n+"[.\\s]").test(l));if(start>=0){let end=start+1;while(end<lines.length&&!/^#{1,6}\s+/.test(lines[end]))end++;scoped=lines.slice(start,end).join("\n");}}
     const paragraphs=scoped.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
     const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8);
     return {book,summaryPath:book.summaryPath||"",evidence:ranked.map(x=>x.paragraph.slice(0,1800)),source:book.path};
