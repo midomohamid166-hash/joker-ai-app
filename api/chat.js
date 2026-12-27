@@ -146,6 +146,51 @@ function safeProviderError(upstream, credentials = []) {
   return { code: error?.code || error?.type || null, message: safeMessage || "Provider returned an empty error body" };
 }
 
+async function geminiFallback(parsed, res, attempts, configured, reason) {
+  const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
+  configured.gemini = keys.length;
+  if (!keys.length) return false;
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const contents = parsed.messages.map(message => {
+    const parts = [{ text: message.content }];
+    if (message.image) {
+      const match = message.image.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$/);
+      if (match) parts.push({ inlineData: { mimeType: "image/" + match[1], data: match[2] } });
+    }
+    return { role: message.role === "assistant" ? "model" : "user", parts };
+  });
+  for (const key of keys) {
+    try {
+      const upstream = await providerFetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: parsed.persona }] },
+          contents,
+          generationConfig: { maxOutputTokens: parsed.maxTokens }
+        })
+      }, Date.now() + 30000);
+      const parts = upstream.data?.candidates?.[0]?.content?.parts || [];
+      const reply = parts.map(part => typeof part.text === "string" ? part.text : "").join("").trim();
+      attempts.push({ provider: "Gemini", model, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, keys) }) });
+      if (upstream.ok && reply) {
+        res.setHeader("X-Joker-Brain", "gemini");
+        res.setHeader("X-Joker-Fallback", reason || "groq_unavailable");
+        res.setHeader("X-Joker-Provider", "Gemini");
+        res.status(200).json({
+          ok: true, reply, provider: "Gemini", model, fallback: true, fallbackFrom: "Groq",
+          diagnostics: { configured, attempts, notice: "تم التحويل تلقائيًا إلى Gemini بعد تعذر Groq." },
+          learning_reference: parsed.learningReference
+        });
+        return true;
+      }
+    } catch {
+      attempts.push({ provider: "Gemini", model, status: "NETWORK_ERROR" });
+    }
+  }
+  return false;
+}
+
 let localBrain = null;
 try {
   require("../joker-local-brain.js");
@@ -181,10 +226,12 @@ module.exports = async function handler(req, res) {
 
   // Joker AI uses Groq only. Do not read or call Gemini/OpenAI credentials.
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
-  const providerKeyCounts = { groq: groqKeys.length };
+  const providerKeyCounts = { groq: groqKeys.length, gemini: 0 };
   if (!groqKeys.length) {
-    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: [] })) return;
-    return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING", configured: providerKeyCounts, details: ["Groq: no configured API key"] });
+    const attempts = [];
+    if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
+    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
+    return res.status(503).json({ ok: false, error: "Groq API key is not configured and Gemini fallback is unavailable", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
   }
 
   const groqModel = parsed.hasImage
@@ -231,6 +278,7 @@ module.exports = async function handler(req, res) {
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
+  if (sawRateLimit && await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, "groq_rate_limited")) return;
   if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
 
   if (sawRateLimit) {
