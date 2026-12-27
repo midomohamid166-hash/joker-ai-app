@@ -55,15 +55,24 @@ async function main() {
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 429 || response.status === 503 || data.fallback || data.provider !== "Groq") {
-      skip("The same-origin backend did not return a real Groq model response; local fallback, missing key, or provider quota is not counted as live success.", {
+      const evidence = {
+        status: "skipped",
+        reason: "A real Groq model response was unavailable; Joker Local and other fallbacks are not counted as live success.",
+        expectedCommit: expectedSha,
+        deployedCommit: health.commitSha || null,
         health,
+        completedLiveReplies: results,
         failedPersona: item.name,
         httpStatus: response.status,
         provider: data.provider || null,
         fallback: Boolean(data.fallback),
         error: data.error || data.diagnostics?.notice || null,
-        attempts: data.details || data.diagnostics?.attempts || []
-      });
+        attempts: data.details || data.diagnostics?.attempts || [],
+        at: new Date().toISOString()
+      };
+      writeEvidence(evidence);
+      console.log("JOKER_MIMO_LIVE_E2E_SKIPPED " + JSON.stringify(evidence));
+      process.exit(0);
     }
     if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
       throw new Error(item.name + " live chat failed: HTTP " + response.status + " " + JSON.stringify(data).slice(0, 1200));

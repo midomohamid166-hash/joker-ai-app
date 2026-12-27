@@ -1,4 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path");
+const fs=require("node:fs");
+const chatPageSource=fs.readFileSync(require.resolve("../chat.html"),"utf8");
 const localPath=require.resolve("../joker-local-brain.js");
 require.cache[localPath]={id:localPath,filename:localPath,loaded:true,exports:{}};
 globalThis.JokerLocalBrain={generate:async()=>{throw Error("LOCAL_FALLBACK_UNAVAILABLE")}};
@@ -73,7 +75,7 @@ test("Groq daily quota returns a local reply with a clear Arabic notice and retr
 });
 
 
-test("Joker and Mimo use separate live personas and carry the selected book reference",async()=>{
+test("server keeps Joker and Mimo as separate provider personas and carries verified book metadata",async()=>{
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY;const requests=[];
  process.env.GROQ_API_KEY="gsk_test_PERSONA_BOOK";
  global.fetch=async(_url,options)=>{const sent=JSON.parse(options.body);requests.push(sent);const isMimo=sent.messages[0].content.includes("أنت Mimo");return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:isMimo?"أنا ميمو. المصدر: الكتاب 165 — Advanced Cybersecurity Guide.":"أنا جوكر. المصدر: الكتاب 165 — Advanced Cybersecurity Guide."}}]})};};
@@ -87,6 +89,10 @@ test("Joker and Mimo use separate live personas and carry the selected book refe
   assert.equal(joker.body.learning_reference.path,"knowledge/books/165.md");assert.equal(mimo.body.learning_reference.path,"knowledge/books/165.md");
   assert.ok(requests[0].messages[0].content.includes("أنت Joker"));
   assert.ok(requests[1].messages[0].content.includes("أنت Mimo"));
+  assert.match(requests[1].messages[0].content,/شخصية محادثة مميزة وودودة/);
+  assert.match(chatPageSource,/value="mimo"/);
+  assert.match(chatPageSource,/mimo-reply/);
+  assert.match(chatPageSource,/textContent=speaker/);
   assert.notEqual(requests[0].messages[0].content,requests[1].messages[0].content);
   assert.ok(requests.every(item=>item.messages[0].content.includes("المصدر: الكتاب 165")));
  }finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
