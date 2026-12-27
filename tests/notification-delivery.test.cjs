@@ -7,3 +7,13 @@ test("permanent failures stop at the configured attempt limit",async()=>{const h
 test("offline queue persists before any provider call",async()=>{const h=make();h.setOnline(false);await h.engine.enqueue({eventKey:"offline:1",title:"محلي",body:"محفوظ"});assert.equal(h.calls,0);assert.ok(h.storage.getItem("joker.notification.outbox.v1"))});
 test("unsafe notification URLs and malformed event keys are rejected",async()=>{const h=make();await assert.rejects(h.engine.enqueue({eventKey:"bad key",title:"x",body:"y"}));await assert.rejects(h.engine.enqueue({eventKey:"safe:1",title:"x",body:"y",url:"javascript:alert(1)"}))});
 test("Book 177 is registered with all named sections",()=>{const learning=fs.readFileSync(path.join(__dirname,"../joker-learning.js"),"utf8"),book=fs.readFileSync(path.join(__dirname,"../docs/books/177-push-notifications-event-delivery.md"),"utf8");assert.match(learning,/id:177,title:"Push Notifications & Event Delivery Systems"/);for(const h of ["الأحداث والإشعارات","دورة حياة التسليم","Outbox وTransactional Delivery","Idempotency ومنع التكرار","إعادة المحاولة والتأخير","المهلات والفشل الجزئي","Web Push وService Worker","FCM ومزودو الإشعارات","تفضيلات المستخدم والخصوصية","الأمان وعزل المستخدمين","المراقبة والتشغيل","الاختبارات ومعايير القبول"])assert.ok(book.includes(h))});
+
+test("Book 177 practical notification lab uses a local fixture and supports duplicate/failure rehearsal",()=>{
+ const page=fs.readFileSync(path.join(__dirname,"../notifications.html"),"utf8");
+ assert.match(page,/مزود تجريبي/);
+ assert.match(page,/TEST_PROVIDER_UNAVAILABLE/);
+ assert.match(page,/engine\.enqueue/);
+ assert.match(page,/engine\.flush/);
+ assert.match(page,/منع التكرار بنجاح/);
+ assert.doesNotMatch(page,/PUSH_PROVIDER_TOKEN|VAPID_PRIVATE_KEY|FCM_SERVER_KEY/);
+});
