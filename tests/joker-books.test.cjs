@@ -10,6 +10,8 @@ const storePage = fs.readFileSync(path.join(__dirname, "../store.html"), "utf8")
 const book179 = fs.readFileSync(path.join(__dirname, "../docs/books/179-multiplayer-game-server-architecture.md"), "utf8");
 const summary179 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/179-multiplayer-game-server-architecture.summary.md"), "utf8");
 const chatPage = fs.readFileSync(path.join(__dirname, "../chat.html"), "utf8");
+const book180 = fs.readFileSync(path.join(__dirname, "../docs/books/180-game-networking-netcode-engineering.md"), "utf8");
+const summary180 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/180-game-networking-netcode-engineering.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -18,7 +20,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 6);
+  assert.equal(api.books().length, 7);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -35,6 +37,11 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.books().find(item => item.id === 179).sections.length, 12);
   assert.match(api.contextFor("multiplayer game server"), /179 — Multiplayer Game Server Architecture/);
   assert.match(api.contextFor("multiplayer game server"), /179-multiplayer-game-server-architecture.summary.md/);
+  const netcode = api.bookFor("game networking netcode prediction interpolation");
+  assert.equal(netcode.id, 180);
+  assert.equal(netcode.path, "docs/books/180-game-networking-netcode-engineering.md");
+  assert.equal(netcode.summaryPath, "docs/books/summaries/180-game-networking-netcode-engineering.summary.md");
+  assert.equal(api.books().find(item => item.id === 180).sections.length, 13);
 });
 
 test("Book 174 has all named sections and the sandbox example", () => {
@@ -69,4 +76,16 @@ test("Book 179 source retrieval answers an idempotency question from the actual 
   assert.match(chatPage, /مقاطع مسترجعة من المصدر/);
   assert.match(chatPage, /const mimoRequest=mimoChat\.startRequest\(\)/);
   assert.match(chatPage, /body:JSON\.stringify\(\{persona,messages,learning_context\}\)/);
+});
+
+test("Book 180 retrieves evidence for prediction and reconciliation from its own content", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "game networking netcode client-side prediction reconciliation";
+  const retrieved = api.retrieve(question, book180);
+  assert.equal(retrieved.book.id, 180);
+  assert.equal(retrieved.source, "docs/books/180-game-networking-netcode-engineering.md");
+  assert.ok(retrieved.evidence.some(part => /reconciliation/i.test(part)));
+  assert.match(summary180, /interpolation وprediction/);
 });
