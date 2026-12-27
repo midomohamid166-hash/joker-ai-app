@@ -12,6 +12,8 @@ test("RBAC derives roles only from trusted app_metadata and defaults to deny",()
 });
 test("admin workflow enforces legal transitions and records immutable audit entries",()=>{
  assert.match(migration,/INVALID_STATUS_TRANSITION/);
+ assert.ok(migration.includes("v_old_status = 'pending' and p_new_status = 'cancelled'"));
+ assert.ok(!migration.includes("v_old_status = 'pending' and p_new_status in ('paid'"));
  assert.match(migration,/insert into public\.admin_audit_log/);
  assert.match(migration,/create or replace function public\.get_admin_audit_log/);
  assert.match(migration,/revoke all on table public\.admin_audit_log from anon, authenticated/);

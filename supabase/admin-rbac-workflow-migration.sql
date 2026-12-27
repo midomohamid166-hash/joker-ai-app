@@ -7,7 +7,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
   select coalesce(auth.jwt()->'app_metadata'->>'joker_role', 'customer') = any(coalesce(p_roles, array[]::text[]));
 $$;
@@ -39,7 +39,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   v_role text := coalesce(auth.jwt()->'app_metadata'->>'joker_role', 'customer');
@@ -66,7 +66,8 @@ begin
       select jsonb_agg(row_to_json(q) order by q.created_at desc)
       from (
         select o.id, o.status, o.total, o.created_at,
-          case when v_can_manage then o.customer_data else '{}'::jsonb end as customer_data
+          case when v_can_manage then o.customer_data else '{}'::jsonb end as customer_data,
+          case when v_can_manage then o.total else null end as total
         from public.orders o
         order by o.created_at desc
         limit greatest(1, least(coalesce(p_limit,20),50))
@@ -83,7 +84,7 @@ create or replace function public.admin_update_order_status(p_order_id uuid, p_n
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   v_role text := coalesce(auth.jwt()->'app_metadata'->>'joker_role', 'customer');
@@ -93,13 +94,13 @@ begin
   if not public.joker_has_role(array['admin','manager']) then
     raise exception 'ROLE_REQUIRED';
   end if;
-  if p_order_id is null or p_new_status not in ('paid','processing','shipped','completed','cancelled') then
+  if p_order_id is null or p_new_status not in ('processing','shipped','completed','cancelled') then
     raise exception 'INVALID_ORDER_UPDATE';
   end if;
   select status into v_old_status from public.orders where id = p_order_id for update;
   if not found then raise exception 'ORDER_NOT_FOUND'; end if;
   if not (
-    (v_old_status = 'pending' and p_new_status in ('paid','cancelled')) or
+    (v_old_status = 'pending' and p_new_status = 'cancelled') or
     (v_old_status = 'paid' and p_new_status in ('processing','cancelled')) or
     (v_old_status = 'processing' and p_new_status in ('shipped','cancelled')) or
     (v_old_status = 'shipped' and p_new_status = 'completed')
@@ -121,7 +122,7 @@ returns setof public.admin_audit_log
 language plpgsql
 stable
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 begin
   if not public.joker_has_role(array['admin']) then raise exception 'ROLE_REQUIRED'; end if;
