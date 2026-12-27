@@ -43,5 +43,8 @@
     "api/chat.js": {
       "includeFiles": "{docs/books/**,knowledge/books/**}"
     }
+  },
+  "git": {
+    "deploymentEnabled": false
   }
 }
