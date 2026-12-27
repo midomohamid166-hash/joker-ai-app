@@ -62,7 +62,7 @@ async function advance(){
  if(fields.every(x=>x[1])){summary=fields.map(([k,v])=>k+": "+v).join("\n");awaiting=true;$("gameSummary").textContent="ملخص اللعبة:\n"+summary;$("gameSummary").style.whiteSpace="pre-wrap";$("gameSummary").hidden=false;$("approveIdea").hidden=false;say("جوكر",summary+"\nموافق على الملخص؟ أو اكتب عدّل.");}
  else{if(typeof obj.question!=="string"||!obj.question.trim())throw Error("لم يرجع المولد سؤالا عن التفاصيل الناقصة");say("جوكر",obj.question);}
 }
-$("sendIdea").onclick=async()=>{const v=$("idea").value.trim();if(!v||busy)return;const wasAwaiting=awaiting;lock();revision++;say("أنت",v);$("idea").value="";
+$("sendIdea").onclick=async()=>{const v=$("idea").value.trim();if(!v||busy)return;const wasAwaiting=awaiting||approved;lock();revision++;say("أنت",v);$("idea").value="";
  if(wasAwaiting&&/^(عدّل|عدل|تعديل)[.!؟? ]*$/.test(v)){editing=true;say("جوكر","تحب تعدّل إيه في الملخص؟");return;}
  if(editing){dialogue.push("تعديل مطلوب: "+v);editing=false;}else dialogue.push(v);
  busy=true;$("sendIdea").disabled=true;try{await advance();}catch(e){say("جوكر","تعذر تحليل الفكرة من السحابة: "+e.message+"؛ أعد المحاولة. لم يُفتح الإنشاء.");}finally{busy=false;$("sendIdea").disabled=false;}};
