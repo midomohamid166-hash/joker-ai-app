@@ -1,0 +1,25 @@
+# Joker AI execution state
+
+- Branch: `work/joker-repair-from-review` only.
+- Current phase: Phase 2 — deterministic program/game book binding, reports, and generation gates.
+- Completed:
+  - Approved review branch is already ancestral to this development branch (verified in earlier phase).
+  - Added fixed program book mapping/classification in `joker-program-books.js`.
+  - Added program-studio report validation/rendering and a generation gate.
+  - Removed book 036 from mandatory game base; the game book resolver conditionally requires it when physics mechanics are detected.
+  - Added app/game book-mapping and report tests.
+  - Confirmed current Studio regression workflow run 52043318594 passed at commit 5580d760d041b59f18dae9071b4764bdb42160dd.
+- Remaining:
+  - Complete and verify the current full CI run 52043318635.
+  - Fix any failures and add program book tests to CI.
+  - Verify API report propagation and browser generation gates.
+  - Then repair/extend cloud-interruption recovery test, complete conditional-036 tests, and approve first game-studio phase.
+  - Only after that add books 167–178 in the user-approved order, binding and testing each.
+  - Final regression and no-break review.
+- Last commit: `5580d760d041b59f18dae9071b4764bdb42160dd`.
+- Blockers: none confirmed yet. Full CI still running; one earlier superseded CI run failed due a literal escaped newline in the game report test. Current head contains the corrected test.
+- Safety decisions:
+  - Never modify books 001–166.
+  - Never write to main, merge, deploy Production, change secrets, or change permissions.
+  - Keep work on this development branch.
+  - Do not add unapproved books.
