@@ -75,28 +75,23 @@ test("chat uses Groq and returns normalized reply", async t => {
   assert.equal(r.payload.reply, "Hi from Groq");
   assert.equal(r.payload.provider, "Groq");
 });
-test("chat falls back to Gemini when Groq fails", async t => {
+test("chat stays Groq-only when Groq fails", async t => {
   const oldGroq = process.env.GROQ_API_KEY, oldGemini = process.env.GEMINI_API_KEY, oldFetch = globalThis.fetch;
   t.after(() => { if (oldGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldGroq; if (oldGemini === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = oldGemini; globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "test-groq";
-  process.env.GEMINI_API_KEY = "test-gemini";
   let calls = 0;
   globalThis.fetch = async (url, options) => {
     calls++;
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "temporary" } }, 503);
-    const sent = JSON.parse(options.body);
-    assert.equal(sent.systemInstruction.parts[0].text, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
-    assert.equal(sent.contents[0].role, "user");
-    return jsonResponse({ candidates: [{ content: { parts: [{ text: "Hi from Gemini" }] } }] });
+    throw new Error("Unexpected non-Groq provider call");
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { persona: "helpful", messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(calls, 2);
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Gemini");
-  assert.equal(r.payload.reply, "Hi from Gemini");
+  assert.equal(calls, 1);
+  assert.equal(r.code, 503);
+  assert.match(r.payload.error, /temporarily unavailable/i);
 });
 
-test("chat uses current Gemini 3.5 Flash-Lite by default after Groq rate limit", async t => {
+test("chat preserves Groq retry timing and does not call a fallback provider", async t => {
   const oldGroq = process.env.GROQ_API_KEY, oldGemini = process.env.GEMINI_API_KEY, oldModel = process.env.GEMINI_MODEL, oldFetch = globalThis.fetch;
   t.after(() => {
     if (oldGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldGroq;
@@ -111,16 +106,14 @@ test("chat uses current Gemini 3.5 Flash-Lite by default after Groq rate limit",
   globalThis.fetch = async (url, options) => {
     requestedUrls.push(String(url));
     if (String(url).includes("groq.com")) return jsonResponse({ error: { message: "rate limited" } }, 429, { "retry-after": "30" });
-    assert.ok(String(url).includes("/models/gemini-3.5-flash-lite:generateContent"), String(url));
-    return jsonResponse({ candidates: [{ content: { parts: [{ text: "Fallback reply" }] } }] });
+    throw new Error("Unexpected non-Groq provider call");
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(requestedUrls.length, 2, requestedUrls.join("\\n"));
-  assert.ok(requestedUrls[1].includes("/models/gemini-3.5-flash-lite:generateContent"), requestedUrls[1]);
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Gemini");
-  assert.equal(r.payload.model, "gemini-3.5-flash-lite");
-  assert.equal(r.payload.reply, "Fallback reply");
+  assert.equal(requestedUrls.length, 1, requestedUrls.join("\\n"));
+  assert.ok(requestedUrls[0].includes("api.groq.com"), requestedUrls[0]);
+  assert.equal(r.code, 429);
+  assert.equal(r.payload.error, "AI provider rate limit reached.");
+  assert.equal(r.headers["retry-after"], "30");
 });
 
 test("chat rejects browser-supplied system instructions", async () => {
