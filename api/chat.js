@@ -265,9 +265,12 @@ try {
 } catch (_) {}
 
 async function localFallback(parsed, res, reason, attempts = []) {
-  if (!localBrain || typeof localBrain.generate !== "function") return false;
+  if (!parsed.hasImage && (!localBrain || typeof localBrain.generate !== "function")) return false;
   try {
-    const result = await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
+    // The local rules engine is text-only. Never pretend it analyzed image pixels.
+    const result = parsed.hasImage
+      ? { reply: "لا أستطيع تحليل محتوى الصورة دون اتصال بمزوّد رؤية سحابي. أعد المحاولة عند توفر الاتصال.", provider: "Joker Local", model: "offline-vision-unavailable" }
+      : await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
     const reply = typeof result === "string" ? result : (result?.reply || result?.text);
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
@@ -324,9 +327,10 @@ module.exports = async function handler(req, res) {
     if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING" });
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
-    if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
-    // Cloud-only chat: do not substitute a local answer for a live request.
-    return res.status(503).json({ ok: false, error: "مفتاح Groq غير متاح ولم ينجح أي مزود سحابي. لم يتم التحويل للمحرك المحلي.", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
+    if (!parsed.hasImage && await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
+    if (!parsed.hasImage && await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
+    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
+    return res.status(503).json({ ok: false, error: "مفتاح Groq غير متاح ولم ينجح أي مزود سحابي أو محلي.", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
   }
 
   const groqModel = parsed.hasImage
@@ -371,15 +375,19 @@ module.exports = async function handler(req, res) {
       providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
     }
   }
-
+    // A rate limit applies to the request/quota, not just this model. Do not retry
+    // the same request against a second Groq model after receiving HTTP 429.
+    if (sawRateLimit) break;
   }
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(sawRateLimit ? 429 : 503).json({ ok: false, provider: "Groq", model: groqModel, code: "GROQ_TEST_FAILED", retryAfter, attempts: providerAttempts });
-  if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
-  if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
-  // Cloud-only chat: report provider failure instead of a local answer.
+  if (!parsed.hasImage && await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
+  if (!parsed.hasImage && await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
+  if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", {
+    configured: providerKeyCounts, items: providerAttempts, retryAfter
+  })) return;
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
