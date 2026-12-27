@@ -385,3 +385,11 @@ test("cloud list ignores results for a changed project", () => {
   assert.ok(section.indexOf("const revision=projectRevision")<section.indexOf("await sb.request"));
   assert.ok(section.indexOf("if(revision!==projectRevision)")<section.indexOf("s.replaceChildren"));
 });
+
+test("successful game revision enables preview controls after restoring locks", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("let revising=false;"),end=page.indexOf('$("build").onclick=build;',start);
+  const section=page.slice(start,end);
+  assert.match(section,/committed=true/);
+  assert.match(section,/if\(committed\)\{\$\("fullscreen"\)\.disabled=false;\$\("testGame"\)\.disabled=false;/);
+});
