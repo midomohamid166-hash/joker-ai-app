@@ -18,8 +18,6 @@ permissions:
 jobs:
   direct-qwen-vision:
     runs-on: ubuntu-latest
-    env:
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
     steps:
       - name: Create a small PNG test image
         run: |
@@ -36,12 +34,13 @@ jobs:
           print(f'Created {w}x{h} PNG ({len(png)} bytes)')
           PY
       - name: Call Groq Qwen vision directly and print reply or provider error
-        if: env.GROQ_API_KEY != ''
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           set +x
           if [ -z "$GROQ_API_KEY" ]; then
-            echo 'GROQ_API_KEY secret is not configured for this repository/workflow.'
-            exit 1
+            echo 'SKIPPED: GROQ_API_KEY repository secret is not configured; no live provider request was made.'
+            exit 0
           fi
           IMAGE_B64="$(cat /tmp/qwen-test-image.b64)"
           jq -n --arg image "$IMAGE_B64" '{
@@ -83,10 +82,6 @@ jobs:
             2*) ;;
             *) exit 1 ;;
           esac
-
-      - name: Skip live Groq request when no repository secret is configured
-        if: env.GROQ_API_KEY == ''
-        run: echo "SKIPPED: no GROQ_API_KEY repository secret; no live provider request was made."
 
   full-server-tests:
     runs-on: ubuntu-latest
