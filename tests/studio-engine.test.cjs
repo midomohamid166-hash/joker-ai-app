@@ -167,3 +167,10 @@ test("failed record mutations restore both the active rows and page cache", () =
   const html = studio.render(studio.defaults(), "", "project-123");
   assert.equal((html.match(/rows=before;pageRows\[String\(page\)\]=rows/g) || []).length, 2);
 });
+
+test("program studio can return from cloud results to local projects", () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "program-studio.html"), "utf8");
+  assert.match(page, /id="localList"/);
+  assert.match(page, /\$\('localList'\)\.onclick=\(\)=>\{refresh\(\)/);
+  assert.match(page, /function refresh\(\)\{let s=\$\('saved'\)/);
+});
