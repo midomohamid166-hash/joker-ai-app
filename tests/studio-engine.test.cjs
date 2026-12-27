@@ -311,7 +311,7 @@ test("game revision commits a checked result and releases controls", async () =>
   const ids=["reviseGame","build","revision","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame","frame","placeholder","report"];
   const elements=Object.fromEntries(ids.map(id=>[id,{disabled:false,value:"تعديل",hidden:true}]));
   const statuses=[];
-  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:async()=>({result:{reply:"new game",model:"cloud"}})},safeHtml:s=>s,smoke:async()=>({ok:true}),setStatus:(...args)=>statuses.push(args)};
+  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:async()=>({result:{reply:"new game",model:"cloud",gameBookReport:{mode:"library",required:["033","034","039","043"],read:["033","034","039","043"],missing:[]}}})},safeHtml:s=>s,smoke:async()=>({ok:true}),setStatus:(...args)=>statuses.push(args)};
   vm.runInNewContext(page.slice(start,end),ctx);
   await elements.reviseGame.onclick();
   assert.equal(ctx.currentHtml,"new game");
@@ -331,7 +331,7 @@ test("rejected game revision keeps the original project", async () => {
   const ids=["reviseGame","build","revision","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame","frame","placeholder","report"];
   const elements=Object.fromEntries(ids.map(id=>[id,{disabled:false,value:"تعديل",hidden:true}]));
   const statuses=[];
-  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:async()=>({result:{reply:"candidate",model:"cloud"}})},safeHtml:s=>s,smoke:async()=>({ok:false,reason:"preview failed"}),setStatus:(...args)=>statuses.push(args)};
+  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:async()=>({result:{reply:"candidate",model:"cloud",gameBookReport:{mode:"library",required:["033","034","039","043"],read:["033","034","039","043"],missing:[]}}})},safeHtml:s=>s,smoke:async()=>({ok:false,reason:"preview failed"}),setStatus:(...args)=>statuses.push(args)};
   vm.runInNewContext(page.slice(start,end),ctx);
   await elements.reviseGame.onclick();
   assert.equal(ctx.currentHtml,"original");
@@ -501,7 +501,7 @@ test("failed generated game smoke test retains previous game", async () => {
   const start=page.indexOf("async function build(){"),end=page.indexOf('$("testGame").onclick=',start);
   assert.ok(start>=0&&end>start);
   const elements=Object.fromEntries(["idea","fullscreen","testGame","reviseGame","build","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","report","placeholder","frame","genre","camera","scale","visual"].map(id=>[id,{value:"idea",disabled:false,hidden:false}]));
-  const ctx={$:id=>elements[id],currentHtml:"old",currentName:"old name",currentId:"old-id",safeHtml:x=>x,smoke:async()=>({ok:false,reason:"failed"}),studioBrain:{generate:async()=>({result:{reply:"candidate"}})},document:{querySelectorAll:()=>[]},setStatus:()=>{}};
+  const ctx={$:id=>elements[id],currentHtml:"old",currentName:"old name",currentId:"old-id",safeHtml:x=>x,smoke:async()=>({ok:false,reason:"failed"}),studioBrain:{generate:async()=>({result:{reply:"candidate",gameBookReport:{mode:"library",required:["033","034","039","043"],read:["033","034","039","043"],missing:[]}}})},document:{querySelectorAll:()=>[]},setStatus:()=>{}};
   vm.runInNewContext(page.slice(start,end),ctx);
   await ctx.build();
   assert.equal(ctx.currentHtml,"old");
@@ -516,7 +516,7 @@ test("generated game is committed only after a successful smoke test", async () 
   const start=page.indexOf("async function build(){"),end=page.indexOf('$("testGame").onclick=',start);
   const elements=Object.fromEntries(["idea","fullscreen","testGame","reviseGame","build","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","report","placeholder","frame","genre","camera","scale","visual"].map(id=>[id,{value:"idea",disabled:false,hidden:false}]));
   let release,recorded=false;
-  const ctx={$:id=>elements[id],currentHtml:"old",currentName:"old",currentId:"old-id",safeHtml:x=>x,smoke:()=>new Promise(r=>{release=r;}),studioBrain:{generate:async()=>({result:{reply:"new game"}})},document:{querySelectorAll:()=>[]},setStatus:()=>{},recordDiscoveryPrototype:()=>{recorded=true;}};
+  const ctx={$:id=>elements[id],currentHtml:"old",currentName:"old",currentId:"old-id",safeHtml:x=>x,smoke:()=>new Promise(r=>{release=r;}),studioBrain:{generate:async()=>({result:{reply:"new game",gameBookReport:{mode:"library",required:["033","034","039","043"],read:["033","034","039","043"],missing:[]}}})},document:{querySelectorAll:()=>[]},setStatus:()=>{},recordDiscoveryPrototype:()=>{recorded=true;}};
   vm.runInNewContext(page.slice(start,end),ctx);
   const pending=ctx.build();
   await new Promise(r=>setImmediate(r));
