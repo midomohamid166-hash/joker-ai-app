@@ -48,6 +48,8 @@ const book197 = fs.readFileSync(path.join(__dirname, "../docs/books/197-cross-pl
 const summary197 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/197-cross-platform-development-native-integration.summary.md"), "utf8");
 const book198 = fs.readFileSync(path.join(__dirname, "../docs/books/198-software-testing-quality-assurance-automation.md"), "utf8");
 const summary198 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/198-software-testing-quality-assurance-automation.summary.md"), "utf8");
+const book199 = fs.readFileSync(path.join(__dirname, "../docs/books/199-live-streaming-systems-architecture.md"), "utf8");
+const summary199 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/199-live-streaming-systems-architecture.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -56,7 +58,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 25);
+  assert.equal(api.books().length, 26);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -340,4 +342,16 @@ test("Book 198 retrieves CI report evidence about skipped and unrun tests", () =
   assert.equal(retrieved.source, "docs/books/198-software-testing-quality-assurance-automation.md");
   assert.ok(retrieved.evidence.some(part => /skipped|not run|لم تعمل/i.test(part)));
   assert.match(summary198, /skipped\/blocked\/not run/);
+});
+
+test("Book 199 retrieves the ingest-origin-CDN distinction", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "live streaming systems architecture ingest origin CDN";
+  const retrieved = api.retrieve(question, book199);
+  assert.equal(retrieved.book.id, 199);
+  assert.equal(retrieved.source, "docs/books/199-live-streaming-systems-architecture.md");
+  assert.ok(retrieved.evidence.some(part => /ingest|origin|CDN/i.test(part)));
+  assert.match(summary199, /ingest يستقبل تدفق المذيع/);
 });
