@@ -1,4 +1,4 @@
-name: Joker book module tests
+name: Joker book and home UI tests
 on:
   push:
     branches: [feature/joker-full-upgrade]
@@ -7,17 +7,20 @@ on:
       - "docs/books/176-*.md"
       - "docs/books/177-*.md"
       - "docs/books/178-*.md"
-      - "tests/homepage.test.cjs"
-      - "home.html"
       - "tests/admin-rbac.test.cjs"
+      - "tests/admin-dashboard-ui.test.cjs"
       - "tests/offline-sync.test.cjs"
+      - "tests/offline-sync-ui.test.cjs"
       - "tests/notification-delivery.test.cjs"
       - "tests/release-check.test.cjs"
+      - "tests/homepage.test.cjs"
+      - "tests/homepage-ui.test.cjs"
       - "joker-learning.js"
       - "admin-dashboard.html"
       - "offline-sync-lab.html"
       - "notifications.html"
       - "scripts/release-check.mjs"
+      - "home.html"
       - ".github/workflows/book-tests.yml"
 permissions:
   contents: read
@@ -31,5 +34,23 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
-      - name: Test Books 175–178
-        run: node --test tests/homepage.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local test server
+        run: python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/joker-http.log 2>&1 &
+      - name: Run Book 175–178 and homepage tests
+        run: |
+          node --test tests/homepage.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+          node tests/homepage-ui.test.cjs
+          node tests/admin-dashboard-ui.test.cjs
+          node tests/offline-sync-ui.test.cjs
+      - name: Upload real mobile UI screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: joker-home-and-book-175-screenshots
+          path: test-results/*.png
+          if-no-files-found: warn
+          retention-days: 7
