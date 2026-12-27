@@ -40,11 +40,11 @@ test("chat endpoint injects bounded learning references into the system prompt",
 
 ;
 
-test("Groq is the only cloud provider even when legacy Gemini or OpenAI keys exist",async()=>{
+test("provider chain remains Groq then Gemini then OpenRouter when no fallback keys are configured",async()=>{
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let urls=[];
  process.env.GROQ_API_KEY="gsk_test_ONLY";process.env.GEMINI_API_KEY="AIza_test_ignored";process.env.OPENAI_API_KEY="sk_test_ignored";
  global.fetch=async(url)=>{urls.push(String(url));return{ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"test"}})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.deepEqual(res.body.configured,{groq:1});assert.ok(res.body.details.every(item=>item.startsWith("Groq "))); }
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.equal(res.body.configured.groq,1);assert.equal(res.body.configured.gemini,0);assert.equal(res.body.configured.openrouter,0);assert.ok(res.body.details.every(item=>item.startsWith("Groq "))); }
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });
 
@@ -121,3 +121,34 @@ test("server keeps Joker and Mimo as separate provider personas and carries veri
   assert.ok(requests.every(item=>item.messages[0].content.includes("المصدر: الكتاب 165")));
  }finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
+
+
+for (const persona of ["helpful","mimo"]) {
+ test("OpenRouter is the third fallback after Groq and Gemini fail for "+persona+" and preserves book 165",async()=>{
+  const names=["GROQ_API_KEY","GEMINI_API_KEY","OPENROUTER_API_KEY_1","OPENROUTER_API_KEY_2","OPENROUTER_API_KEY_3","OPENROUTER_API_KEY_4"];
+  const old=names.map(k=>process.env[k]),oldFetch=global.fetch,calls=[];
+  process.env.GROQ_API_KEY="gsk_test_chain";
+  process.env.GEMINI_API_KEY="AIza_test_chain";
+  names.slice(2).forEach((k,i)=>process.env[k]="or_test_key_"+(i+1));
+  global.fetch=async(url,options)=>{
+   calls.push({url:String(url),headers:options.headers,body:JSON.parse(options.body)});
+   if(String(url).includes("api.groq.com"))return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD)"}})};
+   if(String(url).includes("generativelanguage.googleapis.com"))return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:429,message:"Gemini quota exhausted"}})};
+   if(calls.filter(x=>x.url.includes("openrouter.ai")).length===1)return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:429,message:"key rate limited"}})};
+   return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:persona==="mimo"?"أنا ميمو. أشرح الدفاع متعدد الطبقات. المصدر: الكتاب 165 — Advanced Cybersecurity Guide.":"أنا جوكر. أشرح الدفاع متعدد الطبقات. المصدر: الكتاب 165 — Advanced Cybersecurity Guide."}}]})};
+  };
+  const learning_context="الكتاب المرجعي: 165 — Advanced Cybersecurity Guide\\nمصدر المعرفة: 165 — knowledge/books/165.md";
+  try{
+   const res=response();await handler({method:"POST",body:{persona,messages:[{role:"user",content:"اشرح الدفاع متعدد الطبقات من الكتاب 165"}],learning_context}},res);
+   assert.equal(res.statusCode,200);assert.equal(res.body.provider,"OpenRouter");assert.equal(res.body.model,"prime-intellect/intellect-4:free");
+   assert.equal(res.body.fallback,true);assert.equal(res.body.learning_reference.id,165);assert.match(res.body.reply,/الكتاب 165/);
+   assert.equal(calls.length,4);assert.match(calls[0].url,/api.groq.com/);assert.match(calls[1].url,/generativelanguage.googleapis.com/);
+   assert.match(calls[2].url,/openrouter.ai/);assert.match(calls[3].url,/openrouter.ai/);
+   assert.equal(calls[2].headers.Authorization,"Bearer or_test_key_1");assert.equal(calls[3].headers.Authorization,"Bearer or_test_key_2");
+   assert.ok(calls[3].body.messages[0].content.includes(persona==="mimo"?"أنت Mimo":"أنت Joker"));
+   assert.ok(!JSON.stringify(res.body).includes("or_test_key_"));
+  }finally{
+   global.fetch=oldFetch;names.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];});
+  }
+ });
+}
