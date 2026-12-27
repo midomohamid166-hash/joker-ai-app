@@ -19,7 +19,7 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
   await page.waitForTimeout(100);
   assert.ok(cssLoads.includes(200),file+" shared stylesheet must load");
   for(const id of ids)assert.ok(await page.locator("#"+id).count(),file+" missing working control #"+id);
-  if(file==="chat.html"){const source=await page.locator("html").evaluate(el=>el.innerHTML);assert.doesNotMatch(source,/mimo-3d\\.html|syncMimoRig/);assert.match(source,/animation:none!important/);}
+  if(file==="chat.html"){const source=await page.locator("html").evaluate(el=>el.innerHTML);assert.ok(!source.includes("mimo-3d.html")&&!source.includes("syncMimoRig"));assert.match(source,/animation:none!important/);}
   await page.close();
  }
  console.log("PASS section screens: all six pages load, share Joker Royal CSS, and expose their core controls.");
