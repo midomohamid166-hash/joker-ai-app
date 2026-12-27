@@ -59,7 +59,7 @@ test("API returns program book reports for every model provider and blocks missi
  assert.ok(api.includes("const bookDescription = typeof body.bookDescription"));
  assert.ok(api.includes("loadFromDisk(bookDescription)"));
  assert.ok(api.includes("programBookReport = loaded.report"));
- assert.ok(api.includes("blockedProgramBooks:programBookReport"));
+ assert.ok(api.includes("blockedProgramBooks: programBookReport"));
  assert.ok(api.includes("programBookReport: parsed.programBookReport"));
  assert.ok(api.includes('provider: "Groq"'));
  assert.ok(api.includes('provider: "Gemini"'));
