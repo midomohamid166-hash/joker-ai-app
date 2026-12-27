@@ -1,0 +1,21 @@
+const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path");
+const localPath=require.resolve("../joker-local-brain.js");
+require.cache[localPath]={id:localPath,filename:localPath,loaded:true,exports:{}};
+globalThis.JokerLocalBrain={generate:async()=>{throw Error("LOCAL_FALLBACK_UNAVAILABLE")}};
+const handler=require("../api/chat.js");
+function response(){return{headers:{},statusCode:200,body:null,setHeader(k,v){this.headers[k]=v},status(n){this.statusCode=n;return this},json(v){this.body=v;return this}}}
+function request(){return{method:"POST",body:{messages:[{role:"user",content:"اختبار اتصال"}]}}}
+test("chat endpoint returns sanitized provider diagnostics without leaking configured keys",async()=>{
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;
+ process.env.GROQ_API_KEY="gsk_test_SECRET_123456";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ global.fetch=async()=>({ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"Invalid API key gsk_test_SECRET_123456"}})});
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.ok(res.body.details.some(x=>x.includes("HTTP 401")));assert.ok(res.body.details.some(x=>x.includes("invalid_api_key")));assert.ok(!JSON.stringify(res.body).includes("gsk_test_SECRET_123456"));assert.equal(res.body.configured.groq,1);assert.equal(res.body.configured.gemini,0);}
+ finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+});
+test("chat endpoint still returns a real provider reply on a successful provider response",async()=>{
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;
+ process.env.GROQ_API_KEY="gsk_test_VALID";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ global.fetch=async()=>({ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد تجريبي من Groq"}}]})});
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"رد تجريبي من Groq");assert.equal(res.body.provider,"Groq");}
+ finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+});
