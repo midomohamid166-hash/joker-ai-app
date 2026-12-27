@@ -311,7 +311,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
-  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
+  const groqKeys = providerKeys("GROQ_API_KEY");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
     const attempts = [];
