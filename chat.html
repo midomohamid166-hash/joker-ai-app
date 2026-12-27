@@ -848,14 +848,24 @@ async function jokerResetPassword(){
  await api.execute("resetPasswordForEmail",{email,redirectTo:location.origin+"/reset-password.html"});
  cloudStatus("لو البريد مسجل، هتوصلك رسالة آمنة لإعادة تعيين كلمة المرور. راجع البريد والرسائل غير المرغوب فيها.");
 }
+async function jokerConfirmOwnerPassword(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const password=window.prompt("أكد كلمة مرور حسابك لإجراء تغيير أمني. لن تُرسل كلمة المرور إلى خادم Joker ولن تُحفظ في السجل.");
+ if(password===null||!password)throw Error("تم إلغاء تأكيد كلمة المرور.");
+ await api.execute("confirmOwnerPassword",{password});
+ return true;
+}
 async function jokerGoogleAuth(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const current=await api.execute("status");
+ if(current.signedIn&&!current.isAnonymous)await jokerConfirmOwnerPassword();
  const result=await api.execute("googleAuth",{redirectTo:location.origin+"/chat.html?auth=google"});
  if(result.redirecting)cloudStatus(result.linkingGuest?"جارٍ تحويلك إلى Google لربط هويته بحساب الضيف الحالي مع الحفاظ على معرّفه.":"جارٍ تحويلك إلى Google لتسجيل الدخول.");
  return result;
 }
 async function jokerPasskeyRegister(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ await jokerConfirmOwnerPassword();
  const result=await api.execute("registerPasskey");
  cloudStatus("تم تسجيل مفتاح المرور لهذا الحساب. يمكنك استخدام بصمة الإصبع أو الوجه أو PIN الجهاز حسب دعمه.");
  return result;
