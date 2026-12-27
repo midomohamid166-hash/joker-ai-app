@@ -13,7 +13,7 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
  for(const [file,ids] of cases){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const cssLoads=[];page.on("response",r=>{if(r.url().endsWith("/joker-royal.css"))cssLoads.push(r.status())});
-  const response=await page.goto("http://127.0.0.1:8765/"+file,{waitUntil:"domcontentloaded"});
+  const response=await page.goto("http://127.0.0.1:8765/"+file+(file==="chat.html"?"?chat=1":""),{waitUntil:"domcontentloaded"});
   assert.ok(response&&response.ok(),file+" must load");
   assert.ok(await page.locator('link[href="./joker-royal.css"]').count(),file+" must share Joker identity stylesheet");
   await page.waitForTimeout(100);
