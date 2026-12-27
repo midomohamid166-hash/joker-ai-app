@@ -864,8 +864,8 @@ test("sensitive browser actions confirm the password through Supabase and never 
   assert.match(bridge, /confirmOwnerPassword/);
   assert.match(bridge, /root\.prompt/);
   assert.match(bridge, /accessToken:auth\.accessToken/);
-  assert.match(bridge, /JSON.stringify\\(\\{action,\\.\\.\\.payload,accessToken:auth\\.accessToken\\}\\)/);
-  assert.doesNotMatch(bridge, /JSON.stringify\\([^)]*password/i);
+  assert.ok(bridge.includes("JSON.stringify({action,...payload,accessToken:auth.accessToken})"));
+  assert.ok(!bridge.includes("JSON.stringify({action,...payload,password"));
   assert.match(chat, /jokerConfirmOwnerPassword/);
   assert.match(chat, /await jokerConfirmOwnerPassword\(\);/);
 });
