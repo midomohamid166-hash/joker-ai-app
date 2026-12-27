@@ -301,3 +301,23 @@ test("game revision restores controls after a failed generation", async () => {
   assert.equal(ctx.currentId,"saved");
   assert.match(statuses.at(-1)[0],/offline/);
 });
+
+test("game revision commits a checked result and releases controls", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("let revising=false;");
+  const end=page.indexOf('$("build").onclick=build;',start);
+  assert.ok(start>=0&&end>start);
+  const ids=["reviseGame","build","revision","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame","frame","placeholder","report"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:false,value:"تعديل",hidden:true}]));
+  const statuses=[];
+  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:async()=>({result:{reply:"new game",model:"cloud"}})},safeHtml:s=>s,smoke:async()=>({ok:true}),setStatus:(...args)=>statuses.push(args)};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  await elements.reviseGame.onclick();
+  assert.equal(ctx.currentHtml,"new game");
+  assert.equal(ctx.currentId,"");
+  assert.equal(elements.frame.srcdoc,"new game");
+  assert.equal(elements.frame.hidden,false);
+  assert.equal(elements.placeholder.hidden,true);
+  assert.ok(ids.filter(id=>!["revision","frame","placeholder","report"].includes(id)).every(id=>!elements[id].disabled));
+  assert.match(statuses.at(-1)[0],/نسخة معدلة/);
+});
