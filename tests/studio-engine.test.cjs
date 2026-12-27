@@ -187,6 +187,7 @@ test("local project duplication copies records independently", () => {
   const context = {
     $: id => elements[id],
     list: () => projects,
+    newProjectId: () => "copy-test",
     key: "projects",
     localStorage: {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
     JokerStudio: {validate: s=>({...s})},
