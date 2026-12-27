@@ -49,4 +49,30 @@ async function verifyOwner(accessToken, fetcher = fetch) {
   return { ok: true, userId: user.id };
 }
 
-module.exports = { verifyOwner };
+
+function hasRecentPasswordConfirmation(accessToken, nowSeconds = Math.floor(Date.now() / 1000)) {
+  const token = clean(accessToken);
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  let claims;
+  try { claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")); }
+  catch { return false; }
+  const maxAge = 5 * 60;
+  const methods = Array.isArray(claims.amr) ? claims.amr : [];
+  return methods.some(entry => {
+    if (!entry || entry.method !== "password") return false;
+    const timestamp = Number(entry.timestamp);
+    return Number.isFinite(timestamp) && timestamp <= nowSeconds && nowSeconds - timestamp <= maxAge;
+  });
+}
+
+async function verifyOwnerPasswordConfirmation(accessToken, fetcher = fetch) {
+  const identity = await verifyOwner(accessToken, fetcher);
+  if (!identity.ok) return identity;
+  if (!hasRecentPasswordConfirmation(accessToken)) {
+    return { ok: false, status: 403, code: "OWNER_PASSWORD_CONFIRMATION_REQUIRED" };
+  }
+  return identity;
+}
+
+module.exports = { verifyOwner, hasRecentPasswordConfirmation, verifyOwnerPasswordConfirmation };
