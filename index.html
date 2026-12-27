@@ -4,7 +4,9 @@
 <script>
 (function(){
  const q=new URLSearchParams(location.search);
- if(!q.has("chat")&&!q.has("creator")&&!q.has("settings")){
+ if(q.has("chat")){
+   location.replace("./chat.html"+location.search+location.hash);
+ }else if(!q.has("creator")&&!q.has("settings")){
    location.replace("./home.html"+location.search+location.hash);
  }
 })();
