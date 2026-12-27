@@ -42,5 +42,5 @@ test("Book 175 dashboard example is wired to the authenticated admin workflow",(
  assert.match(migration,/create or replace function public\.get_admin_dashboard/);
  assert.match(migration,/create or replace function public\.admin_update_order_status/);
  assert.match(migration,/insert into public\.admin_audit_log/);
- assert.match(book,/مثال تطبيقي/);
+ assert.match(book,/التطبيق العملي/);
 });
