@@ -15,6 +15,7 @@
     {id:176,title:"Offline-First Apps & Cloud Data Synchronization",topic:"التطبيقات دون اتصال والمزامنة السحابية",path:"docs/books/176-offline-first-cloud-sync.md",sections:["معمارية Offline-First","الحفظ المحلي قبل السحابة","IndexedDB والتراجع الآمن","طابور العمليات","Idempotency ومنع التكرار","اكتشاف التعارضات","حل التعارض","إعادة المحاولة والاتصال المتقطع","Service Worker وBackground Sync","الهوية وعزل الحسابات","تجربة المستخدم والمراقبة","الاختبارات ومعايير القبول"]},
     {id:177,title:"Push Notifications & Event Delivery Systems",topic:"الإشعارات الفورية وتسليم الأحداث وإعادة المحاولة ومنع التكرار",path:"docs/books/177-push-notifications-event-delivery.md",sections:["الأحداث والإشعارات","دورة حياة التسليم","Outbox وTransactional Delivery","Idempotency ومنع التكرار","إعادة المحاولة والتأخير","المهلات والفشل الجزئي","Web Push وService Worker","FCM ومزودو الإشعارات","تفضيلات المستخدم والخصوصية","الأمان وعزل المستخدمين","المراقبة والتشغيل","الاختبارات ومعايير القبول"]},
     {id:178,title:"Application Deployment, CI/CD & Production Operations",topic:"تجهيز النشر والتكامل والتسليم المستمران ومراقبة التشغيل والتراجع",path:"docs/books/178-application-deployment-cicd-production-operations.md",sections:["دورة حياة الإصدار","Build مقابل Test","CI/CD وصلاحيات أقل","فحص الاعتماديات والأسرار","إعدادات البيئات","Artifacts وManifest","Preview ومراجعة الإصدار","المراقبة والسجلات","الاستجابة للأعطال","Rollback والتعافي","إدارة الإصدارات والتغييرات","الاختبارات ومعايير القبول"]}
+    {id:179,title:"Multiplayer Game Server Architecture",topic:"هندسة خوادم الألعاب الجماعية، Dedicated Servers، authoritative state، الجلسات والمزامنة والتوسع",path:"docs/books/179-multiplayer-game-server-architecture.md",summaryPath:"docs/books/summaries/179-multiplayer-game-server-architecture.summary.md",sections:["نماذج الاتصال واختيار المعمارية","الخادم authoritative مقابل relay","مكونات المنظومة","دورة حياة المباراة","بروتوكول أوامر اللاعب","معدل التحديث والمحاكاة","مزامنة الحالة والرسائل","الانقطاع وإعادة الاتصال","التوسع وتخصيص الخوادم","الأمان والثقة","المراقبة والتشغيل","الاختبار ومعايير القبول"]},
   ];
   const UNIVERSAL = [
     "منهج التنفيذ: افهم الطلب ← افحص السياق والقيود ← ضع خطة قصيرة ← نفّذ خطوة صغيرة ← اختبر النتيجة ← أصلح الفشل ← لخّص الدليل.",
@@ -36,13 +37,33 @@
     for(const [id,re] of rules) if(re.test(text)) return CURRICULUM.find(x=>x.id===id);
     return CURRICULUM[0];
   }
-  function bookFor(value){const text=String(value||"");return BOOKS.find(book=>book.id===178?/نشر|إصدار|توزيع|CI\/CD|deployment|deploy|release|rollback|production operations/i.test(text):book.id===177?/إشعارات|تنبيه|push notification|event delivery|notification|fcm|web push/i.test(text):book.id===176?/دون اتصال|غير متصل|مزامنة|offline|sync|local-first|background sync/i.test(text):book.id===175?/لوحة الإدارة|صلاحيات|أدوار|RBAC|workflow|dashboard|admin|role|approval/i.test(text):/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i.test(text))||null;}
-  function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
+  function bookFor(value){
+    const text=String(value||"");
+    const rules=[
+      [179,/سيرفرات? ألعاب|خوادم ألعاب|لعبة جماعية|ألعاب جماعية|multiplayer|game server|dedicated server|authoritative|match server|خادم اللعبة/i],
+      [178,/نشر|إصدار|توزيع|CI\\/CD|deployment|deploy|release|rollback|production operations/i],
+      [177,/إشعارات|تنبيه|push notification|event delivery|notification|fcm|web push/i],
+      [176,/دون اتصال|غير متصل|مزامنة|offline|sync|local-first|background sync/i],
+      [175,/لوحة الإدارة|صلاحيات|أدوار|RBAC|workflow|dashboard|admin|role|approval/i],
+      [174,/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i]
+    ];
+    for(const [id,re] of rules) if(re.test(text)) return BOOKS.find(book=>book.id===id)||null;
+    return null;
+  }
+  function retrieve(value,documentText){
+    const book=bookFor(value);
+    if(!book||typeof documentText!=="string"||!documentText.trim()) return null;
+    const terms=String(value||"").toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(x=>x.length>2);
+    const paragraphs=documentText.split(/\\n\\s*\\n/).map(x=>x.trim()).filter(Boolean);
+    const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,4);
+    return {book,summaryPath:book.summaryPath||"",evidence:ranked.map(x=>x.paragraph.slice(0,1800)),source:book.path};
+  }
+    function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
     const item=select(value),book=bookFor(value);
     return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\nأقسام الكتاب: "+book.sections.join("، "):"")+"\n"+UNIVERSAL.join("\n");
   }
   function curriculum(){return CURRICULUM.map(({id,name,goal})=>({id,name,goal}));}
-  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,version:2});
+  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,retrieve,version:3});
   if(typeof module!=="undefined"&&module.exports) module.exports=root.JokerLearning;
 })(globalThis);
