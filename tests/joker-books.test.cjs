@@ -62,6 +62,8 @@ const book204 = fs.readFileSync(path.join(__dirname, "../docs/books/204-live-bro
 const summary204 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/204-live-broadcasting-recording-video-playback.summary.md"), "utf8");
 const book205 = fs.readFileSync(path.join(__dirname, "../docs/books/205-high-availability-fault-tolerant-systems.md"), "utf8");
 const summary205 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/205-high-availability-fault-tolerant-systems.summary.md"), "utf8");
+const book206 = fs.readFileSync(path.join(__dirname, "../docs/books/206-microservices-distributed-application-architecture.md"), "utf8");
+const summary206 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/206-microservices-distributed-application-architecture.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -70,7 +72,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 32);
+  assert.equal(api.books().length, 33);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -438,4 +440,16 @@ test("Book 205 retrieves RTO and RPO definitions from its source", () => {
   assert.equal(retrieved.source, "docs/books/205-high-availability-fault-tolerant-systems.md");
   assert.ok(retrieved.evidence.some(part => /RTO|RPO/i.test(part)));
   assert.match(summary205, /RTO هو الزمن المستهدف.*RPO هو مقدار البيانات/);
+});
+
+test("Book 206 retrieves the modular-monolith and service-boundary guidance", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "microservices distributed application architecture service boundaries modular monolith";
+  const retrieved = api.retrieve(question, book206);
+  assert.equal(retrieved.book.id, 206);
+  assert.equal(retrieved.source, "docs/books/206-microservices-distributed-application-architecture.md");
+  assert.ok(retrieved.evidence.some(part => /modular monolith|service boundaries/i.test(part)));
+  assert.match(summary206, /ابدأ modular monolith/);
 });
