@@ -1,4 +1,4 @@
-const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");require("../joker-learning.js");const learning=globalThis.JokerLearning;
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");require("../knowledge/books/catalog.js");require("../joker-learning.js");const learning=globalThis.JokerLearning;
 const samples=[[174,"متجر وطلبات ومخزون"],[175,"لوحة الإدارة والصلاحيات وسير العمل"],[176,"تطبيق دون اتصال ومزامنة البيانات"],[177,"إشعارات فورية وتسليم الأحداث"],[178,"CI/CD وتجهيز إصدار وتراجع"]];
 test("Joker Learning routes practical requests to books 174-178",()=>{
  for(const [id,prompt] of samples){const book=learning.bookFor(prompt);assert.ok(book,"book not found for "+id);assert.equal(book.id,id);}

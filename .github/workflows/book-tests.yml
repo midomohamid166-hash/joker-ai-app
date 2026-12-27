@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/joker-full-upgrade]
     paths:
+      - "knowledge/books/**"
+      - "tests/joker-books.test.cjs"
+      - "tests/joker-legacy-books.test.cjs"
       - "docs/books/175-*.md"
       - "docs/books/176-*.md"
       - "docs/books/177-*.md"
@@ -64,7 +67,7 @@ jobs:
       - name: Run Book 175–178 and homepage unit tests
         id: unit
         continue-on-error: true
-        run: node --test tests/joker-learning-books.test.cjs tests/homepage.test.cjs tests/projects-dashboard.test.cjs tests/chat-provider-diagnostics.test.cjs tests/chat-error-ui.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+        run: node --test tests/joker-learning-books.test.cjs tests/joker-books.test.cjs tests/joker-legacy-books.test.cjs tests/homepage.test.cjs tests/projects-dashboard.test.cjs tests/chat-provider-diagnostics.test.cjs tests/chat-error-ui.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
       - name: Run mobile browser tests and capture screenshots
         run: |
           node tests/homepage-ui.test.cjs

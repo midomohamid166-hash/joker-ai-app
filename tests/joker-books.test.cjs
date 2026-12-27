@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const learning = fs.readFileSync(path.join(__dirname, "../joker-learning.js"), "utf8");
+const catalog = fs.readFileSync(path.join(__dirname, "../knowledge/books/catalog.js"), "utf8");
 const book = fs.readFileSync(path.join(__dirname, "../docs/books/174-e-commerce-store-order-management.md"), "utf8");
 const sandbox = fs.readFileSync(path.join(__dirname, "../store-sandbox-payment.js"), "utf8");
 const storePage = fs.readFileSync(path.join(__dirname, "../store.html"), "utf8");
@@ -75,6 +76,7 @@ const summary210 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   assert.equal(api.version, 3);
@@ -123,6 +125,7 @@ test("Sandbox helper is local-only and has no real payment provider or card fiel
 
 test("Book 179 source retrieval answers an idempotency question from the actual book text", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "multiplayer game server idempotency";
@@ -142,6 +145,7 @@ test("Book 179 source retrieval answers an idempotency question from the actual 
 
 test("Book 180 retrieves evidence for prediction and reconciliation from its own content", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "game networking netcode client-side prediction reconciliation";
@@ -155,6 +159,7 @@ test("Book 180 retrieves evidence for prediction and reconciliation from its own
 
 test("Book 181 retrieves TCP and UDP protocol evidence from its own content", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "computer networking TCP UDP internet protocols";
@@ -167,6 +172,7 @@ test("Book 181 retrieves TCP and UDP protocol evidence from its own content", ()
 
 test("Book 182 retrieves atomic cancellation and matchmaking ticket evidence", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "matchmaking queue ticket cancellation allocation atomic";
@@ -179,6 +185,7 @@ test("Book 182 retrieves atomic cancellation and matchmaking ticket evidence", (
 
 test("Book 183 retrieves the unique settlement and duplicate reward rule", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "game backend match settlement duplicate reward matchId";
@@ -191,6 +198,7 @@ test("Book 183 retrieves the unique settlement and duplicate reward rule", () =>
 
 test("Book 184 retrieves readiness and drain guidance from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "game server scaling cloud infrastructure readiness liveness";
@@ -203,6 +211,7 @@ test("Book 184 retrieves readiness and drain guidance from its source", () => {
 
 test("Book 185 retrieves server-authority and client-tampering defenses", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "multiplayer game security anti-cheat server authority client integrity";
@@ -215,6 +224,7 @@ test("Book 185 retrieves server-authority and client-tampering defenses", () => 
 
 test("Book 186 retrieves evidence distinguishing network RTT from server tick time", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "network monitoring RTT packet loss server tick duration";
@@ -227,6 +237,7 @@ test("Book 186 retrieves evidence distinguishing network RTT from server tick ti
 
 test("Book 187 retrieves transactional outbox guidance from its own source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "distributed systems outbox event transaction publish failure";
@@ -239,6 +250,7 @@ test("Book 187 retrieves transactional outbox guidance from its own source", () 
 
 test("Book 188 retrieves backup restore and recovery evidence", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "multiplayer game hosting server operations backup restore";
@@ -251,6 +263,7 @@ test("Book 188 retrieves backup restore and recovery evidence", () => {
 
 test("Book 189 retrieves WebRTC signaling versus media-plane evidence", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "real-time voice chat social systems signaling media plane";
@@ -263,6 +276,7 @@ test("Book 189 retrieves WebRTC signaling versus media-plane evidence", () => {
 
 test("Book 190 retrieves load, stress and soak testing distinctions", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "game network testing load stress soak tests";
@@ -275,6 +289,7 @@ test("Book 190 retrieves load, stress and soak testing distinctions", () => {
 
 test("Book 191 retrieves mobile background-work checkpoint guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "advanced mobile app development background work checkpoint";
@@ -287,6 +302,7 @@ test("Book 191 retrieves mobile background-work checkpoint guidance", () => {
 
 test("Book 192 retrieves modular-monolith decision guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "large-scale application architecture modular monolith bounded contexts";
@@ -299,6 +315,7 @@ test("Book 192 retrieves modular-monolith decision guidance", () => {
 
 test("Book 193 retrieves tenant-isolation rules from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "enterprise software engineering multi-tenancy tenant isolation";
@@ -311,6 +328,7 @@ test("Book 193 retrieves tenant-isolation rules from its source", () => {
 
 test("Book 194 retrieves frontend state-management distinctions", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "advanced frontend engineering UI state server state";
@@ -323,6 +341,7 @@ test("Book 194 retrieves frontend state-management distinctions", () => {
 
 test("Book 195 retrieves idempotency-key behavior from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "advanced backend development API engineering idempotency key duplicate request";
@@ -335,6 +354,7 @@ test("Book 195 retrieves idempotency-key behavior from its source", () => {
 
 test("Book 196 retrieves the unique-constraint race-condition explanation", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "database architecture idempotency key unique constraint concurrent insert";
@@ -347,6 +367,7 @@ test("Book 196 retrieves the unique-constraint race-condition explanation", () =
 
 test("Book 197 retrieves native-bridge contract guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "cross-platform development native bridge contracts";
@@ -359,6 +380,7 @@ test("Book 197 retrieves native-bridge contract guidance", () => {
 
 test("Book 198 retrieves CI report evidence about skipped and unrun tests", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "software testing quality assurance CI report skipped not run";
@@ -371,6 +393,7 @@ test("Book 198 retrieves CI report evidence about skipped and unrun tests", () =
 
 test("Book 199 retrieves the ingest-origin-CDN distinction", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "live streaming systems architecture ingest origin CDN";
@@ -383,6 +406,7 @@ test("Book 199 retrieves the ingest-origin-CDN distinction", () => {
 
 test("Book 200 retrieves jitter-buffer latency guidance from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "real-time audio video jitter buffer latency";
@@ -395,6 +419,7 @@ test("Book 200 retrieves jitter-buffer latency guidance from its source", () => 
 
 test("Book 201 retrieves keyframe alignment guidance for adaptive bitrate", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "video encoding transcoding GOP keyframes adaptive bitrate";
@@ -407,6 +432,7 @@ test("Book 201 retrieves keyframe alignment guidance for adaptive bitrate", () =
 
 test("Book 202 retrieves STUN versus TURN source evidence", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "WebRTC STUN TURN relay NAT";
@@ -419,6 +445,7 @@ test("Book 202 retrieves STUN versus TURN source evidence", () => {
 
 test("Book 203 retrieves live-manifest versus immutable-segment cache guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "video delivery CDN live manifest segments TTL cache";
@@ -431,6 +458,7 @@ test("Book 203 retrieves live-manifest versus immutable-segment cache guidance",
 
 test("Book 204 retrieves the distinction between broadcast and recording states", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "live broadcasting recording processing broadcast lifecycle";
@@ -443,6 +471,7 @@ test("Book 204 retrieves the distinction between broadcast and recording states"
 
 test("Book 205 retrieves RTO and RPO definitions from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "high availability fault tolerant systems RTO RPO";
@@ -455,6 +484,7 @@ test("Book 205 retrieves RTO and RPO definitions from its source", () => {
 
 test("Book 206 retrieves the modular-monolith and service-boundary guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "microservices distributed application architecture service boundaries modular monolith";
@@ -467,6 +497,7 @@ test("Book 206 retrieves the modular-monolith and service-boundary guidance", ()
 
 test("Book 207 retrieves outbox and idempotent-consumer source guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "event-driven architecture message streaming outbox idempotent consumer";
@@ -479,6 +510,7 @@ test("Book 207 retrieves outbox and idempotent-consumer source guidance", () => 
 
 test("Book 208 retrieves readiness and liveness probe guidance", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "cloud-native applications container orchestration readiness liveness probes";
@@ -491,6 +523,7 @@ test("Book 208 retrieves readiness and liveness probe guidance", () => {
 
 test("Book 209 retrieves cache-stampede mitigation from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "large-scale data processing caching systems cache stampede";
@@ -503,6 +536,7 @@ test("Book 209 retrieves cache-stampede mitigation from its source", () => {
 
 test("Book 210 retrieves the SLI, SLO and SLA definitions from its source", () => {
   const context = {};
+  vm.runInNewContext(catalog, context);
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
   const question = "production observability SRE incident management SLI SLO SLA";

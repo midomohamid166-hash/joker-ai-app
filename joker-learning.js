@@ -1,5 +1,6 @@
 (function(root){
   "use strict";
+  if(typeof module!=="undefined"&&module.exports&&!root.JokerLegacyBookCatalog){try{require("./knowledge/books/catalog.js");}catch(_){}}
   const CURRICULUM = [
     {id:"reasoning",name:"فهم المشكلة والتفكير المنظم",goal:"استخرج هدف المستخدم والقيود ومعايير النجاح قبل اقتراح الحل.",practice:"لخّص المطلوب، افصل الحقائق عن الافتراضات، وحدد السؤال الضروري الوحيد إن وجد."},
     {id:"engineering",name:"هندسة البرمجيات",goal:"ابنِ حلولًا قابلة للصيانة دون كسر الوظائف الموجودة.",practice:"افحص الملفات والعلاقات أولًا، نفّذ أصغر تغيير آمن، ثم اختبر المسار الأساسي والحالات الطرفية."},
