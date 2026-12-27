@@ -34,6 +34,7 @@ on:
       - "joker-brain-router.js"
       - "chat.html"
       - "api/chat.js"
+      - "api/health.js"
       - "joker-learning.js"
       - "admin-dashboard.html"
       - "offline-sync-lab.html"
