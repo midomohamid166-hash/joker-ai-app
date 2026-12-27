@@ -64,20 +64,41 @@
         return { user: d.user, isAnonymous: !!d.user.is_anonymous };
       }
       case "signUp": {
-        // Convert the current anonymous Supabase user in-place. Updating the
-        // current user preserves its UUID, so existing RLS-owned rows remain linked.
+        // Convert the active anonymous user in place: link email first, then
+        // set its password after Supabase confirms the email identity.
         if (s && s.access_token && s.user && s.user.is_anonymous) {
-          const linked = await request("/auth/v1/user", {
+          if (s.user.email && s.user.email.toLowerCase() === String(p.email || "").toLowerCase() && s.user.email_confirmed_at) {
+            const user = await request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: p.password }) });
+            const latest = session();
+            saveSession(Object.assign({}, latest, { user }));
+            return { user, linkedGuest: true, passwordSet: true, needsEmailConfirmation: false };
+          }
+          const redirectTo = typeof location !== "undefined" ? location.origin + "/chat.html?auth=confirm" : "";
+          const linked = await request("/auth/v1/user?redirect_to=" + encodeURIComponent(redirectTo), {
             method: "PUT",
-            body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } })
+            body: JSON.stringify({ email: p.email, data: { display_name: p.displayName || "" } })
           });
           if (!linked || linked.id !== s.user.id) throw new Error("تعذر ربط حساب الضيف؛ لم يتغير معرّف الحساب.");
           saveSession(Object.assign({}, s, { user: linked }));
-          return { user: linked, linkedGuest: true, needsEmailConfirmation: !linked.email_confirmed_at };
+          if (linked.is_anonymous === false && linked.email_confirmed_at) {
+            const user = await request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: p.password }) });
+            const latest = session();
+            saveSession(Object.assign({}, latest, { user }));
+            return { user, linkedGuest: true, passwordSet: true, needsEmailConfirmation: false };
+          }
+          return { user: linked, linkedGuest: true, passwordSet: false, needsEmailConfirmation: true };
+        }
+        if (s && s.access_token && s.user && !s.user.is_anonymous) {
+          if (String(s.user.email || "").toLowerCase() !== String(p.email || "").toLowerCase() || !(s.user.email_confirmed_at || s.user.confirmed_at)) {
+            throw new Error("الجلسة الحالية مرتبطة بحساب دائم مختلف. سجّل الخروج قبل إنشاء حساب آخر.");
+          }
+          const user = await request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: p.password }) });
+          saveSession(Object.assign({}, s, { user }));
+          return { user, linkedGuest: false, passwordSet: true, needsEmailConfirmation: false };
         }
         const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } }) }, false);
         if (d.access_token) saveSession(d);
-        return { user: d.user || null, linkedGuest: false, needsEmailConfirmation: !d.access_token };
+        return { user: d.user || null, linkedGuest: false, passwordSet: !!d.access_token, needsEmailConfirmation: !d.access_token };
       }
       case "signIn": {
         const d = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) }, false);
@@ -227,6 +248,23 @@
       default: throw new Error("عملية غير مدعومة: " + action);
     }
   }
+  async function consumeAuthRedirect() {
+    if (typeof location === "undefined" || !location.hash) return false;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const accessToken = params.get("access_token"), refreshToken = params.get("refresh_token");
+    const authType = params.get("type") || params.get("token_type");
+    if (!accessToken || !refreshToken || !["email_change", "signup", "magiclink"].includes(authType)) return false;
+    const recovered = {
+      access_token: accessToken, refresh_token: refreshToken, token_type: "bearer",
+      expires_in: Number(params.get("expires_in")) || 3600,
+      expires_at: Math.floor(Date.now() / 1000) + (Number(params.get("expires_in")) || 3600)
+    };
+    saveSession(recovered);
+    const user = await request("/auth/v1/user", { method: "GET" });
+    saveSession(Object.assign({}, recovered, { user }));
+    history.replaceState(null, "", location.pathname + location.search);
+    return true;
+  }
   window.JokerSupabase = {
     configure(value) { if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام."); const next = { url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() }; const previous = config(); if (previous.url !== next.url || previous.anonKey !== next.anonKey) { saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); } localStorage.setItem(CFG, JSON.stringify(next)); },
     getConfig: config, clearConfig() { localStorage.removeItem(CFG); saveSession(null); },
@@ -246,6 +284,6 @@
     const show = async () => { try { const s = await execute("status"); status.textContent = s.configured ? (s.signedIn ? (s.isAnonymous ? "متصل — جلسة زائر." : "متصل — الحساب: " + s.email) : "الإعدادات محفوظة؛ لم يتم تسجيل الدخول بعد.") : "أدخل بيانات مشروع Supabase."; } catch (e) { status.textContent = e.message; } };
     save.onclick = () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); status.textContent = "تم حفظ إعدادات Supabase على هذا الجهاز."; } catch (e) { status.textContent = e.message; } };
     test.onclick = async () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); const r = await fetch((url.value.trim().replace(/\/$/, "")) + "/auth/v1/health", { headers: { apikey: anon.value.trim() } }); if (!r.ok) throw new Error("فشل الاتصال: HTTP " + r.status); status.textContent = "اتصال Supabase ناجح وتم حفظ الإعدادات على هذا الجهاز."; } catch (e) { status.textContent = "تعذر الاتصال: " + e.message; } };
-    show();
+    consumeAuthRedirect().then(show).catch(error => { status.textContent = error.message || "تعذر تأكيد الحساب."; });
   });
 })();
