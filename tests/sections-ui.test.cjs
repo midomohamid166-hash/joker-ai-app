@@ -1,6 +1,7 @@
-const assert=require("node:assert/strict"),{chromium}=require("playwright");
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true});
+ fs.mkdirSync("test-results",{recursive:true});
  const cases=[
   ["chat.html",["feed","prompt","sendBtn","voiceBtn","imageBtn"]],
   ["program-studio.html",["idea","build","save","open","export"]],
@@ -20,6 +21,7 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
   assert.ok(cssLoads.includes(200),file+" shared stylesheet must load");
   for(const id of ids)assert.ok(await page.locator("#"+id).count(),file+" missing working control #"+id);
   if(file==="chat.html"){const source=await page.locator("html").evaluate(el=>el.innerHTML);assert.ok(!source.includes("mimo-3d.html")&&!source.includes("syncMimoRig"));assert.match(source,/animation:none!important/);}
+  await page.screenshot({path:path.join("test-results","section-"+file.replace(".html","")+".png"),fullPage:true});
   await page.close();
  }
  console.log("PASS section screens: all six pages load, share Joker Royal CSS, and expose their core controls.");
