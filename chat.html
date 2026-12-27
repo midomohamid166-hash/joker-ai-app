@@ -823,7 +823,7 @@ async function jokerAccount(action){
  const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase لم يتم تحميله.");
  const email=$("jokerAccountEmail").value.trim(),password=$("jokerAccountPassword").value,displayName=$("jokerAccountName").value.trim();
  if(action!=="signOut"&&(!email||!password))throw Error("اكتب البريد الإلكتروني وكلمة المرور.");
- if(action==="signUp"&&!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(password))throw Error("كلمة المرور القوية يجب أن تكون 12 حرفًا على الأقل، وتضم حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.");
+ if(action==="signUp"&&!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(password))throw Error("كلمة المرور القوية يجب أن تكون 12 حرفًا على الأقل، وتضم حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.");
  if(action==="signUp"){
   let current=await api.execute("status");
   if(!current.signedIn){await api.execute("signInAnonymously");current=await api.execute("status");}
