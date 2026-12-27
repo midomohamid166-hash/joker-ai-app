@@ -349,6 +349,8 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب / ربط حساب الضيف</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerResetPassword">نسيت كلمة المرور؟</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGoogleAuth">الدخول / ربط Google</button><button type="button" id="jokerPasskeySignIn">الدخول بالبصمة أو الوجه</button><button type="button" id="jokerPasskeyRegister">إضافة بصمة أو وجه لهذا الحساب</button></div>
+  <div style="font-size:12px;color:#aab8c8;margin:4px 0 10px">المصادقة الحيوية تتم على جهازك عبر WebAuthn؛ لا يقرأ Joker بصمتك أو صورة وجهك ولا يخزنهما.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
   <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
@@ -372,6 +374,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <div class="creator-choice-hint" id="creatorChoiceHint">اختار نوع اللعبة الأول، وبعدها اختار شكل التصوير المناسب.</div>
 <div class="creator-concepts" id="creatorConcepts"></div>
 <div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorSaveProject">حفظ المشروع</button><select id="creatorSavedProject" aria-label="المشاريع المحفوظة"><option value="">المشاريع المحفوظة على هذا الجهاز</option></select><button id="creatorOpenProject">فتح</button><button id="creatorExportProject">تصدير HTML</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
 <script src="./supabase/client.js" defer></script>
 <script src="./mimo-chat-state.js"></script>
 <script src="./joker-offline-sync.js"></script>
@@ -845,6 +848,24 @@ async function jokerResetPassword(){
  await api.execute("resetPasswordForEmail",{email,redirectTo:location.origin+"/reset-password.html"});
  cloudStatus("لو البريد مسجل، هتوصلك رسالة آمنة لإعادة تعيين كلمة المرور. راجع البريد والرسائل غير المرغوب فيها.");
 }
+async function jokerGoogleAuth(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const result=await api.execute("googleAuth",{redirectTo:location.origin+"/chat.html?auth=google"});
+ if(result.redirecting)cloudStatus(result.linkingGuest?"جارٍ تحويلك إلى Google لربط هويته بحساب الضيف الحالي مع الحفاظ على معرّفه.":"جارٍ تحويلك إلى Google لتسجيل الدخول.");
+ return result;
+}
+async function jokerPasskeyRegister(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const result=await api.execute("registerPasskey");
+ cloudStatus("تم تسجيل مفتاح المرور لهذا الحساب. يمكنك استخدام بصمة الإصبع أو الوجه أو PIN الجهاز حسب دعمه.");
+ return result;
+}
+async function jokerPasskeySignIn(){
+ const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
+ const result=await api.execute("signInPasskey");
+ cloudStatus("تم تسجيل الدخول بمفتاح المرور. الحساب: "+(result.user.email||"حساب موثّق"));
+ return result;
+}
 async function jokerGuestSignIn(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const result=await api.execute("signInAnonymously");
@@ -869,12 +890,13 @@ async function jokerCloudLoad(){
 }
 function wireJokerCloud(){
  const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
- bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerResetPassword",jokerResetPassword);bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+ bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerGoogleAuth",jokerGoogleAuth);bind("jokerPasskeyRegister",jokerPasskeyRegister);bind("jokerPasskeySignIn",jokerPasskeySignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerResetPassword",jokerResetPassword);bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
 }
 
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
 load();checkHealth();setInterval(checkHealth,60000);
 wireJokerCloud();
+window.addEventListener("DOMContentLoaded",()=>{window.JokerSupabase?.execute("syncExternalAuth").then(r=>{if(r?.signedIn)cloudStatus("تم استرجاع جلسة Google / Passkey: "+(r.user.email||"حساب موثّق"));}).catch(e=>cloudStatus(e.message||"تعذر استرجاع جلسة الدخول.",true));},{once:true});
 const jokerOfflineSync=window.JokerOfflineSync?.create({execute:(action,payload)=>window.JokerSupabase.execute(action,payload)});
 window.jokerOfflineSync=jokerOfflineSync;
 window.addEventListener("DOMContentLoaded",()=>jokerOfflineSync?.start().catch(()=>{}),{once:true});
