@@ -553,3 +553,16 @@ test("game smoke report distinguishes canvas from visible play area", () => {
   assert.ok(page.includes("result.visible?"));
   assert.ok(page.includes("result.canvas?"));
 });
+
+test("manual game smoke report shows individual results", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf('$("testGame").onclick='),end=page.indexOf("let revising=false;",start);
+  const ids=["testGame","build","reviseGame","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","report"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:false}]));
+  const ctx={$:id=>elements[id],currentHtml:"game",smoke:async()=>({ok:true,visible:true,canvas:false,interactive:true}),setStatus:()=>{}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  await elements.testGame.onclick();
+  assert.match(elements.report.textContent,/مساحة اللعب: ظاهرة/);
+  assert.match(elements.report.textContent,/Canvas: غير مستخدم/);
+  assert.match(elements.report.textContent,/التحكم: موجود/);
+});
