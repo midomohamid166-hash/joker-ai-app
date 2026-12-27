@@ -1559,5 +1559,186 @@
       "أقل صلاحية",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 109,
+    "title": "Network Security Guide",
+    "topic": "حماية الشبكات",
+    "path": "knowledge/books/109.md",
+    "summaryPath": "knowledge/books/summaries/109.summary.md",
+    "sections": [
+      "جرد الشبكة",
+      "الجدار الناري",
+      "التشفير والهوية",
+      "المراقبة والاستجابة",
+      "الشبكات اللاسلكية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 110,
+    "title": "Secure Coding Guide",
+    "topic": "كود آمن من الثغرات",
+    "path": "knowledge/books/110.md",
+    "summaryPath": "knowledge/books/summaries/110.summary.md",
+    "sections": [
+      "التحقق من المدخلات",
+      "منع الحقن",
+      "منع XSS وCSRF",
+      "الصلاحيات والأسرار",
+      "الملفات والاعتماديات",
+      "مراجعة واختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 111,
+    "title": "Marketing Guide",
+    "topic": "تسويق عام",
+    "path": "knowledge/books/111.md",
+    "summaryPath": "knowledge/books/summaries/111.summary.md",
+    "sections": [
+      "فهم السوق",
+      "القيمة والتموضع",
+      "القنوات والمحتوى",
+      "القياس والتحسين",
+      "الأخلاقيات والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 112,
+    "title": "Advertising Guide",
+    "topic": "إعلانات",
+    "path": "knowledge/books/112.md",
+    "summaryPath": "knowledge/books/summaries/112.summary.md",
+    "sections": [
+      "هدف الحملة",
+      "الجمهور والرسالة",
+      "التصميم والإبداع",
+      "الميزانية والمزايدة",
+      "القياس والامتثال",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 113,
+    "title": "Google Ads Guide",
+    "topic": "إعلانات جوجل",
+    "path": "knowledge/books/113.md",
+    "summaryPath": "knowledge/books/summaries/113.summary.md",
+    "sections": [
+      "هيكل الحساب",
+      "البحث والكلمات المفتاحية",
+      "الإعلانات وصفحات الوصول",
+      "الميزانية والتحويلات",
+      "المراجعة والتحسين",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 114,
+    "title": "AdMob Guide",
+    "topic": "إعلانات جوه التطبيق",
+    "path": "knowledge/books/114.md",
+    "summaryPath": "knowledge/books/summaries/114.summary.md",
+    "sections": [
+      "دمج SDK",
+      "أنواع الإعلانات",
+      "الموافقة والخصوصية",
+      "الاختبار ومنع النقرات غير الصالحة",
+      "الإيرادات وتجربة المستخدم",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 115,
+    "title": "Business Guide",
+    "topic": "إدارة بيزنس",
+    "path": "knowledge/books/115.md",
+    "summaryPath": "knowledge/books/summaries/115.summary.md",
+    "sections": [
+      "نموذج العمل",
+      "العمليات اليومية",
+      "العملاء والعلاقات",
+      "الإدارة المالية",
+      "النمو وإدارة المخاطر",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 116,
+    "title": "Startup Guide",
+    "topic": "تأسيس مشروع",
+    "path": "knowledge/books/116.md",
+    "summaryPath": "knowledge/books/summaries/116.summary.md",
+    "sections": [
+      "التحقق من المشكلة",
+      "الحد الأدنى من المنتج",
+      "خطة العمل والفريق",
+      "التمويل والتكاليف",
+      "الإطلاق والتعلم",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 117,
+    "title": "Money and Finance Guide",
+    "topic": "فلوس وحسابات",
+    "path": "knowledge/books/117.md",
+    "summaryPath": "knowledge/books/summaries/117.summary.md",
+    "sections": [
+      "تنظيم المال",
+      "الميزانية والتدفق النقدي",
+      "التكاليف والربحية",
+      "التقارير والرقابة",
+      "الضرائب والامتثال",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 118,
+    "title": "Pricing Guide",
+    "topic": "تسعير وبيع",
+    "path": "knowledge/books/118.md",
+    "summaryPath": "knowledge/books/summaries/118.summary.md",
+    "sections": [
+      "فهم القيمة والتكلفة",
+      "استراتيجيات التسعير",
+      "نقطة التعادل والهامش",
+      "التجارب والشفافية",
+      "مراجعة الأسعار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 119,
+    "title": "Project Management Guide",
+    "topic": "إدارة مشاريع ووقت",
+    "path": "knowledge/books/119.md",
+    "summaryPath": "knowledge/books/summaries/119.summary.md",
+    "sections": [
+      "تحديد النطاق",
+      "تقسيم العمل",
+      "الجدول والمخاطر",
+      "التنفيذ والمتابعة",
+      "الجودة والإغلاق",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 120,
+    "title": "Teamwork Guide",
+    "topic": "شغل جماعي وتقسيم مهام",
+    "path": "knowledge/books/120.md",
+    "summaryPath": "knowledge/books/summaries/120.summary.md",
+    "sections": [
+      "الأدوار والمسؤوليات",
+      "تقسيم المهام",
+      "التواصل والتوثيق",
+      "مراجعة العمل",
+      "حل الخلافات",
+      "تطبيق عملي"
+    ]
   }
 ]
