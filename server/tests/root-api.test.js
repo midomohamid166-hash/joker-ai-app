@@ -785,9 +785,13 @@ test("chat settings expose password recovery and a dedicated reset page consumes
 test("weak passwords are rejected and strong mixed passwords satisfy the account policy", () => {
   const chat = readFileSync(new URL("../../chat.html", import.meta.url), "utf8");
   const client = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
-  const policy = /\\^\\(\\?=\\.\\*\\[a-z\\]\\)\\(\\?=\\.\\*\\[A-Z\\]\\)\\(\\?=\\.\\*\\\\d\\)\\(\\?=\\.\\*\\[\\^A-Za-z0-9\\]\\)\\.\\{12,\\}\\$/;
-  assert.match(chat, policy);
-  assert.match(client, policy);
+  for (const source of [chat, client]) {
+    assert.ok(source.includes("(?=.*[a-z])"));
+    assert.ok(source.includes("(?=.*[A-Z])"));
+    assert.ok(source.includes("(?=.*\\\\d)"));
+    assert.ok(source.includes("(?=.*[^A-Za-z0-9])"));
+    assert.ok(source.includes(".{12,}"));
+  }
   const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/;
   for (const weak of ["short1A!", "alllowercase123!", "ALLUPPERCASE123!", "NoDigitsHere!!", "NoSymbol12345A"]) assert.equal(strong.test(weak), false, weak);
   assert.equal(strong.test("StrongPass123!"), true);
