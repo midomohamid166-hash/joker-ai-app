@@ -171,22 +171,17 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
+  // Joker AI uses Groq only. Do not read or call Gemini/OpenAI credentials.
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
-  // Groq is the only configured cloud provider. Do not call Gemini or OpenAI.
-  const providerCredentials = [...groqKeys];
-  const providerKeyCounts = { groq: groqKeys.length };
+  const providerKeyCounts = { groq: groqKeys.length, gemini: 0, openai: 0 };
   if (!groqKeys.length) {
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: [] })) return;
-    return res.status(503).json({ ok: false, error: "Groq key is not configured and local brain is unavailable", configured: providerKeyCounts });
+    return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING", configured: providerKeyCounts, details: ["Groq: no configured API key"] });
   }
 
-  const deadline = Date.now() + 30000;
   const groqModel = parsed.hasImage
-    ? "qwen/qwen3.8-27b"
+    ? (process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b")
     : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
-  let retryAfter = 0;
-  let sawRateLimit = false;
-  const providerAttempts = [];
   const groqMessages = [
     { role: "system", content: parsed.persona },
     ...parsed.messages.map(message => message.image ? {
@@ -197,75 +192,45 @@ module.exports = async function handler(req, res) {
       ]
     } : { role: message.role, content: message.content })
   ];
-
-  // One Groq model attempt per configured key; do not multiply retries.
-  const groqDeadline = deadline;
+  let retryAfter = 0;
+  let sawRateLimit = false;
+  const providerAttempts = [];
   for (const key of groqKeys) {
-    const model = groqModel;
     try {
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
-      }, groqDeadline);
+        body: JSON.stringify({ model: groqModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
+      }, Date.now() + 30000);
       const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
-      providerAttempts.push({
-        provider: "Groq", model, status: upstream.status,
-        ...(upstream.ok ? {} : { error: safeProviderError(upstream, providerCredentials) })
-      });
+      providerAttempts.push({ provider: "Groq", model: groqModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model });
+        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model: groqModel });
       }
       if (upstream.status === 429) {
         sawRateLimit = true;
-        const wait = retrySeconds(upstream, data);
-        if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
+        retryAfter = retrySeconds(upstream, data);
         const rateMessage = data?.error?.message || "";
-        // RPD is model-scoped. Keep GPT-OSS 120B as primary, then try the
-        // supported lighter GPT-OSS 20B once before stopping this request.
-        // Additional keys in the same organization do not increase model quota.
-        if (data?.error?.code === "rate_limit_exceeded" && /requests per day|\\bRPD\\b/i.test(rateMessage)) {
-          const fallbackModel = process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
-          if (!parsed.hasImage && model !== fallbackModel) {
-            try {
-              const fallbackUpstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
-                method: "POST",
-                headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-                body: JSON.stringify({ model: fallbackModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
-              }, groqDeadline);
-              const fallbackData = fallbackUpstream.data;
-              const fallbackReply = fallbackData?.choices?.[0]?.message?.content;
-              providerAttempts.push({ provider: "Groq", model: fallbackModel, status: fallbackUpstream.status, ...(fallbackUpstream.ok ? {} : { error: safeProviderError(fallbackUpstream, providerCredentials) }) });
-              if (fallbackUpstream.ok && typeof fallbackReply === "string" && fallbackReply.trim()) {
-                return res.status(200).json({ ok: true, reply: fallbackReply.trim(), provider: "Groq", model: fallbackModel, fallbackModel: true });
-              }
-              if (fallbackUpstream.status === 429) {
-                sawRateLimit = true;
-                const fallbackWait = retrySeconds(fallbackUpstream, fallbackData);
-                if (fallbackWait > 0) retryAfter = retryAfter ? Math.min(retryAfter, fallbackWait) : fallbackWait;
-              }
-            } catch {
-              providerAttempts.push({ provider: "Groq", model: fallbackModel, status: "NETWORK_ERROR" });
-            }
-          }
-          break;
-        }
+        const dailyQuota = data?.error?.code === "rate_limit_exceeded" && /requests per day|\\bRPD\\b/i.test(rateMessage);
+        if (dailyQuota) break; // Additional keys in this Groq organization share the exhausted daily quota.
       }
     } catch {
-      // Network errors can contain URLs or credentials; expose only a safe status marker.
-      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
+      providerAttempts.push({ provider: "Groq", model: groqModel, status: "NETWORK_ERROR" });
     }
   }
 
-  // Groq only: if its quota/network/model is unavailable, use the local brain.
-  // Never silently route requests or images to a second cloud provider.
-
-  if (await localFallback(parsed, res, sawRateLimit ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
+  const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
+    (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
+  if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) {
+    // The local reply is useful, but make the cloud limitation explicit to the UI.
+    res.setHeader("X-Joker-Cloud-Notice", sawRateLimit ? "groq_daily_quota_exhausted" : "groq_unavailable");
+    return;
+  }
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ ok: false, error: "AI provider rate limit reached", retryAfter, configured: providerKeyCounts, details: providerAttempts.map(item => `${item.provider} (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.code ? " [" + item.error.code + "]" : ""}${item.error?.message ? " — " + item.error.message : ""}`), diagnostics: providerAttempts.map(({ provider, model, status, error }) => ({ provider, model, status, ...(error ? { error } : {}) })) });
+    return res.status(429).json({ ok: false, error: quotaMessage, code: "GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter, configured: providerKeyCounts, details: providerAttempts.map(item => `Groq (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.code ? " [" + item.error.code + "]" : ""}${item.error?.message ? " — " + item.error.message : ""}`) });
   }
-  return res.status(503).json({ ok: false, error: "AI service is temporarily unavailable", configured: providerKeyCounts, details: providerAttempts.map(item => `${item.provider} (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.code ? " [" + item.error.code + "]" : ""}${item.error?.message ? " — " + item.error.message : ""}`), diagnostics: providerAttempts.map(({ provider, model, status, error }) => ({ provider, model, status, ...(error ? { error } : {}) })) });
+  return res.status(503).json({ ok: false, error: "تعذر الاتصال بخدمة Groq السحابية حاليًا.", code: "GROQ_UNAVAILABLE", configured: providerKeyCounts, details: providerAttempts.map(item => `Groq (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.code ? " [" + item.error.code + "]" : ""}${item.error?.message ? " — " + item.error.message : ""}`) });
 };
