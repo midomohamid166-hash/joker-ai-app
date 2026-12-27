@@ -216,18 +216,20 @@ jobs:
             const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto('http://127.0.0.1:8765/chat.html');
+            const response=await page.goto('http://127.0.0.1:8765/home.html');
             if(!response||!response.ok()) throw Error('Chat page HTTP failure');
-            const chip=page.locator('.mimo-chip');
-            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo container missing');});
-            if(await chip.count()!==1) throw Error('Expected one static Mimo container, found '+await chip.count());
-            if(await chip.evaluate(el=>el.tagName)==='BUTTON') throw Error('Mimo must not be an interactive animation control');
+            const chip=page.locator('.mimo-stage');
+            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo home container missing');});
+            if(await chip.count()!==1) throw Error('Expected one static Mimo home container, found '+await chip.count());
+            const art=page.locator('.mimo-art');
+            if(await art.count()!==1) throw Error('Mimo home artwork missing');
+            if(await art.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo home artwork must stay static');
             const source=await page.locator('html').evaluate(el=>el.innerHTML);
             if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
             if(!source.includes('animation:none!important')) throw Error('Static Mimo motion guard missing');
             await page.screenshot({path:'test-results/mimo-static-chat.png',fullPage:true});
             if(errors.length) throw Error(errors.join('; '));
-            console.log('PASS Mimo static requirement: image container rendered; no rig, animation, or click launcher.');
+            console.log('PASS Mimo home presentation: static full-body artwork container rendered; no rig or animation.');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
