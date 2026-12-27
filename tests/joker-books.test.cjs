@@ -67,4 +67,6 @@ test("Book 179 source retrieval answers an idempotency question from the actual 
   assert.match(summary179, /سؤال اختبار مرتبط بالمحتوى/);
   assert.match(chatPage, /JokerLearning\?\.retrieve\(userText,documentText\)/);
   assert.match(chatPage, /مقاطع مسترجعة من المصدر/);
+  assert.match(chatPage, /const mimoRequest=mimoChat\.startRequest\(\)/);
+  assert.match(chatPage, /body:JSON\.stringify\(\{persona,messages,learning_context\}\)/);
 });
