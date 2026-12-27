@@ -117,7 +117,7 @@
     if(!book||typeof documentText!=="string"||!documentText.trim()) return null;
     const terms=String(value||"").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>2);
     const paragraphs=documentText.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-    const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,4);
+    const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8);
     return {book,summaryPath:book.summaryPath||"",evidence:ranked.map(x=>x.paragraph.slice(0,1800)),source:book.path};
   }
     function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
