@@ -78,7 +78,7 @@
       [206,/microservices|distributed application architecture|معمارية الخدمات المصغرة|بنية التطبيقات الموزعة|service boundaries|strangler pattern|service discovery/i],
       [205,/high availability|fault-tolerant systems|التوفر العالي|مقاومة الأعطال|disaster recovery|RTO RPO|circuit breaker|failover strategy/i],
       [204,/live broadcasting|recording video playback|بث مباشر وتسجيل|تسجيل البث|DVR|time-shift|VOD playback|معالجة التسجيل بعد البث/i],
-      [203,/video delivery|CDN delivery|CDN cache|adaptive bitrate|توصيل الفيديو|توزيع الفيديو|HLS DASH delivery|rebuffering|signed video URL/i],
+      [203,/video delivery|CDN delivery|CDN cache|adaptive bitrate streaming|توصيل الفيديو|توزيع الفيديو|HLS DASH delivery|rebuffering|signed video URL/i],
       [202,/webrtc|real-time communication engineering|هندسة WebRTC|STUN|TURN server|ICE candidates|SDP offer|peer connection/i],
       [201,/video encoding|transcoding|media processing|ترميز الفيديو|تحويل الفيديو|GOP keyframes|video codec|transcoding ladder/i],
       [200,/real-time audio|video communication|اتصال صوت وفيديو فوري|jitter buffer|audio video synchronization|adaptive bitrate voice|مزامنة الصوت والصورة/i],
