@@ -9,6 +9,9 @@
     {id:"research",name:"البحث والتحقق",goal:"اتخذ قرارات مبنية على أدلة حديثة وموثوقة.",practice:"استخدم مصادر مناسبة، وقارنها، واكتب ما هو مؤكد وما لم يتم التحقق منه."},
     {id:"communication",name:"التواصل والتعليم",goal:"اشرح بوضوح وعلّم المستخدم دون تعقيد أو ادعاء.",practice:"قسّم الشرح إلى خطوات، وقدم مثالًا عمليًا، واذكر حدود الحل بصدق."}
   ];
+  const BOOKS = [
+    {id:174,title:"E-Commerce Store & Order Management Systems",topic:"التجارة الإلكترونية والمتاجر وإدارة الطلبات والمخزون",path:"docs/books/174-e-commerce-store-order-management.md",sections:["نطاق المتجر ودورة الشراء","كتالوج المنتجات ودورة حياة المنتج","المخزون والحجز الذري","السلة والمزامنة","بيانات العميل والتحقق من المدخلات","إنشاء الطلب ونموذج الحالات","أمن قاعدة البيانات وملكية السجلات","الدفع وبيئة Sandbox","منع التكرار والموثوقية","إدارة البائع والوفاء بالطلب","تجربة الهاتف وإمكانية الوصول","الاختبارات ومعايير القبول"]}
+  ];
   const UNIVERSAL = [
     "منهج التنفيذ: افهم الطلب ← افحص السياق والقيود ← ضع خطة قصيرة ← نفّذ خطوة صغيرة ← اختبر النتيجة ← أصلح الفشل ← لخّص الدليل.",
     "معيار الجودة: لا تعتبر وجود زر أو صفحة أو كود دليلًا على اكتمال الميزة؛ اختبر السلوك الحقيقي من البداية للنهاية.",
@@ -29,10 +32,12 @@
     for(const [id,re] of rules) if(re.test(text)) return CURRICULUM.find(x=>x.id===id);
     return CURRICULUM[0];
   }
+  function bookFor(value){const text=String(value||"");return BOOKS.find(book=>/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i.test(text))||null;}
+  function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
-    const item=select(value);
-    return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+"\n"+UNIVERSAL.join("\n");
+    const item=select(value),book=bookFor(value);
+    return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\\nأقسام الكتاب: "+book.sections.join("، "):"")+"\\n"+UNIVERSAL.join("\\n");
   }
   function curriculum(){return CURRICULUM.map(({id,name,goal})=>({id,name,goal}));}
-  root.JokerLearning=Object.freeze({select,contextFor,curriculum,version:1});
+  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,version:2});
 })(globalThis);

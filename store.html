@@ -62,7 +62,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <div class="seller-grid"><div class="field"><label for="productName">اسم المنتج</label><input id="productName" maxlength="90"></div><div class="field"><label for="productPrice">السعر</label><input id="productPrice" type="number" min="0" step=".01"></div><div class="field"><label for="productStock">الكمية المتاحة</label><input id="productStock" type="number" min="0" step="1" value="1"></div><div class="field"><label for="productImage">رابط صورة المنتج (اختياري)</label><input id="productImage" type="url" placeholder="https://..."></div></div>
 <div class="field"><label for="productDescription">الوصف</label><textarea id="productDescription"></textarea></div><label class="row"><input id="publishProduct" type="checkbox"> نشر المنتج في المتجر العام</label><div class="row" style="margin-top:12px"><button id="saveProduct" class="primary">حفظ المنتج</button><button id="myProducts">تحديث منتجاتي</button><button id="myOrders">مشترياتي</button><button id="sellerOrders">طلبات منتجاتي</button></div><div id="sellerStatus" class="status" role="status"></div><div id="sellerProducts" class="grid"></div><div id="orders" style="margin-top:10px"></div><div id="sellerOrdersList" style="margin-top:12px"></div></section>
 </main>
-<script src="./supabase/client.js" defer></script>\n<script src="./store-sandbox-payment.js" defer></script>
+<script src="./supabase/client.js" defer></script>
+<script src="./store-sandbox-payment.js" defer></script>
 <script>
 "use strict";
 (()=>{

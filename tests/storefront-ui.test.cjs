@@ -21,6 +21,7 @@ const { chromium } = require("playwright");
           if (action === "listProducts") return [{ id: "product-demo", name: "منتج تجريبي", description: "اختبار المتجر", price: 125, stock: 8, is_published: true }];
           if (action === "listMyProducts") return [{ id: "product-demo", name: "منتج تجريبي", description: "اختبار المتجر", price: 125, stock: 8, image_url: null, is_published: true }];
           if (action === "updateProduct") return { id: payload.id, ...payload.product };
+          if (action === "createOrder") return { id: "order-sandbox", status: "pending", total: 125 };
           if (action === "listOrders") return [{ id: "order-buyer", status: "pending", total: 125, order_items: [{ item_data: { name: "منتج تجريبي" }, quantity: 1, fulfillment_status: "shipped" }] }];
           if (action === "listSellerOrders") return [{ order_id: "order-seller", order_status: "pending", created_at: "2026-12-25T12:00:00Z", customer_data: { name: "عميل تجريبي", phone: "01000000000", address: "عنوان تجريبي" }, items: [{ id: "item-demo", item_data: { name: "منتج تجريبي" }, quantity: 1, unit_price: 125, fulfillment_status: "pending" }] }];
           if (action === "updateSellerOrderItem") return { id: payload.id, fulfillment_status: payload.status };
@@ -46,12 +47,38 @@ const { chromium } = require("playwright");
   await page.waitForFunction(() => window.__storeCalls?.some(call => call.action === "updateSellerOrderItem" && call.payload.status === "shipped"));
   await page.locator("#myOrders").click();
   await page.locator("#orders").getByText(/تم الشحن/).waitFor();
+
+  // Sandbox-only checkout: rejected and cancelled simulations never create an order.
+  await page.locator("#refresh").click();
+  await page.locator("#products").getByRole("button", { name: "أضف للسلة" }).click();
+  await page.locator("#checkout").click();
+  await page.locator("#customerName").fill("عميل Sandbox");
+  await page.locator("#customerPhone").fill("01000000000");
+  await page.locator("#customerAddress").fill("عنوان اختبار غير حقيقي");
+  await page.locator("#sandboxPaymentOutcome").selectOption("declined");
+  await page.locator("#submitOrder").click();
+  await page.locator("#sandboxPaymentStatus").getByText(/رفض العملية تجريبيًا/).waitFor();
+  assert.equal(await page.evaluate(() => window.__storeCalls.filter(call => call.action === "createOrder").length), 0);
+  assert.equal(await page.locator("#cartCount").innerText(), "1 منتجات");
+
+  await page.locator("#sandboxPaymentOutcome").selectOption("cancelled");
+  await page.locator("#submitOrder").click();
+  await page.locator("#sandboxPaymentStatus").getByText(/أُلغيت المحاكاة/).waitFor();
+  assert.equal(await page.evaluate(() => window.__storeCalls.filter(call => call.action === "createOrder").length), 0);
+  assert.equal(await page.locator("#cartCount").innerText(), "1 منتجات");
+
+  await page.locator("#sandboxPaymentOutcome").selectOption("approved");
+  await page.locator("#submitOrder").click();
+  await page.locator("#sandboxPaymentStatus").getByText(/سُجّل الطلب للاختبار فقط/).waitFor();
+  assert.equal(await page.evaluate(() => window.__storeCalls.filter(call => call.action === "createOrder").length), 1);
+  assert.equal(await page.locator("#cartCount").innerText(), "0 منتجات");
   assert.equal(errors.length, 0, errors.join("; "));
   const actions = await page.evaluate(() => window.__storeCalls.map(call => call.action));
   assert.ok(actions.includes("updateProduct"), "seller product edit action missing");
   assert.ok(actions.includes("listSellerOrders"), "seller orders did not load");
   assert.ok(actions.includes("updateSellerOrderItem"), "seller fulfillment update missing");
   assert.ok(actions.includes("listOrders"), "buyer order history did not load");
+  assert.equal(actions.filter(action => action === "createOrder").length, 1, "Sandbox approval must create exactly one test order");
   console.log("PASS Joker Store mobile UI: product edit, seller order fulfillment, and buyer shipment tracking.");
   await browser.close();
 })().catch(error => { console.error(error); process.exit(1); });
