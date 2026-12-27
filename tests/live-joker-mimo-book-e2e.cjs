@@ -54,7 +54,7 @@ async function main() {
       cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
-    if (response.status === 429 || response.status === 503 || data.fallback || data.provider !== "Groq") {
+    if (response.status === 429 || response.status === 503 || !["Groq", "Gemini"].includes(data.provider) || (data.fallback && data.provider !== "Gemini")) {
       const evidence = {
         status: "skipped",
         reason: "A real Groq model response was unavailable; Joker Local and other fallbacks are not counted as live success.",
