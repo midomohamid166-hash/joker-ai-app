@@ -380,6 +380,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./joker-local-brain.js"></script>
 <script src="./joker-brain-router.js"></script>
 <script src="./joker-skills.js"></script>
+<script src="./joker-learning.js"></script>
 <script>
 const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state="ساكت";if(text)text.textContent="ميمو · ساكت";}});
 "use strict";
@@ -404,10 +405,23 @@ window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
 const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
  cloud:async({messages,persona})=>{
+  let learning_context="";
+  try{
+   const latestUser=[...messages].reverse().find(item=>item&&item.role==="user");
+   const userText=latestUser?.content||"";
+   const book=window.JokerLearning?.bookFor(userText);
+   if(book?.path){
+    const reference=await fetch("./"+book.path,{cache:"force-cache"});
+    if(reference.ok){
+     const documentText=(await reference.text()).slice(0,10000);
+     learning_context=((window.JokerLearning?.contextFor(userText)||"")+"\\n\\n"+documentText).slice(0,12000);
+    }
+   }
+  }catch(_){}
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),90000);
   let response;
-  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages}),signal:controller.signal});}
+  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,learning_context}),signal:controller.signal});}
   finally{clearTimeout(timer);}
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok===false){
