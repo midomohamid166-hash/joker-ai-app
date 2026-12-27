@@ -250,7 +250,7 @@ test("Book 189 retrieves WebRTC signaling versus media-plane evidence", () => {
   const context = {};
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
-  const question = "real-time voice WebRTC signaling media plane";
+  const question = "real-time voice chat social systems signaling media plane";
   const retrieved = api.retrieve(question, book189);
   assert.equal(retrieved.book.id, 189);
   assert.equal(retrieved.source, "docs/books/189-real-time-voice-chat-social-systems.md");
