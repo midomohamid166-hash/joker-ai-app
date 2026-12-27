@@ -64,6 +64,8 @@ const book205 = fs.readFileSync(path.join(__dirname, "../docs/books/205-high-ava
 const summary205 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/205-high-availability-fault-tolerant-systems.summary.md"), "utf8");
 const book206 = fs.readFileSync(path.join(__dirname, "../docs/books/206-microservices-distributed-application-architecture.md"), "utf8");
 const summary206 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/206-microservices-distributed-application-architecture.summary.md"), "utf8");
+const book207 = fs.readFileSync(path.join(__dirname, "../docs/books/207-event-driven-architecture-message-streaming.md"), "utf8");
+const summary207 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/207-event-driven-architecture-message-streaming.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -72,7 +74,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 33);
+  assert.equal(api.books().length, 34);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -452,4 +454,16 @@ test("Book 206 retrieves the modular-monolith and service-boundary guidance", ()
   assert.equal(retrieved.source, "docs/books/206-microservices-distributed-application-architecture.md");
   assert.ok(retrieved.evidence.some(part => /modular monolith|service boundaries/i.test(part)));
   assert.match(summary206, /ابدأ modular monolith/);
+});
+
+test("Book 207 retrieves outbox and idempotent-consumer source guidance", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "event-driven architecture message streaming outbox idempotent consumer";
+  const retrieved = api.retrieve(question, book207);
+  assert.equal(retrieved.book.id, 207);
+  assert.equal(retrieved.source, "docs/books/207-event-driven-architecture-message-streaming.md");
+  assert.ok(retrieved.evidence.some(part => /outbox|idempotent/i.test(part)));
+  assert.match(summary207, /outbox يحفظ التغيير والحدث/);
 });
