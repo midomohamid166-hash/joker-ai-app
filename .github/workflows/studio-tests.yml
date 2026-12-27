@@ -1,0 +1,23 @@
+name: Studio regression tests
+on:
+  push:
+    branches:
+      - work/joker-repair-from-review
+    paths:
+      - 'studio-engine.js'
+      - 'program-studio.html'
+      - 'game-studio.html'
+      - 'tests/**'
+      - '.github/workflows/studio-tests.yml'
+permissions:
+  contents: read
+jobs:
+  studio-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run studio regression tests
+        run: node --test tests/studio-engine.test.cjs
