@@ -21,7 +21,7 @@ jobs:
           function log(){return el('gameDialogue').children.map(x=>x.textContent).join('\n')}
           send('عايز لعبة مطورة');assert(log().includes('اللاعب هيعمل'));assert(el('build').disabled);
           send('اللاعب يقود سيارة ويجمع نقاط للوصول للخط النهائي');assert(log().includes('مراحل'));assert(el('build').disabled);
-          send('ثلاث مراحل، صعوبة متوسطة، ألوان زرقاء، تحكم بالموبايل');assert(!el('approveIdea').hidden);assert(el('build').disabled);
+          send('ثلاث مراحل، صعوبة متوسطة، ألوان زرقاء، تحكم بالموبايل، البطل سائق');assert(!el('approveIdea').hidden);assert(el('build').disabled);
           el('approveIdea').onclick();assert(!el('build').disabled);
           console.log(log());console.log('PASS: approval gate');
           NODE
