@@ -24,6 +24,17 @@ self.addEventListener("activate",event=>{
     await self.clients.claim();
   })());
 });
+self.addEventListener("push",event=>{
+  let data={};try{data=event.data?event.data.json():{}}catch(_){data={body:event.data?event.data.text():""}}
+  const title=String(data.title||"Joker AI").slice(0,120);
+  const options={body:String(data.body||"لديك تحديث جديد.").slice(0,300),tag:String(data.eventKey||data.eventId||"joker-notification"),data:{url:typeof data.url==="string"&&data.url.startsWith("/")&&!data.url.startsWith("//")?data.url:"/"}};
+  event.waitUntil(self.registration.showNotification(title,options));
+});
+self.addEventListener("notificationclick",event=>{
+  event.notification.close();
+  const target=event.notification.data&&event.notification.data.url||"/";
+  event.waitUntil((async()=>{const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of clients){if("focus" in client){await client.focus();client.postMessage({type:"JOKER_NOTIFICATION_OPEN",url:target});return}}if(self.clients.openWindow)await self.clients.openWindow(target)})());
+});
 self.addEventListener("sync",event=>{
   if(event.tag!=="joker-offline-sync")return;
   event.waitUntil((async()=>{const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of clients)client.postMessage({type:"JOKER_OFFLINE_SYNC"});})());
