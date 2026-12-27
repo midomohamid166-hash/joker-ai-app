@@ -148,5 +148,181 @@
       "إثبات الصحة والاختبار",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 13,
+    "title": "Object Oriented Programming Guide",
+    "topic": "البرمجة بالكائنات",
+    "path": "knowledge/books/013.md",
+    "summaryPath": "knowledge/books/summaries/013.summary.md",
+    "sections": [
+      "الفئات والكائنات",
+      "التغليف والتجريد",
+      "الوراثة والتركيب",
+      "الواجهات وتعدد الأشكال",
+      "التصميم والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Clean Code Guide",
+    "topic": "كود نضيف وسهل",
+    "path": "knowledge/books/014.md",
+    "summaryPath": "knowledge/books/summaries/014.summary.md",
+    "sections": [
+      "قابلية القراءة",
+      "الأسماء والدوال",
+      "التكرار والتعليقات",
+      "فصل المسؤوليات",
+      "إعادة الهيكلة الآمنة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Debugging Guide",
+    "topic": "تصليح الأخطاء",
+    "path": "knowledge/books/015.md",
+    "summaryPath": "knowledge/books/summaries/015.summary.md",
+    "sections": [
+      "إعادة إنتاج العطل",
+      "جمع الأدلة بأمان",
+      "عزل السبب الجذري",
+      "اختبار الفرضيات",
+      "إصلاح يمكن الوثوق به",
+      "تقرير العطل"
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Android Developer Guide",
+    "topic": "برمجة أندرويد من الأساس",
+    "path": "knowledge/books/016.md",
+    "summaryPath": "knowledge/books/summaries/016.summary.md",
+    "sections": [
+      "مكونات التطبيق",
+      "دورة الحياة والحالة",
+      "التنقل والبيانات",
+      "الأذونات والخصوصية",
+      "البناء والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 17,
+    "title": "Android Studio Guide",
+    "topic": "استخدام أندرويد ستوديو",
+    "path": "knowledge/books/017.md",
+    "summaryPath": "knowledge/books/summaries/017.summary.md",
+    "sections": [
+      "إعداد المشروع",
+      "المحاكي والأجهزة",
+      "البناء والتشغيل",
+      "Logcat والتصحيح",
+      "إدارة Gradle",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 18,
+    "title": "Jetpack Compose Guide",
+    "topic": "تصميم شاشات أندرويد",
+    "path": "knowledge/books/018.md",
+    "summaryPath": "knowledge/books/summaries/018.summary.md",
+    "sections": [
+      "واجهات تصريحية",
+      "الحالة وإعادة التركيب",
+      "Modifier والتخطيطات",
+      "القوائم والتنقل",
+      "Material 3 وإمكانية الوصول",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 19,
+    "title": "Android UI Design Guide",
+    "topic": "شكل التطبيق وألوانه",
+    "path": "knowledge/books/019.md",
+    "summaryPath": "knowledge/books/summaries/019.summary.md",
+    "sections": [
+      "فهم المستخدم والمهمة",
+      "التخطيط والتسلسل البصري",
+      "الألوان والطباعة",
+      "التفاعل والحالات",
+      "إمكانية الوصول والتجاوب",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Material Design Guide",
+    "topic": "تصميم جوجل الرسمي",
+    "path": "knowledge/books/020.md",
+    "summaryPath": "knowledge/books/summaries/020.summary.md",
+    "sections": [
+      "مبادئ Material Design",
+      "Material 3 والألوان الديناميكية",
+      "المكونات والتنقل",
+      "الطباعة والارتفاع والحركة",
+      "التخصيص وإمكانية الوصول",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 21,
+    "title": "Android Navigation Guide",
+    "topic": "التنقل بين الشاشات",
+    "path": "knowledge/books/021.md",
+    "summaryPath": "knowledge/books/summaries/021.summary.md",
+    "sections": [
+      "تخطيط التنقل",
+      "Navigation Component",
+      "Back Stack",
+      "Deep Links",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 22,
+    "title": "Android Storage Guide",
+    "topic": "حفظ البيانات في الموبايل",
+    "path": "knowledge/books/022.md",
+    "summaryPath": "knowledge/books/summaries/022.summary.md",
+    "sections": [
+      "اختيار التخزين",
+      "DataStore وPreferences",
+      "SharedPreferences",
+      "التخزين والملفات",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 23,
+    "title": "Room Database Guide",
+    "topic": "قاعدة بيانات أندرويد",
+    "path": "knowledge/books/023.md",
+    "summaryPath": "knowledge/books/summaries/023.summary.md",
+    "sections": [
+      "Room وSQLite",
+      "Entity وDAO",
+      "العلاقات والاستعلامات",
+      "Migrations",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 24,
+    "title": "Android Networking Guide",
+    "topic": "الاتصال بالإنترنت",
+    "path": "knowledge/books/024.md",
+    "summaryPath": "knowledge/books/summaries/024.summary.md",
+    "sections": [
+      "أساسيات HTTP",
+      "مراقبة الاتصال",
+      "الأخطاء وإعادة المحاولة",
+      "العمل دون اتصال",
+      "تطبيق واختبار"
+    ]
   }
 ]
