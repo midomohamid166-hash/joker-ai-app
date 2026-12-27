@@ -37,3 +37,22 @@ test("positive features survive an exclusion in another clause",()=>{
  const ids=requiredIds("3D without enemies but multiplayer");
  assert.ok(ids.includes("038")); assert.ok(ids.includes("040")); assert.ok(!ids.includes("041"));
 });
+
+test("a narrative puzzle game without physics does not require book 036",async()=>{
+ const result=await load("لعبة ألغاز قصصية بالتناوب واختيار الحوار دون قفز أو تصادم أو جاذبية",async id=>"book "+id);
+ assert.ok(!result.report.required.includes("036"));
+ assert.equal(result.report.mode,"library");
+});
+test("a platform adventure with jumping and collisions requires book 036",async()=>{
+ const result=await load("لعبة مغامرات منصات فيها قفز وتصادم وجاذبية",async id=>"book "+id);
+ assert.ok(result.report.required.includes("036"));
+ assert.equal(result.report.mode,"library");
+});
+test("actual library files load with section headings for a real game brief",async()=>{
+ const {loadFromDisk}=require("../joker-game-books");
+ const result=await loadFromDisk("مغامرة مراحل مع حركة وقفز وتحكم لمس");
+ assert.equal(result.report.mode,"library");
+ assert.equal(result.report.missing.length,0);
+ assert.ok(result.report.required.includes("036"));
+ assert.deepEqual(result.report.read,result.report.required);
+});
