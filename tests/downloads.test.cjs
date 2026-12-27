@@ -56,3 +56,9 @@ test("active downloads expose an accessible cancel control in the fixed shelf", 
   assert.match(downloads, /addEventListener\("click",\(\)=>cancel\(item\.name\)\)/);
   assert.match(downloads, /recordProgress\(filename,"جارٍ بدء التنزيل"\)/);
 });
+
+test("completed exports clear stale progress from a previous download", () => {
+  const record = downloads.match(/function record\\(name,size,state\\)\\{[^\\n]+/);
+  assert.ok(record);
+  assert.match(record[0], /existing\\.percent=null/);
+});
