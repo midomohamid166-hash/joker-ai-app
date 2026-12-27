@@ -68,7 +68,8 @@ async function openStudio(page) {
     }));
     await openStudio(offline);
     await offline.locator("#build").click();
-    await offline.waitForFunction(() => document.querySelector("#build")?.disabled === false && document.querySelector("#status")?.textContent.trim().length > 0);\n    assert.doesNotMatch(await offline.locator("#status").innerText(), /تم إنشاء اللعبة|نجح الفحص الأولي/);
+    await offline.waitForFunction(() => document.querySelector("#build")?.disabled === false && document.querySelector("#status")?.textContent.trim().length > 0);
+    assert.doesNotMatch(await offline.locator("#status").innerText(), /تم إنشاء اللعبة|نجح الفحص الأولي/);
     assert.equal(await offline.locator("#frame").isVisible(), false, "unverified local template must not be presented as a completed game");
     console.log("PASS: cloud outage -> unverified local fallback rejected without false success");
   } finally {
