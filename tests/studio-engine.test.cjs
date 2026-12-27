@@ -495,3 +495,18 @@ test("project restore validates section bounds and record shape before saving", 
   assert.ok(section.includes("v.some(row=>!row||typeof row!=='object'||Array.isArray(row))"));
   assert.ok(section.indexOf("Number(k)>=next.pages.length")<section.indexOf("localStorage.setItem"));
 });
+
+test("failed generated game smoke test retains previous game", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("async function build(){"),end=page.indexOf('$("testGame").onclick=',start);
+  assert.ok(start>=0&&end>start);
+  const elements=Object.fromEntries(["idea","fullscreen","testGame","reviseGame","build","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","report","placeholder","frame","genre","camera","scale","visual"].map(id=>[id,{value:"idea",disabled:false,hidden:false}]));
+  const ctx={$:id=>elements[id],currentHtml:"old",currentName:"old name",currentId:"old-id",safeHtml:x=>x,smoke:async()=>({ok:false,reason:"failed"}),studioBrain:{generate:async()=>({result:{reply:"candidate"}})},document:{querySelectorAll:()=>[]},setStatus:()=>{}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  await ctx.build();
+  assert.equal(ctx.currentHtml,"old");
+  assert.equal(ctx.currentName,"old name");
+  assert.equal(ctx.currentId,"old-id");
+  assert.equal(elements.frame.srcdoc,"old");
+  assert.equal(elements.build.disabled,false);
+});
