@@ -531,3 +531,17 @@ test("generated game is committed only after a successful smoke test", async () 
   assert.equal(elements.save.disabled,false);
   assert.equal(recorded,true);
 });
+
+test("game smoke probe is inserted even when HTML omits head", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("function smoke(html)"),end=page.indexOf("async function build()",start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  assert.ok(section.includes("head.test(html)"));
+  assert.ok(section.includes("html.replace(/^(\\s*<!doctype[^>]*>)?/i,match=>match+probe)"));
+  const probe="<script>probe</script>";
+  const head=/<head(?:\s[^>]*)?>/i;
+  const inject=html=>head.test(html)?html.replace(head,m=>m+probe):html.replace(/^(\s*<!doctype[^>]*>)?/i,m=>m+probe);
+  assert.equal(inject("<!doctype html><main>game</main>"),"<!doctype html>"+probe+"<main>game</main>");
+  assert.equal(inject("<html><head></head></html>"),"<html><head>"+probe+"</head></html>");
+});
