@@ -36,3 +36,12 @@ test("legacy book summaries and contexts expose traceable source identifiers",()
   assert.ok(learning.contextFor(book.topic).includes(book.summaryPath));
  }
 });
+test("the live book-citation scenario routes to book 165 before contacting a model",()=>{
+ const query="الكتاب 165 Advanced Cybersecurity Guide: اشرح Defense in Depth وكيف يقلل أثر اختراق مكون واحد، واربطه بمبدأ Least Privilege.";
+ const book=learning.bookFor(query);
+ assert.equal(book?.id,165);
+ const source=fs.readFileSync(path.join(__dirname,"..",book.path),"utf8");
+ const result=learning.retrieve(query,source);
+ assert.equal(result?.book.id,165);
+ assert.ok(result.evidence.some(part=>/Defense in Depth|Least Privilege/.test(part)));
+});
