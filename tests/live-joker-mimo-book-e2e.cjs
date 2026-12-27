@@ -27,7 +27,7 @@ async function main() {
     {
       id: 165,
       question: "الكتاب 165 Advanced Cybersecurity Guide: اشرح Defense in Depth وكيف يقلل أثر اختراق مكون واحد، واربطه بمبدأ Least Privilege.",
-      required: [/(?:Defense in Depth|الدفاع متعدد الطبقات)/i, /(?:Least Privilege|أقل\\s*(?:صلاحية|امتيازات))/i]
+      required: [/(?:Defense in Depth|الدفاع متعدد الطبقات)/i, /(?:Least Privilege|أقل\s*(?:صلاحية|امتيازات))/i]
     },
     {
       id: 200,
@@ -52,8 +52,8 @@ async function main() {
       "ملخص المصدر: " + book.summaryPath,
       summaryText,
       sourceText,
-      "مقاطع مسترجعة من المصدر:\\n" + retrieved.evidence.join("\\n\\n")
-    ].join("\\n\\n").slice(0, 12000);
+      "مقاطع مسترجعة من المصدر:\n" + retrieved.evidence.join("\n\n")
+    ].join("\n\n").slice(0, 12000);
     bookEvidence.push({ id: book.id, title: book.title, source: book.path, summary: book.summaryPath });
     const cases = [
       { persona: "helpful", name: "Joker", question: "بصفتك جوكر، " + selected.question + " أجب بالعربية واذكر رقم الكتاب وعنوانه في سطر المصدر." },
@@ -95,7 +95,7 @@ async function main() {
       if (data.learning_reference?.id !== selected.id || data.learning_reference?.path !== book.path) {
         throw new Error(item.name + " response did not carry the verified book " + selected.id + " reference metadata");
       }
-      if (!new RegExp("(?:الكتاب\\\\s*" + selected.id + "|book\\\\s*" + selected.id + "|" + book.title.replace(/[.*+?^\\\\$\{\}()|[\]\\\\]/g, "\\\\$&") + ")", "i").test(data.reply)) {
+      if (!(data.reply.includes("الكتاب " + selected.id) || data.reply.includes("كتاب " + selected.id) || data.reply.includes(book.title))) {
         throw new Error(item.name + " reply did not cite book " + selected.id + " by number or title: " + data.reply.slice(0, 1200));
       }
       for (const pattern of selected.required) {
