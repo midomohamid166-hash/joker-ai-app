@@ -96,8 +96,8 @@ function retrySeconds(response, data) {
   const header = Number(response.headers?.get?.("retry-after"));
   if (Number.isFinite(header) && header > 0) return Math.ceil(header);
   const message = data?.error?.message || "";
-  const match = message.match(/try again in ([0-9.]+)s/i);
-  return match ? Math.ceil(Number(match[1])) : 0;
+  const match = message.match(/try again in (?:(\\d+)m)?\\s*([0-9.]+)s/i);
+  return match ? (Number(match[1] || 0) * 60) + Math.ceil(Number(match[2])) : 0;
 }
 
 async function providerFetch(url, options, deadline) {
@@ -218,6 +218,10 @@ module.exports = async function handler(req, res) {
         sawRateLimit = true;
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
+        const rateMessage = data?.error?.message || "";
+        // RPD limits apply to the Groq organization, not an individual key.
+        // Trying every numbered key would only burn requests and repeat the same failure.
+        if (data?.error?.code === "rate_limit_exceeded" && /requests per day|\\bRPD\\b/i.test(rateMessage)) break;
       }
     } catch {
       // Network errors can contain URLs or credentials; expose only a safe status marker.
