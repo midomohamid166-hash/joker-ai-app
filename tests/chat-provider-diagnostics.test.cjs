@@ -20,13 +20,13 @@ test("chat endpoint still returns a real provider reply on a successful provider
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
-test("Groq organization daily quota stops numbered-key retries and parses retry delay",async()=>{
+test("Groq organization daily quota stops numbered-key retries and preserves the retry delay",async()=>{
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GROQ_API_KEY_1,process.env.GROQ_API_KEY_2,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let calls=0;
  process.env.GROQ_API_KEY="gsk_test_A";process.env.GROQ_API_KEY_1="gsk_test_B";process.env.GROQ_API_KEY_2="gsk_test_C";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>{calls++;return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,2);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details.length,2);assert.match(res.body.details[0],/rate_limit_exceeded/);assert.match(res.body.details[1],/openai\\/gpt-oss-20b/);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(calls,1);assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.equal(res.headers["X-Joker-Cloud-Notice"],"groq_daily_quota_exhausted");assert.equal(res.body.diagnostics.attempts.length,1);}
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
-});
+});;
 
 test("chat endpoint injects bounded learning references into the system prompt",async()=>{
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;let sent=null;
