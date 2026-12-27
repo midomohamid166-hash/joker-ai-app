@@ -45,6 +45,15 @@
   const panel = $("section", { id: "jokerDevPanel", role: "dialog", "aria-modal": "true", "aria-label": "ورشة تطوير جوكر" });
   overlay.append(panel);
   document.body.append(launch, overlay);
+  // On touch screens keep the workshop entry in normal flow, never over content.
+  const mobileLaunch = window.matchMedia("(max-width: 700px), (pointer: coarse)");
+  const placeLaunch = () => {
+    if (mobileLaunch.matches) {
+      launch.style.cssText = "position:relative;display:block;margin:12px auto;right:auto;bottom:auto;z-index:auto;max-width:calc(100% - 24px)";
+    } else launch.style.cssText = "";
+  };
+  placeLaunch();
+  if (mobileLaunch.addEventListener) mobileLaunch.addEventListener("change", placeLaunch);
   const state = { files: [], task: "" };
   const close = () => overlay.classList.remove("open");
   function renderShell() {
