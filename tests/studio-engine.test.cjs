@@ -585,3 +585,11 @@ test("opening or importing a game clears the previous test report", () => {
   assert.ok(open.includes('$("report").textContent="تم فتح اللعبة.'));
   assert.ok(imported.includes('$("report").textContent="تم استيراد اللعبة.'));
 });
+
+
+test("failed game build explains whether a previous preview remains", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  assert.ok(page.includes('لم تُعتمد النسخة الجديدة.'));
+  assert.ok(page.includes('المعاينة السابقة محفوظة.'));
+  assert.ok(page.includes('لا توجد معاينة سابقة.'));
+});
