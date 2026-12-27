@@ -2102,5 +2102,185 @@
       "الاختبار والتشخيص",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 145,
+    "title": "Learning C++ by Building Games",
+    "topic": "لغة C++ وتطوير الألعاب الثقيلة",
+    "path": "knowledge/books/145.md",
+    "summaryPath": "knowledge/books/summaries/145.summary.md",
+    "sections": [
+      "أساسيات اللغة",
+      "البرمجة الكائنية والقوالب",
+      "بناء اللعبة",
+      "الأداء والذاكرة",
+      "البناء والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 146,
+    "title": "The Rust Programming Language",
+    "topic": "لغة Rust والسرعة وأمان الذاكرة",
+    "path": "knowledge/books/146.md",
+    "summaryPath": "knowledge/books/summaries/146.summary.md",
+    "sections": [
+      "الملكية والاستعارة",
+      "الأنواع ومعالجة الأخطاء",
+      "الوحدات والحزم",
+      "التزامن والأداء",
+      "الاختبار والأمان",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 147,
+    "title": "Unreal Engine Documentation",
+    "topic": "محرك Unreal وألعاب 3D كبيرة على Android",
+    "path": "knowledge/books/147.md",
+    "summaryPath": "knowledge/books/summaries/147.summary.md",
+    "sections": [
+      "بنية Unreal",
+      "تصميم المشهد",
+      "Blueprint وC++",
+      "إعداد Android",
+      "تحسين الأداء",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 148,
+    "title": "Generative AI Guide",
+    "topic": "توليد الصور والفيديو والصوت بالذكاء الاصطناعي",
+    "path": "knowledge/books/148.md",
+    "summaryPath": "knowledge/books/summaries/148.summary.md",
+    "sections": [
+      "أنواع التوليد",
+      "كتابة التعليمات",
+      "سير العمل",
+      "الجودة والتحقق",
+      "الحقوق والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 149,
+    "title": "Customer Support Guide",
+    "topic": "خدمة العملاء والرد على المستخدمين وحل المشكلات",
+    "path": "knowledge/books/149.md",
+    "summaryPath": "knowledge/books/summaries/149.summary.md",
+    "sections": [
+      "استقبال الطلب",
+      "التصنيف والأولوية",
+      "التشخيص والحل",
+      "التصعيد والمتابعة",
+      "قاعدة المعرفة والجودة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 150,
+    "title": "Software Quality Guide",
+    "topic": "جودة البرمجيات وتقليل الأخطاء والاختبار",
+    "path": "knowledge/books/150.md",
+    "summaryPath": "knowledge/books/summaries/150.summary.md",
+    "sections": [
+      "خصائص الجودة",
+      "معايير القبول",
+      "منع العيوب",
+      "الاختبارات والقياس",
+      "التحسين المستمر",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 151,
+    "title": "World History OpenStax",
+    "topic": "تاريخ العالم والحضارات والفراعنة والحروب",
+    "path": "knowledge/books/151.md",
+    "summaryPath": "knowledge/books/summaries/151.summary.md",
+    "sections": [
+      "دراسة التاريخ",
+      "الحضارات القديمة",
+      "التبادل والصراعات",
+      "المصادر والمنهج",
+      "التاريخ العالمي",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 152,
+    "title": "Introduction to Human Geography",
+    "topic": "الجغرافيا والبلدان والخرائط",
+    "path": "knowledge/books/152.md",
+    "summaryPath": "knowledge/books/summaries/152.summary.md",
+    "sections": [
+      "الجغرافيا البشرية",
+      "السكان والهجرة",
+      "المدن والاقتصاد",
+      "الخرائط والمكان",
+      "البيئة والاستدامة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 153,
+    "title": "Astronomy OpenStax",
+    "topic": "الفضاء والكواكب والنجوم",
+    "path": "knowledge/books/153.md",
+    "summaryPath": "knowledge/books/summaries/153.summary.md",
+    "sections": [
+      "السماء والأجرام",
+      "الأرض والقمر",
+      "النجوم والضوء",
+      "النظام الشمسي والكون",
+      "الرصد والسلامة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 154,
+    "title": "Concepts of Biology OpenStax",
+    "topic": "الأحياء والحيوانات والنباتات والطبيعة",
+    "path": "knowledge/books/154.md",
+    "summaryPath": "knowledge/books/summaries/154.summary.md",
+    "sections": [
+      "أساسيات الحياة",
+      "الخلية والوراثة",
+      "النباتات والحيوانات",
+      "الأنظمة البيئية",
+      "التطور والتنوع",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 155,
+    "title": "Chemistry OpenStax",
+    "topic": "الكيمياء والمفاهيم والتجارب العلمية الآمنة",
+    "path": "knowledge/books/155.md",
+    "summaryPath": "knowledge/books/summaries/155.summary.md",
+    "sections": [
+      "المادة والذرات",
+      "الروابط والتفاعلات",
+      "المحاليل والأحماض",
+      "الطاقة والحالات",
+      "السلامة العلمية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 156,
+    "title": "Football Coaching Guide",
+    "topic": "كرة القدم والقواعد والخطط والتدريب",
+    "path": "knowledge/books/156.md",
+    "summaryPath": "knowledge/books/summaries/156.summary.md",
+    "sections": [
+      "أساسيات اللعبة",
+      "التدريب الفني",
+      "التكتيك والخطط",
+      "اللياقة والوقاية",
+      "التحليل والتواصل",
+      "تطبيق عملي"
+    ]
   }
 ]
