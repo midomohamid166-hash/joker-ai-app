@@ -9,7 +9,7 @@ test("chat endpoint returns sanitized provider diagnostics without leaking confi
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;
  process.env.GROQ_API_KEY="gsk_test_SECRET_123456";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>({ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"Invalid API key gsk_test_SECRET_123456"}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.ok(res.body.details.some(x=>x.includes("HTTP 401")));assert.ok(res.body.details.some(x=>x.includes("invalid_api_key")));assert.ok(!JSON.stringify(res.body).includes("gsk_test_SECRET_123456"));assert.equal(res.body.configured.groq,1);assert.equal(res.body.configured.gemini,0);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.ok(res.body.details.some(x=>x.includes("HTTP 401")));assert.ok(res.body.details.some(x=>x.includes("invalid_api_key")));assert.ok(!JSON.stringify(res.body).includes("gsk_test_SECRET_123456"));assert.equal(res.body.configured.groq,1);assert.deepEqual(res.body.configured,{groq:1});}
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 test("chat endpoint still returns a real provider reply on a successful provider response",async()=>{
@@ -42,4 +42,12 @@ test("Groq GPT-OSS 20B is tried once when the primary 120B model reaches RPD",as
  global.fetch=async(_url,options)=>{const model=JSON.parse(options.body).model;models.push(model);if(model==="openai/gpt-oss-120b")return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted"}})};return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد احتياطي من GPT-OSS 20B"}}]})}};
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.model,"openai/gpt-oss-20b");assert.equal(res.body.fallbackModel,true);assert.equal(res.body.reply,"رد احتياطي من GPT-OSS 20B");assert.deepEqual(models,["openai/gpt-oss-120b","openai/gpt-oss-20b"]);}
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+});
+
+test("Groq is the only cloud provider even when legacy Gemini or OpenAI keys exist",async()=>{
+ const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let urls=[];
+ process.env.GROQ_API_KEY="gsk_test_ONLY";process.env.GEMINI_API_KEY="AIza_test_ignored";process.env.OPENAI_API_KEY="sk_test_ignored";
+ global.fetch=async(url)=>{urls.push(String(url));return{ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"test"}})}};
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.deepEqual(res.body.configured,{groq:1});assert.ok(res.body.details.every(item=>item.startsWith("Groq ")));}
+ finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });
