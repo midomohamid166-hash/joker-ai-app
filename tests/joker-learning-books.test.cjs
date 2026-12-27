@@ -1,4 +1,4 @@
-const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),learning=require("../joker-learning.js");
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");require("../joker-learning.js");const learning=globalThis.JokerLearning;
 const samples=[[175,"لوحة الإدارة وصلاحيات المستخدم"],[176,"تطبيق دون اتصال ومزامنة البيانات"],[177,"إشعارات push وتسليم الأحداث"],[178,"تجهيز النشر وCI/CD وRollback"]];
 test("Joker Learning routes practical requests to the four completed books",()=>{
  for(const [id,prompt] of samples){const book=learning.bookFor(prompt);assert.ok(book,"book not found for "+id);assert.equal(book.id,id);}
