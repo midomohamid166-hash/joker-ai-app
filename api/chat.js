@@ -340,12 +340,14 @@ module.exports = async function handler(req, res) {
   let retryAfter = 0;
   let sawRateLimit = false;
   const providerAttempts = [];
+  const groqModels = parsed.hasImage ? [groqModel] : [...new Set([groqModel, "openai/gpt-oss-20b"])];
+  for (const model of groqModels) {
   for (const key of groqKeys) {
     try {
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: groqModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
+        body: JSON.stringify({ model: model, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
       }, Date.now() + 30000);
       const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
@@ -365,6 +367,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
+  }
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
