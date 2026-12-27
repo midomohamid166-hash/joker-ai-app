@@ -279,3 +279,25 @@ test("game revision locks project actions and releases them in finally", () => {
   assert.match(section,/finally\{for\(const id of locked\)\$\(id\)\.disabled=false/);
   assert.match(section,/catch\(e\)\{setStatus/);
 });
+
+test("game revision restores controls after a failed generation", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("let revising=false;");
+  const end=page.indexOf('$("build").onclick=build;',start);
+  assert.ok(start>=0&&end>start);
+  const ids=["reviseGame","build","revision","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:false,value:"تعديل"}]));
+  let reject;
+  const pending=new Promise((resolve,fail)=>{reject=fail;});
+  const statuses=[];
+  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:()=>pending},setStatus:(...args)=>statuses.push(args)};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  const running=elements.reviseGame.onclick();
+  assert.ok(ids.filter(id=>id!=="revision").every(id=>elements[id].disabled));
+  reject(Error("offline"));
+  await running;
+  assert.ok(ids.every(id=>!elements[id].disabled));
+  assert.equal(ctx.currentHtml,"original");
+  assert.equal(ctx.currentId,"saved");
+  assert.match(statuses.at(-1)[0],/offline/);
+});
