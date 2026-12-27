@@ -14,3 +14,12 @@ test("chat page surfaces cloud failure while still showing local fallback reply"
  assert.match(html,/routed\.cloudError/);
  assert.match(html,/تم الرد محليًا؛ فشل مزود السحابة/);
 });
+
+test("server local fallback keeps provider quota error visible in chat status",async()=>{
+ const context={Date,Math,Promise,Error,Object};vm.runInNewContext(source,context);
+ const router=context.JokerBrainRouter.create({isOnline:()=>true,cloud:async()=>({ok:true,reply:"رد محلي من السيرفر",provider:"Joker Local",fallback:true,diagnostics:{attempts:[{provider:"Groq",status:429,error:{code:"rate_limit_exceeded",message:"requests per day exhausted"}}]}}),local:async()=>{throw Error("should not call second local fallback")}});
+ const result=await router.generate({messages:[{role:"user",content:"test"}]});
+ assert.equal(result.result.reply,"رد محلي من السيرفر");
+ assert.equal(result.cloudError.status,429);
+ assert.match(result.cloudError.message,/rate_limit_exceeded/);
+});
