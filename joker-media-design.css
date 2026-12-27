@@ -1,0 +1,13 @@
+/* Media studio surfaces, based on Joker design package. */
+:root{color-scheme:dark;--media-bg:#0b1020;--media-surface:#151d33;--media-surface2:#1b2745;--media-input:#101830;--media-text:#f5f7ff;--media-muted:#a7b0d0;--media-primary:#6d5dfc;--media-blue:#28bfff;--media-gold:#e7b94b;--media-line:rgba(109,93,252,.32)}
+body{font-family:Cairo,system-ui,Arial,sans-serif!important;background:radial-gradient(ellipse at 88% 0%,rgba(109,93,252,.28),transparent 48%),radial-gradient(ellipse at 0% 18%,rgba(40,191,255,.12),transparent 38%),var(--media-bg)!important;color:var(--media-text)!important}
+header,.top{background:#0e1430ed!important;border-color:var(--media-line)!important}
+.panel,.slot{background:linear-gradient(160deg,var(--media-surface2),var(--media-surface))!important;border:1px solid var(--media-line)!important;border-radius:16px!important;box-shadow:0 12px 28px #0003!important}
+h1,.intro h1{color:var(--media-gold)!important}p,.muted,.note,.empty,.footer{color:var(--media-muted)!important}
+input,select,textarea{background:var(--media-input)!important;color:var(--media-text)!important;border-color:var(--media-line)!important;border-radius:12px!important}
+button,.btn{background:var(--media-surface2)!important;color:var(--media-text)!important;border:1px solid var(--media-line)!important;border-radius:14px!important;min-height:44px;font-weight:700}
+button.primary,.btn.primary{background:linear-gradient(135deg,var(--media-primary),var(--media-blue))!important;color:white!important;border:0!important;box-shadow:0 8px 20px #6d5dfc44}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--media-blue);outline-offset:2px}
+a{color:var(--media-blue)!important}.preview{border-color:var(--media-line)!important;border-radius:14px!important}.slot button{min-height:40px}
+@media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr)!important}.panel{padding:12px!important}.wrap,main{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
