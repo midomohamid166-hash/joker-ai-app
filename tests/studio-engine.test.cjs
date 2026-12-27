@@ -245,3 +245,21 @@ test("program generation locks project actions and restores undo availability", 
   assert.match(section,/finally\{unlock\(\);generationBusy=false/);
   assert.match(section,/\$\('undoEdit'\)\.disabled=!previousEdit/);
 });
+
+test("program action lock restores prior disabled states and enables undo after edit", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+  const start=page.indexOf("let generationBusy=false;");
+  const end=page.indexOf("async function generate(edit)",start);
+  assert.ok(start>=0&&end>start);
+  const ids=["undoEdit","configure","signup","signin","signout","cloudSave","cloudList","localList","saved","open","save","export","backup","backupData","restore","duplicateProject","removeProject"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:id==="undoEdit"||id==="configure"}]));
+  const ctx={$:id=>elements[id],previousEdit:null};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  const unlock=ctx.lockProjectActions();
+  assert.ok(ids.every(id=>elements[id].disabled));
+  ctx.previousEdit={spec:{}};
+  unlock();
+  assert.equal(elements.undoEdit.disabled,false);
+  assert.equal(elements.configure.disabled,true);
+  assert.ok(ids.filter(id=>id!=="configure").every(id=>!elements[id].disabled));
+});
