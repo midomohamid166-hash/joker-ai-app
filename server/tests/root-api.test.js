@@ -157,26 +157,24 @@ test("GPT mode reports missing providers without requiring an OpenAI key", async
   assert.equal(r.payload.provider, "Joker Local");
 });
 
-test("same-origin chat falls back to Gemini when all Groq keys fail", async t => {
+test("same-origin chat uses Joker Local when Groq fails without calling another provider", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "groq-key";
-  process.env.GEMINI_API_KEY = "gemini-key";
   const seen = [];
   globalThis.fetch = async (url, options) => {
     seen.push(String(url));
     if (String(url).includes("api.groq.com")) return jsonResponse({ error: { message: "temporary" } }, 503);
-    const sent = JSON.parse(options.body);
-    assert.match(sent.systemInstruction.parts[0].text, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
-    assert.equal(sent.contents[0].role, "user");
-    return jsonResponse({ candidates: [{ content: { parts: [{ text: "Hi from Gemini" }] } }] });
+    throw new Error("Unexpected non-Groq provider call");
   };
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(seen.length, 2); // one Groq key attempt, then one Gemini attempt
+  assert.equal(seen.length, 1);
+  assert.match(seen[0], /api\.groq\.com/);
   assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Gemini");
-  assert.equal(r.payload.reply, "Hi from Gemini");
+  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.headers["x-joker-fallback"], "groq_unavailable");
 });
 
 test("same-origin chat preserves retry timing after provider rate limits", async t => {
@@ -274,7 +272,7 @@ test("image messages stay Groq-only after a vision rate limit", async t => {
   assert.equal(r.payload.fallback, true);
   assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
   assert.equal(r.payload.diagnostics.attempts.length, 1);
-  assert.equal(r.headers["retry-after"], undefined);
+  assert.equal(r.headers["retry-after"], "120");
 });
 
 test("image messages reject unsafe data URLs and oversized images", async t => {
