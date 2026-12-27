@@ -8,7 +8,7 @@ test("Book 178 release rehearsal remains artifact-only and bound to the feature 
  assert.match(script,/expectedBranch="feature\/joker-full-upgrade"/);
  assert.match(script,/release-manifest\.json/);
  assert.match(script,/release-check\.log/);
- assert.match(script,/rollback-preview\.tar\.gz|rollback/);
+ assert.match(workflow,/rollback-preview\.tar\.gz|rollback/);
  assert.match(workflow,/branches:\s*\[feature\/joker-full-upgrade\]/);
  assert.doesNotMatch(workflow,/vercel deploy|--prod|git push origin main/i);
  assert.match(book,/التطبيق العملي/);
