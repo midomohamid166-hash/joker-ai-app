@@ -1,25 +1,29 @@
 # Joker AI execution state
 
 - Branch: `work/joker-repair-from-review` only.
-- Current phase: Phase 2 — deterministic program/game book binding, reports, and generation gates.
-- Completed:
-  - Approved review branch is already ancestral to this development branch (verified in earlier phase).
-  - Added fixed program book mapping/classification in `joker-program-books.js`.
-  - Added program-studio report validation/rendering and a generation gate.
-  - Removed book 036 from mandatory game base; the game book resolver conditionally requires it when physics mechanics are detected.
-  - Added app/game book-mapping and report tests.
-  - Confirmed current Studio regression workflow run 52043318594 passed at commit 5580d760d041b59f18dae9071b4764bdb42160dd.
-- Remaining:
-  - Complete and verify the current full CI run 52043318635.
-  - Fix any failures and add program book tests to CI.
-  - Verify API report propagation and browser generation gates.
-  - Then repair/extend cloud-interruption recovery test, complete conditional-036 tests, and approve first game-studio phase.
-  - Only after that add books 167–178 in the user-approved order, binding and testing each.
-  - Final regression and no-break review.
-- Last commit: `5580d760d041b59f18dae9071b4764bdb42160dd`.
-- Blockers: none confirmed yet. Full CI still running; one earlier superseded CI run failed due a literal escaped newline in the game report test. Current head contains the corrected test.
+- Current phase: Book 174 — E-Commerce Store & Order Management Systems (next; not yet created).
+- Completed in this approved books run:
+  - Book 173 created as a standalone book commit: `0a40cf5020603ce4816643b714d5ac6b2a1710fd`.
+  - Book 173 is required by both Android and web program classifications in `joker-program-books.js`.
+  - Full-Stack booking application test confirms actual local reads for 173 plus legacy references 068, 085, 137, 086, and 108, and reports each book's non-empty section headings.
+  - Book 173 covers modular architecture, API/data boundaries, secure identity/authorization, real-time chat, platform-specific maps, integrations, observability, and layered acceptance/failure/security tests.
+  - Studio regression run 52044125894 passed.
+  - Full repair CI run 52044125855 passed, including application tests, game mobile browser test, chat browser test, server API tests, and fallback/router tests.
+  - Compare from prior verified head `e997fb74e5052c0d86cc2378cf83d2ca7e83bd54` to implementation head `09e2100ee037c2bdb00b2f652812ac698a98b3f4` shows only `knowledge/books/173.md`, `joker-program-books.js`, and `tests/program-book-report.test.cjs`; no book 001–166 changed.
+- Book 173 test scenario: Web Full-Stack booking app with customer accounts, service-provider maps, live chat/WebSocket, and admin RBAC.
+- Verified legacy book usage in the booking test:
+  - 137 is explicitly Android Maps SDK guidance only. For web, book 173 specifies browser Geolocation plus Leaflet/provider tiles or Google Maps JavaScript API; no claim that Android SDK works on web.
+  - 068 and 085 are loaded for chat/messaging and WebSocket design.
+  - 086 and 108 are loaded for authentication and account security.
+  - The test proves these files were actually read and their headings reported. It is a library/routing test, not a live external maps/chat/auth provider integration test.
 - Safety decisions:
-  - Never modify books 001–166.
-  - Never write to main, merge, deploy Production, change secrets, or change permissions.
-  - Keep work on this development branch.
-  - Do not add unapproved books.
+  - Books 001–166 remain untouched.
+  - Add only approved books 173–178; do not add any other book.
+  - Book 174 payment tests must use Sandbox only; no real payment credentials or charges.
+  - Book 177 must test delivery failure, retry, and duplicate prevention.
+  - Book 176 must test concurrent conflicting edits during offline periods and show a clear resolution to the user.
+  - Book 178 is preparation/testing only; no main merge and no Production deployment.
+  - Never write to `main`, merge, deploy Production, change secrets, or change permissions.
+- Last implementation commit: `09e2100ee037c2bdb00b2f652812ac698a98b3f4`.
+- State checkpoint commit: this file's latest commit on the development branch.
+- Blockers: none for beginning book 174. Live third-party provider tests will remain sandbox/mock/local unless authorized credentials and service configuration are already available; do not request or expose secrets.
