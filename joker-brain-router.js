@@ -30,6 +30,14 @@
         try{
           const result=await cloud({...input,task:input.task||(image?"vision":"general")});
           if(!result||(!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())))throw new Error("Cloud provider returned an empty response");
+          if(result.fallback){
+            const attempts=Array.isArray(result.diagnostics?.attempts)?result.diagnostics.attempts:[];
+            const detail=attempts.map(item=>`${item.provider||"Provider"} ${item.status||"ERROR"}${item.error?.code?" ["+item.error.code+"]":""}${item.error?.message?" — "+item.error.message:""}`).join(" | ");
+            const message="Cloud provider unavailable; local response returned."+(detail?" "+detail:"");
+            const status=attempts.some(item=>Number(item.status)===429)?429:503;
+            lastRoute={provider:result.provider||"Local",reason:"cloud_fallback",at:now()};
+            return {provider:result.provider||"Local",model:result.model||"offline",result,cloudError:{message,status}};
+          }
           cloudBlockedUntil=0;
           lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
           return {provider:result.provider||"cloud",model:result.model||null,result};
