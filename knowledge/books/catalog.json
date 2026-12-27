@@ -1740,5 +1740,186 @@
       "حل الخلافات",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 121,
+    "title": "Mathematics Guide",
+    "topic": "رياضيات عامة",
+    "path": "knowledge/books/121.md",
+    "summaryPath": "knowledge/books/summaries/121.summary.md",
+    "sections": [
+      "التفكير الرياضي",
+      "الحساب والجبر",
+      "الهندسة والقياس",
+      "الدوال والرسوم",
+      "حل المسائل والتحقق",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 122,
+    "title": "Physics Guide",
+    "topic": "فيزياء وحركة",
+    "path": "knowledge/books/122.md",
+    "summaryPath": "knowledge/books/summaries/122.summary.md",
+    "sections": [
+      "الكميات والوحدات",
+      "الحركة",
+      "قوانين نيوتن",
+      "الطاقة والزخم",
+      "التجارب والسلامة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 123,
+    "title": "English Language Guide",
+    "topic": "لغة إنجليزية",
+    "path": "knowledge/books/123.md",
+    "summaryPath": "knowledge/books/summaries/123.summary.md",
+    "sections": [
+      "المفردات والسياق",
+      "القواعد الأساسية",
+      "القراءة والاستماع",
+      "التحدث والكتابة",
+      "النطق والتقدم",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 124,
+    "title": "Arabic Writing Guide",
+    "topic": "كتابة عربي صح",
+    "path": "knowledge/books/124.md",
+    "summaryPath": "knowledge/books/summaries/124.summary.md",
+    "sections": [
+      "وضوح الفكرة",
+      "الإملاء",
+      "النحو والتركيب",
+      "الترقيم والتنسيق",
+      "الأسلوب والتحرير",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 125,
+    "title": "Storytelling for Games Guide",
+    "topic": "قصص جوه الألعاب",
+    "path": "knowledge/books/125.md",
+    "summaryPath": "knowledge/books/summaries/125.summary.md",
+    "sections": [
+      "القصة واللعب",
+      "الشخصيات والدوافع",
+      "المهام والتفرعات",
+      "السرد البيئي",
+      "الإيقاع والاتساق",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 126,
+    "title": "World Building Guide",
+    "topic": "بناء عوالم خيالية",
+    "path": "knowledge/books/126.md",
+    "summaryPath": "knowledge/books/summaries/126.summary.md",
+    "sections": [
+      "أساس العالم",
+      "الجغرافيا والبيئة",
+      "التاريخ والثقافات",
+      "الاقتصاد والسياسة",
+      "الاتساق والتفاصيل",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 127,
+    "title": "Comedy Writing Guide",
+    "topic": "كتابة كوميديا وضحك",
+    "path": "knowledge/books/127.md",
+    "summaryPath": "knowledge/books/summaries/127.summary.md",
+    "sections": [
+      "الفكرة والكوميديا",
+      "بناء النكتة",
+      "الشخصية والموقف",
+      "الإيقاع والتوقيت",
+      "الملاءمة والمراجعة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 128,
+    "title": "Kids Content Guide",
+    "topic": "محتوى أطفال آمن",
+    "path": "knowledge/books/128.md",
+    "summaryPath": "knowledge/books/summaries/128.summary.md",
+    "sections": [
+      "الملاءمة العمرية",
+      "التعلم واللعب",
+      "الخصوصية والسلامة",
+      "الإعلانات والمشتريات",
+      "الوصول والمراجعة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 129,
+    "title": "Education Guide",
+    "topic": "تعليم وشرح بسيط",
+    "path": "knowledge/books/129.md",
+    "summaryPath": "knowledge/books/summaries/129.summary.md",
+    "sections": [
+      "تحديد هدف التعلم",
+      "الشرح المتدرج",
+      "الأمثلة والتفاعل",
+      "قياس الفهم",
+      "الشمول وإتاحة التعلم",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 130,
+    "title": "Accessibility Guide",
+    "topic": "استخدام سهل لكل الناس",
+    "path": "knowledge/books/130.md",
+    "summaryPath": "knowledge/books/summaries/130.summary.md",
+    "sections": [
+      "مبادئ الوصول",
+      "التباين والنص",
+      "قارئات الشاشة",
+      "التفاعل والحركة",
+      "النماذج والأخطاء",
+      "الاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 131,
+    "title": "Testing and QA Guide",
+    "topic": "اختبار وجودة",
+    "path": "knowledge/books/131.md",
+    "summaryPath": "knowledge/books/summaries/131.summary.md",
+    "sections": [
+      "أهداف الاختبار",
+      "مستويات الاختبار",
+      "تصميم الحالات",
+      "Regression والاختبار الآلي",
+      "الجودة والتقارير",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 132,
+    "title": "Documentation Guide",
+    "topic": "توثيق وكتابة شرح الشغل",
+    "path": "knowledge/books/132.md",
+    "summaryPath": "knowledge/books/summaries/132.summary.md",
+    "sections": [
+      "هدف التوثيق",
+      "أنواع الوثائق",
+      "الدقة وقابلية التنفيذ",
+      "تنظيم التغيير",
+      "الأسرار والخصوصية",
+      "تطبيق عملي"
+    ]
   }
 ]
