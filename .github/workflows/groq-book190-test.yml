@@ -22,7 +22,7 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const handler = require('./api/chat.js');
-          const book = fs.readFileSync('docs/books/190-game-network-testing.md','utf8');
+          const book = fs.readFileSync('docs/books/190-game-network-testing-simulation.md','utf8');
           if (!process.env.GROQ_API_KEY) { console.log('GROQ_API_KEY missing'); process.exit(1); }
           for (const k of Object.keys(process.env)) if (/^(GEMINI|OPENROUTER|GROQ_API_KEY_)/.test(k)) delete process.env[k];
           const questions = [
