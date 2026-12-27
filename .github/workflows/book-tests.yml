@@ -15,6 +15,8 @@ on:
       - "tests/release-check.test.cjs"
       - "tests/homepage.test.cjs"
       - "tests/homepage-ui.test.cjs"
+      - "tests/chat-provider-diagnostics.test.cjs"
+      - "api/chat.js"
       - "joker-learning.js"
       - "admin-dashboard.html"
       - "offline-sync-lab.html"
@@ -42,7 +44,7 @@ jobs:
         run: python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/joker-http.log 2>&1 &
       - name: Run Book 175–178 and homepage tests
         run: |
-          node --test tests/homepage.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+          node --test tests/homepage.test.cjs tests/chat-provider-diagnostics.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
           node tests/homepage-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
           node tests/offline-sync-ui.test.cjs
