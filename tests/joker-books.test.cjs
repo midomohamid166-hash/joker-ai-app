@@ -149,7 +149,8 @@ test("Book 180 retrieves evidence for prediction and reconciliation from its own
   assert.equal(retrieved.book.id, 180);
   assert.equal(retrieved.source, "docs/books/180-game-networking-netcode-engineering.md");
   assert.ok(retrieved.evidence.some(part => /reconciliation/i.test(part)));
-  assert.match(summary180, /Interpolation يعرض حركة/i);\n  assert.match(summary180, /Client-side prediction/i);
+  assert.match(summary180, /Interpolation يعرض حركة/i);
+  assert.match(summary180, /Client-side prediction/i);
 });
 
 test("Book 181 retrieves TCP and UDP protocol evidence from its own content", () => {
