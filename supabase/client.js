@@ -175,6 +175,7 @@
         return { ok: true, user: synced.user };
       }
       case "signIn": {
+        if (window.supabase && sdkClient) await sdkClient.auth.signOut({ scope: "local" }).catch(() => {});
         const d = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) }, false);
         saveSession(d); return { user: d.user };
       }
@@ -202,7 +203,7 @@
         if (latest) saveSession(Object.assign({}, latest, { user }));
         return { user };
       }
-      case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); return { ok: true };
+      case "signOut": { if (window.supabase && sdkClient) await sdkClient.auth.signOut({ scope: "local" }).catch(() => {}); await request("/auth/v1/logout", { method: "POST" }); saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); return { ok: true }; }
       case "getSession": return { user: s?.user || null };
       case "getAuthContext": {
         if (!s || !s.access_token) throw new Error("سجّل الدخول إلى حساب Joker أولًا.");
