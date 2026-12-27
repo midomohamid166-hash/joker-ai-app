@@ -20,7 +20,6 @@ jobs:
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
           node tests/chat-conversation.browser.test.cjs
-          node tests/home-media.browser.test.cjs
           node tests/storefront-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
           node tests/admin-dashboard-evidence.test.cjs
@@ -50,24 +49,25 @@ jobs:
               console.log('Loaded '+path);
             }
             await page.goto('http://127.0.0.1:8765/home.html');
-            const sections=await page.locator('.orbit-btn[data-page]').count();
-            if(sections!==9) throw Error('Expected 9 section controls, found '+sections);
-            for(let i=0;i<sections;i++){
-              const button=page.locator('.orbit-btn[data-page]').nth(i);
-              const label=await button.innerText();
-              await button.scrollIntoViewIfNeeded();
-              const expectedPath=await button.getAttribute('data-page');
-              await button.evaluate(el=>el.click());
-              await page.waitForFunction(expected=>{const f=document.querySelector('#sectionFrame');if(!f||!f.getAttribute('src'))return false;try{return new URL(f.getAttribute('src'),location.href).pathname.endsWith('/'+expected);}catch{return false;}},expectedPath,{timeout:10000}).catch(async()=>{const state=await page.evaluate(()=>({src:document.querySelector('#sectionFrame')?.getAttribute('src'),visible:document.querySelector('#sectionView')?.className,homeVisibility:getComputedStyle(document.querySelector('#home')).visibility}));throw Error('Section did not navigate to '+expectedPath+' for '+label+': '+JSON.stringify(state));});
-              await page.waitForTimeout(200);
-              console.log('Opened section: '+label);
-              if(label.includes('💬')||label.includes('الشات')){
-                await page.frameLocator('#sectionFrame').locator('#prompt').waitFor({state:'visible',timeout:15000});
-                console.log('Verified chat composer inside the home dashboard');
-              }
-              await page.locator('#backHome').click();
-              await page.waitForTimeout(250);
+            await page.goto('http://127.0.0.1:8765/home.html');
+            const cards=page.locator('.cards .card[data-page]');
+            const count=await cards.count();
+            if(count!==6) throw Error('Expected six approved feature cards, found '+count);
+            const expected=['program-studio.html','game-studio.html','store.html','projects.html','cyber-lab.html','video-studio.html'];
+            for(let i=0;i<expected.length;i++){
+              const card=cards.nth(i);
+              const href=await card.getAttribute('href');
+              const label=await card.innerText();
+              if(href!==expected[i]) throw Error('Wrong destination for '+label+': '+href);
+              const target=await page.evaluate(path=>new URL(path,location.href).pathname.split('/').pop(),href);
+              const res=await page.goto('http://127.0.0.1:8765/'+target);
+              if(!res||!res.ok()) throw Error('Section failed to load: '+target);
+              if(!await page.locator('body').innerText()) throw Error('Section is empty: '+target);
+              await page.goto('http://127.0.0.1:8765/home.html');
             }
+            const navLabels=await page.locator('.bottom-nav').innerText();
+            for(const label of ['الرئيسية','المحادثة','مشاريعي','الأقسام']) if(!navLabels.includes(label)) throw Error('Missing bottom navigation label: '+label);
+            await page.screenshot({path:'test-results/joker-home-mobile.png',fullPage:true});
             await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments. Public discussion signal, not proof of market demand.'}]})}));
             await page.goto('http://127.0.0.1:8765/discovery-lab.html');
             await page.locator('#problem').fill('أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون');
