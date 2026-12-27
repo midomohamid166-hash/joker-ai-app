@@ -56,6 +56,8 @@ const book201 = fs.readFileSync(path.join(__dirname, "../docs/books/201-video-en
 const summary201 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/201-video-encoding-transcoding-media-processing.summary.md"), "utf8");
 const book202 = fs.readFileSync(path.join(__dirname, "../docs/books/202-webrtc-real-time-communication-engineering.md"), "utf8");
 const summary202 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/202-webrtc-real-time-communication-engineering.summary.md"), "utf8");
+const book203 = fs.readFileSync(path.join(__dirname, "../docs/books/203-video-delivery-cdn-adaptive-bitrate-streaming.md"), "utf8");
+const summary203 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/203-video-delivery-cdn-adaptive-bitrate-streaming.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -64,7 +66,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 29);
+  assert.equal(api.books().length, 30);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -396,4 +398,16 @@ test("Book 202 retrieves STUN versus TURN source evidence", () => {
   assert.equal(retrieved.source, "docs/books/202-webrtc-real-time-communication-engineering.md");
   assert.ok(retrieved.evidence.some(part => /STUN|TURN/i.test(part)));
   assert.match(summary202, /STUN يساعد الجهاز.*TURN يعمل كـrelay/);
+});
+
+test("Book 203 retrieves live-manifest versus immutable-segment cache guidance", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "video delivery CDN live manifest segments TTL cache";
+  const retrieved = api.retrieve(question, book203);
+  assert.equal(retrieved.book.id, 203);
+  assert.equal(retrieved.source, "docs/books/203-video-delivery-cdn-adaptive-bitrate-streaming.md");
+  assert.ok(retrieved.evidence.some(part => /manifest|segments/i.test(part)));
+  assert.match(summary203, /segments غالبًا immutable/);
 });
