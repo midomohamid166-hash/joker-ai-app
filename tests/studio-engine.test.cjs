@@ -375,3 +375,13 @@ test("cloud save only adopts the project ID after a successful save", () => {
   assert.ok(section.indexOf("await sb.execute")<section.indexOf("id=saveId"));
   assert.ok(section.indexOf("if(revision!==projectRevision)")<section.indexOf("id=saveId"));
 });
+
+test("cloud list ignores results for a changed project", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+  const start=page.indexOf("$('cloudList').onclick=");
+  const end=page.indexOf("const oldOpen=",start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  assert.ok(section.indexOf("const revision=projectRevision")<section.indexOf("await sb.request"));
+  assert.ok(section.indexOf("if(revision!==projectRevision)")<section.indexOf("s.replaceChildren"));
+});
