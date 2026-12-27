@@ -34,10 +34,8 @@ jobs:
           echo "Testing commit: ${GITHUB_SHA}"
       - name: Check core JavaScript syntax
         run: |
-          node --check game-studio.html
           node --check joker-brain-router.js
           node --check joker-local-brain.js
-          node --check program-studio.html
       - name: Run application regression tests
         run: |
           node --test \
