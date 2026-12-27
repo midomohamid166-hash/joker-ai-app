@@ -50,6 +50,8 @@ const book198 = fs.readFileSync(path.join(__dirname, "../docs/books/198-software
 const summary198 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/198-software-testing-quality-assurance-automation.summary.md"), "utf8");
 const book199 = fs.readFileSync(path.join(__dirname, "../docs/books/199-live-streaming-systems-architecture.md"), "utf8");
 const summary199 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/199-live-streaming-systems-architecture.summary.md"), "utf8");
+const book200 = fs.readFileSync(path.join(__dirname, "../docs/books/200-real-time-audio-video-communication.md"), "utf8");
+const summary200 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/200-real-time-audio-video-communication.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -58,7 +60,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 26);
+  assert.equal(api.books().length, 27);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -354,4 +356,16 @@ test("Book 199 retrieves the ingest-origin-CDN distinction", () => {
   assert.equal(retrieved.source, "docs/books/199-live-streaming-systems-architecture.md");
   assert.ok(retrieved.evidence.some(part => /ingest|origin|CDN/i.test(part)));
   assert.match(summary199, /ingest يستقبل تدفق المذيع/);
+});
+
+test("Book 200 retrieves jitter-buffer latency guidance from its source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "real-time audio video jitter buffer latency";
+  const retrieved = api.retrieve(question, book200);
+  assert.equal(retrieved.book.id, 200);
+  assert.equal(retrieved.source, "docs/books/200-real-time-audio-video-communication.md");
+  assert.ok(retrieved.evidence.some(part => /jitter buffer/i.test(part)));
+  assert.match(summary200, /jitter buffer يعوض اختلاف الوصول/);
 });
