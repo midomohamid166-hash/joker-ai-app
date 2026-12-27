@@ -29,7 +29,7 @@ test("same-origin chat falls back locally when Groq is throttled", async (t) => 
 });
 
 
-test("Groq key pool tries every configured key and rotates its starting key", async (t) => {
+test("Groq key pool tries every configured key in configured order on each request", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
@@ -63,8 +63,8 @@ test("Groq key pool tries every configured key and rotates its starting key", as
     assert.ok(res.body.diagnostics.attempts.every(item => item.provider === "Groq" && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
   assert.deepEqual(seen.slice(0, 12), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
-  assert.deepEqual(seen.slice(12, 24), ["Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0"]);
-  assert.deepEqual(seen.slice(24, 36), ["Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0", "Bearer test-groq-1"]);
+  assert.deepEqual(seen.slice(12, 24), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
+  assert.deepEqual(seen.slice(24, 36), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
   assert.deepEqual([...new Set(seen)].sort(), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9"]);
 });
 
