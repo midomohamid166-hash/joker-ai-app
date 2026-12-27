@@ -21,3 +21,14 @@ test("empty books are missing",async()=>{
  const result=await load("game",async()=>" ");
  assert.deepEqual(result.report.missing,["033","034","039","043"]);
 });
+
+test("explicit exclusions do not load unwanted books",()=>{
+ const ids=requiredIds("لعبة بدون أعداء وبدون لعب جماعي");
+ assert.ok(!ids.includes("041")); assert.ok(!ids.includes("040"));
+ const mixed=requiredIds("لعبة 3D بدون 2D");
+ assert.ok(mixed.includes("038")); assert.ok(!mixed.includes("037"));
+});
+test("positive features survive an exclusion in another clause",()=>{
+ const ids=requiredIds("3D without enemies but multiplayer");
+ assert.ok(ids.includes("038")); assert.ok(ids.includes("040")); assert.ok(!ids.includes("041"));
+});
