@@ -21,7 +21,9 @@ test("server local fallback keeps provider quota error visible in chat status",a
  const result=await router.generate({messages:[{role:"user",content:"test"}]});
  assert.equal(result.result.reply,"رد محلي من السيرفر");
  assert.equal(result.cloudError.status,429);
+ assert.match(result.cloudError.message,/Groq/);
  assert.match(result.cloudError.message,/rate_limit_exceeded/);
+ assert.match(result.cloudError.message,/تم إرجاع إجابة محلية/);
 });
 
 test("chat reads the selected Joker Learning book file before sending a provider request",()=>{
