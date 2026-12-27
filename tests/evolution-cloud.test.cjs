@@ -47,3 +47,31 @@ test("provider failures expose safe per-provider diagnostics without credentials
   if(previous.gemini===undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY=previous.gemini;
  }
 });
+
+test("Gemini fallback can generate and persist a valid skill after Groq failure",async()=>{
+ const previous={groq:process.env.GROQ_API_KEY,gemini:process.env.GEMINI_API_KEY};
+ process.env.GROQ_API_KEY="groq-mock-key";
+ process.env.GEMINI_API_KEY="gemini-mock-key";
+ try{
+  const db=memoryFetch(),calls=[];
+  const valid={name:"Avalanche Radio Recovery Planner",purpose:"Restore emergency communications after an avalanche.",problemClass:"Emergency network restoration",algorithm:["Assess surviving radio nodes.","Prioritize emergency channels.","Restore relay links in safe sequence."],inputs:["node status","power reserve"],outputs:["relay sequence"],validation:["verify signal coverage"]};
+  const handler=createHandler({fetch:async(url,opts)=>{
+   calls.push({url:String(url),opts});
+   if(String(url).includes("/auth/v1/user")) return {ok:true,status:200,json:async()=>({id:"11111111-1111-4111-8111-111111111111"})};
+   if(String(url).includes("api.groq.com")) return {ok:false,status:401,text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"invalid mock key"}})};
+   if(String(url).includes("generativelanguage.googleapis.com")) return {ok:true,status:200,text:async()=>JSON.stringify({candidates:[{content:{parts:[{text:JSON.stringify(valid)}]}}]})};
+   if(String(url).includes("/rest/v1/app_records")) return db.fetch(url,opts);
+   throw Error("Unexpected URL");
+  }});
+  const r=res();
+  await handler({method:"POST",body:{action:"invent",task:"Restore emergency radio communications after an avalanche",supabaseUrl:"https://unit.test",anonKey:"public-anon-key",accessToken:"owner-token"}},r);
+  assert.equal(r.statusCode,200);
+  assert.equal(r.body.skill.generator,"Gemini");
+  assert.equal(r.body.skill.name,valid.name);
+  assert.ok(calls.some(x=>x.url.includes("models/gemini-3.5-flash-lite:generateContent")));
+  assert.equal(db.rows.length,1);
+ }finally{
+  if(previous.groq===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=previous.groq;
+  if(previous.gemini===undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY=previous.gemini;
+ }
+});
