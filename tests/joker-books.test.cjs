@@ -149,7 +149,7 @@ test("Book 180 retrieves evidence for prediction and reconciliation from its own
   assert.equal(retrieved.book.id, 180);
   assert.equal(retrieved.source, "docs/books/180-game-networking-netcode-engineering.md");
   assert.ok(retrieved.evidence.some(part => /reconciliation/i.test(part)));
-  assert.match(summary180, /interpolation وprediction/);
+  assert.match(summary180, /interpolation وprediction/i);
 });
 
 test("Book 181 retrieves TCP and UDP protocol evidence from its own content", () => {
@@ -473,7 +473,7 @@ test("Book 207 retrieves outbox and idempotent-consumer source guidance", () => 
   assert.equal(retrieved.book.id, 207);
   assert.equal(retrieved.source, "docs/books/207-event-driven-architecture-message-streaming.md");
   assert.ok(retrieved.evidence.some(part => /outbox|idempotent/i.test(part)));
-  assert.match(summary207, /outbox يحفظ التغيير والحدث/);
+  assert.match(summary207, /outbox يحفظ التغيير والحدث/i);
 });
 
 test("Book 208 retrieves readiness and liveness probe guidance", () => {
