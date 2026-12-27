@@ -1921,5 +1921,186 @@
       "الأسرار والخصوصية",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 133,
+    "title": "Version Control Guide",
+    "topic": "نسخ الشغل وتاريخه",
+    "path": "knowledge/books/133.md",
+    "summaryPath": "knowledge/books/summaries/133.summary.md",
+    "sections": [
+      "مفاهيم Git",
+      "الفروع والالتزامات",
+      "الدمج والمراجعة",
+      "الحماية والاستعادة",
+      "الوسوم والإصدارات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 134,
+    "title": "Open Source Guide",
+    "topic": "مكتبات مجانية مفتوحة",
+    "path": "knowledge/books/134.md",
+    "summaryPath": "knowledge/books/summaries/134.summary.md",
+    "sections": [
+      "فهم المصدر المفتوح",
+      "اختيار المكتبات",
+      "التراخيص والامتثال",
+      "الأمن والصيانة",
+      "المساهمة والمجتمع",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 135,
+    "title": "Joker Project Guide",
+    "topic": "مشروع جوكر نفسه وقواعده وشخصياته",
+    "path": "knowledge/books/135.md",
+    "summaryPath": "knowledge/books/summaries/135.summary.md",
+    "sections": [
+      "هوية المشروع",
+      "قواعد التطوير",
+      "حماية الوظائف",
+      "الخصوصية والأسرار",
+      "الكتب ومصادر المعرفة",
+      "العمل طويل الأمد",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 136,
+    "title": "Google Pay Android Guide",
+    "topic": "الدفع الإلكتروني والمحافظ وشحن العملات بأمان",
+    "path": "knowledge/books/136.md",
+    "summaryPath": "knowledge/books/summaries/136.summary.md",
+    "sections": [
+      "تدفق الدفع",
+      "التكامل الآمن",
+      "التحقق من المعاملة",
+      "العملات والرصيد",
+      "الاسترداد والنزاعات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 137,
+    "title": "Maps SDK for Android",
+    "topic": "الخرائط والمواقع والمواصلات والأماكن القريبة",
+    "path": "knowledge/books/137.md",
+    "summaryPath": "knowledge/books/summaries/137.summary.md",
+    "sections": [
+      "إعداد الخرائط",
+      "الموقع والأذونات",
+      "عرض الأماكن",
+      "البحث والاتجاهات",
+      "الخصوصية والتكلفة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 138,
+    "title": "Health Connect Guide",
+    "topic": "الصحة والرياضة والخطوات والقلب والتمارين",
+    "path": "knowledge/books/138.md",
+    "summaryPath": "knowledge/books/summaries/138.summary.md",
+    "sections": [
+      "مفهوم Health Connect",
+      "الأذونات والموافقة",
+      "قراءة البيانات وكتابتها",
+      "الخصوصية والتخزين",
+      "العرض والتفسير",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 139,
+    "title": "ML Kit Translation Guide",
+    "topic": "الترجمة الفورية داخل التطبيق",
+    "path": "knowledge/books/139.md",
+    "summaryPath": "knowledge/books/summaries/139.summary.md",
+    "sections": [
+      "إعداد الترجمة",
+      "اكتشاف اللغة والنص",
+      "تنزيل النماذج",
+      "تجربة المستخدم",
+      "الخصوصية والأداء",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 140,
+    "title": "Android Speech Guide",
+    "topic": "تحويل الكلام إلى نص وتحويل النص إلى كلام",
+    "path": "knowledge/books/140.md",
+    "summaryPath": "knowledge/books/summaries/140.summary.md",
+    "sections": [
+      "تحويل الكلام إلى نص",
+      "تحويل النص إلى كلام",
+      "إدارة الجلسة",
+      "الخصوصية واللغة",
+      "الوصول والأداء",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 141,
+    "title": "ML Kit Face Detection Guide",
+    "topic": "اكتشاف الوجوه وفلاتر الوجه",
+    "path": "knowledge/books/141.md",
+    "summaryPath": "knowledge/books/summaries/141.summary.md",
+    "sections": [
+      "قدرات اكتشاف الوجه",
+      "إعداد المعالجة",
+      "المعالم والحدود",
+      "فلاتر الوجه",
+      "الخصوصية والأداء",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 142,
+    "title": "Android XR / VR Guide",
+    "topic": "الواقع الافتراضي والنظارات وعوالم 3D",
+    "path": "knowledge/books/142.md",
+    "summaryPath": "knowledge/books/summaries/142.summary.md",
+    "sections": [
+      "فهم XR",
+      "تصميم التجربة",
+      "المشاهد والأداء",
+      "التفاعل والوصول",
+      "السلامة والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 143,
+    "title": "Matter Smart Home Guide",
+    "topic": "البيت الذكي والتحكم في الأجهزة من الهاتف",
+    "path": "knowledge/books/143.md",
+    "summaryPath": "knowledge/books/summaries/143.summary.md",
+    "sections": [
+      "معيار Matter",
+      "إعداد الأجهزة",
+      "التحكم والحالات",
+      "الأمن والخصوصية",
+      "التشغيل البيني",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 144,
+    "title": "Robotics with Android Guide",
+    "topic": "الروبوتات والتحكم فيها من الهاتف",
+    "path": "knowledge/books/144.md",
+    "summaryPath": "knowledge/books/summaries/144.summary.md",
+    "sections": [
+      "بنية النظام",
+      "الاتصال والبروتوكول",
+      "التحكم الآمن",
+      "الحساسات والمعايرة",
+      "الاختبار والتشخيص",
+      "تطبيق عملي"
+    ]
   }
 ]
