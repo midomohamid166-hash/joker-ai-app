@@ -13,3 +13,8 @@ test("Book 178 release rehearsal remains artifact-only and bound to the feature 
  assert.doesNotMatch(workflow,/vercel deploy|--prod|git push origin main/i);
  assert.match(book,/التطبيق العملي/);
 });
+
+test("release rehearsal inventories all approved Joker section screens",()=>{
+ for(const page of ["program-studio.html","game-studio.html","store.html","projects.html","cyber-lab.html","video-studio.html","joker-royal.css"])assert.ok(script.includes(page),"missing "+page);
+ assert.match(script,/localHtmlPages:12/);
+});
