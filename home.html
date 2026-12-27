@@ -44,7 +44,8 @@ h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6
 #backHome{position:static;align-self:flex-start;flex:none;margin:6px 10px;min-height:42px}
 #sectionFrame{display:block;flex:1;min-height:0;height:auto;width:100%}
 @media(max-width:600px){#sectionView.show{bottom:calc(73px + env(safe-area-inset-bottom))}}
-</style></head>
+</style><link rel="stylesheet" href="./joker-design-group1.css">
+</head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
 <main class="shell" id="home">
@@ -78,10 +79,10 @@ h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6
 </div>
 <section id="sectionView" aria-label="القسم المختار"><button id="backHome" type="button">← رجوع للرئيسية</button><iframe id="sectionFrame" title="قسم من Joker AI" allow="microphone;camera;clipboard-read;clipboard-write;autoplay;fullscreen" allowfullscreen></iframe></section>
 <script>
-(()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
+(()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery|joker-tools|notifications)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
 document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openSection(a.dataset.page)}));
 $("startChat").addEventListener("click",()=>openSection("chat.html"));$("settingsBtn").addEventListener("click",()=>{$("settingsPanel").classList.add("open");$("settingsClose").focus();});$("settingsClose").addEventListener("click",()=>$("settingsPanel").classList.remove("open"));$("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").classList.remove("open");});$("textSizeToggle").addEventListener("click",()=>{document.body.classList.toggle("large-text");$("textSizeToggle").textContent=document.body.classList.contains("large-text")?"إلغاء تكبير النصوص":"تكبير النصوص";});$("backHome").addEventListener("click",closeSection);
-document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){closeSection();$("sections").scrollIntoView({behavior:"smooth",block:"start"});return;}if(routes[key])openSection(routes[key]);}));
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){openSection("joker-tools.html");return;}if(routes[key])openSection(routes[key]);}));
 
 $("sectionFrame").addEventListener("load",()=>{try{const d=$("sectionFrame").contentDocument;if(!d)return;d.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const u=new URL(a.href,$("sectionFrame").contentWindow.location.href);if(u.origin===location.origin&&/\/(?:home|index)\.html$/.test(u.pathname)){e.preventDefault();closeSection();}})}catch{}});
 })();
