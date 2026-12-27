@@ -68,6 +68,25 @@
     for(const [id,re] of rules) if(re.test(text)) return CURRICULUM.find(x=>x.id===id);
     return CURRICULUM[0];
   }
+  const LEGACY_BOOKS = Array.isArray(root.JokerLegacyBookCatalog) ? root.JokerLegacyBookCatalog : [];
+  const LEGACY_STOPWORDS = new Set(["guide","the","and","for","with","by","of","to","in","on","from","using","a","an","ال","و","في","من","على","عن","الى","إلى","مع","دليل","كتاب","شرح","تعلم","تعليم","عام"]);
+  function legacyNormalize(value){return String(value||"").toLowerCase().normalize("NFKC").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();}
+  function legacyTokens(value){return legacyNormalize(value).split(/\s+/).filter(token=>token.length>1&&!LEGACY_STOPWORDS.has(token));}
+  const LEGACY_DF = new Map();
+  for(const book of LEGACY_BOOKS){for(const token of new Set([...legacyTokens(book.title),...legacyTokens(book.topic)]))LEGACY_DF.set(token,(LEGACY_DF.get(token)||0)+1);}
+  function matchLegacyBook(value){
+    const query=legacyNormalize(value),terms=[...new Set(legacyTokens(value))];
+    if(!terms.length)return null;
+    const ranked=LEGACY_BOOKS.map(book=>{
+      const title=legacyTokens(book.title),topic=legacyTokens(book.topic);let score=0;
+      for(const term of terms){const idf=1+Math.log(166/((LEGACY_DF.get(term)||0)+1));if(title.includes(term))score+=3*idf;if(topic.includes(term))score+=2*idf;}
+      if(query.length>=3&&(legacyNormalize(book.title).includes(query)||legacyNormalize(book.topic).includes(query)))score+=50;
+      return {book,score};
+    }).sort((a,b)=>b.score-a.score);
+    if(!ranked[0]||ranked[0].score<=0)return null;
+    if(ranked[1]&&Math.abs(ranked[0].score-ranked[1].score)<0.0001)return null;
+    return ranked[0].book;
+  }
   function bookFor(value){
     const text=String(value||"");
     const rules=[
@@ -110,7 +129,7 @@
       [174,/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i]
     ];
     for(const [id,re] of rules) if(re.test(text)) return BOOKS.find(book=>book.id===id)||null;
-    return null;
+    return matchLegacyBook(text);
   }
   function retrieve(value,documentText){
     const book=bookFor(value);
@@ -120,7 +139,7 @@
     const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8);
     return {book,summaryPath:book.summaryPath||"",evidence:ranked.map(x=>x.paragraph.slice(0,1800)),source:book.path};
   }
-    function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
+    function books(){return [...BOOKS,...LEGACY_BOOKS].map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
     const item=select(value),book=bookFor(value);
     return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\nملخص الكتاب: "+(book.summaryPath||"غير متوفر")+"\nأقسام الكتاب: "+book.sections.join("، "):"")+"\n"+UNIVERSAL.join("\n");
