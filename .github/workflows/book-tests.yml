@@ -1,0 +1,33 @@
+name: Joker book module tests
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - "docs/books/175-*.md"
+      - "docs/books/176-*.md"
+      - "docs/books/177-*.md"
+      - "docs/books/178-*.md"
+      - "tests/admin-rbac.test.cjs"
+      - "tests/offline-sync.test.cjs"
+      - "tests/notification-delivery.test.cjs"
+      - "tests/release-check.test.cjs"
+      - "joker-learning.js"
+      - "admin-dashboard.html"
+      - "offline-sync-lab.html"
+      - "notifications.html"
+      - "scripts/release-check.mjs"
+      - ".github/workflows/book-tests.yml"
+permissions:
+  contents: read
+jobs:
+  book-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@1e60f620b9541d2f6d6a2e8f9a1f9c0d5c1e9d6b
+        with:
+          node-version: 22
+      - name: Test Books 175–178
+        run: node --test tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
