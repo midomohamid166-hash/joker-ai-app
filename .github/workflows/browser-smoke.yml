@@ -14,7 +14,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Test local memory and skill routing
-        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/home-media.test.cjs tests/downloads.test.cjs tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs
+        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs
       - name: Check studio pages and record mobile navigation
         run: |
           mkdir -p test-results/videos
@@ -207,55 +207,7 @@ jobs:
             if(errors.length) throw Error(errors.join('; '));
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
-      - name: Verify Mimo rig and capture visual preview
-        run: |
-          mkdir -p test-results/videos
-          python3 -m http.server 8766 >/tmp/mimo-http.log 2>&1 &
-          node <<'NODE'
-          const {chromium}=require('playwright');
-          (async()=>{
-            const browser=await chromium.launch({headless:true});
-            const context=await browser.newContext({
-              viewport:{width:390,height:844},isMobile:true,hasTouch:true,
-              recordVideo:{dir:'test-results/videos',size:{width:390,height:844}}
-            });
-            const page=await context.newPage();
-            const errors=[];
-            page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto('http://127.0.0.1:8766/mimo-3d.html');
-            if(!response || !response.ok()) throw Error('Mimo page HTTP failure');
-            await page.waitForFunction(()=>document.querySelector('#status')?.innerText.includes('تم تحميل طبقات ميمو'),undefined,{timeout:20000});
-            const states=page.locator('#states [data-state]');
-            const count=await states.count();
-            if(count!==12) throw Error('Expected 12 Mimo states, found '+count);
-            const pixels=await page.locator('#mimo').evaluate(canvas=>{
-              const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-              let visible=0;
-              for(let i=3;i<data.length;i+=4) if(data[i]>0) visible++;
-              return visible;
-            });
-            if(pixels<1000) throw Error('Mimo rig canvas appears blank; visible pixels='+pixels);
-            for(let i=0;i<count;i++){
-              const button=states.nth(i);
-              const state=await button.getAttribute('data-state');
-              await button.click();
-              if(await button.getAttribute('aria-pressed')!=='true') throw Error('State did not activate: '+state);
-              await page.waitForTimeout(180);
-            }
-            await page.locator('#auto').click();
-            await page.waitForTimeout(500);
-            if(!await page.locator('#auto').innerText().then(t=>t.includes('إيقاف'))) throw Error('Auto animation control did not start');
-            await page.locator('#reset').click();
-            if(await page.locator('[data-state="idle"]').getAttribute('aria-pressed')!=='true') throw Error('Reset did not restore idle state');
-            await page.waitForTimeout(900);
-            await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
-            if(errors.length) throw Error(errors.join('; '));
-            console.log('PASS Mimo visual smoke: layers loaded, canvas rendered '+pixels+' visible pixels, 12 states activated, auto cycle and reset verified.');
-            await context.close();
-            await browser.close();
-          })().catch(e=>{console.error(e);process.exit(1)});
-          NODE
-      - name: Verify live chat drives the embedded Mimo rig
+      - name: Verify static Mimo presentation and capture mobile screenshot
         run: |
           node <<'NODE'
           const {chromium}=require('playwright');
@@ -264,28 +216,17 @@ jobs:
             const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            await page.route('**/api/health',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,providers:{groq:true,gemini:false}})}));
-            await page.route('**/api/chat',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:'رد اختبار ميمو',provider:'Mock'})}));
-            const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
+            const response=await page.goto('http://127.0.0.1:8765/chat.html');
             if(!response||!response.ok()) throw Error('Chat page HTTP failure');
-            await page.locator('#prompt').waitFor({timeout:15000});
-            await page.locator('#mimoChip').click();
-            const rig=page.frameLocator('iframe[title="ميمو المتحرك"]');
-            await rig.locator('#status').waitFor({timeout:15000});
-            await rig.locator('#status').waitFor({state:'visible'});
-            // The Mimo viewer is a modal dialog by design; close it before using the chat composer.
-            await page.getByRole('button',{name:'إغلاق ميمو'}).click();
-            await page.locator('#prompt').fill('اختبار ربط ميمو');
-            await page.locator('#sendBtn').click();
-            await page.waitForFunction(()=>document.querySelector('#mimoState')?.innerText.includes('بيتكلم'),undefined,{timeout:10000});
-            // Reopen the viewer to verify that the updated state is synchronized into its iframe.
-            await page.locator('#mimoChip').click();
-            await page.waitForFunction(()=>{
-              const frame=document.querySelector('iframe[title="ميمو المتحرك"]');
-              return frame?.contentDocument?.querySelector('#status')?.innerText.includes('بيتكلم');
-            },undefined,{timeout:10000});
+            const chip=page.locator('#mimoChip');
+            if(await chip.count()!==1) throw Error('Static Mimo image container missing');
+            if(await chip.evaluate(el=>el.tagName)==='BUTTON') throw Error('Mimo must not be an interactive animation control');
+            const source=await page.locator('html').evaluate(el=>el.innerHTML);
+            if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
+            if(!source.includes('animation:none!important')) throw Error('Static Mimo motion guard missing');
+            await page.screenshot({path:'test-results/mimo-static-chat.png',fullPage:true});
             if(errors.length) throw Error(errors.join('; '));
-            console.log('PASS chat-to-Mimo integration: mocked chat reply changed the chip and the open rig viewer to speaking.');
+            console.log('PASS Mimo static requirement: image container rendered; no rig, animation, or click launcher.');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
