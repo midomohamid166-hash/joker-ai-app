@@ -10,23 +10,36 @@ const FEATURES={
  store:["009","076","078","079","080","086","087","136","074","131","150"],
  maps:["027","078","137","105","131"],
  media:["027","028","029","087","131","150"],
- admin:["009","059","072","076","079","080","086","105","131","150"]
+ admin:["009","059","072","076","079","080","086","105","131","150"],
+ backend:["076","077","079","080","086","131","150"],
+ offline:["022","024","078","080","090","131","150"],
+ notifications:["026","078","079","131","150"]
 };
 function classify(description){
- const q=String(description||"").toLowerCase();
- const platform=/\bandroid\b|\bkotlin\b|اندرويد|أندرويد|كوتلن/.test(q)?"android":"web";
+ const q=String(description||"").normalize("NFKC").toLowerCase();
+ const android=/\bandroid\b|\bkotlin\b|اندرويد|أندرويد|كوتلن/.test(q);
+ const web=/\bweb\b|website|browser|html|javascript|typescript|react|next\.js|موقع|ويب|متصفح|صفحة ويب/.test(q);
+ const backend=/backend|back-end|api server|rest api|node\.js|خادم|سيرفر|واجهة برمجية/.test(q);
+ const platform=android&&!web?"android":"web";
+ const projectType=android&&!web?"android-app":backend?(web?"full-stack-app":"backend-service"): "web-app";
  const features=[];
- if(/login|sign.?up|auth|account|profile|session|تسجيل الدخول|حساب|ملف شخصي|مصادقة/.test(q))features.push("accounts");
- if(/chat|messag|conversation|websocket|دردشة|محادث|رسائل/.test(q))features.push("chat");
- if(/store|shop|e.?commerce|cart|checkout|order|payment|product catalog|متجر|سلة|طلب|منتج|دفع|شراء/.test(q))features.push("store");
- if(/map|location|gps|places|خرائط|موقع جغرافي|أماكن|اماكن/.test(q))features.push("maps");
- if(/camera|photo|image upload|video|audio|media|كاميرا|تصوير|صور|فيديو|صوت|رفع ملفات/.test(q))features.push("media");
- if(/admin|dashboard|role|rbac|moderation|لوحة تحكم|مدير|صلاحيات|إدارة المستخدمين|ادارة المستخدمين/.test(q))features.push("admin");
- return {platform,projectType:platform==="android"?"android-app":"web-app",features};
+ const rules=[
+ ["accounts",/login|sign.?up|auth|account|profile|session|تسجيل الدخول|حساب|ملف شخصي|مصادقة/],
+ ["chat",/chat|messag|conversation|websocket|دردشة|محادث|رسائل/],
+ ["store",/store|shop|e.?commerce|cart|checkout|order|payment|product catalog|متجر|سلة|طلب|منتج|دفع|شراء/],
+ ["maps",/map|location|gps|places|خرائط|موقع جغرافي|أماكن|اماكن/],
+ ["media",/camera|photo|image upload|video|audio|media|كاميرا|تصوير|صور|فيديو|صوت|رفع ملفات/],
+ ["admin",/admin|dashboard|role|rbac|moderation|لوحة تحكم|مدير|صلاحيات|إدارة المستخدمين|ادارة المستخدمين/],
+ ["offline",/offline|offline.first|sync|synchroni[sz]|مزامنة|دون اتصال|بدون إنترنت|بدون انترنت/],
+ ["notifications",/push notification|notification|تنبيه|إشعار|اشعار|إشعارات|اشعارات/]
+ ];
+ for(const [name,pattern] of rules)if(pattern.test(q))features.push(name);
+ if(backend&&!features.includes("backend"))features.push("backend");
+ return {platform,projectType,features};
 }
 function requiredIds(description){
  const kind=classify(description),ids=new Set(PLATFORM[kind.platform]);
- for(const feature of kind.features)for(const id of FEATURES[feature])ids.add(id);
+ for(const feature of kind.features)for(const id of FEATURES[feature]||[])ids.add(id);
  return [...ids].sort((a,b)=>Number(a)-Number(b));
 }
 function sectionsOf(content){
