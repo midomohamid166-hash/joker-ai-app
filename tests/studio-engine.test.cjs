@@ -421,3 +421,17 @@ test("failed game build restores previous preview controls", () => {
   assert.match(section,/if\(!built\)previewIds\.forEach/);
   assert.ok(section.indexOf("built=true")>section.indexOf("safeHtml(data.reply)"));
 });
+
+test("game save avoids IDs already used in the same millisecond", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf('$("save").onclick='),end=page.indexOf('$("deleteSaved").onclick=',start);
+  assert.ok(start>=0&&end>start);
+  const elements=Object.fromEntries(["save","saveCopy","idea","genre","camera","scale","visual"].map(id=>[id,{value:"test"}]));
+  let stored;
+  const ctx={$:id=>elements[id],currentHtml:"game",currentName:"game",currentId:"",KEY:"games",projects:()=>[{id:"game-1",name:"old"}],refresh:()=>{},setStatus:()=>{},document:{querySelectorAll:()=>[]},localStorage:{setItem:(k,v)=>{stored=JSON.parse(v);}},Date:class extends Date{static now(){return 1;}}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  elements.save.onclick();
+  assert.equal(ctx.currentId,"game-1-1");
+  assert.equal(stored.length,2);
+  assert.equal(stored[1].id,"game-1");
+});
