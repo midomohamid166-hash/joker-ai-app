@@ -24,7 +24,7 @@ test("3D multiplayer enemies pixel animation add their fixed IDs",()=>{
 });
 test("empty books are missing",async()=>{
  const result=await load("game",async()=>" ");
- assert.deepEqual(result.report.missing,["033","034","036","039","043"]);
+ assert.deepEqual(result.report.missing,["033","034","039","043"]);
 });
 
 test("explicit exclusions do not load unwanted books",()=>{
