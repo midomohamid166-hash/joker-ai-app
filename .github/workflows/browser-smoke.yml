@@ -53,8 +53,8 @@ jobs:
             await page.goto('http://127.0.0.1:8765/home.html');
             const cards=page.locator('.cards .card[data-page]');
             const count=await cards.count();
-            if(count!==6) throw Error('Expected six approved feature cards, found '+count);
-            const expected=['store.html','game-studio.html','program-studio.html','projects.html','video-studio.html','cyber-lab.html'];
+            if(count!==7) throw Error('Expected seven approved feature cards, found '+count);
+            const expected=['store.html','design-gallery.html','game-studio.html','program-studio.html','projects.html','video-studio.html','cyber-lab.html'];
             for(let i=0;i<expected.length;i++){
               const card=cards.nth(i);
               const href=await card.getAttribute('href');
