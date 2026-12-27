@@ -467,3 +467,10 @@ test("generated app blocks page changes during writes", () => {
   assert.match(engine,/b\.onclick=\(\)=>\{if\(writing\)return;pageRows/);
   assert.match(engine,/\.del'\)\.onclick=async\(\)=>\{if\(writing\)return/);
 });
+
+test("dashboard does not navigate to a summary as a data section", () => {
+  const engine=fs.readFileSync(path.join(__dirname,"..","studio-engine.js"),"utf8");
+  assert.match(engine,/const dataPage=S\.pages\.findIndex/);
+  assert.match(engine,/\$\('go'\)\.disabled=dataPage<0/);
+  assert.match(engine,/if\(writing\|\|dataPage<0\)return;page=dataPage/);
+});
