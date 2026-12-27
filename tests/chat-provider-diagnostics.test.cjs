@@ -93,6 +93,8 @@ test("server keeps Joker and Mimo as separate provider personas and carries veri
   assert.match(chatPageSource,/value="mimo"/);
   assert.match(chatPageSource,/mimo-reply/);
   assert.match(chatPageSource,/textContent=speaker/);
+  assert.match(chatPageSource,/requestPersona==="mimo"\?mimoChat\.startRequest\(\):null/);
+  assert.match(chatPageSource,/if\(mimoRequest\)mimoRequest\.reply/);
   assert.notEqual(requests[0].messages[0].content,requests[1].messages[0].content);
   assert.ok(requests.every(item=>item.messages[0].content.includes("المصدر: الكتاب 165")));
  }finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
