@@ -30,8 +30,8 @@ jobs:
         id: preview
         run: |
           if [ -z "$EXPECTED_COMMIT_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-            echo "Manual run without expected_commit_sha: deployment identity check skipped."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No expected commit SHA supplied; refusing to test an unidentified or potentially stale Preview."
             exit 0
           fi
           if ! health="$(curl -fsS --max-time 20 "$BASE_URL/api/health?check_commit=$GITHUB_SHA" 2>/dev/null)"; then
@@ -112,7 +112,7 @@ jobs:
             if (groqSmoke.status !== 200 || !['Groq', 'Gemini'].includes(groqSmoke.provider) || !groqSmoke.replyPresent) {
               throw new Error('Current Preview did not return a cloud model reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none') + ', attempts=' + JSON.stringify(groqSmoke.attempts));
             }
-            console.log('PASS live Groq reply from current Preview environment');
+            console.log('PASS live cloud-model reply from current Preview environment');
             const brainBootstrap = await page.evaluate(() => ({
               brain: typeof window.JokerLocalBrain?.generate,
               localGenerate: typeof window.localGenerate,
