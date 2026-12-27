@@ -100,7 +100,7 @@ function retrySeconds(response, data) {
   const header = Number(response.headers?.get?.("retry-after"));
   if (Number.isFinite(header) && header > 0) return Math.ceil(header);
   const message = data?.error?.message || "";
-  const match = message.match(/try again in (?:(\\d+)m)?\\s*([0-9.]+)s/i);
+  const match = message.match(/try again in (?:(\d+)m)?\s*([0-9.]+)s/i);
   return match ? (Number(match[1] || 0) * 60) + Math.ceil(Number(match[2])) : 0;
 }
 
