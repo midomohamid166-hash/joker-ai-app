@@ -219,7 +219,7 @@ jobs:
             const response=await page.goto('http://127.0.0.1:8765/chat.html');
             if(!response||!response.ok()) throw Error('Chat page HTTP failure');
             const chip=page.locator('.mimo-chip');
-            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo container missing; page title='+document.title);});
+            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo container missing');});
             if(await chip.count()!==1) throw Error('Expected one static Mimo container, found '+await chip.count());
             if(await chip.evaluate(el=>el.tagName)==='BUTTON') throw Error('Mimo must not be an interactive animation control');
             const source=await page.locator('html').evaluate(el=>el.innerHTML);
