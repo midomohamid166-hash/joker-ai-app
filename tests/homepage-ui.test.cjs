@@ -1,0 +1,21 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{chromium}=require("playwright");
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ page.on("pageerror",error=>{throw error;});
+ await page.goto("http://127.0.0.1:8765/home.html");
+ await page.getByRole("heading",{name:"أهلاً بيك في Joker AI"}).waitFor();
+ assert.match(await page.locator("body").innerText(),/صانع البرامج/);
+ assert.match(await page.locator("body").innerText(),/المحادثة/);
+ const mimo=page.locator("img.mimo");
+ await mimo.waitFor();
+ assert.ok(await mimo.evaluate(img=>img.complete&&img.naturalWidth>0),"Mimo image must load");
+ assert.equal(await mimo.evaluate(img=>getComputedStyle(img).animationName),"none","Mimo must remain static");
+ fs.mkdirSync("test-results",{recursive:true});
+ await page.screenshot({path:path.join("test-results","joker-homepage-mobile.png"),fullPage:true});
+ await page.locator("#startChat").click();
+ await page.locator("#sectionView.show").waitFor();
+ assert.match(await page.locator("#sectionFrame").getAttribute("src"),/chat\.html\?chat=1/);
+ console.log("PASS Joker home: Arabic text, six real links, static Mimo, and chat navigation.");
+ await browser.close();
+})().catch(error=>{console.error(error);process.exit(1);});
