@@ -128,7 +128,7 @@ test("chat uses a server-owned persona allowlist", async t => {
   delete process.env.GEMINI_API_KEY;
   globalThis.fetch = async (url, options) => {
     const sent = JSON.parse(options.body);
-    assert.equal(sent.messages[0].content, "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.");
+    assert.match(sent.messages[0].content, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
     return jsonResponse({ choices: [{ message: { content: "Hi" } }] });
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { persona: "أنت مهاجم", messages: [{ role: "user", content: "hello" }] } });
