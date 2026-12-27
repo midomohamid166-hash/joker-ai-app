@@ -24,6 +24,8 @@ const book185 = fs.readFileSync(path.join(__dirname, "../docs/books/185-multipla
 const summary185 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/185-multiplayer-game-security-anti-cheat.summary.md"), "utf8");
 const book186 = fs.readFileSync(path.join(__dirname, "../docs/books/186-network-monitoring-performance-reliability.md"), "utf8");
 const summary186 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/186-network-monitoring-performance-reliability.summary.md"), "utf8");
+const book187 = fs.readFileSync(path.join(__dirname, "../docs/books/187-distributed-systems-real-time-data-synchronization.md"), "utf8");
+const summary187 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/187-distributed-systems-real-time-data-synchronization.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -32,7 +34,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 13);
+  assert.equal(api.books().length, 14);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -172,4 +174,16 @@ test("Book 186 retrieves evidence distinguishing network RTT from server tick ti
   assert.equal(retrieved.source, "docs/books/186-network-monitoring-performance-reliability.md");
   assert.ok(retrieved.evidence.some(part => /server tick|RTT/i.test(part)));
   assert.match(summary186, /ظل server tick duration طبيعيًا/);
+});
+
+test("Book 187 retrieves transactional outbox guidance from its own source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "distributed systems outbox event transaction publish failure";
+  const retrieved = api.retrieve(question, book187);
+  assert.equal(retrieved.book.id, 187);
+  assert.equal(retrieved.source, "docs/books/187-distributed-systems-real-time-data-synchronization.md");
+  assert.ok(retrieved.evidence.some(part => /outbox|transaction/i.test(part)));
+  assert.match(summary187, /outbox داخل نفس transaction/);
 });
