@@ -16,6 +16,9 @@ on:
       - "tests/homepage.test.cjs"
       - "tests/homepage-ui.test.cjs"
       - "tests/chat-provider-diagnostics.test.cjs"
+      - "tests/chat-error-ui.test.cjs"
+      - "joker-brain-router.js"
+      - "chat.html"
       - "api/chat.js"
       - "joker-learning.js"
       - "admin-dashboard.html"
@@ -48,7 +51,7 @@ jobs:
           exit 1
       - name: Run Book 175–178 and homepage tests
         run: |
-          node --test tests/homepage.test.cjs tests/chat-provider-diagnostics.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+          node --test tests/homepage.test.cjs tests/chat-provider-diagnostics.test.cjs tests/chat-error-ui.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
           node tests/homepage-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
           node tests/offline-sync-ui.test.cjs
