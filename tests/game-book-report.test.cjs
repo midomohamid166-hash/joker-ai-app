@@ -8,7 +8,7 @@ const start=html.indexOf("function validGameBookReport(");
 const end=html.indexOf("function safeHtml(",start);
 assert.ok(start>=0&&end>start);
 const valid=vm.runInNewContext(html.slice(start,end)+"\nvalidGameBookReport");
-const base=["033","034","039","043"];
+const base=["033","034","036","039","043"];
 const good=()=>({mode:"library",required:[...base,"037"],read:[...base,"037"],missing:[]});
 test("complete report accepted",()=>assert.equal(valid(good()),true));
 test("missing base or optional book rejected",()=>{
