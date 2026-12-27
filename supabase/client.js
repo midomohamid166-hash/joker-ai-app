@@ -166,6 +166,24 @@
         await syncSdkSession(client);
         return { ok: true, passkeyId: result.data && result.data.id };
       }
+      case "confirmOwnerPassword": {
+        const client = await prepareSdkSession(authSdk());
+        const before = await client.auth.getUser();
+        if (before.error || !before.data || !before.data.user || before.data.user.is_anonymous) throw new Error("سجّل الدخول بحساب دائم أولًا.");
+        const email = String(before.data.user.email || "");
+        if (!email) throw new Error("الحساب لا يحتوي على بريد إلكتروني مؤكد.");
+        const password = String(p.password || "");
+        if (!password) throw new Error("أدخل كلمة مرور الحساب لتأكيد العملية.");
+        const result = await client.auth.signInWithPassword({ email, password });
+        if (result.error) throw new Error("تعذر تأكيد كلمة المرور. تحقق من كلمة المرور وحاول مجددًا.");
+        const confirmedUser = result.data && result.data.user;
+        if (!confirmedUser || confirmedUser.id !== before.data.user.id) {
+          await client.auth.signOut({ scope: "local" }).catch(() => {});
+          throw new Error("تم رفض التأكيد لأن الجلسة الناتجة لا تخص الحساب الحالي.");
+        }
+        const synced = await syncSdkSession(client);
+        return { ok: true, userId: synced.user.id };
+      }
       case "signInPasskey": {
         const client = authSdk();
         const result = await client.auth.signInWithPasskey();
