@@ -18,6 +18,8 @@ const book182 = fs.readFileSync(path.join(__dirname, "../docs/books/182-matchmak
 const summary182 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/182-matchmaking-lobbies-multiplayer-sessions.summary.md"), "utf8");
 const book183 = fs.readFileSync(path.join(__dirname, "../docs/books/183-backend-engineering-for-online-games.md"), "utf8");
 const summary183 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/183-backend-engineering-for-online-games.summary.md"), "utf8");
+const book184 = fs.readFileSync(path.join(__dirname, "../docs/books/184-game-server-scaling-cloud-infrastructure.md"), "utf8");
+const summary184 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/184-game-server-scaling-cloud-infrastructure.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -26,7 +28,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 10);
+  assert.equal(api.books().length, 11);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -130,4 +132,16 @@ test("Book 183 retrieves the unique settlement and duplicate reward rule", () =>
   assert.equal(retrieved.source, "docs/books/183-backend-engineering-for-online-games.md");
   assert.ok(retrieved.evidence.some(part => /matchId|مباراة/i.test(part)));
   assert.match(summary183, /قيد فريد على matchId/);
+});
+
+test("Book 184 retrieves readiness and drain guidance from its source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "game server scaling cloud infrastructure readiness liveness";
+  const retrieved = api.retrieve(question, book184);
+  assert.equal(retrieved.book.id, 184);
+  assert.equal(retrieved.source, "docs/books/184-game-server-scaling-cloud-infrastructure.md");
+  assert.ok(retrieved.evidence.some(part => /readiness|liveness/i.test(part)));
+  assert.match(summary184, /readiness تمنع استقبال مباريات جديدة/);
 });
