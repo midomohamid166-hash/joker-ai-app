@@ -1199,5 +1199,185 @@
       "النسخ والمهام المجدولة",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 85,
+    "title": "WebSocket Guide",
+    "topic": "شات ولايف لحظة بلحظة",
+    "path": "knowledge/books/085.md",
+    "summaryPath": "knowledge/books/summaries/085.summary.md",
+    "sections": [
+      "الاتصال ثنائي الاتجاه",
+      "المصافحة والاتصال",
+      "الرسائل والبروتوكول",
+      "التوسع والاستعادة",
+      "الصلاحيات ومكافحة الإساءة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 86,
+    "title": "Authentication Guide",
+    "topic": "تسجيل دخول وحسابات",
+    "path": "knowledge/books/086.md",
+    "summaryPath": "knowledge/books/summaries/086.summary.md",
+    "sections": [
+      "المصادقة والتفويض",
+      "إدارة كلمات المرور",
+      "الجلسات والرموز",
+      "الحماية من الهجمات",
+      "عزل الحسابات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 87,
+    "title": "File Upload Guide",
+    "topic": "رفع صور وملفات",
+    "path": "knowledge/books/087.md",
+    "summaryPath": "knowledge/books/summaries/087.summary.md",
+    "sections": [
+      "استقبال الملفات",
+      "التحقق والتنظيف",
+      "التخزين والعزل",
+      "الحماية من البرمجيات الضارة",
+      "الروابط والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 88,
+    "title": "Caching Guide",
+    "topic": "التخزين المؤقت",
+    "path": "knowledge/books/088.md",
+    "summaryPath": "knowledge/books/summaries/088.summary.md",
+    "sections": [
+      "الهدف وأنواع الذاكرة",
+      "Cache Key",
+      "TTL والإبطال",
+      "الاتساق والتزامن",
+      "المراقبة والأمن",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 89,
+    "title": "Performance Optimization Guide",
+    "topic": "تحسين الأداء",
+    "path": "knowledge/books/089.md",
+    "summaryPath": "knowledge/books/summaries/089.summary.md",
+    "sections": [
+      "القياس أولًا",
+      "تحديد الاختناق",
+      "تحسين قاعدة البيانات",
+      "تحسين الواجهة والتحميل",
+      "التوسع والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 90,
+    "title": "Backup and Recovery Guide",
+    "topic": "النسخ الاحتياطي واستعادة البيانات",
+    "path": "knowledge/books/090.md",
+    "summaryPath": "knowledge/books/summaries/090.summary.md",
+    "sections": [
+      "سياسة النسخ",
+      "النسخ المنفصل والحماية",
+      "RPO وRTO",
+      "الاستعادة والتحقق",
+      "الاستجابة للحوادث",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 91,
+    "title": "Artificial Intelligence Guide",
+    "topic": "الذكاء الاصطناعي",
+    "path": "knowledge/books/091.md",
+    "summaryPath": "knowledge/books/summaries/091.summary.md",
+    "sections": [
+      "مفهوم الذكاء الاصطناعي",
+      "تحديد المشكلة",
+      "البيانات والنماذج",
+      "التقييم والموثوقية",
+      "الأمان والحوكمة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 92,
+    "title": "Machine Learning Guide",
+    "topic": "تعلم الآلة",
+    "path": "knowledge/books/092.md",
+    "summaryPath": "knowledge/books/summaries/092.summary.md",
+    "sections": [
+      "أنواع التعلم",
+      "إعداد البيانات",
+      "التدريب والتعميم",
+      "المقاييس",
+      "التحسين والنشر",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 93,
+    "title": "Chatbot Guide",
+    "topic": "روبوتات المحادثة",
+    "path": "knowledge/books/093.md",
+    "summaryPath": "knowledge/books/summaries/093.summary.md",
+    "sections": [
+      "تحديد دور الروبوت",
+      "إدارة الحوار",
+      "الاسترجاع والمصادر",
+      "الأدوات والعمليات",
+      "الأمان والتقييم",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 94,
+    "title": "Prompt Engineering Guide",
+    "topic": "كتابة الأوامر للذكاء",
+    "path": "knowledge/books/094.md",
+    "summaryPath": "knowledge/books/summaries/094.summary.md",
+    "sections": [
+      "صياغة الهدف",
+      "السياق والقيود",
+      "الأمثلة والمخرجات المنظمة",
+      "التعامل مع المستندات والأدوات",
+      "الاختبار والتحسين",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 95,
+    "title": "Computer Vision Guide",
+    "topic": "فهم الصور والفيديو",
+    "path": "knowledge/books/095.md",
+    "summaryPath": "knowledge/books/summaries/095.summary.md",
+    "sections": [
+      "مهام الرؤية الحاسوبية",
+      "تجهيز الصور",
+      "البيانات والتقييم",
+      "الفيديو والزمن",
+      "الخصوصية والنشر",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 96,
+    "title": "Natural Language Guide",
+    "topic": "فهم اللغة والكلام",
+    "path": "knowledge/books/096.md",
+    "summaryPath": "knowledge/books/summaries/096.summary.md",
+    "sections": [
+      "معالجة اللغة الطبيعية",
+      "اللغة العربية",
+      "تمثيل النص",
+      "فهم الكلام والصوت",
+      "التقييم والخصوصية",
+      "تطبيق عملي"
+    ]
   }
 ]
