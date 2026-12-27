@@ -1,10 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
-const learning = fs.readFileSync(new URL("../joker-learning.js", import.meta.url), "utf8");
-const book = fs.readFileSync(new URL("../docs/books/174-e-commerce-store-order-management.md", import.meta.url), "utf8");
-const sandbox = fs.readFileSync(new URL("../store-sandbox-payment.js", import.meta.url), "utf8");
+const learning = fs.readFileSync(path.join(__dirname, "../joker-learning.js"), "utf8");
+const book = fs.readFileSync(path.join(__dirname, "../docs/books/174-e-commerce-store-order-management.md"), "utf8");
+const sandbox = fs.readFileSync(path.join(__dirname, "../store-sandbox-payment.js"), "utf8");
+const storePage = fs.readFileSync(path.join(__dirname, "../store.html"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -26,6 +28,7 @@ test("Book 174 has all named sections and the sandbox example", () => {
 });
 
 test("Sandbox helper is local-only and has no real payment provider or card fields", () => {
+  assert.match(storePage, /store-sandbox-payment\\.js/);
   assert.match(sandbox, /Sandbox/);
   assert.doesNotMatch(sandbox, /stripe|paypal|checkout\.com|cardNumber|cvv|secret_key/i);
   assert.match(sandbox, /declined/);

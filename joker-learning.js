@@ -36,7 +36,7 @@
   function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
     const item=select(value),book=bookFor(value);
-    return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\\nأقسام الكتاب: "+book.sections.join("، "):"")+"\\n"+UNIVERSAL.join("\\n");
+    return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\nأقسام الكتاب: "+book.sections.join("، "):"")+"\n"+UNIVERSAL.join("\n");
   }
   function curriculum(){return CURRICULUM.map(({id,name,goal})=>({id,name,goal}));}
   root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,version:2});

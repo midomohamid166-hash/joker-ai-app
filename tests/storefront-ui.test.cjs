@@ -57,19 +57,19 @@ const { chromium } = require("playwright");
   await page.locator("#customerAddress").fill("عنوان اختبار غير حقيقي");
   await page.locator("#sandboxPaymentOutcome").selectOption("declined");
   await page.locator("#submitOrder").click();
-  await page.locator("#sandboxPaymentStatus").getByText(/رفض العملية تجريبيًا/).waitFor();
+  await page.waitForFunction(() => document.querySelector("#sandboxPaymentStatus")?.textContent.includes("رفض العملية تجريبيًا"));
   assert.equal(await page.evaluate(() => window.__storeCalls.filter(call => call.action === "createOrder").length), 0);
   assert.equal(await page.locator("#cartCount").innerText(), "1 منتجات");
 
   await page.locator("#sandboxPaymentOutcome").selectOption("cancelled");
   await page.locator("#submitOrder").click();
-  await page.locator("#sandboxPaymentStatus").getByText(/أُلغيت المحاكاة/).waitFor();
+  await page.waitForFunction(() => document.querySelector("#sandboxPaymentStatus")?.textContent.includes("أُلغيت المحاكاة"));
   assert.equal(await page.evaluate(() => window.__storeCalls.filter(call => call.action === "createOrder").length), 0);
   assert.equal(await page.locator("#cartCount").innerText(), "1 منتجات");
 
   await page.locator("#sandboxPaymentOutcome").selectOption("approved");
   await page.locator("#submitOrder").click();
-  await page.locator("#sandboxPaymentStatus").getByText(/سُجّل الطلب للاختبار فقط/).waitFor();
+  await page.waitForFunction(() => document.querySelector("#sandboxPaymentStatus")?.textContent.includes("سُجّل الطلب للاختبار فقط"));
   assert.equal(await page.evaluate(() => window.__storeCalls.filter(call => call.action === "createOrder").length), 1);
   assert.equal(await page.locator("#cartCount").innerText(), "0 منتجات");
   assert.equal(errors.length, 0, errors.join("; "));
