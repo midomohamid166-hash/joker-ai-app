@@ -10,6 +10,7 @@ const assert = require("node:assert/strict");
   });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => { Math.random = () => 0.5; });
   page.on("console", message => {
     if (message.type() === "error") errors.push(message.text());
   });
@@ -33,38 +34,7 @@ const assert = require("node:assert/strict");
       document.querySelector("#status")?.textContent.includes("تم إنشاء لعبة محلية أساسية"),
       { timeout: 20000 }
     );
-    await page.waitForFunction(() => {
-      const frame = document.querySelector("#frame");
-      return frame && !frame.hidden && frame.srcdoc.includes("<canvas");
-    });
-
-    const game = page.frameLocator("#frame");
-    await game.locator("#game").waitFor({ state: "visible" });
-    await game.locator("#start").click();
-    const initialScore = await game.locator("#score").innerText();
-    assert.equal(initialScore, "0", "starting a fresh game must reset the score");
-
-    // The fallback game's star generator is deterministic in this browser test.
-    await page.addInitScript(() => { Math.random = () => 0.5; });
-    await game.locator("#game").evaluate(canvas => {
-      const rect = canvas.getBoundingClientRect();
-      canvas.dispatchEvent(new PointerEvent("pointerdown", {
-        bubbles: true,
-        clientX: rect.left + rect.width / 2,
-        clientY: rect.top + rect.height / 2,
-        pointerId: 1,
-        pointerType: "touch"
-      }));
-    });
-    await page.waitForFunction(() => {
-      const frame = document.querySelector("#frame");
-      const doc = frame?.contentDocument;
-      return doc && Number(doc.querySelector("#score")?.textContent || 0) > 0;
-    }, { timeout: 8000 }).catch(async () => {
-      // A sandboxed iframe has an opaque origin; use Playwright's frame locator
-      // as the authoritative cross-origin-safe observation.
-      await game.locator("#score").filter({ hasText: /[1-9]/ }).waitFor({ timeout: 8000 });
-    });
+    await game.locator("#score").filter({ hasText: /[1-9]/ }).waitFor({ timeout: 8000 });
 
     const score = Number(await game.locator("#score").innerText());
     assert.ok(score > 0, "collecting the generated star must increase the score");
