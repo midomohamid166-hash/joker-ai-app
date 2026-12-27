@@ -4,12 +4,15 @@ const path = require("node:path");
 let JokerLearning = null;
 try { JokerLearning = require("../joker-learning.js"); } catch (_) {}
 
-function resolveBookFromMessages(messages) {
+function resolveBookFromMessages(messages, preferredBookId = null) {
   const userText = [...messages].reverse().find(item => item.role === "user")?.content || "";
   const explicit = userText.match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d{1,3})/i);
   let book = null;
-  if (explicit && JokerLearning?.books) book = JokerLearning.books().find(item => Number(item.id) === Number(explicit[1])) || null;
-  if (!book && JokerLearning?.bookFor) book = JokerLearning.bookFor(userText);
+  const selectedId = explicit ? Number(explicit[1]) : Number(preferredBookId);
+  if (Number.isInteger(selectedId) && selectedId > 0 && JokerLearning?.books) {
+    book = JokerLearning.books().find(item => Number(item.id) === selectedId) || null;
+  }
+  if (!book && !preferredBookId && !explicit && JokerLearning?.bookFor) book = JokerLearning.bookFor(userText);
   if (!book || !Number.isInteger(Number(book.id)) || typeof book.path !== "string") return null;
   const relative = book.path.replace(/\\/g, "/");
   if ((!relative.startsWith("knowledge/books/") && !relative.startsWith("docs/books/")) || relative.split("/").includes("..")) return null;
@@ -113,10 +116,10 @@ function validate(body) {
   const personaId = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona)
     ? body.persona : "helpful";
   const learningContext = typeof body.learning_context === "string" ? body.learning_context.trim().slice(0, 12000) : "";
-  const trustedBook = resolveBookFromMessages(messages);
   const referenceMatch = learningContext.match(/الكتاب المرجعي:\s*(\d+)\s*—\s*([^\n]+)/);
   const sourcePathMatch = learningContext.match(/مصدر المعرفة:\s*\d+\s*—\s*([^\n]+)/);
   const clientReference = referenceMatch ? { id: Number(referenceMatch[1]), title: referenceMatch[2].trim(), path: sourcePathMatch?.[1]?.trim() || "" } : null;
+  const trustedBook = resolveBookFromMessages(messages, clientReference?.id || null);
   const learningReference = trustedBook ? { id: trustedBook.id, title: trustedBook.title, path: trustedBook.path } : clientReference;
   const citationInstruction = learningReference
     ? "\n\nتوثيق المرجع: عند السؤال عن الكتاب، اعتمد على نص الملف المسترجع فقط، واختم الإجابة بسطر واضح: المصدر: الكتاب " + learningReference.id + " — " + learningReference.title + ". لا تخترع صفحة أو قسمًا غير موجود."
