@@ -24,7 +24,7 @@ test("Groq organization daily quota stops numbered-key retries and parses retry 
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GROQ_API_KEY_1,process.env.GROQ_API_KEY_2,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let calls=0;
  process.env.GROQ_API_KEY="gsk_test_A";process.env.GROQ_API_KEY_1="gsk_test_B";process.env.GROQ_API_KEY_2="gsk_test_C";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>{calls++;return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,1);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details.length,1);assert.match(res.body.details[0],/rate_limit_exceeded/);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,2);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details.length,2);assert.match(res.body.details[0],/rate_limit_exceeded/);assert.match(res.body.details[1],/openai\\/gpt-oss-20b/);}
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });
 
@@ -33,5 +33,13 @@ test("chat endpoint injects bounded learning references into the system prompt",
  process.env.GROQ_API_KEY="gsk_test_LEARNING";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
  global.fetch=async(_url,options)=>{sent=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"مرجع مقروء"}}]})}};
  try{const res=response();await handler({method:"POST",body:{messages:[{role:"user",content:"اشرح لوحة الإدارة"}],learning_context:"BOOK_REFERENCE_TEST"}},res);assert.equal(res.statusCode,200);assert.ok(sent.messages[0].content.includes("BOOK_REFERENCE_TEST"));assert.ok(sent.messages[0].content.includes("مرجع Joker Learning"));assert.ok(sent.messages[0].content.length<15000);}
+ finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+});
+
+test("Groq GPT-OSS 20B is tried once when the primary 120B model reaches RPD",async()=>{
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;const models=[];
+ process.env.GROQ_API_KEY="gsk_test_FALLBACK";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ global.fetch=async(_url,options)=>{const model=JSON.parse(options.body).model;models.push(model);if(model==="openai/gpt-oss-120b")return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted"}})};return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد احتياطي من GPT-OSS 20B"}}]})}};
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.model,"openai/gpt-oss-20b");assert.equal(res.body.fallbackModel,true);assert.equal(res.body.reply,"رد احتياطي من GPT-OSS 20B");assert.deepEqual(models,["openai/gpt-oss-120b","openai/gpt-oss-20b"]);}
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
