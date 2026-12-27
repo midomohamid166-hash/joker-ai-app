@@ -15,7 +15,7 @@ jobs:
           const html=fs.readFileSync('game-studio.html','utf8');
           const code=html.slice(html.indexOf('const dialogue=[]'),html.indexOf('const KEY="joker.game.projects.v2"'));
           const els={};function el(id){return els[id]??=( {value:'',hidden:true,disabled:true,children:[],append(p){this.children.push(p)},replaceChildren(){this.children=[]},style:{}} )}
-          const ctx={document:{getElementById:el,createElement:()=>({style:{}})}};
+          const ctx={$:el,document:{getElementById:el,createElement:()=>({style:{}})}};
           vm.runInNewContext(code,ctx);
           function send(t){el('idea').value=t;el('sendIdea').onclick()}
           function log(){return el('gameDialogue').children.map(x=>x.textContent).join('\n')}
