@@ -223,9 +223,35 @@ module.exports = async function handler(req, res) {
         const wait = retrySeconds(upstream, data);
         if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
         const rateMessage = data?.error?.message || "";
-        // RPD limits apply to the Groq organization, not an individual key.
-        // Trying every numbered key would only burn requests and repeat the same failure.
-        if (data?.error?.code === "rate_limit_exceeded" && /requests per day|\\bRPD\\b/i.test(rateMessage)) break;
+        // RPD is model-scoped. Keep GPT-OSS 120B as primary, then try the
+        // supported lighter GPT-OSS 20B once before stopping this request.
+        // Additional keys in the same organization do not increase model quota.
+        if (data?.error?.code === "rate_limit_exceeded" && /requests per day|\\bRPD\\b/i.test(rateMessage)) {
+          const fallbackModel = process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
+          if (!parsed.hasImage && model !== fallbackModel) {
+            try {
+              const fallbackUpstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+                body: JSON.stringify({ model: fallbackModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
+              }, deadline);
+              const fallbackData = fallbackUpstream.data;
+              const fallbackReply = fallbackData?.choices?.[0]?.message?.content;
+              providerAttempts.push({ provider: "Groq", model: fallbackModel, status: fallbackUpstream.status, ...(fallbackUpstream.ok ? {} : { error: safeProviderError(fallbackUpstream, providerCredentials) }) });
+              if (fallbackUpstream.ok && typeof fallbackReply === "string" && fallbackReply.trim()) {
+                return res.status(200).json({ ok: true, reply: fallbackReply.trim(), provider: "Groq", model: fallbackModel, fallbackModel: true });
+              }
+              if (fallbackUpstream.status === 429) {
+                sawRateLimit = true;
+                const fallbackWait = retrySeconds(fallbackUpstream, fallbackData);
+                if (fallbackWait > 0) retryAfter = retryAfter ? Math.min(retryAfter, fallbackWait) : fallbackWait;
+              }
+            } catch {
+              providerAttempts.push({ provider: "Groq", model: fallbackModel, status: "NETWORK_ERROR" });
+            }
+          }
+          break;
+        }
       }
     } catch {
       // Network errors can contain URLs or credentials; expose only a safe status marker.
