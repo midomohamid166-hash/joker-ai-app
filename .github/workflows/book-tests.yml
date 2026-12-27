@@ -60,13 +60,19 @@ jobs:
           for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/home.html >/dev/null && exit 0; sleep 0.5; done
           cat /tmp/joker-http.log
           exit 1
-      - name: Run Book 175–178 and homepage tests
+      - name: Run Book 175–178 and homepage unit tests
+        id: unit
+        continue-on-error: true
+        run: node --test tests/joker-learning-books.test.cjs tests/homepage.test.cjs tests/projects-dashboard.test.cjs tests/chat-provider-diagnostics.test.cjs tests/chat-error-ui.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+      - name: Run mobile browser tests and capture screenshots
         run: |
-          node --test tests/joker-learning-books.test.cjs tests/homepage.test.cjs tests/projects-dashboard.test.cjs tests/chat-provider-diagnostics.test.cjs tests/chat-error-ui.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
           node tests/homepage-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
           node tests/offline-sync-ui.test.cjs
           node tests/sections-ui.test.cjs
+      - name: Fail if content or unit tests failed
+        if: steps.unit.outcome == 'failure'
+        run: exit 1
       - name: Upload real mobile UI screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
