@@ -64,6 +64,28 @@ test("book 173 is a required architecture reference for Android and web projects
  assert.ok(requiredIds("Web application").includes("173"));
 });
 
+
+test("e-commerce store example reads book 174 and legacy payment reference 136 with real sections",async()=>{
+ const idea="Web e-commerce store with product catalog, product variants, inventory, shopping cart, checkout, order management, sandbox payment and returns";
+ const result=await loadFromDisk(idea),ids=result.report.required;
+ assert.equal(result.report.mode,"library");
+ assert.deepEqual(result.report.missing,[]);
+ assert.ok(ids.includes("173"));
+ assert.ok(ids.includes("174"));
+ assert.ok(ids.includes("136"),"legacy payment reference 136");
+ assert.deepEqual(result.report.read,result.report.required);
+ for(const id of ["173","174","136"]){
+  const item=result.report.sections.find(x=>x.id===id);
+  assert.ok(item&&item.headings.length>0,"section report for "+id);
+ }
+ const book=result.books.find(x=>x.id==="174").content;
+ assert.match(book,/Sandbox/);
+ assert.match(book,/idempotency key/);
+ assert.match(book,/webhook/);
+ assert.match(book,/آخر وحدة/);
+ assert.match(book,/charge حقيقي/);
+});
+
 test("missing or empty required book blocks app generation",async()=>{
  const result=await load("Web app with admin dashboard",async id=>id==="076"?"  ":"# Available book\n\n## Section A");
  assert.equal(result.report.mode,"blocked");
