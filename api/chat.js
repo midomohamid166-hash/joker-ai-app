@@ -224,7 +224,7 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  // Joker AI uses Groq only. Do not read or call Gemini/OpenAI credentials.
+  // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
