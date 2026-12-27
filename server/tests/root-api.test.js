@@ -854,3 +854,15 @@ test("skill creation and application are denied without recent password confirma
   }
   assert.equal(modelCalls, 0);
 });
+
+
+test("sensitive browser actions confirm the password through Supabase and never include it in the Joker API payload", () => {
+  const bridge = readFileSync(new URL("../../joker-evolution-cloud.js", import.meta.url), "utf8");
+  const chat = readFileSync(new URL("../../chat.html", import.meta.url), "utf8");
+  assert.match(bridge, /confirmOwnerPassword/);
+  assert.match(bridge, /root\.prompt/);
+  assert.match(bridge, /accessToken:auth\.accessToken/);
+  assert.doesNotMatch(bridge, /password\s*[,}:]/i);
+  assert.match(chat, /jokerConfirmOwnerPassword/);
+  assert.match(chat, /await jokerConfirmOwnerPassword\(\);/);
+});
