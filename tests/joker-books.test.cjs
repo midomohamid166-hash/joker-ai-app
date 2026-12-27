@@ -14,6 +14,8 @@ const book180 = fs.readFileSync(path.join(__dirname, "../docs/books/180-game-net
 const summary180 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/180-game-networking-netcode-engineering.summary.md"), "utf8");
 const book181 = fs.readFileSync(path.join(__dirname, "../docs/books/181-computer-networking-internet-protocols.md"), "utf8");
 const summary181 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/181-computer-networking-internet-protocols.summary.md"), "utf8");
+const book182 = fs.readFileSync(path.join(__dirname, "../docs/books/182-matchmaking-lobbies-multiplayer-sessions.md"), "utf8");
+const summary182 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/182-matchmaking-lobbies-multiplayer-sessions.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -22,7 +24,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 8);
+  assert.equal(api.books().length, 9);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -102,4 +104,16 @@ test("Book 181 retrieves TCP and UDP protocol evidence from its own content", ()
   assert.equal(retrieved.source, "docs/books/181-computer-networking-internet-protocols.md");
   assert.ok(retrieved.evidence.some(part => /TCP/i.test(part)));
   assert.match(summary181, /TCP.*UDP/);
+});
+
+test("Book 182 retrieves atomic cancellation and matchmaking ticket evidence", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "matchmaking queue ticket cancellation allocation atomic";
+  const retrieved = api.retrieve(question, book182);
+  assert.equal(retrieved.book.id, 182);
+  assert.equal(retrieved.source, "docs/books/182-matchmaking-lobbies-multiplayer-sessions.md");
+  assert.ok(retrieved.evidence.some(part => /ticket|تذكرة/i.test(part)));
+  assert.match(summary182, /انتقال ticket.*ذري/);
 });
