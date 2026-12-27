@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
+          node tests/project-library-navigation.browser.test.cjs
           node tests/chat-conversation.browser.test.cjs
           node tests/storefront-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
