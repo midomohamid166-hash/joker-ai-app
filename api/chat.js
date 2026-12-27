@@ -316,6 +316,7 @@ module.exports = async function handler(req, res) {
   const groqKeys = providerKeys("GROQ_API_KEY");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
+    if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING" });
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
@@ -350,7 +351,7 @@ module.exports = async function handler(req, res) {
       const reply = data?.choices?.[0]?.message?.content;
       providerAttempts.push({ provider: "Groq", model: groqModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model: groqModel, learning_reference: parsed.learningReference });
+        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model: groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference });
       }
       if (upstream.status === 429) {
         sawRateLimit = true;
@@ -367,6 +368,7 @@ module.exports = async function handler(req, res) {
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
+  if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(sawRateLimit ? 429 : 503).json({ ok: false, provider: "Groq", model: groqModel, code: "GROQ_TEST_FAILED", retryAfter, attempts: providerAttempts });
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
