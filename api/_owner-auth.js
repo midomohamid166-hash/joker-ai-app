@@ -6,9 +6,8 @@ async function verifyOwner(accessToken, fetcher = fetch) {
   const url = clean(process.env.SUPABASE_URL);
   const anonKey = clean(process.env.SUPABASE_ANON_KEY);
   const ownerId = clean(process.env.JOKER_OWNER_USER_ID);
-  const ownerEmail = clean(process.env.JOKER_OWNER_EMAIL).toLowerCase();
 
-  if (!url || !anonKey || (!ownerId && !ownerEmail)) {
+  if (!url || !anonKey || !ownerId) {
     return { ok: false, status: 503, code: "OWNER_AUTH_NOT_CONFIGURED" };
   }
 
@@ -43,11 +42,9 @@ async function verifyOwner(accessToken, fetcher = fetch) {
     return { ok: false, status: 403, code: "OWNER_ONLY" };
   }
 
-  // Prefer the immutable server-configured Supabase UUID. Email is a supported
-  // alternative only when no owner UUID is configured.
-  const idMatches = !!ownerId && user.id === ownerId;
-  const emailMatches = !ownerId && !!ownerEmail && verifiedEmail === ownerEmail;
-  if (!idMatches && !emailMatches) return { ok: false, status: 403, code: "OWNER_ONLY" };
+  // The only owner credential is the immutable UUID stored in server settings.
+  // Google OAuth and passkeys resolve to this same Supabase user ID.
+  if (user.id !== ownerId) return { ok: false, status: 403, code: "OWNER_ONLY" };
 
   return { ok: true, userId: user.id };
 }
