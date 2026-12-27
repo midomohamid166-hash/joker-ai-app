@@ -9,9 +9,9 @@ const end=html.indexOf("function safeHtml(",start);
 assert.ok(start>=0&&end>start);
 const valid=vm.runInNewContext(html.slice(start,end)+"\nvalidGameBookReport");
 const base=["033","034","039","043"];
-const good=()=>({mode:"library",required:[...base,"036","037"],read:[...base,"036","037"],missing:[]});
+const makeReport=(required)=>({mode:"library",required,read:[...required],missing:[],sections:required.map(id=>({id,headings:["verified section"]}))});\nconst good=()=>makeReport([...base,"036","037"]);
 test("complete report accepted with conditional physics book",()=>assert.equal(valid(good()),true));
-test("physics book is not mandatory for games without physics mechanics",()=>assert.equal(valid({mode:"library",required:[...base],read:[...base],missing:[]}),true));
+test("physics book is not mandatory for games without physics mechanics",()=>assert.equal(valid(makeReport([...base])),true));
 test("missing base or a conditionally required book is rejected",()=>{
  for(const id of [...base,"036","037"]){
   const a=good();a.read=a.read.filter(x=>x!==id);assert.equal(valid(a),false);
