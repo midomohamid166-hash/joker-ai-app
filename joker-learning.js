@@ -44,4 +44,5 @@
   }
   function curriculum(){return CURRICULUM.map(({id,name,goal})=>({id,name,goal}));}
   root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,version:2});
+  if(typeof module!=="undefined"&&module.exports) module.exports=root.JokerLearning;
 })(globalThis);
