@@ -792,7 +792,7 @@ test("weak passwords are rejected and strong mixed passwords satisfy the account
     assert.ok(source.includes("(?=.*[^A-Za-z0-9])"));
     assert.ok(source.includes(".{12,}"));
   }
-  const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/;
+  const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/;
   for (const weak of ["short1A!", "alllowercase123!", "ALLUPPERCASE123!", "NoDigitsHere!!", "NoSymbol12345A"]) assert.equal(strong.test(weak), false, weak);
   assert.equal(strong.test("StrongPass123!"), true);
 });
