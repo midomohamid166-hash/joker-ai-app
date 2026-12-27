@@ -22,7 +22,7 @@
       "name": "الرئيسية",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 15,
+      "iconSlot": 14,
       "iconName": "المنزل"
     },
     {
@@ -31,7 +31,7 @@
       "name": "المحادثة",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 16,
+      "iconSlot": 15,
       "iconName": "فقاعة المحادثة"
     },
     {
@@ -40,7 +40,7 @@
       "name": "صانع البرامج",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 17,
+      "iconSlot": 16,
       "iconName": "رمز البرمجة"
     },
     {
@@ -49,7 +49,7 @@
       "name": "صانع الألعاب",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 18,
+      "iconSlot": 17,
       "iconName": "يد التحكم"
     },
     {
@@ -58,7 +58,7 @@
       "name": "استوديو الصور والوسائط",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 19,
+      "iconSlot": 18,
       "iconName": "الصورة"
     },
     {
@@ -67,7 +67,7 @@
       "name": "محرر الفيديو",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 20,
+      "iconSlot": 19,
       "iconName": "كاميرا الفيديو"
     },
     {
@@ -76,7 +76,7 @@
       "name": "المتجر",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 21,
+      "iconSlot": 20,
       "iconName": "حقيبة التسوق"
     },
     {
@@ -85,7 +85,7 @@
       "name": "مشاريعي",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 22,
+      "iconSlot": 21,
       "iconName": "المجلد"
     },
     {
@@ -94,7 +94,7 @@
       "name": "لوحة الإدارة",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 23,
+      "iconSlot": 22,
       "iconName": "لوحة التحكم"
     },
     {
@@ -103,7 +103,7 @@
       "name": "الأمان والاختبار",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 24,
+      "iconSlot": 23,
       "iconName": "درع الحماية"
     },
     {
@@ -112,7 +112,7 @@
       "name": "الحسابات",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 25,
+      "iconSlot": 24,
       "iconName": "المستخدم"
     },
     {
@@ -121,7 +121,7 @@
       "name": "المكتبة",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 26,
+      "iconSlot": 25,
       "iconName": "الكتاب المفتوح"
     },
     {
@@ -130,7 +130,7 @@
       "name": "ميمو",
       "type": "page",
       "size": "1200×1600",
-      "iconSlot": 27,
+      "iconSlot": 26,
       "iconName": "الروبوت"
     }
   ],
