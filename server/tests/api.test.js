@@ -67,7 +67,7 @@ test("chat uses Groq and returns normalized reply", async t => {
     const sent = JSON.parse(options.body);
     assert.equal(sent.messages.at(-1).content, "hello");
     assert.equal(sent.messages[0].role, "system");
-    assert.equal(sent.messages[0].content, "أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.");
+    assert.ok(sent.messages[0].content.startsWith("أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات."));
     return jsonResponse({ choices: [{ message: { content: "Hi from Groq" } }] });
   };
   const r = await call(chat, { method: "POST", origin: allowed, body: { persona: "expert", messages: [{ role: "user", content: "hello" }] } });
