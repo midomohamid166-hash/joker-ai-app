@@ -1,6 +1,6 @@
 "use strict";
 // Fixed catalog IDs, independent of keyword retrieval. Never modifies books.
-const BASE=["033","034","036","039","043"];
+const BASE=["033","034","039","043"];
 const RULES=[
  ["037",/2\s*d\b|two.dimensional|platform|منصات|بلاتفورم|ثنائي|ثنائية|ثنائيه/i],
  ["038",/3\s*d\b|three.dimensional|ثلاثي|ثلاثية|ثلاثيه/i],
