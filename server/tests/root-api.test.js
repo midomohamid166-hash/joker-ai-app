@@ -788,7 +788,7 @@ test("weak passwords are rejected and strong mixed passwords satisfy the account
   for (const source of [chat, client]) {
     assert.ok(source.includes("(?=.*[a-z])"));
     assert.ok(source.includes("(?=.*[A-Z])"));
-    assert.ok(source.includes("(?=.*\\\\d)"));
+    assert.ok(source.includes("(?=.*\\d)"));
     assert.ok(source.includes("(?=.*[^A-Za-z0-9])"));
     assert.ok(source.includes(".{12,}"));
   }
