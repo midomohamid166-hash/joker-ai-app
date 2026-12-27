@@ -16,6 +16,8 @@ const book181 = fs.readFileSync(path.join(__dirname, "../docs/books/181-computer
 const summary181 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/181-computer-networking-internet-protocols.summary.md"), "utf8");
 const book182 = fs.readFileSync(path.join(__dirname, "../docs/books/182-matchmaking-lobbies-multiplayer-sessions.md"), "utf8");
 const summary182 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/182-matchmaking-lobbies-multiplayer-sessions.summary.md"), "utf8");
+const book183 = fs.readFileSync(path.join(__dirname, "../docs/books/183-backend-engineering-for-online-games.md"), "utf8");
+const summary183 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/183-backend-engineering-for-online-games.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -24,7 +26,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 9);
+  assert.equal(api.books().length, 10);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -116,4 +118,16 @@ test("Book 182 retrieves atomic cancellation and matchmaking ticket evidence", (
   assert.equal(retrieved.source, "docs/books/182-matchmaking-lobbies-multiplayer-sessions.md");
   assert.ok(retrieved.evidence.some(part => /ticket|تذكرة/i.test(part)));
   assert.match(summary182, /انتقال ticket.*ذري/);
+});
+
+test("Book 183 retrieves the unique settlement and duplicate reward rule", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "game backend match settlement duplicate reward matchId";
+  const retrieved = api.retrieve(question, book183);
+  assert.equal(retrieved.book.id, 183);
+  assert.equal(retrieved.source, "docs/books/183-backend-engineering-for-online-games.md");
+  assert.ok(retrieved.evidence.some(part => /matchId|مباراة/i.test(part)));
+  assert.match(summary183, /قيد فريد على matchId/);
 });
