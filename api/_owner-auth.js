@@ -35,10 +35,18 @@ async function verifyOwner(accessToken, fetcher = fetch) {
     return { ok: false, status: 401, code: "AUTH_REQUIRED" };
   }
 
-  const idMatches = !!ownerId && user.id === ownerId;
+  // Anonymous sessions and unconfirmed email identities are never owners,
+  // even if a caller supplies the owner's display name or metadata.
   const verifiedEmail = clean(user.email).toLowerCase();
   const emailIsConfirmed = !!(user.email_confirmed_at || user.confirmed_at);
-  const emailMatches = !!ownerEmail && emailIsConfirmed && verifiedEmail === ownerEmail;
+  if (user.is_anonymous === true || !verifiedEmail || !emailIsConfirmed) {
+    return { ok: false, status: 403, code: "OWNER_ONLY" };
+  }
+
+  // Prefer the immutable server-configured Supabase UUID. Email is a supported
+  // alternative only when no owner UUID is configured.
+  const idMatches = !!ownerId && user.id === ownerId;
+  const emailMatches = !ownerId && !!ownerEmail && verifiedEmail === ownerEmail;
   if (!idMatches && !emailMatches) return { ok: false, status: 403, code: "OWNER_ONLY" };
 
   return { ok: true, userId: user.id };
