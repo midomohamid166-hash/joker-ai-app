@@ -11,7 +11,8 @@
   ];
   const BOOKS = [
     {id:174,title:"E-Commerce Store & Order Management Systems",topic:"التجارة الإلكترونية والمتاجر وإدارة الطلبات والمخزون",path:"docs/books/174-e-commerce-store-order-management.md",sections:["نطاق المتجر ودورة الشراء","كتالوج المنتجات ودورة حياة المنتج","المخزون والحجز الذري","السلة والمزامنة","بيانات العميل والتحقق من المدخلات","إنشاء الطلب ونموذج الحالات","أمن قاعدة البيانات وملكية السجلات","الدفع وبيئة Sandbox","منع التكرار والموثوقية","إدارة البائع والوفاء بالطلب","تجربة الهاتف وإمكانية الوصول","الاختبارات ومعايير القبول"]},
-    {id:175,title:"Admin Dashboards, RBAC & Business Workflow Systems",topic:"لوحات الإدارة والتحكم في الوصول حسب الدور وسير العمل التجاري",path:"docs/books/175-admin-dashboards-rbac-business-workflows.md",sections:["دور لوحة الإدارة","مؤشرات الأداء والبيانات","RBAC: الأدوار والصلاحيات","مصفوفة الصلاحيات وأقل امتياز","مصدر الهوية والثقة","عزل المستأجرين والملكية","نمذجة سير العمل","الموافقات وسجل التدقيق","عمليات CRUD الآمنة","تصميم لوحة الإدارة","أمن الواجهة وواجهات API","الاختبارات ومعايير القبول"]}
+    {id:175,title:"Admin Dashboards, RBAC & Business Workflow Systems",topic:"لوحات الإدارة والتحكم في الوصول حسب الدور وسير العمل التجاري",path:"docs/books/175-admin-dashboards-rbac-business-workflows.md",sections:["دور لوحة الإدارة","مؤشرات الأداء والبيانات","RBAC: الأدوار والصلاحيات","مصفوفة الصلاحيات وأقل امتياز","مصدر الهوية والثقة","عزل المستأجرين والملكية","نمذجة سير العمل","الموافقات وسجل التدقيق","عمليات CRUD الآمنة","تصميم لوحة الإدارة","أمن الواجهة وواجهات API","الاختبارات ومعايير القبول"]},
+    {id:176,title:"Offline-First Apps & Cloud Data Synchronization",topic:"التطبيقات دون اتصال والمزامنة السحابية",path:"docs/books/176-offline-first-cloud-sync.md",sections:["معمارية Offline-First","الحفظ المحلي قبل السحابة","IndexedDB والتراجع الآمن","طابور العمليات","Idempotency ومنع التكرار","اكتشاف التعارضات","حل التعارض","إعادة المحاولة والاتصال المتقطع","Service Worker وBackground Sync","الهوية وعزل الحسابات","تجربة المستخدم والمراقبة","الاختبارات ومعايير القبول"]}
   ];
   const UNIVERSAL = [
     "منهج التنفيذ: افهم الطلب ← افحص السياق والقيود ← ضع خطة قصيرة ← نفّذ خطوة صغيرة ← اختبر النتيجة ← أصلح الفشل ← لخّص الدليل.",
@@ -33,7 +34,7 @@
     for(const [id,re] of rules) if(re.test(text)) return CURRICULUM.find(x=>x.id===id);
     return CURRICULUM[0];
   }
-  function bookFor(value){const text=String(value||"");return BOOKS.find(book=>book.id===175?/لوحة الإدارة|صلاحيات|أدوار|RBAC|workflow|dashboard|admin|role|approval/i.test(text):/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i.test(text))||null;}
+  function bookFor(value){const text=String(value||"");return BOOKS.find(book=>book.id===176?/دون اتصال|غير متصل|مزامنة|offline|sync|local-first|background sync/i.test(text):book.id===175?/لوحة الإدارة|صلاحيات|أدوار|RBAC|workflow|dashboard|admin|role|approval/i.test(text):/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i.test(text))||null;}
   function books(){return BOOKS.map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
     const item=select(value),book=bookFor(value);

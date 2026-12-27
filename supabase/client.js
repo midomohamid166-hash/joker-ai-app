@@ -172,6 +172,15 @@
         if (!userId) throw new Error("سجّل الدخول لعرض سجل التدقيق.");
         return request("/rest/v1/rpc/get_admin_audit_log", { method: "POST", body: JSON.stringify({ p_limit: Math.max(1, Math.min(100, Number(p.limit) || 50)) }) });
       }
+      case "loadVersionedRecord": {
+        if (!userId) throw new Error("سجّل الدخول لاسترجاع النسخة السحابية.");
+        return request("/rest/v1/app_records?select=data,updated_at&owner_id=eq." + encodeURIComponent(userId) + "&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");
+      }
+      case "syncRecord": {
+        if (!userId) throw new Error("سجّل الدخول لمزامنة البيانات.");
+        if (!isUuid(p.mutationId) || !p.data || typeof p.data !== "object" || Array.isArray(p.data)) throw new Error("بيانات المزامنة غير صالحة.");
+        return request("/rest/v1/rpc/sync_app_record", { method: "POST", body: JSON.stringify({ p_app_key: String(p.appKey || "default"), p_record_key: String(p.recordKey || "main"), p_data: p.data, p_base_updated_at: p.baseUpdatedAt || null, p_mutation_id: p.mutationId }) });
+      }
       case "saveRecord": {
         if (!userId) throw new Error("سجّل الدخول لحفظ بيانات التطبيق.");
         return request("/rest/v1/app_records?on_conflict=owner_id,app_key,record_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ owner_id: userId, app_key: String(p.appKey || "default"), record_key: String(p.recordKey || "main"), data: p.data || {}, updated_at: new Date().toISOString() }) });

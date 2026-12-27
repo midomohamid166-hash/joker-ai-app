@@ -371,6 +371,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <div class="creator-actions"><button class="primary" id="creatorGenerate" disabled>اختار شكل اللعبة الأول</button><button id="creatorSaveProject">حفظ المشروع</button><select id="creatorSavedProject" aria-label="المشاريع المحفوظة"><option value="">المشاريع المحفوظة على هذا الجهاز</option></select><button id="creatorOpenProject">فتح</button><button id="creatorExportProject">تصدير HTML</button><button id="creatorReset">مسح المعاينة</button><span class="creator-status" id="creatorStatus" role="status">المعاينة تعمل داخل التطبيق فقط؛ لا يوجد نشر أو رابط خارجي في هذه المرحلة.</span></div><div class="creator-frame-wrap" id="creatorFrameWrap"><div class="creator-placeholder" id="creatorPlaceholder">🎮<br>المعاينة هتظهر هنا بعد بناء المشروع</div><iframe class="creator-frame" id="creatorFrame" title="معاينة المشروع" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div></div></section></div>
 <script src="./supabase/client.js" defer></script>
 <script src="./mimo-chat-state.js"></script>
+<script src="./joker-offline-sync.js"></script>
 <script src="./joker-memory.js"></script>
 <script src="./joker-evolution-engine.js"></script>
 <script src="./joker-evolution-cloud.js"></script>
@@ -837,6 +838,9 @@ function wireJokerCloud(){
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
 load();checkHealth();setInterval(checkHealth,60000);
 wireJokerCloud();
+const jokerOfflineSync=window.JokerOfflineSync?.create({execute:(action,payload)=>window.JokerSupabase.execute(action,payload)});
+window.jokerOfflineSync=jokerOfflineSync;
+window.addEventListener("DOMContentLoaded",()=>jokerOfflineSync?.start().catch(()=>{}),{once:true});
 const voiceText=new URLSearchParams(location.search).get("voice");
 if(voiceText){setTimeout(()=>sendPrompt(voiceText),1100);}
 const royalParams=new URLSearchParams(location.search);

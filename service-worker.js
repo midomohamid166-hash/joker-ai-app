@@ -1,9 +1,9 @@
 "use strict";
-const CACHE_NAME="joker-shell-v2";
+const CACHE_NAME="joker-shell-v3";
 const CORE_FILES=[
   "/","/index.html","/chat.html","/joker-brain-router.js","/joker-local-brain.js",
   "/joker-memory.js","/joker-skills.js","/joker-learning.js",
-  "/mimo-chat-state.js","/dev-workbench.js","/supabase/client.js"
+  "/mimo-chat-state.js","/dev-workbench.js","/supabase/client.js","/joker-offline-sync.js","/offline-sync-lab.html"
 ];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
@@ -23,6 +23,10 @@ self.addEventListener("activate",event=>{
     await Promise.all(names.filter(name=>name.startsWith("joker-shell-")&&name!==CACHE_NAME).map(name=>caches.delete(name)));
     await self.clients.claim();
   })());
+});
+self.addEventListener("sync",event=>{
+  if(event.tag!=="joker-offline-sync")return;
+  event.waitUntil((async()=>{const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of clients)client.postMessage({type:"JOKER_OFFLINE_SYNC"});})());
 });
 self.addEventListener("fetch",event=>{
   const request=event.request;
