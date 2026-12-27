@@ -65,7 +65,7 @@ IndexedDB مناسب للبيانات المنظمة والطوابير الأك
 - `JokerOfflineSync.create(...)` يوفر الطابور والمزامنة وحل التعارض.
 - `JokerSupabase.execute("syncRecord")` يستخدم RPC محميًا بملكية السجل.
 - Service Worker يرسل إشارة مزامنة عند دعم Background Sync.
-- اختبارات Node وPlaywright تثبت الطابور وسيناريو العودة للاتصال.
+- اختبارات Node تثبت الحفظ المحلي والطابور وإعادة المزامنة والتعارض. لم يُذكر Playwright كدليل ما لم يوجد تشغيل موثق له.
 
 ## حدود الإثبات
 اختبار Playwright يحاكي offline/online. لم يُشغّل ترحيل SQL على Supabase الحقيقي، ولم يُثبت Background Sync على كل أجهزة Android أو أثناء إغلاق التطبيق بالكامل.
