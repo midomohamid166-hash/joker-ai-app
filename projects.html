@@ -40,6 +40,7 @@ input,select{font:inherit;color:#fff8ef;background:#281c3b;border:1px solid #705
 <div class="toolbar" role="search" aria-label="البحث في المشروعات">
 <label for="projectSearch">بحث في المشروعات</label><input id="projectSearch" type="search" placeholder="اسم المشروع" autocomplete="off">
 <label for="projectKind">النوع</label><select id="projectKind"><option value="all">الكل</option><option value="program">برامج</option><option value="game">ألعاب</option></select>
+<label for="projectSort">الترتيب</label><select id="projectSort"><option value="default">الافتراضي</option><option value="az">الاسم تصاعديًا</option><option value="za">الاسم تنازليًا</option></select>
 <button id="clearSearch" type="button">مسح الفلاتر</button></div>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <section class="group"><h2>مشروعات البرامج</h2><div class="list" id="programs"></div></section>
@@ -66,10 +67,12 @@ function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x
 const matches=name=>String(name||"").toLocaleLowerCase("ar").includes(query);
 const shownPrograms=kind==="game"?[]:programs.filter(x=>matches(x.spec.name));
 const shownGames=kind==="program"?[]:games.filter(x=>matches(x.name));
+const sort=$("projectSort").value;
+if(sort!=="default"){const compare=(a,b)=>String(a||"").localeCompare(String(b||""),"ar")*(sort==="az"?1:-1);shownPrograms.sort((a,b)=>compare(a.spec.name,b.spec.name));shownGames.sort((a,b)=>compare(a.name,b.name));}
 renderList("programs",shownPrograms,"program");renderList("games",shownGames,"game");
 $("programs").closest("section").hidden=kind==="game";$("games").closest("section").hidden=kind==="program";
 status(query||kind!=="all"?"النتائج المطابقة: "+(shownPrograms.length+shownGames.length):"");}
-$("projectSearch").addEventListener("input",render);$("projectKind").addEventListener("change",render);$("clearSearch").onclick=()=>{$("projectSearch").value="";$("projectKind").value="all";status("");render();};
+$("projectSort").addEventListener("change",render);$("projectSearch").addEventListener("input",render);$("projectKind").addEventListener("change",render);$("clearSearch").onclick=()=>{$("projectSearch").value="";$("projectKind").value="all";$("projectSort").value="default";status("");render();};
 $("refresh").onclick=render;$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";render();
 })();
 </script></body></html>
