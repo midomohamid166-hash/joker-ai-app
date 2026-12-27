@@ -218,3 +218,16 @@ test("game copy has a distinct name and restores the current identity on failure
   assert.equal(ctx.currentId,"new-game");
   assert.equal(ctx.currentName,"Game - نسخة");
 });
+
+test("game generation locks saved-project actions until completion", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("async function build()");
+  const end=page.indexOf('$("testGame").onclick=',start);
+  assert.ok(start>=0&&end>start);
+  const build=page.slice(start,end);
+  for(const id of ["open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame"]){
+    assert.equal((build.match(new RegExp('"'+id+'"',"g"))||[]).length,2,id);
+  }
+  assert.match(build,/\$\(id\)\.disabled=true/);
+  assert.match(build,/\$\(id\)\.disabled=false/);
+});
