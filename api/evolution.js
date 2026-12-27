@@ -33,13 +33,13 @@ async function callModel(prompt,fetcher){
    recordFailure("Groq",groqModel,r.status,d.error?.code||d.error?.type||"EMPTY_RESPONSE",d.error?.message||d.message||(r.ok?"HTTP 2xx response contained no model text":"Groq request failed"),groqKeys);
   }catch(e){recordFailure("Groq",groqModel,"NETWORK_ERROR","NETWORK_ERROR",e&&e.message||"Network request failed",groqKeys);}
  }
- const geminiKeys=keys("GEMINI_API_KEY"),geminiModel=process.env.GEMINI_MODEL||"gemini-2.5-flash-lite";
+ const geminiKeys=keys("GEMINI_API_KEY"),geminiModel=process.env.GEMINI_MODEL||"gemini-3.5-flash-lite";
  if(!geminiKeys.length) recordFailure("Gemini",geminiModel,"NOT_CONFIGURED","API_KEY_MISSING","GEMINI_API_KEY is not configured",[]);
  for(let i=0;i<geminiKeys.length;i++){
   const key=geminiKeys[i];
   try{
    const url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(geminiModel)+":generateContent";
-   const r=await fetcher(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:msgs[0].content}]},contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.3}})});
+   const r=await fetcher(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:msgs[0].content}]},contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.3,maxOutputTokens:3500}})});
    const d=await readProviderResponse(r),parts=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts;
    const text=Array.isArray(parts)?parts.map(x=>x.text||"").join(""):"";
    if(r.ok&&text.trim()) return {provider:"Gemini",content:text,diagnostics:attempts};
