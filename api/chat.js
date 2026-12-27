@@ -267,7 +267,7 @@ module.exports = async function handler(req, res) {
         sawRateLimit = true;
         retryAfter = retrySeconds(upstream, data);
         const rateMessage = data?.error?.message || "";
-        const dailyQuota = data?.error?.code === "rate_limit_exceeded" && /requests per day|\\bRPD\\b/i.test(rateMessage);
+        const dailyQuota = data?.error?.code === "rate_limit_exceeded" && /requests per day|\bRPD\b/i.test(rateMessage);
         if (dailyQuota) break; // Additional keys in this Groq organization share the exhausted daily quota.
       }
     } catch {
