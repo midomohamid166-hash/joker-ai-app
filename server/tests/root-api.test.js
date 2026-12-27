@@ -118,7 +118,7 @@ test("same-origin chat tries all configured Groq keys before returning", async t
   assert.equal(sent.model, "openai/gpt-oss-120b");
   assert.equal(sent.messages[0].role, "system");
   assert.match(sent.messages[0].content, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
-  assert.match(sent.messages[0].content, /لا تدّعِ أنك نموذج OpenAI/);
+  assert.match(sent.messages[0].content, /لا تدّعِ أنك GPT-6 أو نموذج OpenAI/);
   assert.match(sent.messages[0].content, /لا تخترع حقائق أو مصادر أو نتائج اختبارات/);
   assert.equal(sent.messages.at(-1).content, "hello");
   assert.equal(r.code, 200);
