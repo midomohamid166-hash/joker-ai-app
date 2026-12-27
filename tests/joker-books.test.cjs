@@ -288,7 +288,7 @@ test("Book 192 retrieves modular-monolith decision guidance", () => {
   const context = {};
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
-  const question = "large-scale application architecture modular monolith microservices";
+  const question = "large-scale application architecture modular monolith bounded contexts";
   const retrieved = api.retrieve(question, book192);
   assert.equal(retrieved.book.id, 192);
   assert.equal(retrieved.source, "docs/books/192-large-scale-application-architecture.md");
