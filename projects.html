@@ -23,6 +23,7 @@ button.danger{border-color:#87536a;color:#ffd8e1}
 .empty{border:1px dashed #70567e;border-radius:14px;padding:18px;color:#c4b7d4;text-align:center}
 .status{min-height:22px;color:#f2cc7b}
 @media(max-width:560px){.wrap{padding:15px 10px 35px}.list{grid-template-columns:1fr}.project{padding:12px}.actions button{flex:1}}
+input,select{font:inherit;color:#fff8ef;background:#281c3b;border:1px solid #70567e;border-radius:11px;padding:10px;min-height:44px;max-width:100%}input{flex:1;min-width:120px}.toolbar label{align-self:center}.toolbar button{min-height:44px}
 </style>
 <link rel="stylesheet" href="./joker-royal.css">
 </head>
@@ -36,6 +37,10 @@ button.danger{border-color:#87536a;color:#ffd8e1}
  <article class="stat"><span class="muted">مشروعات الألعاب</span><strong id="gameCount">0</strong></article>
 </section>
 <div class="toolbar"><button class="primary" id="newProgram">＋ مشروع برنامج</button><button class="primary" id="newGame">＋ مشروع لعبة</button></div>
+<div class="toolbar" role="search" aria-label="البحث في المشروعات">
+<label for="projectSearch">بحث في المشروعات</label><input id="projectSearch" type="search" placeholder="اسم المشروع" autocomplete="off">
+<label for="projectKind">النوع</label><select id="projectKind"><option value="all">الكل</option><option value="program">برامج</option><option value="game">ألعاب</option></select>
+<button id="clearSearch" type="button">مسح الفلاتر</button></div>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <section class="group"><h2>مشروعات البرامج</h2><div class="list" id="programs"></div></section>
 <section class="group"><h2>مشروعات الألعاب</h2><div class="list" id="games"></div></section>
@@ -57,7 +62,14 @@ function renderList(target,items,kind){const box=$(target);box.replaceChildren()
 }
 function download(name,html){if(!html){status("لا يوجد ملف HTML صالح للتصدير.");return}const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name.replace(/[^\p{L}\p{N}_-]+/gu,"-")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("بدأ تصدير نسخة HTML.");}
 function remove(key,id){if(!id)return;const label=key===PROGRAM_KEY?"البرنامج":"اللعبة";if(!confirm("حذف "+label+" من التخزين المحلي؟"))return;const items=read(key).filter(x=>x.id!==id);localStorage.setItem(key,JSON.stringify(items));status("تم حذف المشروع من هذا الجهاز.");render();}
-function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x.id==="string"),games=read(GAME_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.html==="string");$("programCount").textContent=programs.length;$("gameCount").textContent=games.length;renderList("programs",programs,"program");renderList("games",games,"game");}
+function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x.id==="string"),games=read(GAME_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.html==="string");$("programCount").textContent=programs.length;$("gameCount").textContent=games.length;const query=$("projectSearch").value.trim().toLocaleLowerCase("ar"),kind=$("projectKind").value;
+const matches=name=>String(name||"").toLocaleLowerCase("ar").includes(query);
+const shownPrograms=kind==="game"?[]:programs.filter(x=>matches(x.spec.name));
+const shownGames=kind==="program"?[]:games.filter(x=>matches(x.name));
+renderList("programs",shownPrograms,"program");renderList("games",shownGames,"game");
+$("programs").closest("section").hidden=kind==="game";$("games").closest("section").hidden=kind==="program";
+if(query||kind!=="all")status("النتائج المطابقة: "+(shownPrograms.length+shownGames.length));}
+$("projectSearch").addEventListener("input",render);$("projectKind").addEventListener("change",render);$("clearSearch").onclick=()=>{$("projectSearch").value="";$("projectKind").value="all";status("");render();};
 $("refresh").onclick=render;$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";render();
 })();
 </script></body></html>
