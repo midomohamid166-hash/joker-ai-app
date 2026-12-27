@@ -493,5 +493,173 @@
       "الاستقرار والتصادم",
       "تطبيق واختبار"
     ]
+  },
+  {
+    "id": 37,
+    "title": "2D Game Guide",
+    "topic": "ألعاب ثنائية الأبعاد",
+    "path": "knowledge/books/037.md",
+    "summaryPath": "knowledge/books/summaries/037.summary.md",
+    "sections": [
+      "مشهد ثنائي الأبعاد",
+      "Sprites وAnimations",
+      "Tilemap",
+      "الكاميرا والحركة",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 38,
+    "title": "3D Game Guide",
+    "topic": "ألعاب ثلاثية الأبعاد",
+    "path": "knowledge/books/038.md",
+    "summaryPath": "knowledge/books/summaries/038.summary.md",
+    "sections": [
+      "المشهد ثلاثي الأبعاد",
+      "Mesh وMaterials",
+      "الإضاءة والكاميرا",
+      "Transform والحركة",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 39,
+    "title": "Mobile Game Guide",
+    "topic": "ألعاب موبايل خفيفة وسريعة",
+    "path": "knowledge/books/039.md",
+    "summaryPath": "knowledge/books/summaries/039.summary.md",
+    "sections": [
+      "تصميم الهاتف",
+      "الأداء والبطارية",
+      "التحكم باللمس",
+      "العمل دون اتصال",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 40,
+    "title": "Multiplayer Game Guide",
+    "topic": "لعب جماعي أونلاين",
+    "path": "knowledge/books/040.md",
+    "summaryPath": "knowledge/books/summaries/040.summary.md",
+    "sections": [
+      "نموذج الاتصال",
+      "Matchmaking وLobby",
+      "Latency والمزامنة",
+      "تحمل الانقطاع والأمان",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 41,
+    "title": "Game AI Guide",
+    "topic": "ذكاء الأعداء والشخصيات",
+    "path": "knowledge/books/041.md",
+    "summaryPath": "knowledge/books/summaries/041.summary.md",
+    "sections": [
+      "سلوك الذكاء الاصطناعي",
+      "Finite State Machine",
+      "Behavior Trees",
+      "Pathfinding",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 42,
+    "title": "Game Monetization Guide",
+    "topic": "فلوس وإعلانات الألعاب",
+    "path": "knowledge/books/042.md",
+    "summaryPath": "knowledge/books/summaries/042.summary.md",
+    "sections": [
+      "نموذج الإيرادات",
+      "In-App Purchases",
+      "Rewarded Ads",
+      "Ad Mediation والخصوصية",
+      "القياس والتوازن"
+    ]
+  },
+  {
+    "id": 43,
+    "title": "Game Testing Guide",
+    "topic": "تجربة اللعبة وتصليحها",
+    "path": "knowledge/books/043.md",
+    "summaryPath": "knowledge/books/summaries/043.summary.md",
+    "sections": [
+      "خطة الاختبار",
+      "Playtesting",
+      "تقارير الأخطاء",
+      "التوازن والأداء",
+      "تطبيق واختبار"
+    ]
+  },
+  {
+    "id": 44,
+    "title": "Pixel Art Guide",
+    "topic": "رسم بيكسل",
+    "path": "knowledge/books/044.md",
+    "summaryPath": "knowledge/books/summaries/044.summary.md",
+    "sections": [
+      "شبكة البيكسل",
+      "لوحة الألوان",
+      "الشكل والقراءة",
+      "التظليل والعمق",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 45,
+    "title": "Sprite Animation Guide",
+    "topic": "تحريك الشخصيات",
+    "path": "knowledge/books/045.md",
+    "summaryPath": "knowledge/books/summaries/045.summary.md",
+    "sections": [
+      "Sprite Sheets",
+      "الإطارات والتوقيت",
+      "Key Poses",
+      "الانتقالات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 46,
+    "title": "Drawing and Art Guide",
+    "topic": "رسم وألوان وظل ونور",
+    "path": "knowledge/books/046.md",
+    "summaryPath": "knowledge/books/summaries/046.summary.md",
+    "sections": [
+      "الأشكال الأساسية",
+      "التكوين",
+      "نظرية اللون",
+      "الضوء والظل",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 47,
+    "title": "Digital Painting Guide",
+    "topic": "رسم رقمي",
+    "path": "knowledge/books/047.md",
+    "summaryPath": "knowledge/books/summaries/047.summary.md",
+    "sections": [
+      "إعداد اللوحة",
+      "الطبقات",
+      "الفرش",
+      "Blend Modes",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 48,
+    "title": "Blender 3D Guide",
+    "topic": "مجسمات ثلاثية الأبعاد",
+    "path": "knowledge/books/048.md",
+    "summaryPath": "knowledge/books/summaries/048.summary.md",
+    "sections": [
+      "واجهة Blender",
+      "Modeling",
+      "UV Unwrap",
+      "المواد والإضاءة",
+      "تطبيق عملي"
+    ]
   }
 ]
