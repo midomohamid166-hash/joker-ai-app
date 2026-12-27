@@ -51,6 +51,40 @@
     if (!response.ok) throw new Error(data && (data.msg || data.message || data.error_description || data.error) || "Supabase HTTP " + response.status);
     return data;
   }
+  let sdkClient = null, sdkClientUrl = "";
+  function authSdk() {
+    if (!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("مكتبة Supabase Auth الحديثة لم تُحمّل.");
+    const cfg = config();
+    if (!cfg.url || !cfg.anonKey) throw new Error("إعدادات Supabase غير مكتملة.");
+    if (!sdkClient || sdkClientUrl !== cfg.url) {
+      sdkClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", experimental: { passkey: true } }
+      });
+      sdkClientUrl = cfg.url;
+    }
+    return sdkClient;
+  }
+  async function syncSdkSession(client) {
+    const result = await client.auth.getSession();
+    if (result.error) throw result.error;
+    const current = result.data && result.data.session;
+    if (!current || !current.access_token) return null;
+    const userResult = await client.auth.getUser();
+    if (userResult.error) throw userResult.error;
+    const user = userResult.data && userResult.data.user;
+    if (!user) throw new Error("تعذر التحقق من جلسة Supabase.");
+    const normalized = Object.assign({}, current, { user });
+    saveSession(normalized);
+    return { user, session: normalized };
+  }
+  async function prepareSdkSession(client) {
+    const current = session();
+    if (current && current.access_token && current.refresh_token) {
+      const result = await client.auth.setSession({ access_token: current.access_token, refresh_token: current.refresh_token });
+      if (result.error) throw result.error;
+    }
+    return client;
+  }
   async function execute(action, p = {}) {
     const s = session();
     const userId = s && s.user && s.user.id;
@@ -99,6 +133,46 @@
         const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } }) }, false);
         if (d.access_token) saveSession(d);
         return { user: d.user || null, linkedGuest: false, passwordSet: !!d.access_token, needsEmailConfirmation: !d.access_token };
+      }
+      case "googleAuth": {
+        const client = await prepareSdkSession(authSdk());
+        const current = session();
+        const redirectTo = String(p.redirectTo || (typeof location !== "undefined" ? location.origin + "/chat.html?auth=google" : ""));
+        if (current && current.user && current.user.is_anonymous) {
+          const linked = await client.auth.linkIdentity({ provider: "google", options: { redirectTo } });
+          if (linked.error) throw linked.error;
+          if (!linked.data || !linked.data.url) throw new Error("تعذر بدء ربط حساب Google.");
+          location.assign(linked.data.url);
+          return { redirecting: true, linkingGuest: true };
+        }
+        const signedIn = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+        if (signedIn.error) throw signedIn.error;
+        if (!signedIn.data || !signedIn.data.url) throw new Error("تعذر بدء تسجيل الدخول عبر Google.");
+        location.assign(signedIn.data.url);
+        return { redirecting: true, linkingGuest: false };
+      }
+      case "syncExternalAuth": {
+        const synced = await syncSdkSession(authSdk());
+        return synced ? { signedIn: true, user: synced.user } : { signedIn: false };
+      }
+      case "registerPasskey": {
+        const client = await prepareSdkSession(authSdk());
+        const current = session();
+        if (!current || !current.user || current.user.is_anonymous || !(current.user.email_confirmed_at || current.user.confirmed_at)) {
+          throw new Error("اربط بريدًا مؤكدًا بحسابك أولًا قبل تسجيل مفتاح المرور.");
+        }
+        const result = await client.auth.registerPasskey();
+        if (result.error) throw result.error;
+        await syncSdkSession(client);
+        return { ok: true, passkeyId: result.data && result.data.id };
+      }
+      case "signInPasskey": {
+        const client = authSdk();
+        const result = await client.auth.signInWithPasskey();
+        if (result.error) throw result.error;
+        const synced = await syncSdkSession(client);
+        if (!synced) throw new Error("لم تُنشأ جلسة دخول بعد التحقق من مفتاح المرور.");
+        return { ok: true, user: synced.user };
       }
       case "signIn": {
         const d = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) }, false);
