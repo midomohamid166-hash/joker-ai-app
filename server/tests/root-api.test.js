@@ -190,16 +190,15 @@ test("same-origin chat preserves retry timing after provider rate limits", async
   assert.equal(r.payload.ok, true);
   assert.equal(r.payload.fallback, true);
   assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.headers["x-joker-fallback"], "cloud_rate_limited");
+  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
 });
 
 
-test("same-origin chat falls back to Gemini after a Groq 429 when Gemini is configured", async t => {
+test("same-origin chat uses Joker Local after a Groq 429 without calling another provider", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "groq-rate-limited-key";
-  process.env.GEMINI_API_KEY = "gemini-fallback-key";
   const seen = [];
   globalThis.fetch = async (url) => {
     seen.push(String(url));
@@ -211,12 +210,12 @@ test("same-origin chat falls back to Gemini after a Groq 429 when Gemini is conf
   const r = await call(chat, { method: "POST", body: {
     messages: [{ role: "user", content: "hello" }]
   } });
-  assert.equal(seen.length, 2); // one Groq key attempt, then one Gemini attempt
-  assert.match(seen[1], /generativelanguage\.googleapis\.com/);
+  assert.equal(seen.length, 1); // Groq only; local fallback handles the quota error.
+  assert.match(seen[0], /api\.groq\.com/);
   assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Gemini");
-  assert.equal(r.payload.reply, "Gemini fallback reply");
-  assert.equal(r.headers["retry-after"], undefined);
+  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
 });
 
 test("image messages route to Groq's free Qwen vision model", async t => {
@@ -270,10 +269,11 @@ test("image messages stay Groq-only after a vision rate limit", async t => {
   } });
   assert.equal(seen.length, 1);
   assert.match(seen[0], /api\.groq\.com/);
-  assert.equal(r.code, 502);
-  assert.equal(r.payload.provider, "Groq");
-  assert.equal(r.payload.model, "qwen/qwen3.8-27b");
-  assert.match(r.payload.error, /Groq vision request failed/);
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.payload.fallback, true);
+  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
+  assert.equal(r.payload.diagnostics.attempts.length, 1);
   assert.equal(r.headers["retry-after"], undefined);
 });
 
@@ -366,7 +366,7 @@ test("two dummy Groq keys each return 429, then Joker Local responds without lea
   assert.equal(r.payload.fallback, true);
   assert.equal(r.payload.provider, "Joker Local");
   assert.equal(r.headers["x-joker-brain"], "local");
-  assert.equal(r.headers["x-joker-fallback"], "cloud_rate_limited");
+  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
   const exposed = JSON.stringify({ payload: r.payload, headers: r.headers, logs });
   for (const secret of [dummyGroqA, dummyGroqB]) assert.equal(exposed.includes(secret), false);
   assert.match(r.payload.reply, /محلي|أقدر|Joker|جوكر/);
