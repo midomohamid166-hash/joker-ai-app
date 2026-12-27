@@ -8,7 +8,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.match(await page.locator("body").innerText(),/صانع البرامج/);
  assert.match(await page.locator("body").innerText(),/المحادثة/);
  assert.equal(await page.locator(".cards .card").count(),6);
- assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂الرئيسية");
+ assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
  const mimo=page.locator("svg.mimo-art");
  await mimo.waitFor();
  assert.equal(await mimo.count(),1,"Mimo full-body SVG artwork must render");
