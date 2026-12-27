@@ -60,6 +60,8 @@ const book203 = fs.readFileSync(path.join(__dirname, "../docs/books/203-video-de
 const summary203 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/203-video-delivery-cdn-adaptive-bitrate-streaming.summary.md"), "utf8");
 const book204 = fs.readFileSync(path.join(__dirname, "../docs/books/204-live-broadcasting-recording-video-playback.md"), "utf8");
 const summary204 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/204-live-broadcasting-recording-video-playback.summary.md"), "utf8");
+const book205 = fs.readFileSync(path.join(__dirname, "../docs/books/205-high-availability-fault-tolerant-systems.md"), "utf8");
+const summary205 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/205-high-availability-fault-tolerant-systems.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -68,7 +70,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 31);
+  assert.equal(api.books().length, 32);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -424,4 +426,16 @@ test("Book 204 retrieves the distinction between broadcast and recording states"
   assert.equal(retrieved.source, "docs/books/204-live-broadcasting-recording-video-playback.md");
   assert.ok(retrieved.evidence.some(part => /recording|PROCESSING/i.test(part)));
   assert.match(summary204, /فصل حالة البث عن حالة التسجيل/);
+});
+
+test("Book 205 retrieves RTO and RPO definitions from its source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "high availability fault tolerant systems RTO RPO";
+  const retrieved = api.retrieve(question, book205);
+  assert.equal(retrieved.book.id, 205);
+  assert.equal(retrieved.source, "docs/books/205-high-availability-fault-tolerant-systems.md");
+  assert.ok(retrieved.evidence.some(part => /RTO|RPO/i.test(part)));
+  assert.match(summary205, /RTO هو الزمن المستهدف.*RPO هو مقدار البيانات/);
 });
