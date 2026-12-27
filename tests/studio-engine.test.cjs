@@ -321,3 +321,21 @@ test("game revision commits a checked result and releases controls", async () =>
   assert.ok(ids.filter(id=>!["revision","frame","placeholder","report"].includes(id)).every(id=>!elements[id].disabled));
   assert.match(statuses.at(-1)[0],/نسخة معدلة/);
 });
+
+test("rejected game revision keeps the original project", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("let revising=false;");
+  const end=page.indexOf('$("build").onclick=build;',start);
+  assert.ok(start>=0&&end>start);
+  const ids=["reviseGame","build","revision","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame","frame","placeholder","report"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:false,value:"تعديل",hidden:true}]));
+  const statuses=[];
+  const ctx={$:id=>elements[id],currentHtml:"original",currentId:"saved",studioBrain:{generate:async()=>({result:{reply:"candidate",model:"cloud"}})},safeHtml:s=>s,smoke:async()=>({ok:false,reason:"preview failed"}),setStatus:(...args)=>statuses.push(args)};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  await elements.reviseGame.onclick();
+  assert.equal(ctx.currentHtml,"original");
+  assert.equal(ctx.currentId,"saved");
+  assert.equal(elements.frame.srcdoc,undefined);
+  assert.ok(ids.every(id=>!elements[id].disabled));
+  assert.match(statuses.at(-1)[0],/preview failed/);
+});
