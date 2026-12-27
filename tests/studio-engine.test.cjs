@@ -263,3 +263,19 @@ test("program action lock restores prior disabled states and enables undo after 
   assert.equal(elements.configure.disabled,true);
   assert.ok(ids.filter(id=>id!=="configure").every(id=>!elements[id].disabled));
 });
+
+test("game revision locks project actions and releases them in finally", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf('$("reviseGame").onclick=async');
+  const end=page.indexOf('$("save").onclick=',start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  const match=section.match(/const locked=\[([^\]]+)\]/);
+  assert.ok(match);
+  for(const id of ["open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame"]){
+    assert.ok(match[1].includes('"'+id+'"'),id);
+  }
+  assert.match(section,/for\(const id of locked\)\$\(id\)\.disabled=true/);
+  assert.match(section,/finally\{for\(const id of locked\)\$\(id\)\.disabled=false/);
+  assert.match(section,/catch\(e\)\{setStatus/);
+});
