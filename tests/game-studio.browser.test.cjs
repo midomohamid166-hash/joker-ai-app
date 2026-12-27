@@ -10,12 +10,13 @@ const assert = require("node:assert/strict");
   });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.addInitScript(() => { Math.random = () => 0.5; });
   page.on("console", message => {
     if (message.type() === "error") errors.push(message.text());
   });
+  // Keep the local fallback's star positions deterministic in every frame.
+  await page.addInitScript(() => { Math.random = () => 0.5; });
 
-  // Force a provider outage so the real UI must use its local fallback.
+  // Simulate a cloud outage; the studio must route the request to its local builder.
   await page.route("**/api/chat", route => route.fulfill({
     status: 503,
     contentType: "application/json",
@@ -30,16 +31,34 @@ const assert = require("node:assert/strict");
     await page.locator("#idea").fill("لعبة استكشاف فضائي وجمع النجوم");
     await page.locator("#build").click();
 
-    await page.waitForFunction(() =>
-      document.querySelector("#status")?.textContent.includes("تم إنشاء لعبة محلية أساسية"),
+    await page.waitForFunction(
+      () => document.querySelector("#status")?.textContent.includes("تم إنشاء لعبة محلية أساسية"),
+      null,
       { timeout: 20000 }
     );
-    await game.locator("#score").filter({ hasText: /[1-9]/ }).waitFor({ timeout: 8000 });
 
+    const game = page.frameLocator("#frame");
+    await game.locator("#game").waitFor({ state: "visible" });
+    await game.locator("#start").click();
+    assert.equal(await game.locator("#score").innerText(), "0",
+      "starting a fresh game must reset the score");
+
+    await game.locator("#game").evaluate(canvas => {
+      const rect = canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new PointerEvent("pointerdown", {
+        bubbles: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        pointerId: 1,
+        pointerType: "touch"
+      }));
+    });
+
+    await game.locator("#score").filter({ hasText: /[1-9]/ }).waitFor({ timeout: 8000 });
     const score = Number(await game.locator("#score").innerText());
     assert.ok(score > 0, "collecting the generated star must increase the score");
     assert.deepEqual(errors, [], "game studio and game frame must not emit uncaught errors");
-    console.log("PASS game studio mobile E2E: cloud outage -> local fallback -> game start -> touch control -> score progression");
+    console.log("PASS game studio mobile E2E: cloud outage -> local fallback -> game start -> touch input -> score progression");
   } finally {
     await browser.close();
   }
