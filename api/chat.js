@@ -172,12 +172,12 @@ module.exports = async function handler(req, res) {
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
   const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY"), 31, "Groq");
-  const geminiKeys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
-  const openaiKeys = providerKeys("OPENAI_API_KEY", 8).slice(0, 1);
-  const providerCredentials = [...groqKeys, ...geminiKeys, ...openaiKeys];
-  if (!groqKeys.length && !geminiKeys.length && !openaiKeys.length) {
-    if (await localFallback(parsed, res, "no_cloud_keys", { configured: { groq: 0, gemini: 0, openai: 0 }, items: [] })) return;
-    return res.status(503).json({ ok: false, error: "Local brain is unavailable" });
+  // Groq is the only configured cloud provider. Do not call Gemini or OpenAI.
+  const providerCredentials = [...groqKeys];
+  const providerKeyCounts = { groq: groqKeys.length };
+  if (!groqKeys.length) {
+    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: [] })) return;
+    return res.status(503).json({ ok: false, error: "Groq key is not configured and local brain is unavailable", configured: providerKeyCounts });
   }
 
   const deadline = Date.now() + 30000;
@@ -187,7 +187,6 @@ module.exports = async function handler(req, res) {
   let retryAfter = 0;
   let sawRateLimit = false;
   const providerAttempts = [];
-  const providerKeyCounts = { groq: groqKeys.length, gemini: geminiKeys.length, openai: openaiKeys.length };
   const groqMessages = [
     { role: "system", content: parsed.persona },
     ...parsed.messages.map(message => message.image ? {
@@ -200,7 +199,7 @@ module.exports = async function handler(req, res) {
   ];
 
   // One Groq model attempt per configured key; do not multiply retries.
-  const groqDeadline = geminiKeys.length ? Math.min(deadline, Date.now() + 14000) : deadline;
+  const groqDeadline = deadline;
   for (const key of groqKeys) {
     const model = groqModel;
     try {
@@ -259,89 +258,8 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // During image-path diagnosis, never mask a failed Groq Vision request with another provider/local brain.
-  // Return the upstream HTTP status, response body and exact model attempted (never API keys).
-  // If Groq vision fails, continue to Gemini below using the same validated image
-  // converted to inlineData. Never fall back to a text-only model with an image.
-  // Gemini is the secondary provider for both text and image requests.
-  // Convert the already-validated data URL into Gemini's inlineData part.
-  const geminiModel = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
-  const contents = parsed.messages.map(message => {
-    const parts = [{ text: message.content }];
-    if (message.image) {
-      const match = message.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/);
-      if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
-    }
-    return {
-      role: message.role === "assistant" ? "model" : "user",
-      parts
-    };
-  });
-  for (const key of geminiKeys) {
-    try {
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(geminiModel) + ":generateContent?key=" + encodeURIComponent(key);
-      const upstream = await providerFetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: parsed.persona }] },
-          contents
-        })
-      }, deadline);
-      const data = upstream.data;
-      const reply = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("");
-      providerAttempts.push({ provider: "Gemini", model: geminiModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, providerCredentials) }) });
-      if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Gemini", model: geminiModel });
-      }
-      if (upstream.status === 429) {
-        sawRateLimit = true;
-        const wait = retrySeconds(upstream, data);
-        if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
-      }
-    } catch {
-      providerAttempts.push({ provider: "Gemini", model: geminiModel, status: "NETWORK_ERROR" });
-      // Record only a safe status marker; never expose upstream error text or credentials.
-    }
-  }
-
-  // OpenAI is an optional third cloud provider. Keep it after Groq and Gemini
-  // so existing low-cost routing remains unchanged unless the earlier pools fail.
-  const openaiModel = process.env.OPENAI_MODEL || "gpt-4o-mini";
-  const openaiMessages = [
-    { role: "system", content: parsed.persona },
-    ...parsed.messages.map(message => message.image ? {
-      role: message.role,
-      content: [
-        { type: "text", text: message.content },
-        { type: "image_url", image_url: { url: message.image } }
-      ]
-    } : { role: message.role, content: message.content })
-  ];
-  for (const key of openaiKeys) {
-    try {
-      const upstream = await providerFetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: openaiModel, messages: openaiMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
-      }, deadline);
-      const data = upstream.data;
-      const reply = data?.choices?.[0]?.message?.content;
-      providerAttempts.push({ provider: "OpenAI", model: openaiModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, providerCredentials) }) });
-      if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenAI", model: openaiModel });
-      }
-      if (upstream.status === 429) {
-        sawRateLimit = true;
-        const wait = retrySeconds(upstream, data);
-        if (wait > 0) retryAfter = retryAfter ? Math.min(retryAfter, wait) : wait;
-      }
-    } catch {
-      providerAttempts.push({ provider: "OpenAI", model: openaiModel, status: "NETWORK_ERROR" });
-      // Record only a safe status marker; never expose upstream error text or credentials.
-    }
-  }
+  // Groq only: if its quota/network/model is unavailable, use the local brain.
+  // Never silently route requests or images to a second cloud provider.
 
   if (await localFallback(parsed, res, sawRateLimit ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
 
