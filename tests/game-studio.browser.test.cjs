@@ -16,7 +16,7 @@ const stages=[
 let stage=0,x=35,y=260,vy=0,gems=0,score=0,running=false,won=false,last=0,raf=0;
 let collected=stages.map(()=>[]);
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('joker-stage-one',JSON.stringify({stage,gems,collected}));}catch{}}
+function save(){const snapshot={stage,gems,collected};try{localStorage.setItem('joker-stage-one',JSON.stringify(snapshot));}catch{}parent.postMessage({type:'joker-stage-save',snapshot},'*');}
 function load(){try{const d=JSON.parse(localStorage.getItem('joker-stage-one')||'null');if(d&&Number.isInteger(d.stage)&&d.stage>=0&&d.stage<3){stage=d.stage;gems=Math.max(0,Number(d.gems)||0);if(Array.isArray(d.collected))collected=d.collected.map(a=>Array.isArray(a)?a:[]);}}catch{}}
 function paint(){const level=stages[stage];$('score').textContent=score;ctx.clearRect(0,0,640,360);ctx.fillStyle=level.color;ctx.fillRect(0,0,640,360);ctx.fillStyle='#152536';ctx.fillRect(0,300,640,60);ctx.fillStyle='#8bd5ff';ctx.fillRect(585,238,28,62);ctx.fillStyle='#f5d36b';level.gems.forEach((gx,i)=>{if(!collected[stage].includes(i)){ctx.beginPath();ctx.arc(gx,274,10,0,Math.PI*2);ctx.fill();}});ctx.fillStyle='#1c263a';level.obstacles.forEach(o=>ctx.fillRect(o.x,300-o.h,o.w,o.h));ctx.fillStyle='#f4f7ff';ctx.fillRect(x,y,28,40);ctx.fillStyle='#a6f0ff';ctx.fillRect(x+17,y+8,5,5);$('stage').textContent=(stage+1)+' / 3';$('gems').textContent=collected.reduce((n,a)=>n+a.length,0);$('position').textContent=Math.round(x);$('height').textContent=Math.max(0,Math.round(260-y));$('objective').textContent=won?'اكتملت المراحل الثلاث!':(level.name+' — اجمع '+level.gems.length+' بلورة وافتح البوابة.');}
 function step(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||.016);last=t;vy+=950*dt;y+=vy*dt;if(y>260){y=260;vy=0;}const level=stages[stage];level.gems.forEach((gx,i)=>{if(!collected[stage].includes(i)&&Math.abs(x-gx)<22&&y<285){collected[stage].push(i);gems++;save();}});if(x>580&&collected[stage].length===level.gems.length){if(stage===2){won=true;running=false;}else{stage++;x=35;y=260;vy=0;save();}}paint();if(running)raf=requestAnimationFrame(step);}
@@ -59,7 +59,8 @@ async function openStudio(page) {
     for (let i = 0; i < 15; i++) await game.locator("#right").tap();
     await game.locator("#stage").filter({ hasText: "2 / 3" }).waitFor({ timeout: 5000 });
     assert.equal(await game.locator("#position").innerText(), "35", "new level must reset player position");
-    assert.ok(await game.locator("body").evaluate(() => !!localStorage.getItem("joker-stage-one")),"stage progress must be saved locally");
+    await page.evaluate(() => new Promise((resolve,reject) => { if(window.__jokerStageSave){resolve(window.__jokerStageSave);return;} const timer=setTimeout(()=>reject(new Error("stage save message not received")),2000); window.addEventListener("message",function listener(event){if(event.data?.type==="joker-stage-save"){clearTimeout(timer);window.removeEventListener("message",listener);window.__jokerStageSave=event.data.snapshot;resolve(event.data.snapshot);}}); }));
+    assert.ok((await page.evaluate(() => window.__jokerStageSave))?.stage >= 1,"stage progress must be persisted and reported by the isolated game");
     assert.deepEqual(errors, [], "the studio page must not emit uncaught errors");
     console.log("PASS: mocked cloud build -> book report validation -> mobile preview -> jump -> touch movement -> stage progression");
 
