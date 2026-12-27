@@ -18,12 +18,12 @@ button,select{font:inherit;color:var(--text);background:#211a3d;border:1px solid
 .status{min-height:24px;color:#a4edff}.status.bad{color:#ff8ca0}.hidden{display:none!important}
 @media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-inline:10px}.wrap{padding:14px 10px 34px}.panel{padding:12px}}
 </style><link rel="stylesheet" href="./joker-royal.css">
-</head>
+<style>.table-wrap{overflow-x:auto;max-width:100%;padding-bottom:8px}table{min-width:720px}td:last-child{min-width:190px;white-space:nowrap}td:last-child button{margin-inline-start:6px}.panel{min-width:0}</style></head>
 <body>
 <header class="top"><strong>JOKER <span style="color:#62dfff">ADMIN</span></strong><a href="./store.html">العودة إلى المتجر</a></header>
 <main class="wrap">
 <h1>لوحة إدارة Joker</h1>
-<p class="muted">تتطلب دورًا موثوقًا في JWT app_metadata. إخفاء الأزرار ليس وسيلة حماية؛ قاعدة البيانات تتحقق من كل طلب.</p>
+<p class="muted">تابع المبيعات والطلبات حسب صلاحيات حسابك.</p>
 <section class="panel"><div class="row"><strong>حالة الوصول</strong><span id="role" class="muted">لم يتم التحقق بعد</span></div><div class="row" style="margin-top:12px"><button id="loadDashboard" class="primary">تحميل لوحة الإدارة</button><button id="loadAudit">سجل التدقيق (Admin فقط)</button></div><p id="status" class="status" role="status" aria-live="polite"></p></section>
 <section id="metricsPanel" class="panel hidden"><strong>مؤشرات التشغيل</strong><div id="metrics" class="metrics" style="margin-top:12px"></div></section>
 <section id="ordersPanel" class="panel hidden"><div class="row" style="justify-content:space-between"><strong>أحدث الطلبات</strong><span id="permission" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>الحالة</th><th>الإجمالي</th><th>الإجراء</th></tr></thead><tbody id="orders"></tbody></table></div></section>
@@ -39,13 +39,13 @@ button,select{font:inherit;color:var(--text);background:#211a3d;border:1px solid
  function showError(error){$("status").textContent=error.message||String(error);$("status").classList.add("bad");}
  function setStatus(message){$("status").textContent=message;$("status").classList.remove("bad");}
  function render(data){
-  dashboard=data;const roleLabels={admin:"مدير النظام",manager:"مدير",support:"موظف الدعم",seller:"موظف المتجر",customer:"عميل"};$("role").textContent="الدور الموثوق: "+(roleLabels[data.role]||data.role);
+  dashboard=data;const roleLabels={admin:"مدير النظام",manager:"مدير",support:"موظف الدعم",seller:"موظف المتجر",customer:"عميل"};$("role").textContent="الدور: "+(roleLabels[data.role]||data.role);
   const metrics=[["إجمالي الطلبات",data.metrics.ordersTotal],["طلبات معلقة",data.metrics.pendingOrders],["المنتجات",data.metrics.productsTotal],["المبيعات",data.permissions.canViewSales?money(data.metrics.salesTotal):"غير مصرح"]];
   $("metrics").replaceChildren();
   for(const [label,value] of metrics){const card=document.createElement("article");card.className="metric";const title=document.createElement("span");title.className="muted";title.textContent=label;const strong=document.createElement("strong");strong.textContent=value;$("metrics").append(card);card.append(title,strong);}
   $("orders").replaceChildren();
   for(const order of data.recentOrders||[]){const tr=document.createElement("tr");const id=document.createElement("td");id.textContent=String(order.id).slice(0,8);const state=document.createElement("td");const statusLabels={pending:"جديد",paid:"مدفوع",processing:"قيد التحضير",shipped:"تم الشحن",completed:"تم التوصيل",cancelled:"ملغي"};state.textContent=statusLabels[order.status]||order.status;const total=document.createElement("td");total.textContent=data.permissions.canViewSales?money(order.total):"—";const action=document.createElement("td");
-   if(data.permissions.canManageOrders){const transitions={pending:[["cancelled","إلغاء"]],paid:[["processing","قيد التجهيز"],["cancelled","إلغاء"]],processing:[["shipped","تم الشحن"],["cancelled","إلغاء"]],shipped:[["completed","مكتمل"]]};const options=transitions[order.status]||[];if(options.length){const select=document.createElement("select");select.setAttribute("aria-label","حالة الطلب "+String(order.id).slice(0,8));for(const [value,label] of options){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}const button=document.createElement("button");button.textContent="تحديث";button.onclick=async()=>{button.disabled=true;try{await window.JokerSupabase.execute("adminUpdateOrderStatus",{orderId:order.id,status:select.value});await loadDashboard();setStatus("تم تحديث الطلب وتسجيل العملية في سجل التدقيق.");}catch(e){showError(e);}finally{button.disabled=false;}};action.append(select,button);}else action.textContent="لا توجد انتقالات متاحة";}else action.textContent="عرض فقط";
+   if(data.permissions.canManageOrders){const transitions={pending:[["processing","قيد التحضير"],["cancelled","إلغاء"]],paid:[["processing","قيد التجهيز"],["cancelled","إلغاء"]],processing:[["shipped","تم الشحن"],["cancelled","إلغاء"]],shipped:[["completed","مكتمل"]]};const options=transitions[order.status]||[];if(options.length){const select=document.createElement("select");select.setAttribute("aria-label","حالة الطلب "+String(order.id).slice(0,8));for(const [value,label] of options){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}const button=document.createElement("button");button.textContent="تحديث";button.onclick=async()=>{button.disabled=true;try{await window.JokerSupabase.execute("adminUpdateOrderStatus",{orderId:order.id,status:select.value});await loadDashboard();setStatus("تم تحديث الطلب وتسجيل العملية في سجل التدقيق.");}catch(e){showError(e);}finally{button.disabled=false;}};action.append(select,button);}else action.textContent="لا توجد انتقالات متاحة";}else action.textContent="عرض فقط";
    tr.append(id,state,total,action);$("orders").append(tr);
   }
   $("permission").textContent=data.permissions.canManageOrders?"يمكنك إدارة الطلبات":"صلاحية قراءة فقط";
