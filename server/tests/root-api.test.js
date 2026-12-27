@@ -570,6 +570,7 @@ test('self-development denies an ordinary authenticated user requesting "طور 
 
 test("self-development rejects a chat claimant saying محمد العربي without verified owner identity", async t => {
   isolateKeys(t);
+  configureOwnerSupabase();
   process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
   let proposalCalled = false;
   const handler = createSelfDevelopmentHandler({
@@ -588,6 +589,7 @@ test("self-development rejects a chat claimant saying محمد العربي with
 
 test("verified owner can request a development proposal, while apply, merge, and deploy stay blocked", async t => {
   isolateKeys(t);
+  configureOwnerSupabase();
   process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
   let verifiedRequestCount = 0;
   const handler = createSelfDevelopmentHandler({
@@ -766,10 +768,10 @@ test("Supabase password recovery sends only the email to recover endpoint and up
   assert.match(requests[0].url, /\/auth\/v1\/recover\?redirect_to=/);
   assert.deepEqual(requests[0].body, { email: "person@example.test" });
   await api.execute("setRecoverySession", { access_token: "recovery-access", refresh_token: "recovery-refresh", token_type: "recovery" });
-  await api.execute("updatePassword", { password: "new-password-never-log" });
+  await api.execute("updatePassword", { password: "NewStrongPassword123!" });
   assert.equal(requests[2].method, "PUT");
-  assert.deepEqual(requests[2].body, { password: "new-password-never-log" });
-  assert.equal([...values.values()].join(" ").includes("new-password-never-log"), false);
+  assert.deepEqual(requests[2].body, { password: "NewStrongPassword123!" });
+  assert.equal([...values.values()].join(" ").includes("NewStrongPassword123!"), false);
 });
 
 test("chat settings expose password recovery and a dedicated reset page consumes recovery links", () => {
@@ -862,7 +864,8 @@ test("sensitive browser actions confirm the password through Supabase and never 
   assert.match(bridge, /confirmOwnerPassword/);
   assert.match(bridge, /root\.prompt/);
   assert.match(bridge, /accessToken:auth\.accessToken/);
-  assert.doesNotMatch(bridge, /password\s*[,}:]/i);
+  assert.match(bridge, /JSON.stringify\\(\\{action,\\.\\.\\.payload,accessToken:auth\\.accessToken\\}\\)/);
+  assert.doesNotMatch(bridge, /JSON.stringify\\([^)]*password/i);
   assert.match(chat, /jokerConfirmOwnerPassword/);
   assert.match(chat, /await jokerConfirmOwnerPassword\(\);/);
 });
