@@ -44,7 +44,7 @@ test("Groq is the only cloud provider even when legacy Gemini or OpenAI keys exi
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let urls=[];
  process.env.GROQ_API_KEY="gsk_test_ONLY";process.env.GEMINI_API_KEY="AIza_test_ignored";process.env.OPENAI_API_KEY="sk_test_ignored";
  global.fetch=async(url)=>{urls.push(String(url));return{ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"test"}})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.deepEqual(res.body.configured,{groq:1});assert.ok(res.body.details.every(item=>item.startsWith("Groq ")));}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.deepEqual(res.body.configured,{groq:1});assert.ok(res.body.details.every(item=>item.startsWith("Groq "))); }
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });
 
@@ -74,6 +74,28 @@ test("Groq daily quota returns a local reply with a clear Arabic notice and retr
  finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
 
+
+
+test("Gemini Flash-Lite is used only after Groq daily quota is exhausted",async()=>{
+ const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.GEMINI_MODEL,process.env.OPENAI_API_KEY];const calls=[];
+ process.env.GROQ_API_KEY="gsk_test_QUOTA_TO_GEMINI";process.env.GEMINI_API_KEY="AIza_test_GEMINI_FALLBACK";delete process.env.GEMINI_MODEL;delete process.env.OPENAI_API_KEY;
+ global.fetch=async(url,options)=>{
+  calls.push({url:String(url),headers:options.headers,body:JSON.parse(options.body)});
+  if(String(url).includes("api.groq.com"))return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD)."}})};
+  return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({candidates:[{content:{parts:[{text:"رد حقيقي تجريبي من Gemini. المصدر: الكتاب 165 — Advanced Cybersecurity Guide."}]}}]})};
+ };
+ try{
+  const res=response();await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح محتوى الكتاب 165"}],learning_context:"الكتاب المرجعي: 165 — Advanced Cybersecurity Guide\\nمصدر المعرفة: 165 — knowledge/books/165.md"}},res);
+  assert.equal(res.statusCode,200);assert.equal(res.body.provider,"Gemini");assert.equal(res.body.model,"gemini-3.5-flash-lite");assert.equal(res.body.fallback,true);assert.equal(res.body.fallbackFrom,"Groq");
+  assert.equal(res.body.learning_reference.id,165);assert.match(res.body.reply,/الكتاب 165/);
+  assert.equal(calls.length,2);assert.match(calls[0].url,/api.groq.com/);assert.match(calls[1].url,/gemini-3.5-flash-lite:generateContent/);
+  assert.equal(calls[1].headers["x-goog-api-key"],"AIza_test_GEMINI_FALLBACK");
+  assert.ok(calls[1].body.systemInstruction.parts[0].text.includes("أنت Mimo"));
+  assert.ok(!JSON.stringify(res.body).includes("AIza_test_GEMINI_FALLBACK"));
+ }finally{
+  global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}
+ }
+});
 
 test("server keeps Joker and Mimo as separate provider personas and carries verified book metadata",async()=>{
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY;const requests=[];
