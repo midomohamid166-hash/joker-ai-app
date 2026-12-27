@@ -1,29 +1,38 @@
 # Joker AI execution state
 
 - Branch: `work/joker-repair-from-review` only.
-- Current phase: Book 174 — E-Commerce Store & Order Management Systems (next; not yet created).
-- Completed in this approved books run:
-  - Book 173 created as a standalone book commit: `0a40cf5020603ce4816643b714d5ac6b2a1710fd`.
-  - Book 173 is required by both Android and web program classifications in `joker-program-books.js`.
-  - Full-Stack booking application test confirms actual local reads for 173 plus legacy references 068, 085, 137, 086, and 108, and reports each book's non-empty section headings.
-  - Book 173 covers modular architecture, API/data boundaries, secure identity/authorization, real-time chat, platform-specific maps, integrations, observability, and layered acceptance/failure/security tests.
-  - Studio regression run 52044125894 passed.
-  - Full repair CI run 52044125855 passed, including application tests, game mobile browser test, chat browser test, server API tests, and fallback/router tests.
-  - Compare from prior verified head `e997fb74e5052c0d86cc2378cf83d2ca7e83bd54` to implementation head `09e2100ee037c2bdb00b2f652812ac698a98b3f4` shows only `knowledge/books/173.md`, `joker-program-books.js`, and `tests/program-book-report.test.cjs`; no book 001–166 changed.
-- Book 173 test scenario: Web Full-Stack booking app with customer accounts, service-provider maps, live chat/WebSocket, and admin RBAC.
-- Verified legacy book usage in the booking test:
-  - 137 is explicitly Android Maps SDK guidance only. For web, book 173 specifies browser Geolocation plus Leaflet/provider tiles or Google Maps JavaScript API; no claim that Android SDK works on web.
+- Current phase: Book 175 — Admin Dashboards, RBAC & Business Workflow Systems (next; not yet created).
+- Completed books in this approved run:
+  - Book 173 — Full-Stack Application Architecture & Modular Systems.
+    - Standalone book commit: `0a40cf5020603ce4816643b714d5ac6b2a1710fd`.
+    - Bound to all Android/web app projects.
+    - Full-Stack booking test read 173 plus legacy 068, 085, 137, 086, and 108 and verified non-empty section headings.
+    - Studio CI 52044125894 and full CI 52044125855 passed.
+  - Book 174 — E-Commerce Store & Order Management Systems.
+    - Standalone book commit: `d051aa3552fc17ba3c31044e3c0f9ab5ff3d4f24`.
+    - Bound to store/e-commerce projects through `joker-program-books.js`.
+    - Web e-commerce example test read 174 and legacy payment reference 136, verified report headings, and asserted Sandbox-only/no-real-charge constraints in the book content.
+    - Studio CI 52044290448 and full CI 52044290466 passed.
+- Verified book 173 legacy-reference coverage:
+  - 137 is Android Maps SDK guidance only. Web projects use browser Geolocation plus Leaflet/provider tiles or Google Maps JavaScript API; no Android SDK on web.
   - 068 and 085 are loaded for chat/messaging and WebSocket design.
   - 086 and 108 are loaded for authentication and account security.
-  - The test proves these files were actually read and their headings reported. It is a library/routing test, not a live external maps/chat/auth provider integration test.
+  - The booking test proves actual local file reads and section-report extraction, not a live external maps/chat/auth provider integration.
+- Verified book 174 coverage:
+  - The store example requires 174 and reads legacy 136 for payment references.
+  - Payment guidance and tests are Sandbox-only. No real payment gateway, production credential, real card, or charge has been used or enabled.
+  - The current automated test verifies mapping, real book loading, section reporting, and Sandbox constraints. It does not claim a live third-party payment-provider Sandbox transaction.
+- Latest fully tested implementation commit: `284b0abf9ff9e2adeba70faaff0075cd1aac52e1`.
+- Next books, in approved order: 175, 176, 177, 178. Each must have its own creation commit, program-studio binding, actual read/section report test, application example test, and passing CI before proceeding.
+- Mandatory acceptance constraints still pending:
+  - 175: test admin dashboard roles and server-side RBAC.
+  - 176: test same-record conflicting edits from two locations during offline operation, prove no lost data, and show an understandable resolution UI.
+  - 177: test delivery failure, retry, and duplicate suppression.
+  - 178: prepare/test CI/CD and deployment operations only; no merge to main and no Production deployment.
 - Safety decisions:
   - Books 001–166 remain untouched.
   - Add only approved books 173–178; do not add any other book.
-  - Book 174 payment tests must use Sandbox only; no real payment credentials or charges.
-  - Book 177 must test delivery failure, retry, and duplicate prevention.
-  - Book 176 must test concurrent conflicting edits during offline periods and show a clear resolution to the user.
-  - Book 178 is preparation/testing only; no main merge and no Production deployment.
   - Never write to `main`, merge, deploy Production, change secrets, or change permissions.
-- Last implementation commit: `09e2100ee037c2bdb00b2f652812ac698a98b3f4`.
+  - Do not activate real payment processing. Keep Sandbox/mock testing only.
 - State checkpoint commit: this file's latest commit on the development branch.
-- Blockers: none for beginning book 174. Live third-party provider tests will remain sandbox/mock/local unless authorized credentials and service configuration are already available; do not request or expose secrets.
+- Blockers: none for beginning book 175. Live third-party provider tests remain Sandbox/mock/local unless authorized configuration already exists; never request or expose secrets.
