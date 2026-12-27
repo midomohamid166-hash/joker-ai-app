@@ -36,6 +36,8 @@ const book191 = fs.readFileSync(path.join(__dirname, "../docs/books/191-advanced
 const summary191 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/191-advanced-mobile-app-development.summary.md"), "utf8");
 const book192 = fs.readFileSync(path.join(__dirname, "../docs/books/192-large-scale-application-architecture.md"), "utf8");
 const summary192 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/192-large-scale-application-architecture.summary.md"), "utf8");
+const book193 = fs.readFileSync(path.join(__dirname, "../docs/books/193-enterprise-software-engineering.md"), "utf8");
+const summary193 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/193-enterprise-software-engineering.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -44,7 +46,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 19);
+  assert.equal(api.books().length, 20);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -256,4 +258,16 @@ test("Book 192 retrieves modular-monolith decision guidance", () => {
   assert.equal(retrieved.source, "docs/books/192-large-scale-application-architecture.md");
   assert.ok(retrieved.evidence.some(part => /modular monolith|microservices/i.test(part)));
   assert.match(summary192, /modular monolith غالبًا نقطة بداية عملية/);
+});
+
+test("Book 193 retrieves tenant-isolation rules from its source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "enterprise software engineering multi-tenancy tenant isolation";
+  const retrieved = api.retrieve(question, book193);
+  assert.equal(retrieved.book.id, 193);
+  assert.equal(retrieved.source, "docs/books/193-enterprise-software-engineering.md");
+  assert.ok(retrieved.evidence.some(part => /tenant context|tenantId/i.test(part)));
+  assert.match(summary193, /tenant context من جلسة موثقة/);
 });
