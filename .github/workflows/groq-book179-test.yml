@@ -40,7 +40,11 @@ jobs:
             for (const [persona, message] of questions) {
               let status, data;
               const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
-              await handler({method:'POST',headers:{},body:{persona,message,max_tokens:1800}},res);
+              for(let attempt=0;attempt<3;attempt++) {
+                await handler({method:'POST',headers:{},body:{persona,message,max_tokens:1800}},res);
+                if(status!==429 || attempt===2) break;
+                await new Promise(resolve=>setTimeout(resolve,65000));
+              }
               const out={persona,status,...data};
               const secret=process.env.GROQ_API_KEY;
               console.log(JSON.stringify(out).split(secret).join('[REDACTED]'));
