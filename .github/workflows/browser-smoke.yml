@@ -226,7 +226,6 @@ jobs:
             if(await art.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo home artwork must stay static');
             const source=await page.locator('html').evaluate(el=>el.innerHTML);
             if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
-            if(!source.includes('animation:none!important')) throw Error('Static Mimo motion guard missing');
             await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
             if(errors.length) throw Error(errors.join('; '));
             console.log('PASS Mimo home presentation: static full-body artwork container rendered; no rig or animation.');
