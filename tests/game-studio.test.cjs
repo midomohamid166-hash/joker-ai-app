@@ -31,7 +31,13 @@ test("generated games must declare a mobile viewport and inline game logic", () 
   assert.match(source, /لم يتم إنشاء منطق لعب JavaScript/);
 });
 
-test("local basic game output is not rejected solely by provider/model label", () => {\n  assert.doesNotMatch(source, /if\\(data\\.model===["\\x27]template-engine-v1["\\x27]\\|\\|data\\.provider===["\\x27]Joker Local Builder["\\x27]\\)throw Error/);\n  assert.match(source, /const localBasic=data\\.model===["\\x27]template-engine-v1["\\x27]\\|\\|data\\.provider===["\\x27]Joker Local Builder["\\x27]/);\n  assert.match(source, /لعبة محلية أساسية — قدرات محدودة/);\n});\n\ntest("game output rejects external code and embedded browsing contexts", () => {
+test("local basic game output is not rejected solely by provider/model label", () => {
+  assert.doesNotMatch(source, /if\\(data\\.model===["\\x27]template-engine-v1["\\x27]\\|\\|data\\.provider===["\\x27]Joker Local Builder["\\x27]\\)throw Error/);
+  assert.match(source, /const localBasic=data\\.model===["\\x27]template-engine-v1["\\x27]\\|\\|data\\.provider===["\\x27]Joker Local Builder["\\x27]/);
+  assert.match(source, /لعبة محلية أساسية — قدرات محدودة/);
+});
+
+test("game output rejects external code and embedded browsing contexts", () => {
   assert.match(source, /<script\b[^>]*\bsrc\s*=/);
   assert.match(source, /<link\b[^>]*\bhref\s*=/);
   assert.match(source, /<iframe\b|<object\b|<embed\b/);
@@ -54,7 +60,8 @@ test("game projects support local save, reopen, and standalone HTML export", () 
 
 test("saved game projects reject malformed local records", () => {
   const start = source.indexOf("function projects(){");
-  const end = source.indexOf("\nfunction refresh(", start);
+  const end = source.indexOf("
+function refresh(", start);
   assert.ok(start >= 0 && end > start);
   const fn = source.slice(start, end);
   const sandbox = {
