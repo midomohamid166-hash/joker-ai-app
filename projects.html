@@ -29,12 +29,23 @@ input,select{font:inherit;color:#fff8ef;background:#281c3b;border:1px solid #705
 <link rel="stylesheet" href="./joker-store-projects-design.css">
 <link rel="stylesheet" href="./joker-shared-theme.css">
 <script defer src="./joker-shared-theme.js"></script>
+<style id="joker-projects-layout-v3">
+.projects-return{display:inline-flex;align-items:center;gap:8px;color:#ffe3a0!important;text-decoration:none;border:1px solid #70567e;border-radius:12px;padding:10px 14px;min-height:44px}
+.projects-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#projectsHero{padding:18px;border:1px solid #59416f;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#55317688,transparent 65%),#191429;margin-bottom:16px}
+#projectsHero h1{margin:0 0 6px}#projectsHero p{margin:0}
+.stats .stat{position:relative;overflow:hidden;min-height:86px}
+.stats .stat:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:#d9b363}
+#projectSearch{flex:1 1 180px}.toolbar:has(#projectSearch){padding:12px;border:1px solid #59416f;border-radius:16px;background:#191429}
+.project{min-width:0;overflow-wrap:anywhere}.project .actions button{min-height:44px}
+@media(max-width:560px){.top{gap:8px;padding:10px}.toolbar:has(#projectSearch){display:grid;grid-template-columns:1fr 1fr}.toolbar #projectSearch,.toolbar label[for="projectSearch"]{grid-column:1/-1}.toolbar select{width:100%;min-width:0}.toolbar #clearSearch{grid-column:1/-1}.stats{gap:8px}.stat{padding:10px}#projectsHero{padding:14px}}
+</style>
 </head>
 <body>
 <header class="top"><strong>♛ JOKER AI · مشاريعي</strong><button id="refresh" type="button">↻ تحديث</button></header>
 <main class="wrap">
-<h1>كل مشروعاتك في مكان واحد</h1>
-<p class="muted">المشروعات المعروضة محفوظة محليًا على هذا الجهاز. لا يتم رفعها إلى السحابة من هذه الصفحة.</p>
+<section id="projectsHero"><h1>كل مشروعاتك في مكان واحد</h1>
+<p class="muted">المشروعات المعروضة محفوظة محليًا على هذا الجهاز. لا يتم رفعها إلى السحابة من هذه الصفحة.</p></section>
 <section class="stats" aria-label="إحصائيات المشروعات">
  <article class="stat"><span class="muted">مشروعات البرامج</span><strong id="programCount">0</strong></article>
  <article class="stat"><span class="muted">مشروعات الألعاب</span><strong id="gameCount">0</strong></article>
