@@ -174,3 +174,31 @@ test("program studio can return from cloud results to local projects", () => {
   assert.match(page, /\$\('localList'\)\.onclick=\(\)=>\{refresh\(\)/);
   assert.match(page, /function refresh\(\)\{let s=\$\('saved'\)/);
 });
+
+test("local project duplication copies records independently", () => {
+  const vm = require("node:vm");
+  const page = fs.readFileSync(path.join(__dirname, "..", "program-studio.html"), "utf8");
+  const start = page.indexOf("$('duplicateProject').onclick=");
+  const end = page.indexOf("$('removeProject').onclick=", start);
+  assert.ok(start >= 0 && end > start);
+  const store = new Map([["joker-data-original", '{"pages":{"0":[{"name":"A"}]}}']]);
+  const elements = {saved:{value:"original"},duplicateProject:{}};
+  let projects = [{id:"original",spec:{name:"Inventory"}}];
+  const context = {
+    $: id => elements[id],
+    list: () => projects,
+    key: "projects",
+    localStorage: {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+    JokerStudio: {validate: s=>({...s})},
+    refresh: ()=>{projects=JSON.parse(store.get("projects"));},
+    status: ()=>{}
+  };
+  vm.runInNewContext(page.slice(start,end),context);
+  elements.duplicateProject.onclick();
+  const id=elements.saved.value;
+  assert.notEqual(id,"original");
+  assert.equal(projects.length,2);
+  assert.equal(store.get("joker-data-"+id),store.get("joker-data-original"));
+  store.set("joker-data-"+id,"changed");
+  assert.notEqual(store.get("joker-data-"+id),store.get("joker-data-original"));
+});
