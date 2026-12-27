@@ -1,0 +1,13 @@
+/* Conversation group: design palette; respect light mode and user accent settings. */
+html[data-theme="dark"]{--bg:#0b1020;--panel:#151d33;--panel2:#1b2745;--text:#f5f7ff;--muted:#a7b0d0;--line:#33405e;--user:#302b65;--bot:#19243b}
+html[data-theme="dark"] body{background-color:var(--bg)}
+.sidebar,.main{border-color:var(--line)}
+.sidebar{background:var(--panel)}
+.brand .logo,.mimo-chip{border-color:var(--line)}
+.topbar{background:var(--panel)}
+.composer{border-color:var(--line);box-shadow:0 4px 20px #0002}
+.bubble{box-shadow:0 2px 8px #0001}
+.history-search{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font:inherit}
+.history-search:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.history-item[hidden]{display:none}
+@media(max-width:760px){.drawer{background:var(--panel);overflow-y:auto}.drawer .history{min-height:80px;flex:1}.composer-wrap .hint{line-height:1.5}.topbar .top-left{min-width:0}}
