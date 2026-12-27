@@ -1,0 +1,73 @@
+name: Joker Repair Branch CI
+
+on:
+  push:
+    branches:
+      - work/joker-repair-from-review
+  pull_request:
+    branches:
+      - work/joker-repair-from-review
+
+permissions:
+  contents: read
+
+concurrency:
+  group: joker-repair-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-regression:
+    name: Core, chat, program, game, and security regressions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repair branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify branch identity
+        run: |
+          test "$(git branch --show-current)" = "work/joker-repair-from-review" || test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          echo "Testing commit: ${GITHUB_SHA}"
+      - name: Check core JavaScript syntax
+        run: |
+          node --check game-studio.html
+          node --check joker-brain-router.js
+          node --check joker-local-brain.js
+          node --check program-studio.html
+      - name: Run application regression tests
+        run: |
+          node --test \
+            tests/backup.test.cjs \
+            tests/cyber-lab.test.cjs \
+            tests/discovery-search.test.cjs \
+            tests/downloads.test.cjs \
+            tests/evolution-cloud.test.cjs \
+            tests/game-studio.test.cjs \
+            tests/home-media.test.cjs \
+            tests/joker-brain-router.test.cjs \
+            tests/joker-discovery.test.cjs \
+            tests/joker-evolution-engine.test.cjs \
+            tests/joker-memory.test.cjs \
+            tests/joker-skills.test.cjs \
+            tests/knowledge-attribution.test.cjs \
+            tests/local-brain.test.cjs \
+            tests/security-regression.test.cjs \
+            tests/storefront-ui.test.cjs \
+            tests/studio-engine.test.cjs
+      - name: Run chat browser regression
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
+          node tests/chat-conversation.browser.test.cjs
+      - name: Run server API tests
+        working-directory: server
+        run: npm test
+      - name: Run server fallback and router regressions
+        run: |
+          node --test api/chat-fallback.test.js
+          node --test tests/joker-brain-router.test.cjs
