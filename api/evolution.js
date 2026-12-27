@@ -7,7 +7,7 @@ function validateSkill(s){if(!s||!clean(s.name,100)||!clean(s.purpose,500)||!Arr
 function keys(n){return [...new Set([process.env[n],...Array.from({length:30},(_,i)=>process.env[n+"_"+(i+1)])].map(x=>(x||"").trim()).filter(Boolean))];}
 function redactProviderMessage(value, credentials) {
  let message=String(value||"").slice(0,1200);
- message=message.replace(/Bearer\\s+[^\\s"'<>]+/gi,"Bearer [REDACTED]").replace(/gsk_[A-Za-z0-9]+/g,"[REDACTED_KEY]").replace(/AIza[0-9A-Za-z_-]{20,}/g,"[REDACTED_KEY]");
+ message=message.replace(/Bearer\s+[^\s"'<>]+/gi,"Bearer [REDACTED]").replace(/gsk_[A-Za-z0-9]+/g,"[REDACTED_KEY]").replace(/AIza[0-9A-Za-z_-]{20,}/g,"[REDACTED_KEY]");
  for(const key of credentials||[]) if(key) for(const variant of new Set([key,encodeURIComponent(key)])) message=message.split(variant).join("[REDACTED_KEY]");
  return message||"Provider returned no error message";
 }
