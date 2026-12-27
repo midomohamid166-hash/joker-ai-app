@@ -7,6 +7,8 @@ on:
       - "docs/books/176-*.md"
       - "docs/books/177-*.md"
       - "docs/books/178-*.md"
+      - "tests/homepage.test.cjs"
+      - "home.html"
       - "tests/admin-rbac.test.cjs"
       - "tests/offline-sync.test.cjs"
       - "tests/notification-delivery.test.cjs"
@@ -30,4 +32,4 @@ jobs:
         with:
           node-version: 22
       - name: Test Books 175–178
-        run: node --test tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
+        run: node --test tests/homepage.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
