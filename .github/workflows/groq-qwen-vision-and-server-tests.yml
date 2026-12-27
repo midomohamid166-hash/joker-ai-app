@@ -18,6 +18,8 @@ permissions:
 jobs:
   direct-qwen-vision:
     runs-on: ubuntu-latest
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
     steps:
       - name: Create a small PNG test image
         run: |
@@ -34,8 +36,7 @@ jobs:
           print(f'Created {w}x{h} PNG ({len(png)} bytes)')
           PY
       - name: Call Groq Qwen vision directly and print reply or provider error
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        if: env.GROQ_API_KEY != ''
         run: |
           set +x
           if [ -z "$GROQ_API_KEY" ]; then
@@ -90,6 +91,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Skip live Groq request when no repository secret is configured
+        if: env.GROQ_API_KEY == ''
+        run: echo "SKIPPED: no GROQ_API_KEY repository secret; no live provider request was made."
       - name: Install Playwright for the server browser regression test
         run: |
           npm --prefix server install --no-save playwright
@@ -118,5 +122,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run image routing and Gemini vision fallback regression tests
+      - name: Run Groq-only image routing regression tests
         run: node --test --test-name-pattern="image messages" server/tests/root-api.test.js
