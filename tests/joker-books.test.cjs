@@ -34,6 +34,8 @@ const book190 = fs.readFileSync(path.join(__dirname, "../docs/books/190-game-net
 const summary190 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/190-game-network-testing-simulation.summary.md"), "utf8");
 const book191 = fs.readFileSync(path.join(__dirname, "../docs/books/191-advanced-mobile-app-development.md"), "utf8");
 const summary191 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/191-advanced-mobile-app-development.summary.md"), "utf8");
+const book192 = fs.readFileSync(path.join(__dirname, "../docs/books/192-large-scale-application-architecture.md"), "utf8");
+const summary192 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/192-large-scale-application-architecture.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -42,7 +44,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 18);
+  assert.equal(api.books().length, 19);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -242,4 +244,16 @@ test("Book 191 retrieves mobile background-work checkpoint guidance", () => {
   assert.equal(retrieved.source, "docs/books/191-advanced-mobile-app-development.md");
   assert.ok(retrieved.evidence.some(part => /checkpoint|WorkManager|Background Work/i.test(part)));
   assert.match(summary191, /حفظ checkpoint/);
+});
+
+test("Book 192 retrieves modular-monolith decision guidance", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "large-scale application architecture modular monolith microservices";
+  const retrieved = api.retrieve(question, book192);
+  assert.equal(retrieved.book.id, 192);
+  assert.equal(retrieved.source, "docs/books/192-large-scale-application-architecture.md");
+  assert.ok(retrieved.evidence.some(part => /modular monolith|microservices/i.test(part)));
+  assert.match(summary192, /modular monolith غالبًا نقطة بداية عملية/);
 });
