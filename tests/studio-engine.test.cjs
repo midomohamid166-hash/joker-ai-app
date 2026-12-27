@@ -435,3 +435,12 @@ test("game save avoids IDs already used in the same millisecond", () => {
   assert.equal(stored.length,2);
   assert.equal(stored[1].id,"game-1");
 });
+
+test("program project IDs avoid existing projects and orphaned data", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+  const start=page.indexOf("function newProjectId()"),end=page.indexOf("function show(",start);
+  assert.ok(start>=0&&end>start);
+  const ctx={list:()=>[{id:"p-1-i"}],id:"",Date:class extends Date{static now(){return 1;}},Math:{random:()=>0.5},localStorage:{getItem:k=>k==="joker-data-p-1-i-1"?"saved":null}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  assert.equal(ctx.newProjectId(),"p-1-i-2");
+});
