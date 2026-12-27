@@ -39,6 +39,31 @@ test("loads actual local book files and returns headings for each required book"
  for(const item of result.report.sections)assert.ok(Array.isArray(item.headings),item.id);
 });
 
+
+test("Full-Stack booking app reads book 173 and all required legacy maps, chat and secure-auth references",async()=>{
+ const idea="Web Full-Stack booking application with backend API, customer accounts and secure login, service-provider maps and location search, live chat and WebSocket messaging, and an admin dashboard with role permissions";
+ const kind=classify(idea),result=await loadFromDisk(idea),ids=result.report.required;
+ assert.equal(kind.projectType,"full-stack-app");
+ assert.equal(result.report.mode,"library");
+ assert.deepEqual(result.report.missing,[]);
+ for(const id of ["173","068","085","137","086","108"])assert.ok(ids.includes(id),"required "+id);
+ assert.deepEqual(result.report.read,result.report.required);
+ for(const id of ["173","068","085","137","086","108"]){
+  const section=result.report.sections.find(x=>x.id===id);
+  assert.ok(section&&section.headings.length>0,"actual section headings for "+id);
+ }
+ const arch=result.books.find(x=>x.id==="173").content;
+ assert.match(arch,/Maps SDK for Android/);
+ assert.match(arch,/Geolocation/);
+ assert.match(arch,/Leaflet/);
+ assert.match(arch,/Sandbox/);
+ assert.match(arch,/WebSocket/);
+});
+test("book 173 is a required architecture reference for Android and web projects",()=>{
+ assert.ok(requiredIds("Android Kotlin application").includes("173"));
+ assert.ok(requiredIds("Web application").includes("173"));
+});
+
 test("missing or empty required book blocks app generation",async()=>{
  const result=await load("Web app with admin dashboard",async id=>id==="076"?"  ":"# Available book\n\n## Section A");
  assert.equal(result.report.mode,"blocked");
