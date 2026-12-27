@@ -1,0 +1,41 @@
+name: Joker release rehearsal (no deployment)
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-rehearsal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch only
+        uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate release source and local assets
+        env:
+          GITHUB_REF_NAME: feature/joker-full-upgrade
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/release-check.mjs
+      - name: Run focused book and security tests
+        run: node --test tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/release-check.test.cjs
+      - name: Package current and previous commits for review only
+        run: |
+          mkdir -p test-results/release-rehearsal
+          git archive --format=tar.gz --output=test-results/release-rehearsal/release-preview.tar.gz HEAD
+          git archive --format=tar.gz --output=test-results/release-rehearsal/rollback-preview.tar.gz HEAD^
+          git log -2 --oneline > test-results/release-rehearsal/commit-history.log
+          git status --short > test-results/release-rehearsal/worktree-status.log
+      - name: Upload release and rollback rehearsal artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-release-rehearsal
+          path: test-results/release-rehearsal/
+          if-no-files-found: warn
+          retention-days: 7
