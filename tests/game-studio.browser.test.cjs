@@ -57,11 +57,17 @@ async function openStudio(page) {
     await game.locator("#jump").tap();
     await page.waitForTimeout(150);
     assert.ok(Number(await game.locator("#height").innerText()) > initialY, "touch jump must move the player upward");
+    await page.context().setOffline(true);
+    assert.equal(await game.locator("body").evaluate(() => navigator.onLine), false, "simulate a cloud/network interruption while the game is running");
     for (let i = 0; i < 15; i++) await game.locator("#right").tap();
     await game.locator("#stage").filter({ hasText: "2 / 3" }).waitFor({ timeout: 5000 });
     assert.equal(await game.locator("#position").innerText(), "35", "new level must reset player position");
     await page.waitForFunction(() => window.__jokerStageSave?.stage >= 1, { timeout: 2000 });
-    assert.ok((await page.evaluate(() => window.__jokerStageSave))?.stage >= 1,"stage progress must be persisted and reported by the isolated game");
+    const interruptedSnapshot = await page.evaluate(() => window.__jokerStageSave);
+    assert.ok(interruptedSnapshot?.stage >= 1,"stage progress must be persisted and reported by the isolated game while offline");
+    await page.context().setOffline(false);
+    assert.equal(await game.locator("body").evaluate(() => navigator.onLine), true, "simulate cloud/network recovery");
+    assert.equal((await page.evaluate(() => window.__jokerStageSave))?.stage, interruptedSnapshot.stage, "reconnection must not discard the locally saved stage snapshot");
     assert.deepEqual(errors, [], "the studio page must not emit uncaught errors");
     console.log("PASS: mocked cloud build -> book report validation -> mobile preview -> jump -> touch movement -> stage progression");
 
