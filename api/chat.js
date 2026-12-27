@@ -347,6 +347,7 @@ module.exports = async function handler(req, res) {
   ];
   let retryAfter = 0;
   let sawRateLimit = false;
+  let authFailureCount = 0;
   const providerAttempts = [];
   const groqModels = parsed.hasImage ? [groqModel] : [...new Set([groqModel, "openai/gpt-oss-20b"])];
   for (const model of groqModels) {
@@ -363,6 +364,7 @@ module.exports = async function handler(req, res) {
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model, fallback: model !== groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference });
       }
+      if (upstream.status === 401 || upstream.status === 403) authFailureCount += 1;
       if (upstream.status === 429) {
         sawRateLimit = true;
         retryAfter = retrySeconds(upstream, data);
@@ -376,7 +378,7 @@ module.exports = async function handler(req, res) {
   }
     // A rate limit applies to the request/quota, not just this model. Do not retry
     // the same request against a second Groq model after receiving HTTP 429.
-    if (sawRateLimit) break;
+    if (sawRateLimit || authFailureCount === groqKeys.length) break;
   }
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
