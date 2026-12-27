@@ -35,9 +35,9 @@
             const detail=attempts.map(item=>`${item.provider||"Provider"} ${item.status||"ERROR"}${item.error?.code?" ["+item.error.code+"]":""}${item.error?.message?" — "+item.error.message:""}`).join(" | ");
             const message="Cloud provider unavailable; local response returned."+(detail?" "+detail:"");
             const status=attempts.some(item=>Number(item.status)===429)?429:503;
-            cloudBlockedUntil=now()+cooldownMs;
+            cloudBlockedUntil=now()+Math.max(cooldownMs,Math.min(86400000,Number(result.retryAfter||0)*1000));
             lastRoute={provider:result.provider||"Local",reason:"cloud_fallback",at:now()};
-            return {provider:result.provider||"Local",model:result.model||"offline",result,cloudError:{message,status}};
+            return {provider:result.provider||"Local",model:result.model||"offline",result,cloudError:{message,status,retryAfter:Number(result.retryAfter||0)}};
           }
           cloudBlockedUntil=0;
           lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
