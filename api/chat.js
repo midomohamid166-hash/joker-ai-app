@@ -147,7 +147,7 @@ function safeProviderError(upstream, credentials = []) {
 }
 
 async function openRouterFallback(parsed, res, attempts, configured, reason) {
-  const keys = providerKeys("OPENROUTER_API_KEY", 4);
+  const keys = Array.from({ length: 4 }, (_, i) => (process.env[`OPENROUTER_API_KEY_${i + 1}`] || "").trim()).filter(Boolean);
   configured.openrouter = keys.length;
   if (!keys.length) return false;
   const model = process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free";
