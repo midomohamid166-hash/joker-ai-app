@@ -16,7 +16,6 @@ jobs:
           node-version: '20'
       - name: Test actual chat handler with Groq only
         env:
-          GROQ_MODEL: llama-3.1-8b-instant
           JOKER_GROQ_ONLY_TEST: "1"
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
@@ -31,6 +30,13 @@ jobs:
             ['mimo','من الكتاب 179: كيف يمنع الخادم تكرار خصم العملة عند إعادة إرسال طلب شراء؟ أجب من الكتاب فقط.']
           ];
           (async()=>{
+            const response=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+process.env.GROQ_API_KEY}});
+            if(!response.ok) throw new Error('Model list HTTP '+response.status);
+            const models=(await response.json()).data.filter(m=>m.active!==false).map(m=>m.id);
+            console.log('Available model IDs:',JSON.stringify(models));
+            const chosen=models.find(m=>/8b|7b|3b|small|mini/i.test(m) && !/guard|whisper|tts|vision|embed/i.test(m)) || models.find(m=>/20b/i.test(m));
+            if(!chosen){console.log('No suitable lightweight model available');process.exitCode=1;return;}
+            process.env.GROQ_MODEL=chosen; console.log('Selected model:',chosen);
             for (const [persona, message] of questions) {
               let status, data;
               const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
@@ -38,7 +44,7 @@ jobs:
               const out={persona,status,...data};
               const secret=process.env.GROQ_API_KEY;
               console.log(JSON.stringify(out).split(secret).join('[REDACTED]'));
-              if(!data?.ok || data.provider!=='Groq' || data.learning_reference?.id!==179 || data.model!=='llama-3.1-8b-instant' || data.finish_reason!=='stop' || !data.reply || data.reply.replace(/المصدر[^\n]*/g,'').trim().length<100) process.exitCode=1;
+              if(!data?.ok || data.provider!=='Groq' || data.learning_reference?.id!==179 || data.model!==chosen || data.finish_reason!=='stop' || !data.reply || data.reply.replace(/المصدر[^\n]*/g,'').trim().length<100) process.exitCode=1;
             }
           })().catch(()=>{console.log('Test execution failed');process.exitCode=1;});
           NODE
