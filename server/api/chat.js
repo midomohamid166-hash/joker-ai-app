@@ -20,11 +20,11 @@ function cors(req, res) {
 
 const keys = (name) => [...new Set([
   process.env[name],
-  ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
+  ...Array.from({ length: 30 }, (_, i) => process.env[`${name}_${i + 1}`])
 ].filter(Boolean))];
 
 const PERSONAS = {
-  helpful: "أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",
+  helpful: "أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker. أجب بلغة المستخدم بوضوح. لا تدّعِ أنك نموذج OpenAI. لا تخترع حقائق أو مصادر أو نتائج اختبارات.",
   expert: "أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",
   teacher: "أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",
   creative: "أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",
