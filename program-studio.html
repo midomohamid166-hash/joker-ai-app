@@ -7,7 +7,7 @@ const studioBrain=window.JokerBrainRouter.create({isOnline:()=>navigator.onLine!
 const $=id=>document.getElementById(id),key='joker.studio.v2';let spec=null,id='',html='',cloudModeActive=false;
 function status(t){$('status').textContent=t}
 function validProgramBookReport(report){
- return !!report&&report.mode==="library"&&["android","web"].includes(report.platform)&&typeof report.projectType==="string"&&Array.isArray(report.required)&&report.required.length>0&&Array.isArray(report.read)&&Array.isArray(report.missing)&&report.missing.length===0&&report.required.every(id=>typeof id==="string"&&report.read.includes(id))&&Array.isArray(report.sections)&&report.required.every(id=>report.sections.some(section=>section&&section.id===id&&Array.isArray(section.headings)));
+ return !!report&&report.mode==="library"&&["android","web"].includes(report.platform)&&typeof report.projectType==="string"&&Array.isArray(report.required)&&report.required.length>0&&Array.isArray(report.read)&&Array.isArray(report.missing)&&report.missing.length===0&&report.required.every(id=>typeof id==="string"&&report.read.includes(id))&&Array.isArray(report.sections)&&report.required.every(id=>report.sections.some(section=>section&&section.id===id&&Array.isArray(section.headings)&&section.headings.length>0));
 }
 function renderProgramBookReport(report){
  const panel=$("bookReport"),body=$("bookReportBody");body.replaceChildren();if(!report){panel.hidden=true;return;}panel.hidden=false;
