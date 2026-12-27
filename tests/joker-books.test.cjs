@@ -44,6 +44,8 @@ const book195 = fs.readFileSync(path.join(__dirname, "../docs/books/195-advanced
 const summary195 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/195-advanced-backend-development-api-engineering.summary.md"), "utf8");
 const book196 = fs.readFileSync(path.join(__dirname, "../docs/books/196-database-architecture-high-performance-data-systems.md"), "utf8");
 const summary196 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/196-database-architecture-high-performance-data-systems.summary.md"), "utf8");
+const book197 = fs.readFileSync(path.join(__dirname, "../docs/books/197-cross-platform-development-native-integration.md"), "utf8");
+const summary197 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/197-cross-platform-development-native-integration.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -52,7 +54,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 23);
+  assert.equal(api.books().length, 24);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -312,4 +314,16 @@ test("Book 196 retrieves the unique-constraint race-condition explanation", () =
   assert.equal(retrieved.source, "docs/books/196-database-architecture-high-performance-data-systems.md");
   assert.ok(retrieved.evidence.some(part => /unique constraint|قيد unique/i.test(part)));
   assert.match(summary196, /طلبين متزامنين/);
+});
+
+test("Book 197 retrieves native-bridge contract guidance", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "cross-platform development native bridge contracts";
+  const retrieved = api.retrieve(question, book197);
+  assert.equal(retrieved.book.id, 197);
+  assert.equal(retrieved.source, "docs/books/197-cross-platform-development-native-integration.md");
+  assert.ok(retrieved.evidence.some(part => /native bridge|bridge contract/i.test(part)));
+  assert.match(summary197, /Native Bridge contracts محددة الأنواع/);
 });
