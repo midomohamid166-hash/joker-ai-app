@@ -22,15 +22,16 @@ module.exports = function handler(req, res) {
   const groq = providerKeys("GROQ_API_KEY");
   const gemini = providerKeys("GEMINI_API_KEY");
   const openai = providerKeys("OPENAI_API_KEY", 8);
+  const openrouter = providerKeys("OPENROUTER_API_KEY");
   const localReady = localBrainReady();
-  const cloudConfigured = groq || gemini || openai;
+  const cloudConfigured = groq || gemini || openrouter || openai;
   return res.status(200).json({
     ok: true,
     commitSha: process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || null,
-    provider: groq ? "Groq" : (gemini ? "Gemini" : (openai ? "OpenAI" : "Joker Local")),
+    provider: groq ? "Groq" : (gemini ? "Gemini" : (openrouter ? "OpenRouter" : (openai ? "OpenAI" : "Joker Local"))),
     configured: cloudConfigured || localReady,
     localReady,
-    providers: { groq, gemini, openai },
+    providers: { groq, gemini, openrouter, openai, local: localReady },
     fallbackConfigured: localReady,
     serviceMode: cloudConfigured ? (groq && gemini ? "cloud_with_fallback" : "cloud_optional") : (localReady ? "local_primary" : "unavailable")
   });
