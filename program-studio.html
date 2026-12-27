@@ -47,7 +47,7 @@ $('projectFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';
  if(data.format==='joker-project-v2'){
   const d=data.data;if(!d||typeof d!=='object')throw Error('بيانات النسخة غير صالحة');
   const pages=Array.isArray(d)?{'0':d}:d.pages||{'0':d.rows||[]};
-  if(typeof pages!=='object'||Array.isArray(pages)||Object.entries(pages).some(([k,v])=>!/^\d+$/.test(k)||!Array.isArray(v))||Object.values(pages).reduce((n,v)=>n+v.length,0)>5000)throw Error('سجلات النسخة غير صالحة');
+  if(typeof pages!=='object'||Array.isArray(pages)||Object.entries(pages).some(([k,v])=>!/^(0|[1-9]\d*)$/.test(k)||Number(k)>=next.pages.length||!Array.isArray(v)||v.some(row=>!row||typeof row!=='object'||Array.isArray(row)))||Object.values(pages).reduce((n,v)=>n+v.length,0)>5000)throw Error('سجلات النسخة غير صالحة');
   nextId=newProjectId();
   localStorage.setItem('joker-data-'+nextId,JSON.stringify({pages,rows:pages['0']||[]}));
  }
