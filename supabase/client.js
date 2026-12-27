@@ -215,7 +215,7 @@
       }
       case "updatePassword": {
         if (!s || !s.access_token) throw new Error("افتح رابط الاستعادة أولًا.");
-        if (typeof p.password !== "string" || !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(p.password)) throw new Error("كلمة المرور الجديدة يجب أن تكون 12 حرفًا على الأقل، وتضم حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.");
+        if (typeof p.password !== "string" || !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(p.password)) throw new Error("كلمة المرور الجديدة يجب أن تكون 12 حرفًا على الأقل، وتضم حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا.");
         const user = await request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: p.password }) });
         const latest = session();
         if (latest) saveSession(Object.assign({}, latest, { user }));
