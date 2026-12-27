@@ -28,7 +28,7 @@ canvas.addEventListener('pointerdown',()=>{if(running&&!won){score++;paint();}})
 async function openStudio(page) {
   const response = await page.goto("http://127.0.0.1:8765/game-studio.html", { waitUntil: "domcontentloaded" });
   assert.ok(response?.ok(), "game studio must load");
-  await page.locator("#idea").fill("لعبة استكشاف وجمع النجوم تعمل باللمس");
+  await page.locator("#idea").fill("لعبة منصات استكشاف وجمع النجوم بالقفز والتصادم تعمل باللمس");
 }
 
 (async () => {
