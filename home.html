@@ -17,7 +17,7 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}
 .mimo-stage{position:relative;width:min(100%,370px);height:clamp(320px,48vh,445px);margin:0 auto 2px;display:flex;align-items:flex-end;justify-content:center;isolation:isolate}
 .mimo-stage:before{content:"";position:absolute;z-index:-2;width:86%;height:76%;left:7%;bottom:10%;background:radial-gradient(ellipse,#a66bff55 0%,#7645a733 36%,transparent 72%);filter:blur(23px)}
 .mimo-stage:after{content:"";position:absolute;z-index:-1;width:74%;height:28%;left:13%;bottom:4%;background:radial-gradient(ellipse,#f1c76a55 0%,#a46bdf22 42%,transparent 75%);filter:blur(17px)}
-.mimo-art{position:relative;z-index:1;width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;overflow:visible;filter:drop-shadow(0 15px 24px #07040f99);background:transparent}
+.mimo-art{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 15px 24px #07040f99)}
 .platform{width:74%;height:22px;position:absolute;bottom:0;left:13%;border-radius:50%;background:linear-gradient(180deg,#f3d38b,#9b6a37 48%,#38234c 100%);box-shadow:0 0 0 2px #f6d99a66,0 8px 22px #0008,0 0 30px #d8a95044}
 .platform:after{content:"";position:absolute;inset:5px 9%;border-radius:50%;border:1px solid #fff0b5aa}
 h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6e6;font-weight:850;text-shadow:0 2px 16px #9c70c455}
@@ -45,7 +45,30 @@ h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6
 <header class="top"><div class="brand"><span class="crown">👑</span><span>JOKER AI</span></div><button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات">⚙</button></header>
 <section class="hero" aria-label="ميمو والترحيب">
 <div class="mimo-stage" role="img" aria-label="ميمو، روبوت Joker AI الكامل">
-<img class="mimo-art" src="assets/images/mimo-original.webp" alt="ميمو — روبوت Joker AI كامل الجسم" width="300" height="465" fetchpriority="high" decoding="async"><div class="platform" aria-hidden="true"></div></div>
+<svg class="mimo-art" viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="robe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a45cff"/><stop offset=".48" stop-color="#4b1689"/><stop offset="1" stop-color="#170b35"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#9ca8bb"/><stop offset=".7" stop-color="#e8edf5"/><stop offset="1" stop-color="#657187"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff1a8"/><stop offset=".35" stop-color="#f3bd43"/><stop offset=".7" stop-color="#a96313"/><stop offset="1" stop-color="#ffe18a"/></linearGradient>
+<radialGradient id="glass"><stop stop-color="#18233d"/><stop offset=".65" stop-color="#080b18"/><stop offset="1" stop-color="#02030a"/></radialGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M130 185 Q90 205 72 275 L22 390 Q82 422 180 420 Q280 422 338 390 L286 275 Q268 205 230 185Z" fill="url(#robe)" stroke="#d69b39" stroke-width="5"/>
+<path d="M125 202 Q100 255 96 376 L150 398 L174 230Z" fill="#230d4a" stroke="#e7b64f" stroke-width="3"/><path d="M235 202 Q260 255 264 376 L210 398 L186 230Z" fill="#230d4a" stroke="#e7b64f" stroke-width="3"/>
+<path d="M144 211 L180 238 L216 211 L207 388 L180 410 L153 388Z" fill="url(#metal)" stroke="#e6b24e" stroke-width="4"/>
+<path d="M126 365 L151 365 L147 408 L119 415Z M208 365 L234 365 L241 415 L213 408Z" fill="url(#metal)" stroke="#9a6a26" stroke-width="3"/>
+<path d="M112 403 Q133 395 153 410 L164 429 Q138 438 104 426Z M205 410 Q228 395 249 404 L260 426 Q226 440 195 429Z" fill="url(#gold)" stroke="#7e4a12" stroke-width="3"/>
+<path d="M119 220 Q89 222 72 253 L42 293 Q37 307 51 316 L74 307 L112 273 L143 257Z M241 220 Q271 222 288 253 L318 293 Q323 307 309 316 L286 307 L248 273 L217 257Z" fill="url(#robe)" stroke="#d69b39" stroke-width="5"/>
+<path d="M40 290 Q20 278 16 294 Q12 310 35 323 L67 333 Q83 332 83 317 Q72 301 40 290Z M320 290 Q340 278 344 294 Q348 310 325 323 L293 333 Q277 332 277 317 Q288 301 320 290Z" fill="url(#metal)" stroke="#b17a2b" stroke-width="4"/>
+<path d="M122 216 Q180 195 238 216 L222 300 Q180 329 138 300Z" fill="url(#metal)" stroke="#e9bd60" stroke-width="5"/>
+<path d="M145 234 L215 234 L180 282Z" fill="#141324" stroke="#dba944" stroke-width="3"/><text x="180" y="253" font-size="15" text-anchor="middle" font-weight="900" fill="#f5ca62">JOKER</text><text x="180" y="270" font-size="15" text-anchor="middle" font-weight="900" fill="#f5ca62">AI</text>
+<path d="M91 157 Q78 77 126 54 Q180 15 234 54 Q282 77 269 157 L251 217 Q180 241 109 217Z" fill="url(#robe)" stroke="#dba444" stroke-width="5"/>
+<path d="M112 147 Q108 88 146 80 Q180 67 214 80 Q252 88 248 147 Q245 193 180 199 Q115 193 112 147Z" fill="url(#glass)" stroke="#d9a94f" stroke-width="5"/>
+<path d="M135 130 Q148 114 163 130 M197 130 Q212 114 225 130" fill="none" stroke="#28caff" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/><path d="M162 158 Q180 174 198 158" fill="none" stroke="#22d5ff" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M102 82 Q82 38 111 48 Q131 55 142 74 Q155 12 180 6 Q205 12 218 74 Q233 55 250 48 Q278 38 258 82 L244 104 Q180 120 116 104Z" fill="url(#gold)" stroke="#fff0a0" stroke-width="4"/><path d="M105 83 Q180 119 255 83" fill="none" stroke="#8c4b11" stroke-width="6"/><circle cx="104" cy="49" r="9" fill="url(#gold)"/><circle cx="256" cy="49" r="9" fill="url(#gold)"/><path d="M180 32 L191 54 L180 67 L169 54Z" fill="#7c29b9" stroke="#fff0a0" stroke-width="2"/>
+<path d="M163 310 L180 294 L197 310 L180 331Z" fill="url(#gold)" stroke="#fff0a0" stroke-width="3"/><path d="M180 300 L190 312 L180 324 L170 312Z" fill="#7928b9"/>
+<path d="M55 355 Q70 330 82 348 Q91 365 70 380 M305 355 Q290 330 278 348 Q269 365 290 380" fill="none" stroke="#e7b54d" stroke-width="4"/>
+</svg><div class="platform" aria-hidden="true"></div></div>
 <h1>مرحبًا بك في Joker AI</h1><button class="start" type="button" id="startChat"><span aria-hidden="true">💬</span> ابدأ المحادثة</button>
 </section>
 <h2 class="section-title" id="sections">استكشف أقسامك</h2>
