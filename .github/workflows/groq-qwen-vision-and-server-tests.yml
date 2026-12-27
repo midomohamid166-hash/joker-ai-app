@@ -84,6 +84,10 @@ jobs:
             *) exit 1 ;;
           esac
 
+      - name: Skip live Groq request when no repository secret is configured
+        if: env.GROQ_API_KEY == ''
+        run: echo "SKIPPED: no GROQ_API_KEY repository secret; no live provider request was made."
+
   full-server-tests:
     runs-on: ubuntu-latest
     steps:
@@ -91,9 +95,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Skip live Groq request when no repository secret is configured
-        if: env.GROQ_API_KEY == ''
-        run: echo "SKIPPED: no GROQ_API_KEY repository secret; no live provider request was made."
       - name: Install Playwright for the server browser regression test
         run: |
           npm --prefix server install --no-save playwright
