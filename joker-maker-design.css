@@ -1,0 +1,15 @@
+/* Joker design package: maker surfaces; preserves existing studio engines and controls. */
+:root{color-scheme:dark;--jm-bg:#0b1020;--jm-surface:#151d33;--jm-surface2:#1b2745;--jm-input:#101830;--jm-text:#f5f7ff;--jm-muted:#a7b0d0;--jm-primary:#6d5dfc;--jm-blue:#28bfff;--jm-gold:#e7b94b;--jm-line:rgba(109,93,252,.32)}
+body{font-family:Cairo,system-ui,Arial,sans-serif!important;background:radial-gradient(ellipse at 88% 0%,rgba(109,93,252,.28),transparent 48%),radial-gradient(ellipse at 0% 18%,rgba(40,191,255,.12),transparent 38%),var(--jm-bg)!important;color:var(--jm-text)!important}
+header,.top{background:#0e1430ed!important;border-color:var(--jm-line)!important}
+.hero,.panel{background:linear-gradient(160deg,var(--jm-surface2),var(--jm-surface))!important;border:1px solid var(--jm-line)!important;border-radius:16px!important;box-shadow:0 16px 36px #0004!important}
+.hero h1{color:var(--jm-gold)!important}.hero p,.muted,.footer,.panel p{color:var(--jm-muted)!important}
+input,textarea,select{background:var(--jm-input)!important;color:var(--jm-text)!important;border:1px solid var(--jm-line)!important;border-radius:16px!important}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--jm-blue)!important;outline-offset:2px}
+button{background:var(--jm-surface2)!important;color:var(--jm-text)!important;border:1px solid var(--jm-line)!important;border-radius:16px!important;min-height:44px;font-weight:700}
+button.primary{background:linear-gradient(135deg,var(--jm-primary),var(--jm-blue))!important;color:white!important;border:0!important;box-shadow:0 8px 20px #6d5dfc55}
+button:disabled{opacity:.5}button:focus-visible,a:focus-visible{outline:2px solid var(--jm-blue);outline-offset:3px}
+a{color:var(--jm-blue)!important}.pill{border-color:var(--jm-line)!important;color:var(--jm-muted)!important}
+.stage,.report{border-color:var(--jm-line)!important}.build-dock{background:#151d33!important;border-color:var(--jm-line)!important}
+@media(max-width:600px){.hero,.panel{padding:14px!important}.layout{grid-template-columns:minmax(0,1fr)!important}.actions,.row{gap:8px}button{padding:10px 12px}main{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
