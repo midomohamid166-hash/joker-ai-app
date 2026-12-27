@@ -34,13 +34,13 @@ jobs:
             if(!response.ok) throw new Error('Model list HTTP '+response.status);
             const models=(await response.json()).data.filter(m=>m.active!==false).map(m=>m.id);
             console.log('Available model IDs:',JSON.stringify(models));
-            const chosen=models.find(m=>/8b|7b|3b|small|mini/i.test(m) && !/guard|whisper|tts|vision|embed/i.test(m)) || models.find(m=>/20b/i.test(m));
+            const chosen=models.find(m=>m==='openai/gpt-oss-20b');
             if(!chosen){console.log('No suitable lightweight model available');process.exitCode=1;return;}
             process.env.GROQ_MODEL=chosen; console.log('Selected model:',chosen);
             for (const [persona, message] of questions) {
               let status, data;
               const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
-              await handler({method:'POST',headers:{},body:{persona,message,max_tokens:3000}},res);
+              await handler({method:'POST',headers:{},body:{persona,message,max_tokens:1800}},res);
               const out={persona,status,...data};
               const secret=process.env.GROQ_API_KEY;
               console.log(JSON.stringify(out).split(secret).join('[REDACTED]'));
