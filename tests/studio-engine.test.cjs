@@ -444,3 +444,26 @@ test("program project IDs avoid existing projects and orphaned data", () => {
   vm.runInNewContext(page.slice(start,end),ctx);
   assert.equal(ctx.newProjectId(),"p-1-i-2");
 });
+
+test("generated app serializes writes and unlocks after failure", async () => {
+  const engine=fs.readFileSync(path.join(__dirname,"..","studio-engine.js"),"utf8");
+  const start=engine.indexOf("async function persist()"),end=engine.indexOf("function draw()",start);
+  assert.ok(start>=0&&end>start);
+  let reject, calls=0;
+  const notice={textContent:""};
+  const ctx={writing:false,page:0,pageRows:{},rows:[],localKey:"local",cloudKey:"", $:()=>notice,cloud:()=>{calls++;return new Promise((_,r)=>{reject=r;});}};
+  vm.runInNewContext(engine.slice(start,end),ctx);
+  const first=ctx.persist();
+  assert.equal(ctx.writing,true);
+  assert.equal(await ctx.persist(),false);
+  assert.equal(calls,1);
+  reject(Error("offline"));
+  assert.equal(await first,false);
+  assert.equal(ctx.writing,false);
+  assert.match(notice.textContent,/offline/);
+});
+test("generated app blocks page changes during writes", () => {
+  const engine=fs.readFileSync(path.join(__dirname,"..","studio-engine.js"),"utf8");
+  assert.match(engine,/b\.onclick=\(\)=>\{if\(writing\)return;pageRows/);
+  assert.match(engine,/\.del'\)\.onclick=async\(\)=>\{if\(writing\)return/);
+});
