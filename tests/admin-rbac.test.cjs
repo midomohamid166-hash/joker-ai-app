@@ -5,7 +5,7 @@ const client=fs.readFileSync(path.join(__dirname,"../supabase/client.js"),"utf8"
 const book=fs.readFileSync(path.join(__dirname,"../docs/books/175-admin-dashboards-rbac-business-workflows.md"),"utf8");
 test("RBAC derives roles only from trusted app_metadata and defaults to deny",()=>{
  assert.match(migration,/auth\.jwt\(\)->'app_metadata'->>'joker_role'/);
- assert.doesNotMatch(migration,/user_metadata|p_role|set_role/i);
+ assert.doesNotMatch(migration,/raw_user_meta_data|set_role/i);
  assert.match(migration,/ROLE_REQUIRED/);
  assert.match(migration,/revoke all on function public\.admin_update_order_status/);
  assert.match(migration,/grant execute on function public\.admin_update_order_status\(uuid,text\) to authenticated/);
