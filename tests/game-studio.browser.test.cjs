@@ -47,6 +47,7 @@ async function openStudio(page) {
     await page.waitForFunction(() => document.querySelector("#status")?.textContent.includes("تم إنشاء اللعبة"));
     const game = page.frameLocator("#frame");
     await game.locator("#game").waitFor({ state: "visible" });
+    await page.evaluate(() => { window.__jokerStageSave = null; window.addEventListener("message", event => { if(event.data?.type === "joker-stage-save") window.__jokerStageSave = event.data.snapshot; }); });
     await game.locator("#start").tap();
     for (let i = 0; i < 8; i++) await game.locator("#right").tap();
     assert.equal(await game.locator("#position").innerText(), "227");
@@ -59,7 +60,7 @@ async function openStudio(page) {
     for (let i = 0; i < 15; i++) await game.locator("#right").tap();
     await game.locator("#stage").filter({ hasText: "2 / 3" }).waitFor({ timeout: 5000 });
     assert.equal(await game.locator("#position").innerText(), "35", "new level must reset player position");
-    await page.evaluate(() => new Promise((resolve,reject) => { if(window.__jokerStageSave){resolve(window.__jokerStageSave);return;} const timer=setTimeout(()=>reject(new Error("stage save message not received")),2000); window.addEventListener("message",function listener(event){if(event.data?.type==="joker-stage-save"){clearTimeout(timer);window.removeEventListener("message",listener);window.__jokerStageSave=event.data.snapshot;resolve(event.data.snapshot);}}); }));
+    await page.waitForFunction(() => window.__jokerStageSave?.stage >= 1, { timeout: 2000 });
     assert.ok((await page.evaluate(() => window.__jokerStageSave))?.stage >= 1,"stage progress must be persisted and reported by the isolated game");
     assert.deepEqual(errors, [], "the studio page must not emit uncaught errors");
     console.log("PASS: mocked cloud build -> book report validation -> mobile preview -> jump -> touch movement -> stage progression");
