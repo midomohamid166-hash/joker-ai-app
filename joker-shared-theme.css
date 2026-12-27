@@ -1,0 +1,10 @@
+.joker-theme-switch{position:fixed;bottom:16px;left:16px;z-index:1000;padding:10px 14px;border-radius:24px;background:#30265a;color:#fff;border:1px solid #7866bc;box-shadow:0 4px 14px #0003;font:700 14px system-ui;cursor:pointer;min-height:44px}
+html[data-joker-theme="light"]{color-scheme:light;--bg:#f3f5fb!important;--panel:#fff!important;--panel2:#e9edf8!important;--text:#172033!important;--muted:#4d5872!important;--line:#c8d0e4!important;--gold:#805a12!important;--cyan:#006c91!important}
+html[data-joker-theme="light"] body{background:#f3f5fb!important;color:#172033!important}
+html[data-joker-theme="light"] :is(header,.top,.topbar,nav,.panel,.card,.hero,.slot,.project,.stat,.product,.product-card,.stage,.report,.build-dock){background:#fff!important;color:#172033!important;border-color:#c8d0e4!important}
+html[data-joker-theme="light"] :is(p,.muted,.sub,.desc,.note,.empty,.footer){color:#4d5872!important}
+html[data-joker-theme="light"] :is(h1,h2){color:#805a12!important}
+html[data-joker-theme="light"] :is(input,textarea,select,button:not(.primary):not(.joker-theme-switch)){background:#e9edf8!important;color:#172033!important;border-color:#c8d0e4!important}
+html[data-joker-theme="light"] a{color:#006c91!important}
+html[data-joker-theme="light"] .joker-theme-switch{background:#30265a!important;color:#fff!important}
+@media(max-width:600px){.joker-theme-switch{bottom:10px;left:10px}}
