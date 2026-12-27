@@ -62,7 +62,7 @@ Preview بيئة مراجعة وليست تصريحًا بالنشر. افحص �
 
 ## ربط الكتاب داخل Joker
 - `JokerLearning.bookFor("CI/CD وتجهيز إصدار وتراجع")` يعيد الكتاب 178.
-- `scripts/release-check.mjs` يتحقق من سلامة الأصول والتهيئة ويكتب manifest وسجلًا.
+- `scripts/release-check.mjs` يتحقق من سلامة الأصول والتهيئة لكل صفحات Joker (الرئيسية، المحادثة، صانع البرامج، صانع الألعاب، المتجر، مشاريعي، الأمان والاختبار، صانع الفيديو ولوحات الإدارة والمعامل) ومن ملف الهوية `joker-royal.css`، ثم يكتب manifest وسجلًا.
 - `.github/workflows/release-rehearsal.yml` ينفذ الاختبارات ويغلف الإصدار الحالي والسابق.
 - `tests/release-check.test.cjs` يثبت قواعد الفرع والملفات والـmanifest وعدم النشر.
 
