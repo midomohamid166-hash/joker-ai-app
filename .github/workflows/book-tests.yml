@@ -38,6 +38,7 @@ on:
       - "scripts/release-check.mjs"
       - "home.html"
       - ".github/workflows/book-tests.yml"
+      - ".github/workflows/browser-smoke.yml"
 permissions:
   contents: read
 jobs:
