@@ -40,6 +40,8 @@ const book193 = fs.readFileSync(path.join(__dirname, "../docs/books/193-enterpri
 const summary193 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/193-enterprise-software-engineering.summary.md"), "utf8");
 const book194 = fs.readFileSync(path.join(__dirname, "../docs/books/194-advanced-frontend-engineering-ui-systems.md"), "utf8");
 const summary194 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/194-advanced-frontend-engineering-ui-systems.summary.md"), "utf8");
+const book195 = fs.readFileSync(path.join(__dirname, "../docs/books/195-advanced-backend-development-api-engineering.md"), "utf8");
+const summary195 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/195-advanced-backend-development-api-engineering.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -48,7 +50,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 21);
+  assert.equal(api.books().length, 22);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -284,4 +286,16 @@ test("Book 194 retrieves frontend state-management distinctions", () => {
   assert.equal(retrieved.source, "docs/books/194-advanced-frontend-engineering-ui-systems.md");
   assert.ok(retrieved.evidence.some(part => /UI state|server state/i.test(part)));
   assert.match(summary194, /UI state.*server state/);
+});
+
+test("Book 195 retrieves idempotency-key behavior from its source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "advanced backend development API engineering idempotency key duplicate request";
+  const retrieved = api.retrieve(question, book195);
+  assert.equal(retrieved.book.id, 195);
+  assert.equal(retrieved.source, "docs/books/195-advanced-backend-development-api-engineering.md");
+  assert.ok(retrieved.evidence.some(part => /idempotency/i.test(part)));
+  assert.match(summary195, /idempotency key فريد/);
 });
