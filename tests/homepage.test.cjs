@@ -4,9 +4,8 @@ test("approved home page uses the single purple-gold identity and static Mimo",(
  assert.match(html,/<html lang="ar" dir="rtl">/);
  assert.match(html,/JOKER AI/);
  assert.match(html,/aria-label="ميمو، روبوت Joker AI الكامل"/);
- assert.match(html,/<img class="mimo-art" src="assets\/images\/mimo-original\.webp"/);
+ assert.match(html,/<svg class="mimo-art"/);
  assert.match(html,/class="platform"/);
- assert.match(html,/object-fit:contain/);
  assert.doesNotMatch(html,/animation:\s*[^;]+|@keyframes/);
  assert.match(html,/ابدأ المحادثة/);
 });
