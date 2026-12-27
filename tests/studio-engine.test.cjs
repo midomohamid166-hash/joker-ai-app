@@ -411,3 +411,13 @@ test("game smoke test locks actions and restores prior states", async () => {
   assert.ok(ids.filter(id=>id!=="save").every(id=>!elements[id].disabled));
   assert.match(elements.report.textContent,/ناجح/);
 });
+
+test("failed game build restores previous preview controls", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("async function build()"),end=page.indexOf('$("testGame").onclick=',start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  assert.ok(section.indexOf("previewPrior=")<section.indexOf('$("fullscreen").disabled=true'));
+  assert.match(section,/if\(!built\)previewIds\.forEach/);
+  assert.ok(section.indexOf("built=true")>section.indexOf("safeHtml(data.reply)"));
+});
