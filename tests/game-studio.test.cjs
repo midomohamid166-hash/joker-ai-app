@@ -31,7 +31,7 @@ test("generated games must declare a mobile viewport and inline game logic", () 
   assert.match(source, /لم يتم إنشاء منطق لعب JavaScript/);
 });
 
-test("game output rejects external code and embedded browsing contexts", () => {
+test("local basic game output is not rejected solely by provider/model label", () => {\n  assert.doesNotMatch(source, /if\\(data\\.model===["\\x27]template-engine-v1["\\x27]\\|\\|data\\.provider===["\\x27]Joker Local Builder["\\x27]\\)throw Error/);\n  assert.match(source, /const localBasic=data\\.model===["\\x27]template-engine-v1["\\x27]\\|\\|data\\.provider===["\\x27]Joker Local Builder["\\x27]/);\n  assert.match(source, /لعبة محلية أساسية — قدرات محدودة/);\n});\n\ntest("game output rejects external code and embedded browsing contexts", () => {
   assert.match(source, /<script\b[^>]*\bsrc\s*=/);
   assert.match(source, /<link\b[^>]*\bhref\s*=/);
   assert.match(source, /<iframe\b|<object\b|<embed\b/);
