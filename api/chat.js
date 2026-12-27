@@ -326,7 +326,7 @@ module.exports = async function handler(req, res) {
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     // Cloud-only chat: do not substitute a local answer for a live request.
-    return res.status(503).json({ ok: false, error: "Groq API key is not configured and Gemini fallback is unavailable", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
+    return res.status(503).json({ ok: false, error: "مفتاح Groq غير متاح ولم ينجح أي مزود سحابي. لم يتم التحويل للمحرك المحلي.", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
   }
 
   const groqModel = parsed.hasImage
@@ -356,9 +356,9 @@ module.exports = async function handler(req, res) {
       }, Date.now() + 30000);
       const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
-      providerAttempts.push({ provider: "Groq", model: groqModel, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
+      providerAttempts.push({ provider: "Groq", model, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model: groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference });
+        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model, fallback: model !== groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference });
       }
       if (upstream.status === 429) {
         sawRateLimit = true;
@@ -368,7 +368,7 @@ module.exports = async function handler(req, res) {
         if (dailyQuota) break; // Additional keys in this Groq organization share the exhausted daily quota.
       }
     } catch {
-      providerAttempts.push({ provider: "Groq", model: groqModel, status: "NETWORK_ERROR" });
+      providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
     }
   }
 
