@@ -353,3 +353,13 @@ test("game revision preserves previously disabled controls on failure", async ()
   assert.equal(elements.open.disabled,false);
   assert.equal(ctx.currentHtml,"original");
 });
+
+test("program generation restores prior build and modify disabled states", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+  const start=page.indexOf("async function generate(edit)");
+  const end=page.indexOf("function projectExportName",start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  assert.match(section,/const buildWasDisabled=\$\('build'\)\.disabled,modifyWasDisabled=\$\('modify'\)\.disabled/);
+  assert.match(section,/finally\{unlock\(\);generationBusy=false;\$\('build'\)\.disabled=buildWasDisabled;\$\('modify'\)\.disabled=modifyWasDisabled/);
+});
