@@ -4,7 +4,7 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
  const cases=[
   ["chat.html",["feed","prompt","sendBtn","voiceBtn","imageBtn"]],
   ["program-studio.html",["idea","build","save","open","export"]],
-  ["game-studio.html",["idea","build","saved-projects","save","export","play"]],
+  ["game-studio.html",["idea","build","saved-projects","save","export","testGame"]],
   ["store.html",["catalogSearch","products","cart","checkout","submitOrder"]],
   ["projects.html",["programs","games","refresh","newProgram","newGame"]],
   ["cyber-lab.html",["password","makePassword","makeHash","checkUrl","auditChecks"]],
