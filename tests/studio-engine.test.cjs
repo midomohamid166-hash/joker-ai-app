@@ -202,3 +202,19 @@ test("local project duplication copies records independently", () => {
   store.set("joker-data-"+id,"changed");
   assert.notEqual(store.get("joker-data-"+id),store.get("joker-data-original"));
 });
+
+test("game copy has a distinct name and restores the current identity on failure", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf('$("saveCopy").onclick='),end=page.indexOf('$("deleteSaved").onclick=',start);
+  assert.ok(start>=0&&end>start);
+  const elements={saveCopy:{},save:{click:()=>{}}};
+  const ctx={$:id=>elements[id],currentHtml:"game",currentId:"original",currentName:"Game",projects:()=>[],setStatus:()=>{}};
+  require("node:vm").runInNewContext(page.slice(start,end),ctx);
+  elements.saveCopy.onclick();
+  assert.equal(ctx.currentId,"original");
+  assert.equal(ctx.currentName,"Game");
+  elements.save.click=()=>{ctx.currentId="new-game";};
+  elements.saveCopy.onclick();
+  assert.equal(ctx.currentId,"new-game");
+  assert.equal(ctx.currentName,"Game - نسخة");
+});
