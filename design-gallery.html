@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10091d">
+<title>معرض التصاميم | Joker AI</title>
+<style>
+:root{color-scheme:dark;--bg:#10091d;--panel:#211630;--line:#765b8e;--gold:#edc66f;--text:#fff8ed;--muted:#c8bbd5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3a2354 0,transparent 40%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{width:min(100%,900px);margin:auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(23px,6vw,32px);margin:0;color:#ffe3a0}p{color:var(--muted);line-height:1.7}
+button,select,input{font:inherit}button{cursor:pointer}
+.panel{border:1px solid var(--line);background:#211630dd;border-radius:18px;padding:15px;margin:14px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #98754b;border-radius:12px;padding:10px 14px;background:#38264f;color:white;font-weight:700;min-height:44px}
+.btn.primary{background:linear-gradient(110deg,#f4d78f,#c58b3e);color:#29192c;border-color:#ffe5a0}
+input[type=file]{max-width:100%;color:var(--muted)}
+select{background:#160f23;color:white;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slot{min-width:0;border:1px solid var(--line);border-radius:15px;background:#1b142b;padding:9px;display:flex;flex-direction:column;gap:8px}
+.preview{aspect-ratio:4/3;border:1px dashed #765b8e;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#30213f,#171020);color:#c8bbd5;text-align:center;padding:8px}
+.preview img{width:100%;height:100%;object-fit:contain}
+.slot strong{font-size:14px}
+.slot .actions{display:grid;grid-template-columns:1fr 1fr}
+.slot button{padding:8px 4px;font-size:12px;min-height:39px}
+.status{font-size:12px;color:#e8cb8a;min-height:17px}
+.note{font-size:13px}
+#viewer{display:none;position:fixed;inset:0;background:#05030beF;z-index:5;padding:18px;align-items:center;justify-content:center}
+#viewer.open{display:flex}#viewer img{max-width:100%;max-height:82vh;object-fit:contain}
+#viewer button{position:absolute;top:18px;left:18px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<header><div><h1>معرض التصاميم</h1><p>مساحة تجهيز واختيار التصاميم الأربعين. أضف ملفاتك عندما تصبح جاهزة، واختر تصميمًا مستقلًا لكل صفحة.</p></div><a class="btn" href="home.html">الرئيسية</a></header>
+<section class="panel">
+<strong>إضافة التصاميم</strong>
+<p class="note">اختر صور PNG أو JPG أو WEBP من جهازك. تُحفظ الاختيارات محليًا على هذا الجهاز والمتصفح؛ لا تُرفع الصور إلى أي خادم.</p>
+<div class="actions"><input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple><button class="btn primary" id="import">إضافة الصور المحددة</button><button class="btn" id="clear">مسح الصور المضافة</button></div>
+<p class="status" id="message" aria-live="polite">جاهز لاستقبال التصاميم.</p>
+</section>
+<section class="panel">
+<strong>تطبيق التصميم المختار على صفحة</strong>
+<p class="note">هذه المرحلة تحفظ اختيارك كمرجع لكل صفحة. لا تغيّر واجهة الصفحات تلقائيًا قبل ربط أصول التصميم ومراجعتها.</p>
+<div class="actions"><select id="page"><option value="home">الرئيسية</option><option value="chat">المحادثة</option><option value="program-studio">صانع البرامج</option><option value="game-studio">صانع الألعاب</option><option value="media-studio">استوديو الصور والوسائط</option><option value="video-studio">محرر الفيديو</option><option value="store">المتجر</option><option value="projects">مشاريعي</option><option value="admin-dashboard">لوحة الإدارة</option><option value="cyber-lab">الأمان والاختبار</option><option value="account">الحسابات</option><option value="library">المكتبة</option><option value="mimo">ميمو</option></select><button class="btn" id="showChoice">عرض اختيار الصفحة</button></div>
+<p class="status" id="choice">لم يتم اختيار تصميم لهذه الصفحة بعد.</p>
+</section>
+<h2>التصاميم (40 خانة)</h2><div class="grid" id="grid"></div>
+</main>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="معاينة التصميم"><button class="btn" id="closeViewer">إغلاق</button><img id="large" alt="معاينة التصميم"></div>
+<script>
+(()=>{"use strict";
+const KEY="joker-design-gallery-v1", CHOICES="joker-design-page-choices-v1";
+const $=id=>document.getElementById(id);let items=[],choices={};
+try{items=JSON.parse(localStorage.getItem(KEY)||"[]");choices=JSON.parse(localStorage.getItem(CHOICES)||"{}");}catch{items=[];choices={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CHOICES,JSON.stringify(choices));return true;}catch{$("message").textContent="مساحة التخزين المحلية غير كافية. قلّل حجم الصور أو عددها.";return false;}};
+function render(){const grid=$("grid");grid.replaceChildren();for(let i=0;i<40;i++){const item=items[i];const card=document.createElement("article");card.className="slot";const title=document.createElement("strong");title.textContent="التصميم "+String(i+1).padStart(2,"0");const preview=document.createElement("div");preview.className="preview";if(item){const img=document.createElement("img");img.src=item.data;img.alt="التصميم "+(i+1);preview.append(img);}else preview.textContent="بانتظار ملف التصميم";
+const status=document.createElement("div");status.className="status";status.textContent=item?(Object.entries(choices).filter(([,v])=>v===i).map(([k])=>k).join("، ")||"مضاف — لم يُخصص بعد"):"فارغ";
+const actions=document.createElement("div");actions.className="actions";
+const view=document.createElement("button");view.className="btn";view.textContent="معاينة";view.disabled=!item;view.addEventListener("click",()=>{ $("large").src=item.data;$("viewer").classList.add("open");});
+const choose=document.createElement("button");choose.className="btn primary";choose.textContent="اختيار للصفحة";choose.disabled=!item;choose.addEventListener("click",()=>{choices[$("page").value]=i;if(save()){render();$("choice").textContent="التصميم "+(i+1)+" محدد لصفحة: "+$("page").selectedOptions[0].textContent+" (اختيار محفوظ محليًا).";}});
+actions.append(view,choose);card.append(title,preview,status,actions);grid.append(card);}}
+$("import").addEventListener("click",async()=>{const files=[...$("files").files].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));if(!files.length){$("message").textContent="اختر صور PNG أو JPG أو WEBP أولًا.";return;}if(items.length+files.length>40){$("message").textContent="المتاح "+(40-items.length)+" خانة فقط. أضف الصور على دفعات.";return;}for(const file of files){const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});items.push({name:file.name,data});}if(save()){$("message").textContent="تمت إضافة "+files.length+" صورة محليًا. إجمالي الصور: "+items.length+"/40.";render();}});
+$("clear").addEventListener("click",()=>{if(!confirm("مسح كل الصور المضافة والاختيارات المحفوظة على هذا الجهاز؟"))return;items=[];choices={};save();render();$("message").textContent="تم مسح الصور والاختيارات المحلية.";});
+$("showChoice").addEventListener("click",()=>{const key=$("page").value;const v=choices[key];$("choice").textContent=Number.isInteger(v)?"التصميم "+(v+1)+" محفوظ لهذه الصفحة.":"لم يتم اختيار تصميم لهذه الصفحة بعد.";});
+$("closeViewer").addEventListener("click",()=>$("viewer").classList.remove("open"));$("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))$("viewer").classList.remove("open");});
+render();
+})();</script></body></html>
