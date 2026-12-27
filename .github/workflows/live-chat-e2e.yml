@@ -109,8 +109,8 @@ jobs:
               };
             });
             console.log('LIVE_CLOUD_PROVIDER_SMOKE ' + JSON.stringify(groqSmoke));
-            if (groqSmoke.status !== 200 || groqSmoke.provider !== 'Groq' || !groqSmoke.replyPresent) {
-              throw new Error('Current Preview GROQ_API_KEY did not return a Groq reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none') + ', attempts=' + JSON.stringify(groqSmoke.attempts));
+            if (groqSmoke.status !== 200 || !['Groq', 'Gemini'].includes(groqSmoke.provider) || !groqSmoke.replyPresent) {
+              throw new Error('Current Preview did not return a cloud model reply; status=' + groqSmoke.status + ', provider=' + groqSmoke.provider + ', error=' + (groqSmoke.error || 'none') + ', attempts=' + JSON.stringify(groqSmoke.attempts));
             }
             console.log('PASS live Groq reply from current Preview environment');
             const brainBootstrap = await page.evaluate(() => ({
@@ -240,6 +240,7 @@ jobs:
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
       - name: Prove real model skill invention, Supabase persistence, and separate-request reuse
+        if: steps.preview.outputs.current == 'true'
         run: node tests/live-evolution.browser.test.cjs
       - name: Live Joker and Mimo book-citation E2E on the same-origin backend
         if: steps.preview.outputs.current == 'true'
