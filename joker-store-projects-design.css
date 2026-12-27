@@ -1,0 +1,13 @@
+/* Store and projects: shared Joker surfaces */
+:root{--jp-bg:#0b1020;--jp-panel:#151d33;--jp-panel2:#1b2745;--jp-line:#394574;--jp-text:#f5f7ff;--jp-muted:#a7b0d0;--jp-accent:#6d5dfc;--jp-blue:#28bfff;--jp-gold:#e7b94b;color-scheme:dark}
+body{background:radial-gradient(ellipse at 85% 0%,#24204b,transparent 48%),var(--jp-bg)!important;color:var(--jp-text)!important;font-family:Cairo,system-ui,Arial,sans-serif!important}
+.top,header{background:#10172c!important;border-color:var(--jp-line)!important}
+h1,h2{color:var(--jp-gold)!important}
+.panel,.card,.product,.stat,.project,.product-card{background:linear-gradient(145deg,var(--jp-panel2),var(--jp-panel))!important;border-color:var(--jp-line)!important;border-radius:16px!important}
+.muted,.sub,.desc,.empty,.note{color:var(--jp-muted)!important}
+button,input,textarea,select{font-family:inherit}
+button{background:var(--jp-panel2)!important;color:var(--jp-text)!important;border:1px solid var(--jp-line)!important;border-radius:14px!important;min-height:44px}
+button.primary,.primary{background:linear-gradient(135deg,var(--jp-accent),var(--jp-blue))!important;color:white!important}
+input,textarea,select{background:var(--jp-panel)!important;color:var(--jp-text)!important;border-color:var(--jp-line)!important}
+a{color:var(--jp-blue)!important}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jp-blue);outline-offset:2px}
+@media(max-width:600px){.wrap{padding-inline:12px!important}button{min-height:44px}}
