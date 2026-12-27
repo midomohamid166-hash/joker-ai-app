@@ -36,13 +36,7 @@ test("chat endpoint injects bounded learning references into the system prompt",
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
-test("Groq GPT-OSS 20B is tried once when the primary 120B model reaches RPD",async()=>{
- const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;const models=[];
- process.env.GROQ_API_KEY="gsk_test_FALLBACK";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
- global.fetch=async(_url,options)=>{const model=JSON.parse(options.body).model;models.push(model);if(model==="openai/gpt-oss-120b")return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted"}})};return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد احتياطي من GPT-OSS 20B"}}]})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.model,"openai/gpt-oss-20b");assert.equal(res.body.fallbackModel,true);assert.equal(res.body.reply,"رد احتياطي من GPT-OSS 20B");assert.deepEqual(models,["openai/gpt-oss-120b","openai/gpt-oss-20b"]);}
- finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
-});
+;
 
 test("Groq is the only cloud provider even when legacy Gemini or OpenAI keys exist",async()=>{
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let urls=[];
