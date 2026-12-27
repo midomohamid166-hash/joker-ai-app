@@ -60,8 +60,7 @@ test("game projects support local save, reopen, and standalone HTML export", () 
 
 test("saved game projects reject malformed local records", () => {
   const start = source.indexOf("function projects(){");
-  const end = source.indexOf("
-function refresh(", start);
+  const end = source.indexOf("\nfunction refresh(", start);
   assert.ok(start >= 0 && end > start);
   const fn = source.slice(start, end);
   const sandbox = {
