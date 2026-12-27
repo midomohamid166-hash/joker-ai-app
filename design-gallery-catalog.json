@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "approvedTotal": 26,
+  "extraCapacity": 14,
+  "totalCapacity": 40,
+  "pageDesign": {
+    "width": 1200,
+    "height": 1600,
+    "format": "PNG أو WEBP",
+    "note": "صورة بصرية رئيسية بلا أزرار وهمية مرسومة"
+  },
+  "iconDesign": {
+    "width": 512,
+    "height": 512,
+    "format": "PNG بخلفية شفافة",
+    "note": "أيقونة واضحة بالحجم الصغير، مشتركة بين التنقل وعنوان الصفحة"
+  },
+  "pages": [
+    {
+      "slot": 1,
+      "id": "home",
+      "name": "الرئيسية",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 15,
+      "iconName": "المنزل"
+    },
+    {
+      "slot": 2,
+      "id": "chat",
+      "name": "المحادثة",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 16,
+      "iconName": "فقاعة المحادثة"
+    },
+    {
+      "slot": 3,
+      "id": "program-studio",
+      "name": "صانع البرامج",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 17,
+      "iconName": "رمز البرمجة"
+    },
+    {
+      "slot": 4,
+      "id": "game-studio",
+      "name": "صانع الألعاب",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 18,
+      "iconName": "يد التحكم"
+    },
+    {
+      "slot": 5,
+      "id": "media-studio",
+      "name": "استوديو الصور والوسائط",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 19,
+      "iconName": "الصورة"
+    },
+    {
+      "slot": 6,
+      "id": "video-studio",
+      "name": "محرر الفيديو",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 20,
+      "iconName": "كاميرا الفيديو"
+    },
+    {
+      "slot": 7,
+      "id": "store",
+      "name": "المتجر",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 21,
+      "iconName": "حقيبة التسوق"
+    },
+    {
+      "slot": 8,
+      "id": "projects",
+      "name": "مشاريعي",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 22,
+      "iconName": "المجلد"
+    },
+    {
+      "slot": 9,
+      "id": "admin-dashboard",
+      "name": "لوحة الإدارة",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 23,
+      "iconName": "لوحة التحكم"
+    },
+    {
+      "slot": 10,
+      "id": "cyber-lab",
+      "name": "الأمان والاختبار",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 24,
+      "iconName": "درع الحماية"
+    },
+    {
+      "slot": 11,
+      "id": "account",
+      "name": "الحسابات",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 25,
+      "iconName": "المستخدم"
+    },
+    {
+      "slot": 12,
+      "id": "library",
+      "name": "المكتبة",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 26,
+      "iconName": "الكتاب المفتوح"
+    },
+    {
+      "slot": 13,
+      "id": "mimo",
+      "name": "ميمو",
+      "type": "page",
+      "size": "1200×1600",
+      "iconSlot": 27,
+      "iconName": "الروبوت"
+    }
+  ],
+  "icons": [
+    {
+      "slot": 14,
+      "id": "home",
+      "name": "المنزل",
+      "page": "الرئيسية",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 15,
+      "id": "chat",
+      "name": "فقاعة المحادثة",
+      "page": "المحادثة",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 16,
+      "id": "program-studio",
+      "name": "رمز البرمجة",
+      "page": "صانع البرامج",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 17,
+      "id": "game-studio",
+      "name": "يد التحكم",
+      "page": "صانع الألعاب",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 18,
+      "id": "media-studio",
+      "name": "الصورة",
+      "page": "استوديو الصور والوسائط",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 19,
+      "id": "video-studio",
+      "name": "كاميرا الفيديو",
+      "page": "محرر الفيديو",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 20,
+      "id": "store",
+      "name": "حقيبة التسوق",
+      "page": "المتجر",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 21,
+      "id": "projects",
+      "name": "المجلد",
+      "page": "مشاريعي",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 22,
+      "id": "admin-dashboard",
+      "name": "لوحة التحكم",
+      "page": "لوحة الإدارة",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 23,
+      "id": "cyber-lab",
+      "name": "درع الحماية",
+      "page": "الأمان والاختبار",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 24,
+      "id": "account",
+      "name": "المستخدم",
+      "page": "الحسابات",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 25,
+      "id": "library",
+      "name": "الكتاب المفتوح",
+      "page": "المكتبة",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    },
+    {
+      "slot": 26,
+      "id": "mimo",
+      "name": "الروبوت",
+      "page": "ميمو",
+      "type": "icon",
+      "size": "512×512 PNG شفاف"
+    }
+  ],
+  "functionalIcons": {
+    "shared": true,
+    "names": [
+      "بحث",
+      "إضافة",
+      "تعديل",
+      "حذف",
+      "حفظ",
+      "رفع",
+      "تنزيل",
+      "رجوع",
+      "إغلاق",
+      "إعدادات",
+      "نسخ",
+      "تحديث",
+      "معاينة",
+      "تشغيل",
+      "إيقاف",
+      "إرسال",
+      "ميكروفون"
+    ],
+    "source": "مكتبة أيقونات وظيفية موحدة وليست ملفات تصميم منفصلة"
+  },
+  "specialRules": [
+    "أيقونة ميمو تفتح قسم ميمو فقط ولا تعيد تصميم الشخصية",
+    "لا تغيير لشكل جوكر الأساسي",
+    "لا تطبيق لأي تصميم على الواجهات قبل موافقة المستخدم على الصفحة"
+  ]
+}
