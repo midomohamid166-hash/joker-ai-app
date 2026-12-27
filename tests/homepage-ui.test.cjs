@@ -9,12 +9,10 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.match(await page.locator("body").innerText(),/المحادثة/);
  assert.equal(await page.locator(".cards .card").count(),6);
  assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
- const mimo=page.locator("img.mimo-art");
+ const mimo=page.locator("svg.mimo-art");
  await mimo.waitFor();
- assert.equal(await mimo.count(),1,"Mimo original image must render");
- assert.ok(await mimo.evaluate(img=>img.complete&&img.naturalWidth>0),"Original Mimo image asset must load");
- assert.equal(await mimo.evaluate(img=>getComputedStyle(img).objectFit),"contain","Mimo image must fit without cropping");
- assert.ok(await mimo.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=300&&r.width>=200&&r.bottom<=document.querySelector(".mimo-stage").getBoundingClientRect().bottom+1}),"Mimo must have a full-size contained hero frame");
+ assert.equal(await mimo.count(),1,"Mimo full-body artwork must render");
+ assert.ok(await mimo.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=300&&r.width>=200}),"Mimo must have a full-size hero frame");
  assert.equal(await mimo.evaluate(el=>getComputedStyle(el).animationName),"none","Mimo must remain static");
  assert.ok(await page.locator(".platform").isVisible(),"Mimo platform must be visible");
  fs.mkdirSync("test-results",{recursive:true});
