@@ -15,7 +15,9 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 2);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 1);
+  assert.equal(api.books().length, 2);
+  assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
+  assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.books()[0].sections.length, 12);
 });
 
