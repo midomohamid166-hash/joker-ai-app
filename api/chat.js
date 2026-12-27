@@ -234,7 +234,7 @@ module.exports = async function handler(req, res) {
                 method: "POST",
                 headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
                 body: JSON.stringify({ model: fallbackModel, messages: groqMessages, temperature: 0.7, max_tokens: parsed.maxTokens })
-              }, deadline);
+              }, groqDeadline);
               const fallbackData = fallbackUpstream.data;
               const fallbackReply = fallbackData?.choices?.[0]?.message?.content;
               providerAttempts.push({ provider: "Groq", model: fallbackModel, status: fallbackUpstream.status, ...(fallbackUpstream.ok ? {} : { error: safeProviderError(fallbackUpstream, providerCredentials) }) });
