@@ -100,14 +100,19 @@ jobs:
             const gameFixture='<!doctype html><html><head><meta charset="utf-8"><title>اختبار لعبة</title><style>body{font:18px sans-serif}canvas{display:block;width:320px;height:180px;background:#222}button{padding:12px}</style></head><body><main><h1>لعبة اختبار متكاملة</h1><canvas id="game" width="320" height="180"></canvas><button id="play">ابدأ اللعب</button><p>'+('مستوى اللعبة ومهامها ونظام التقدم والمكافآت يعمل على الهاتف والكمبيوتر. ').repeat(8)+'</p></main><script>document.querySelector("#play").addEventListener("click",()=>document.body.dataset.playing="yes");<\/script></body></html>';
             await page.route('**/api/chat',async route=>{
               const request=route.request().postDataJSON();
-              const reply=request.task==='program-spec'?JSON.stringify({name:'برنامج اختبار المخزون',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'},{name:'الكمية',type:'number'}],login:true}):request.task==='game-html'?gameFixture:JSON.stringify({error:'Unexpected task '+request.task});
-              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});
+              const reply=request.task==='program-spec'?(globalThis.programSpecCall=(globalThis.programSpecCall||0)+1,globalThis.programSpecCall===1?JSON.stringify({question:'ما نوع المنتجات التي سيديرها المخزون؟'}):JSON.stringify({name:'برنامج اختبار المخزون',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'},{name:'الكمية',type:'number'}],login:true})):request.task==='game-html'?gameFixture:JSON.stringify({error:'Unexpected task '+request.task});
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Groq',reply})});
             });
             await page.locator('#build').click();
-            await page.waitForFunction(()=>{const value=JSON.parse(localStorage.getItem('joker.discovery.v1')||'[]').find(x=>x.prototype?.type==='app')?.prototype;return value?.test==='not-run'&&value?.name==='برنامج اختبار المخزون';},{timeout:15000});
-            if(!await page.locator('#discoveryReturn').count()) throw Error('Program Studio return-to-discovery link missing');
-            await page.locator('#save').click();
-            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.studio.v2')||'[]').length)) throw Error('Program Studio local save regressed');
+            await page.locator('#clarification').waitFor({state:'visible',timeout:15000});
+            await page.locator('#clarificationAnswer').fill('منتجات متجر صغير');await page.locator('#sendClarification').click();
+            await page.locator('#approveBuild').waitFor({state:'visible',timeout:15000});if(await page.locator('#preview').isVisible())throw Error('Preview appeared before explicit approval');
+            await page.locator('#approveBuild').click();await page.locator('#preview').waitFor({state:'visible'});await page.locator('#save').click();
+            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.studio.v2')||'[]').length))throw Error('Program Studio local save failed');
+            const downloadPromise=page.waitForEvent('download');await page.locator('#exportZip').click();const zipDownload=await downloadPromise;if(!zipDownload.suggestedFilename().endsWith('.zip'))throw Error('ZIP download missing');
+            await zipDownload.saveAs('/tmp/joker-program-studio-test.zip');const {execFileSync}=require('node:child_process');const zipListing=execFileSync('unzip',['-Z1','/tmp/joker-program-studio-test.zip'],{encoding:'utf8'});for(const file of ['index.html','project.json','README.txt'])if(!zipListing.split(/\\r?\\n/).includes(file))throw Error('ZIP missing '+file);
+            await page.locator('#modify').click();await page.locator('#approval').waitFor({state:'visible',timeout:15000});await page.locator('#cancelApproval').click();if(!await page.locator('#preview').isVisible())throw Error('Canceling candidate removed existing preview');
+            
             // Exercise the generated app itself, not only its studio preview/save controls.
             const generatedApp=page.frameLocator('#preview');
             await generatedApp.locator('#login input[name="user"]').fill('اختبار');

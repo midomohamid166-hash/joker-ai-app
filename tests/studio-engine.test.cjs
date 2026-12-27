@@ -167,3 +167,5 @@ test("failed record mutations restore both the active rows and page cache", () =
   const html = studio.render(studio.defaults(), "", "project-123");
   assert.equal((html.match(/rows=before;pageRows\[String\(page\)\]=rows/g) || []).length, 2);
 });
+
+\ntest("program studio requires Groq and exposes clarification plus ZIP export",()=>{const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");assert.match(page,/routed\.provider!==["']Groq["']/);assert.match(page,/routed\.result\?\.provider!==["']Groq["']/);assert.match(page,/clarificationQuestion/);assert.match(page,/sendClarification/);assert.match(page,/makeStoredZip/);assert.match(page,/records\.json/);assert.match(page,/id="exportZip"/);});
