@@ -241,6 +241,17 @@ jobs:
           NODE
       - name: Prove real model skill invention, Supabase persistence, and separate-request reuse
         run: node tests/live-evolution.browser.test.cjs
+      - name: Live Joker and Mimo book-citation E2E on the same-origin backend
+        if: steps.preview.outputs.current == 'true'
+        run: node tests/live-joker-mimo-book-e2e.cjs
+      - name: Upload Joker and Mimo live response evidence
+        if: always() && steps.preview.outputs.current == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-mimo-book-live-evidence
+          path: test-results/joker-mimo-live-evidence.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload live E2E video
         if: always()
         uses: actions/upload-artifact@v4
