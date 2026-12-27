@@ -7,7 +7,7 @@ test("platform game loads fixed references",async()=>{
  assert.deepEqual(result.report.read,result.report.required);
  assert.equal(result.report.mode,"library");
 });
-test("missing book is reported and blocks generation",async()=>{
+test("large multi-stage jump game requires physics book",async()=>{\n const result=await load("مغامرة كبيرة متعددة المراحل فيها حركة وقفز وتحكم لمس",async id=>"content "+id);\n assert.deepEqual(result.report.required,["033","034","036","039","043"]);\n assert.deepEqual(result.report.read,result.report.required);\n});\ntest("missing book is reported and blocks generation",async()=>{
  const result=await load("لعبة منصات",async id=>{if(id==="034")throw Error("missing");return "book "+id;});
  assert.deepEqual(result.report.missing,["034"]);
  assert.equal(result.report.mode,"blocked");
