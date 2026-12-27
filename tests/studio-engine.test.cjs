@@ -393,3 +393,21 @@ test("successful game revision enables preview controls after restoring locks", 
   assert.match(section,/committed=true/);
   assert.match(section,/if\(committed\)\{\$\("fullscreen"\)\.disabled=false;\$\("testGame"\)\.disabled=false;/);
 });
+
+test("game smoke test locks actions and restores prior states", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf('$("testGame").onclick='),end=page.indexOf("let revising=false;",start);
+  assert.ok(start>=0&&end>start);
+  const ids=["testGame","build","reviseGame","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","report"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:id==="save"}]));
+  let finish;
+  const ctx={$:id=>elements[id],currentHtml:"game",smoke:()=>new Promise(resolve=>{finish=resolve;}),setStatus:()=>{}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  const pending=elements.testGame.onclick();
+  assert.ok(ids.filter(id=>id!=="report").every(id=>elements[id].disabled));
+  finish({ok:true});
+  await pending;
+  assert.equal(elements.save.disabled,true);
+  assert.ok(ids.filter(id=>id!=="save").every(id=>!elements[id].disabled));
+  assert.match(elements.report.textContent,/ناجح/);
+});
