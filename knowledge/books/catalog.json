@@ -1379,5 +1379,185 @@
       "التقييم والخصوصية",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 97,
+    "title": "TensorFlow Guide",
+    "topic": "تدريب الذكاء الاصطناعي",
+    "path": "knowledge/books/097.md",
+    "summaryPath": "knowledge/books/summaries/097.summary.md",
+    "sections": [
+      "بيئة TensorFlow",
+      "بناء النموذج",
+      "التدريب والتحقق",
+      "حفظ النموذج والتصدير",
+      "الأداء والتصحيح",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 98,
+    "title": "PyTorch Guide",
+    "topic": "تدريب النماذج ببايثون",
+    "path": "knowledge/books/098.md",
+    "summaryPath": "knowledge/books/summaries/098.summary.md",
+    "sections": [
+      "الموترات والأجهزة",
+      "بناء النموذج",
+      "حلقة التدريب",
+      "حفظ واستعادة الحالة",
+      "التقييم والتصدير",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 99,
+    "title": "Data Analysis Guide",
+    "topic": "تحليل البيانات",
+    "path": "knowledge/books/099.md",
+    "summaryPath": "knowledge/books/summaries/099.summary.md",
+    "sections": [
+      "تحديد السؤال",
+      "التنظيف والاستكشاف",
+      "التحليل والاستنتاج",
+      "العرض والتواصل",
+      "الخصوصية وإعادة الإنتاج",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 100,
+    "title": "Statistics Guide",
+    "topic": "الإحصاء والاحتمالات",
+    "path": "knowledge/books/100.md",
+    "summaryPath": "knowledge/books/summaries/100.summary.md",
+    "sections": [
+      "الإحصاء الوصفي",
+      "الاحتمالات",
+      "التوزيعات والعينات",
+      "الاستدلال وفترات الثقة",
+      "الارتباط والانحدار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 101,
+    "title": "Cybersecurity Guide",
+    "topic": "حماية وأمان عام",
+    "path": "knowledge/books/101.md",
+    "summaryPath": "knowledge/books/summaries/101.summary.md",
+    "sections": [
+      "مبادئ الأمن السيبراني",
+      "جرد الأصول والمخاطر",
+      "الضوابط الأساسية",
+      "المراقبة والاستجابة",
+      "التحسين المستمر",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 102,
+    "title": "Android Security Guide",
+    "topic": "حماية تطبيق أندرويد",
+    "path": "knowledge/books/102.md",
+    "summaryPath": "knowledge/books/summaries/102.summary.md",
+    "sections": [
+      "نموذج أمان أندرويد",
+      "حماية التخزين",
+      "الشبكة والاتصال",
+      "مكونات التطبيق",
+      "WebView والتحديث",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 103,
+    "title": "Encryption Guide",
+    "topic": "تشفير وحماية بيانات",
+    "path": "knowledge/books/103.md",
+    "summaryPath": "knowledge/books/summaries/103.summary.md",
+    "sections": [
+      "التشفير والترميز والتجزئة",
+      "التشفير المتماثل وغير المتماثل",
+      "إدارة المفاتيح",
+      "حماية البيانات أثناء النقل والتخزين",
+      "كلمات المرور",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 104,
+    "title": "Ethical Hacking Guide",
+    "topic": "اختبار اختراق قانوني",
+    "path": "knowledge/books/104.md",
+    "summaryPath": "knowledge/books/summaries/104.summary.md",
+    "sections": [
+      "النطاق والتصريح",
+      "التخطيط الآمن",
+      "منهجية التقييم",
+      "التحقق والتقرير",
+      "الإصلاح وإعادة الاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 105,
+    "title": "Privacy Guide",
+    "topic": "خصوصية المستخدمين",
+    "path": "knowledge/books/105.md",
+    "summaryPath": "knowledge/books/summaries/105.summary.md",
+    "sections": [
+      "تقليل البيانات",
+      "الشفافية والتحكم",
+      "حماية البيانات",
+      "المشاركة والاحتفاظ",
+      "الاستجابة للحوادث",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 106,
+    "title": "Anti Cheat Guide",
+    "topic": "منع الغش في الألعاب",
+    "path": "knowledge/books/106.md",
+    "summaryPath": "knowledge/books/summaries/106.summary.md",
+    "sections": [
+      "تصميم اللعب العادل",
+      "التحقق من الأحداث",
+      "مراقبة السلوك",
+      "النزاهة والإنصاف",
+      "حماية الاقتصاد",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 107,
+    "title": "Fraud Prevention Guide",
+    "topic": "منع النصب والاحتيال",
+    "path": "knowledge/books/107.md",
+    "summaryPath": "knowledge/books/summaries/107.summary.md",
+    "sections": [
+      "فهم سيناريوهات الاحتيال",
+      "مؤشرات المخاطر",
+      "ضوابط الوقاية",
+      "مراجعة الحالات",
+      "الاستجابة والتوعية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 108,
+    "title": "Account Security Guide",
+    "topic": "حماية الحسابات",
+    "path": "knowledge/books/108.md",
+    "summaryPath": "knowledge/books/summaries/108.summary.md",
+    "sections": [
+      "حماية تسجيل الدخول",
+      "الجلسات والأجهزة",
+      "استعادة الحساب",
+      "تنبيهات ومراقبة",
+      "أقل صلاحية",
+      "تطبيق عملي"
+    ]
   }
 ]
