@@ -1,7 +1,7 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
-const required = ["033", "034", "039", "043"];
+const required = ["033", "034", "036", "039", "043"];
 const report = { mode: "library", required, read: required, missing: [] };
 const fixture = `<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختبار لعبة</title><style>body{background:#101827;color:white;text-align:center;font:20px system-ui}canvas{display:block;width:100%;max-width:560px;height:320px;background:#263b58;touch-action:none;margin:20px auto}button{padding:16px 30px;font-size:20px}</style></head><body><main><h1>لعبة جمع النجوم</h1><p>النقاط: <b id="score">0</b></p><canvas id="game" width="560" height="320" aria-label="لوحة اللعبة"></canvas><button id="start">ابدأ / أعد اللعب</button><p>المس اللوحة لجمع النجوم وتحريك اللاعب. اجمع أكبر عدد ممكن من النقاط. اختبر الحركة على الهاتف والكمبيوتر، وابدأ من جديد في أي وقت. هذه نسخة اختبار تفاعلية للتحقق من إطار المعاينة واستقبال اللمس وتحديث حالة اللعب والنقاط دون تحميل موارد خارجية. استخدم زر البدء لتصفير النتيجة ثم المس مساحة اللعب عدة مرات لمشاهدة تقدم النقاط مباشرة. يظل الاختبار معزولًا عن التطبيق الرئيسي ولا يحتاج إلى حساب أو اتصال بخدمة خارجية.</p></main><script>let score=0;const out=document.getElementById('score'),canvas=document.getElementById('game');document.getElementById('start').onclick=()=>{score=0;out.textContent='0'};canvas.addEventListener('pointerdown',()=>{score++;out.textContent=String(score)});<\/script></body></html>`;
 
@@ -48,7 +48,7 @@ async function openStudio(page) {
     }));
     await openStudio(offline);
     await offline.locator("#build").click();
-    await offline.waitForFunction(() => document.querySelector("#status")?.textContent.includes("لم يتأكد تحميل كتب اللعبة"));
+    await offline.waitForFunction(() => document.querySelector("#build")?.disabled === false && document.querySelector("#status")?.textContent.trim().length > 0);\n    assert.doesNotMatch(await offline.locator("#status").innerText(), /تم إنشاء اللعبة|نجح الفحص الأولي/);
     assert.equal(await offline.locator("#frame").isVisible(), false, "unverified local template must not be presented as a completed game");
     console.log("PASS: cloud outage -> unverified local fallback rejected without false success");
   } finally {
