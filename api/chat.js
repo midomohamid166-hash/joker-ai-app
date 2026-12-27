@@ -146,6 +146,36 @@ function safeProviderError(upstream, credentials = []) {
   return { code: error?.code || error?.type || null, message: safeMessage || "Provider returned an empty error body" };
 }
 
+async function openRouterFallback(parsed, res, attempts, configured, reason) {
+  const keys = providerKeys("OPENROUTER_API_KEY", 4);
+  configured.openrouter = keys.length;
+  if (!keys.length) return false;
+  const model = process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free";
+  const messages = [{ role: "system", content: parsed.persona }, ...parsed.messages.map(message => ({
+    role: message.role,
+    content: message.image ? [{ type: "text", text: message.content }, { type: "image_url", image_url: { url: message.image } }] : message.content
+  }))];
+  for (let index = 0; index < keys.length; index++) {
+    const key = keys[index];
+    try {
+      const upstream = await providerFetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": process.env.OPENROUTER_SITE_URL || "https://joker-ai.app", "X-Title": "Joker AI" },
+        body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: parsed.maxTokens })
+      }, Date.now() + 30000);
+      const reply = upstream.data?.choices?.[0]?.message?.content;
+      attempts.push({ provider: "OpenRouter", model, keyIndex: index + 1, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, keys) }) });
+      if (upstream.ok && typeof reply === "string" && reply.trim()) {
+        res.setHeader("X-Joker-Brain", "openrouter");
+        res.setHeader("X-Joker-Fallback", reason || "groq_gemini_unavailable");
+        res.setHeader("X-Joker-Provider", "OpenRouter");
+        res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenRouter", model, fallback: true, fallbackFrom: "Groq+Gemini", diagnostics: { configured, attempts, notice: "تم التحويل تلقائيًا إلى OpenRouter بعد تعذر Groq وGemini." }, learning_reference: parsed.learningReference });
+        return true;
+      }
+    } catch { attempts.push({ provider: "OpenRouter", model, keyIndex: index + 1, status: "NETWORK_ERROR" }); }
+  }
+  return false;
+}
 async function geminiFallback(parsed, res, attempts, configured, reason) {
   const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
   configured.gemini = keys.length;
@@ -230,6 +260,7 @@ module.exports = async function handler(req, res) {
   if (!groqKeys.length) {
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
+    if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
     return res.status(503).json({ ok: false, error: "Groq API key is not configured and Gemini fallback is unavailable", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
   }
@@ -278,7 +309,8 @@ module.exports = async function handler(req, res) {
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-  if (sawRateLimit && await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, "groq_rate_limited")) return;
+  if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
+  if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
 
   if (sawRateLimit) {
