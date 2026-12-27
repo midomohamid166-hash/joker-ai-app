@@ -313,7 +313,7 @@ module.exports = async function handler(req, res) {
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ ok: false, error: "AI provider rate limit reached", retryAfter, details: providerAttempts.map(item => `${item.provider} (${item.model}): HTTP ${item.status}`) });
+    return res.status(429).json({ ok: false, error: "AI provider rate limit reached", retryAfter, configured: providerKeyCounts, details: providerAttempts.map(item => `${item.provider} (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.message ? " — " + item.error.message : ""}`), diagnostics: providerAttempts.map(({ provider, model, status, error }) => ({ provider, model, status, ...(error ? { error } : {}) })) });
   }
-  return res.status(503).json({ ok: false, error: "AI service is temporarily unavailable", details: providerAttempts.map(item => `${item.provider} (${item.model}): HTTP ${item.status}`) });
+  return res.status(503).json({ ok: false, error: "AI service is temporarily unavailable", configured: providerKeyCounts, details: providerAttempts.map(item => `${item.provider} (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.message ? " — " + item.error.message : ""}`), diagnostics: providerAttempts.map(({ provider, model, status, error }) => ({ provider, model, status, ...(error ? { error } : {}) })) });
 };
