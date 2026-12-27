@@ -2,6 +2,7 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const cases=[
+  ["chat.html",["feed","prompt","sendBtn","voiceBtn","imageBtn"]],
   ["program-studio.html",["idea","build","save","open","export"]],
   ["game-studio.html",["idea","build","saved-projects","save","export","testGame"]],
   ["store.html",["catalogSearch","products","cart","checkout","submitOrder"]],
