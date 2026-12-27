@@ -348,7 +348,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب / ربط حساب الضيف</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerResetPassword">نسيت كلمة المرور؟</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button></div>
   <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
  </div>
@@ -820,11 +820,30 @@ async function jokerAccount(action){
  const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase لم يتم تحميله.");
  const email=$("jokerAccountEmail").value.trim(),password=$("jokerAccountPassword").value,displayName=$("jokerAccountName").value.trim();
  if(action!=="signOut"&&(!email||!password))throw Error("اكتب البريد الإلكتروني وكلمة المرور.");
- if(action==="signUp"&&password.length<6)throw Error("كلمة المرور يجب ألا تقل عن 6 أحرف.");
+ if(action==="signUp"&&password.length<8)throw Error("كلمة المرور يجب ألا تقل عن 8 أحرف.");
+ if(action==="signUp"){
+  let current=await api.execute("status");
+  if(!current.signedIn){await api.execute("signInAnonymously");current=await api.execute("status");}
+  if(!current.isAnonymous&&current.signedIn)throw Error("أنت داخل حساب دائم بالفعل. سجّل الخروج أولًا قبل إنشاء حساب مختلف.");
+ }
+ if(action==="signIn"){
+  const current=await api.execute("status");
+  if(current.signedIn&&current.isAnonymous)throw Error("للحفاظ على مشاريع وذاكرة جلسة الضيف، استخدم «إنشاء حساب / ربط حساب الضيف» بدل تسجيل الدخول بحساب آخر.");
+ }
  const result=await api.execute(action,{email,password,displayName});
- if(action==="signUp"&&result.needsEmailConfirmation)cloudStatus("تم إنشاء الطلب. افتح بريدك وأكد الحساب ثم سجّل الدخول.");
- else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول: "+email);
+ if(action==="signUp"&&result.linkedGuest&&result.needsEmailConfirmation)cloudStatus("تم ربط البريد بحساب الضيف مع الحفاظ على معرّفه وبياناته. افتح رسالة التأكيد؛ بعد تأكيد البريد ستصبح الجلسة حسابًا دائمًا.");
+ else if(action==="signUp"&&result.linkedGuest)cloudStatus("تم تحويل جلسة الضيف إلى حساب دائم مع الحفاظ على نفس المعرّف والمشاريع والذاكرة.");
+ else if(action==="signUp"&&result.needsEmailConfirmation)cloudStatus("تم إنشاء الحساب. افتح بريدك وأكد الحساب ثم سجّل الدخول.");
+ else cloudStatus(action==="signOut"?"تم تسجيل الخروج.":"تم تسجيل الدخول بنجاح.");
+ $("jokerAccountPassword").value="";
  return result;
+}
+async function jokerResetPassword(){
+ const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase غير محمّل.");
+ const email=$("jokerAccountEmail").value.trim();
+ if(!email)throw Error("اكتب بريد حسابك أولًا.");
+ await api.execute("resetPasswordForEmail",{email,redirectTo:location.origin+"/reset-password.html"});
+ cloudStatus("لو البريد مسجل، هتوصلك رسالة آمنة لإعادة تعيين كلمة المرور. راجع البريد والرسائل غير المرغوب فيها.");
 }
 async function jokerGuestSignIn(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
@@ -850,7 +869,7 @@ async function jokerCloudLoad(){
 }
 function wireJokerCloud(){
  const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
- bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+ bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerResetPassword",jokerResetPassword);bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
 }
 
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
