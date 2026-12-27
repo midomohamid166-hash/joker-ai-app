@@ -58,7 +58,7 @@ test("Gemini fallback can generate and persist a valid skill after Groq failure"
  try{
   const db=memoryFetch(),calls=[];
   const valid={name:"Avalanche Radio Recovery Planner",purpose:"Restore emergency communications after an avalanche.",problemClass:"Emergency network restoration",algorithm:["Assess surviving radio nodes.","Prioritize emergency channels.","Restore relay links in safe sequence."],inputs:["node status","power reserve"],outputs:["relay sequence"],validation:["verify signal coverage"]};
-  const handler=createHandler({fetch:async(url,opts)=>{
+  const handler=createHandler({verifyOwner,fetch:async(url,opts)=>{
    calls.push({url:String(url),opts});
    if(String(url).includes("/auth/v1/user")) return {ok:true,status:200,json:async()=>({id:"11111111-1111-4111-8111-111111111111"})};
    if(String(url).includes("api.groq.com")) return {ok:false,status:401,text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"invalid mock key"}})};
