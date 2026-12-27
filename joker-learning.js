@@ -81,7 +81,7 @@
     const ranked=LEGACY_BOOKS.map(book=>{
       const title=legacyTokens(book.title),topic=legacyTokens(book.topic);let score=0;
       for(const term of terms){const idf=1+Math.log(166/((LEGACY_DF.get(term)||0)+1));if(title.includes(term))score+=3*idf;if(topic.includes(term))score+=2*idf;}
-      if(query.length>=3&&(legacyNormalize(book.title).includes(query)||legacyNormalize(book.topic).includes(query)))score+=50;
+      if(query.length>=3&&(query===legacyNormalize(book.title)||query===legacyNormalize(book.topic)))score+=100;else if(query.length>=3&&(legacyNormalize(book.title).includes(query)||legacyNormalize(book.topic).includes(query)))score+=50;
       return {book,score};
     }).sort((a,b)=>b.score-a.score);
     if(!ranked[0]||ranked[0].score<=0)return null;
