@@ -40,6 +40,17 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Start local app server for browser regressions
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/store.html >/dev/null; then
+              echo "Local app server ready"
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8765/store.html >/dev/null
       - name: Run application regression tests
         run: |
           node --test \
@@ -61,9 +72,7 @@ jobs:
             tests/storefront-ui.test.cjs \
             tests/studio-engine.test.cjs
       - name: Run chat browser regression
-        run: |
-          python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
-          node tests/chat-conversation.browser.test.cjs
+        run: node tests/chat-conversation.browser.test.cjs
       - name: Run server API tests
         working-directory: server
         run: npm test
