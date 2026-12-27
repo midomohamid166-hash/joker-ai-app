@@ -6,6 +6,7 @@ import runway from "../../api/runway.js";
 import selfDevelopment, { createHandler as createSelfDevelopmentHandler } from "../../api/self-development.js";
 import { createHandler as createEvolutionHandler } from "../../api/evolution.js";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 
 const envNames = [
   "GROQ_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
@@ -583,7 +584,7 @@ test("verified owner can request a development proposal, while apply, merge, and
       verifiedRequestCount++;
       assert.equal(String(url), "https://joker-test.supabase.co/auth/v1/user");
       assert.equal(options.headers.Authorization, "Bearer session-token");
-      return jsonResponse({ id: "verified-owner-uuid" });
+      return jsonResponse({ id: "verified-owner-uuid", email: "owner@example.test", email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: false });
     },
     generateProposal: async task => {
       assert.equal(task, "طور نفسك وغير شكلك");
@@ -650,4 +651,103 @@ test("skill invention and application reject authenticated non-owners before mod
     assert.equal(r.payload.code, "OWNER_ONLY", action);
   }
   assert.equal(modelCalls, 0);
+});
+
+
+test("self-development rejects an anonymous guest session even if its UUID matches the configured owner", async t => {
+  isolateKeys(t);
+  configureOwnerSupabase();
+  process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
+  let proposalCalled = false;
+  const handler = createSelfDevelopmentHandler({
+    fetch: async () => jsonResponse({
+      id: "verified-owner-uuid", email: "owner@example.test",
+      email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: true
+    }),
+    generateProposal: async () => { proposalCalled = true; throw new Error("must not run"); }
+  });
+  const r = await call(handler, { method: "POST", body: ownerAuthBody });
+  assert.equal(r.code, 403);
+  assert.equal(r.payload.code, "OWNER_ONLY");
+  assert.equal(proposalCalled, false);
+});
+
+test("Supabase account creation upgrades the existing guest identity without losing its UUID", async () => {
+  const source = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
+  const values = new Map();
+  const requests = [];
+  const window = { addEventListener() {} };
+  const localStorage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  };
+  const fetcher = async (url, options = {}) => {
+    requests.push({ url: String(url), method: options.method || "GET", headers: options.headers || {}, body: options.body ? JSON.parse(options.body) : null });
+    if (String(url).endsWith("/auth/v1/signup")) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({
+        access_token: "guest-access-token", refresh_token: "guest-refresh-token",
+        user: { id: "same-guest-uuid", is_anonymous: true }
+      }) };
+    }
+    if (String(url).endsWith("/auth/v1/user") && options.method === "PUT") {
+      return { ok: true, status: 200, text: async () => JSON.stringify({
+        id: "same-guest-uuid", email: "person@example.test", is_anonymous: false
+      }) };
+    }
+    throw new Error("Unexpected auth request");
+  };
+  runInNewContext(source, { window, localStorage, fetch: fetcher, location: { origin: "https://joker.example" }, Date, URL, URLSearchParams, encodeURIComponent, Promise });
+  const api = window.JokerSupabase;
+  await api.execute("signInAnonymously");
+  const before = await api.execute("status");
+  assert.equal(before.isAnonymous, true);
+  const linked = await api.execute("signUp", { email: "person@example.test", password: "never-store-this", displayName: "Test" });
+  const after = await api.execute("status");
+  assert.equal(linked.linkedGuest, true);
+  assert.equal(after.userId, "same-guest-uuid");
+  assert.equal(after.isAnonymous, false);
+  assert.equal(requests[1].method, "PUT");
+  assert.equal(requests[1].headers.Authorization, "Bearer guest-access-token");
+  assert.equal(requests[1].body.password, "never-store-this");
+  assert.equal([...values.values()].join(" ").includes("never-store-this"), false);
+});
+
+test("Supabase password recovery sends only the email to recover endpoint and updates through the recovery session", async () => {
+  const source = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
+  const values = new Map();
+  const requests = [];
+  const window = { addEventListener() {} };
+  const localStorage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  };
+  const fetcher = async (url, options = {}) => {
+    requests.push({ url: String(url), method: options.method || "GET", body: options.body ? JSON.parse(options.body) : null });
+    const user = { id: "recovery-user", email: "person@example.test", is_anonymous: false };
+    if (String(url).includes("/auth/v1/recover")) return { ok: true, status: 200, text: async () => "" };
+    if (String(url).endsWith("/auth/v1/user") && options.method === "GET") return { ok: true, status: 200, text: async () => JSON.stringify(user) };
+    if (String(url).endsWith("/auth/v1/user") && options.method === "PUT") return { ok: true, status: 200, text: async () => JSON.stringify(user) };
+    throw new Error("Unexpected recovery request");
+  };
+  runInNewContext(source, { window, localStorage, fetch: fetcher, location: { origin: "https://joker.example" }, Date, URL, URLSearchParams, encodeURIComponent, Promise });
+  const api = window.JokerSupabase;
+  await api.execute("resetPasswordForEmail", { email: "person@example.test", redirectTo: "https://joker.example/reset-password.html" });
+  assert.match(requests[0].url, /\/auth\/v1\/recover\?redirect_to=/);
+  assert.deepEqual(requests[0].body, { email: "person@example.test" });
+  await api.execute("setRecoverySession", { access_token: "recovery-access", refresh_token: "recovery-refresh", token_type: "recovery" });
+  await api.execute("updatePassword", { password: "new-password-never-log" });
+  assert.equal(requests[2].method, "PUT");
+  assert.deepEqual(requests[2].body, { password: "new-password-never-log" });
+  assert.equal([...values.values()].join(" ").includes("new-password-never-log"), false);
+});
+
+test("chat settings expose password recovery and a dedicated reset page consumes recovery links", () => {
+  const chat = readFileSync(new URL("../../chat.html", import.meta.url), "utf8");
+  const reset = readFileSync(new URL("../../reset-password.html", import.meta.url), "utf8");
+  assert.match(chat, /id="jokerResetPassword"/);
+  assert.match(chat, /resetPasswordForEmail/);
+  assert.match(reset, /token_type.*recovery/);
+  assert.match(reset, /updatePassword/);
 });
