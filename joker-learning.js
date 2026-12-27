@@ -41,7 +41,7 @@
     const text=String(value||"");
     const rules=[
       [179,/سيرفرات? ألعاب|خوادم ألعاب|لعبة جماعية|ألعاب جماعية|multiplayer|game server|dedicated server|authoritative|match server|خادم اللعبة/i],
-      [178,/نشر|إصدار|توزيع|CI\\/CD|deployment|deploy|release|rollback|production operations/i],
+      [178,/نشر|إصدار|توزيع|CI\/CD|deployment|deploy|release|rollback|production operations/i],
       [177,/إشعارات|تنبيه|push notification|event delivery|notification|fcm|web push/i],
       [176,/دون اتصال|غير متصل|مزامنة|offline|sync|local-first|background sync/i],
       [175,/لوحة الإدارة|صلاحيات|أدوار|RBAC|workflow|dashboard|admin|role|approval/i],
