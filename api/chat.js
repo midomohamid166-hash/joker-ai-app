@@ -7,7 +7,8 @@ try { JokerLearning = require("../joker-learning.js"); } catch (_) {}
 
 function resolveBookFromMessages(messages, preferredBookId = null) {
   const userText = [...messages].reverse().find(item => item.role === "user")?.content || "";
-  const explicit = userText.match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d{1,3})/i);
+  const normalizedBookText = userText.replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
+  const explicit = normalizedBookText.match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d{1,3})/i);
   let book = null;
   const selectedId = explicit ? Number(explicit[1]) : Number(preferredBookId);
   if (Number.isInteger(selectedId) && selectedId > 0 && JokerLearning?.books) {
