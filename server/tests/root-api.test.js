@@ -242,12 +242,11 @@ test("image messages route to Groq's free Qwen vision model", async t => {
   assert.equal(r.payload.reply, "A test image.");
 });
 
-test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit", async t => {
+test("image messages stay Groq-only after a vision rate limit", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "groq-vision-rate-limited";
-  process.env.GEMINI_API_KEY = "gemini-vision-fallback";
   const image = "data:image/jpeg;base64,ZmFrZQ==";
   const seen = [];
   globalThis.fetch = async (url, options) => {
@@ -269,12 +268,12 @@ test("image messages fall back to Gemini Flash-Lite after Groq vision rate limit
   const r = await call(chat, { method: "POST", body: {
     messages: [{ role: "user", content: "What is in this picture?", image }]
   } });
-  assert.equal(seen.length, 2);
-  assert.match(seen[1], /generativelanguage\.googleapis\.com/);
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Gemini");
-  assert.equal(r.payload.model, "gemini-2.5-flash-lite");
-  assert.equal(r.payload.reply, "A cat.");
+  assert.equal(seen.length, 1);
+  assert.match(seen[0], /api\.groq\.com/);
+  assert.equal(r.code, 502);
+  assert.equal(r.payload.provider, "Groq");
+  assert.equal(r.payload.model, "qwen/qwen3.8-27b");
+  assert.match(r.payload.error, /Groq vision request failed/);
   assert.equal(r.headers["retry-after"], undefined);
 });
 
@@ -333,7 +332,7 @@ test("all Joker personas share truthful, context-aware base instructions", async
   }
 });
 
-test("three dummy cloud keys each return 429, then Joker Local responds without leaking credentials", async t => {
+test("two dummy Groq keys each return 429, then Joker Local responds without leaking credentials", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   const oldConsole = { log: console.log, info: console.info, warn: console.warn, error: console.error };
@@ -343,11 +342,9 @@ test("three dummy cloud keys each return 429, then Joker Local responds without 
   });
   const dummyGroqA = "DUMMY_GROQ_ALPHA_NEVER_LOG";
   const dummyGroqB = "DUMMY_GROQ_BETA_NEVER_LOG";
-  const dummyGemini = "DUMMY_GEMINI_GAMMA_NEVER_LOG";
   process.env.GROQ_API_KEY = dummyGroqA;
   process.env.GROQ_API_KEY_1 = dummyGroqB;
-  process.env.GEMINI_API_KEY = dummyGemini;
-  const attempts = { groqA: 0, groqB: 0, gemini: 0 };
+  const attempts = { groqA: 0, groqB: 0 };
   const logs = [];
   for (const name of Object.keys(oldConsole)) console[name] = (...args) => logs.push(args.map(String).join(" "));
   globalThis.fetch = async (url, options = {}) => {
@@ -358,17 +355,12 @@ test("three dummy cloud keys each return 429, then Joker Local responds without 
       else throw new Error("Unexpected Groq test credential");
       return jsonResponse({ error: { message: "simulated rate limit " + (options.headers.Authorization.includes(dummyGroqA) ? dummyGroqA : dummyGroqB) } }, 429, { "retry-after": "3" });
     }
-    if (target.includes("generativelanguage.googleapis.com")) {
-      if (new URL(target).searchParams.get("key") !== dummyGemini) throw new Error("Unexpected Gemini test credential");
-      attempts.gemini++;
-      return jsonResponse({ error: { message: "simulated rate limit " + dummyGemini } }, 429, { "retry-after": "3" });
-    }
     throw new Error("Unexpected upstream host");
   };
   const r = await call(chat, { method: "POST", body: {
     messages: [{ role: "user", content: "اختبار تبديل المزودات ثم العقل المحلي" }]
   }});
-  assert.deepEqual(attempts, { groqA: 1, groqB: 1, gemini: 1 });
+  assert.deepEqual(attempts, { groqA: 1, groqB: 1 });
   assert.equal(r.code, 200);
   assert.equal(r.payload.ok, true);
   assert.equal(r.payload.fallback, true);
@@ -376,7 +368,7 @@ test("three dummy cloud keys each return 429, then Joker Local responds without 
   assert.equal(r.headers["x-joker-brain"], "local");
   assert.equal(r.headers["x-joker-fallback"], "cloud_rate_limited");
   const exposed = JSON.stringify({ payload: r.payload, headers: r.headers, logs });
-  for (const secret of [dummyGroqA, dummyGroqB, dummyGemini]) assert.equal(exposed.includes(secret), false);
+  for (const secret of [dummyGroqA, dummyGroqB]) assert.equal(exposed.includes(secret), false);
   assert.match(r.payload.reply, /محلي|أقدر|Joker|جوكر/);
 });
 
