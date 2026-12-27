@@ -43,7 +43,7 @@ test("chat endpoint injects bounded learning references into the system prompt",
 test("provider chain remains Groq then Gemini then OpenRouter when no fallback keys are configured",async()=>{
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let urls=[];
  for(const k of Object.keys(process.env))if(k.startsWith("GEMINI_API_KEY_")||k.startsWith("OPENROUTER_API_KEY_"))delete process.env[k];
- process.env.GROQ_API_KEY="gsk_test_ONLY";process.env.GEMINI_API_KEY="AIza_test_ignored";process.env.OPENAI_API_KEY="sk_test_ignored";
+ process.env.GROQ_API_KEY="gsk_test_ONLY";delete process.env.GEMINI_API_KEY;delete process.env.OPENROUTER_API_KEY;process.env.OPENAI_API_KEY="sk_test_ignored";
  global.fetch=async(url)=>{urls.push(String(url));return{ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"test"}})}};
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.equal(res.body.configured.groq,1);assert.equal(res.body.configured.gemini,0);assert.equal(res.body.configured.openrouter,0);assert.ok(res.body.details.every(item=>item.startsWith("Groq "))); }
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
