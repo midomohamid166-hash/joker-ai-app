@@ -276,7 +276,7 @@ test("game revision locks project actions and releases them in finally", () => {
     assert.ok(match[1].includes('"'+id+'"'),id);
   }
   assert.match(section,/for\(const id of locked\)\$\(id\)\.disabled=true/);
-  assert.match(section,/finally\{for\(const id of locked\)\$\(id\)\.disabled=false/);
+  assert.match(section,/finally\{locked\.forEach/);
   assert.match(section,/catch\(e\)\{setStatus/);
 });
 
@@ -338,4 +338,18 @@ test("rejected game revision keeps the original project", async () => {
   assert.equal(elements.frame.srcdoc,undefined);
   assert.ok(ids.every(id=>!elements[id].disabled));
   assert.match(statuses.at(-1)[0],/preview failed/);
+});
+
+test("game revision preserves previously disabled controls on failure", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("let revising=false;"),end=page.indexOf('$("build").onclick=build;',start);
+  const ids=["reviseGame","build","revision","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","fullscreen","testGame"];
+  const elements=Object.fromEntries(ids.map(id=>[id,{disabled:id==="save"||id==="build",value:"تعديل"}]));
+  const ctx={$:id=>elements[id],currentHtml:"original",studioBrain:{generate:async()=>{throw Error("offline");}},setStatus:()=>{}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  await elements.reviseGame.onclick();
+  assert.equal(elements.save.disabled,true);
+  assert.equal(elements.build.disabled,true);
+  assert.equal(elements.open.disabled,false);
+  assert.equal(ctx.currentHtml,"original");
 });
