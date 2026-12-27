@@ -226,10 +226,10 @@ test("game generation locks saved-project actions until completion", () => {
   assert.ok(start>=0&&end>start);
   const build=page.slice(start,end);
   for(const id of ["open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame"]){
-    assert.equal((build.match(new RegExp('"'+id+'"',"g"))||[]).length,2,id);
+    assert.equal((build.match(new RegExp('"'+id+'"',"g"))||[]).length,1,id);
   }
   assert.match(build,/\$\(id\)\.disabled=true/);
-  assert.match(build,/\$\(id\)\.disabled=false/);
+  assert.match(build,/locked\.forEach/);
 });
 
 test("program generation locks project actions and restores undo availability", () => {
