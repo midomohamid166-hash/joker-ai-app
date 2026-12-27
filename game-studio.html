@@ -51,15 +51,15 @@ function say(who,msg){const p=document.createElement("p");p.style.cssText="paddi
 function lock(){approved=false;awaiting=false;$("build").disabled=true;$("approveIdea").hidden=true;$("gameSummary").hidden=true;}
 async function advance(){
  const version=revision;
- const prompt="أنت مصمم ألعاب تحاور المستخدم بالمصري. استنتج المعنى من الكلام كله لا من كلمات مفتاحية. احتفظ بكل التفاصيل السابقة والتعديلات الأحدث لها الأولوية. أرجع JSON فقط: {\\"fields\\":{\\"idea\\":null,\\"goal\\":null,\\"characters\\":null,\\"levels\\":null,\\"difficulty\\":null,\\"colors\\":null,\\"controls\\":null},\\"question\\":\\"...\\"}. املأ الحقول بنصوص عربية من المعلومات المؤكدة فقط، واترك المجهول null. الفكرة تشمل طريقة اللعب، والهدف هو شرط الفوز. لا تفترض تفاصيل. إذا نقصت معلومات اسأل سؤالا أو سؤالين فقط عن الناقص ولا تكرر ما أجاب عنه. إذا اكتملت اجعل question فارغا. لا تنفذ اللعبة.";
- const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:"expert",task:"chat",messages:[{role:"user",content:prompt+"\\nالحوار:\\n"+dialogue.join("\\n")}]})});
+ const prompt="أنت مصمم ألعاب تحاور المستخدم بالمصري. استنتج المعنى من الكلام كله لا من كلمات مفتاحية. احتفظ بكل التفاصيل السابقة والتعديلات الأحدث لها الأولوية. أرجع JSON فقط: {\"fields\":{\"idea\":null,\"goal\":null,\"characters\":null,\"levels\":null,\"difficulty\":null,\"colors\":null,\"controls\":null},\"question\":\"...\"}. املأ الحقول بنصوص عربية من المعلومات المؤكدة فقط، واترك المجهول null. الفكرة تشمل طريقة اللعب، والهدف هو شرط الفوز. لا تفترض تفاصيل. إذا نقصت معلومات اسأل سؤالا أو سؤالين فقط عن الناقص ولا تكرر ما أجاب عنه. إذا اكتملت اجعل question فارغا. لا تنفذ اللعبة.";
+ const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:"expert",task:"chat",messages:[{role:"user",content:prompt+"\nالحوار:\n"+dialogue.join("\n")}]})});
  const data=await response.json();if(!response.ok||!data.reply)throw Error(data.error||"تعذر الاتصال بالمزود");
  const raw=String(data.reply).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");const obj=JSON.parse(raw);
  const labels={idea:"الفكرة وطريقة اللعب",goal:"الهدف",characters:"الشخصيات",levels:"المراحل",difficulty:"الصعوبة",colors:"الألوان",controls:"التحكم"};
  if(!obj.fields||typeof obj.fields!=="object")throw Error("رد غير صالح من المولد");
  const fields=Object.entries(labels).map(([k,label])=>[label,typeof obj.fields[k]==="string"?obj.fields[k].trim():""]);
  if(version!==revision)return;
- if(fields.every(x=>x[1])){summary=fields.map(([k,v])=>k+": "+v).join("\\n");awaiting=true;$("gameSummary").textContent="ملخص اللعبة:\\n"+summary;$("gameSummary").style.whiteSpace="pre-wrap";$("gameSummary").hidden=false;$("approveIdea").hidden=false;say("جوكر",summary+"\\nموافق على الملخص؟ أو اكتب عدّل.");}
+ if(fields.every(x=>x[1])){summary=fields.map(([k,v])=>k+": "+v).join("\n");awaiting=true;$("gameSummary").textContent="ملخص اللعبة:\n"+summary;$("gameSummary").style.whiteSpace="pre-wrap";$("gameSummary").hidden=false;$("approveIdea").hidden=false;say("جوكر",summary+"\nموافق على الملخص؟ أو اكتب عدّل.");}
  else{if(typeof obj.question!=="string"||!obj.question.trim())throw Error("لم يرجع المولد سؤالا عن التفاصيل الناقصة");say("جوكر",obj.question);}
 }
 $("sendIdea").onclick=async()=>{const v=$("idea").value.trim();if(!v||busy)return;const wasAwaiting=awaiting;lock();revision++;say("أنت",v);$("idea").value="";
