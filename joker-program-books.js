@@ -22,7 +22,7 @@ function classify(description){
  if(/map|location|gps|places|خرائط|موقع جغرافي|أماكن|اماكن/.test(q))features.push("maps");
  if(/camera|photo|image upload|video|audio|media|كاميرا|تصوير|صور|فيديو|صوت|رفع ملفات/.test(q))features.push("media");
  if(/admin|dashboard|role|rbac|moderation|لوحة تحكم|مدير|صلاحيات|إدارة المستخدمين|ادارة المستخدمين/.test(q))features.push("admin");
- return {platform,features};
+ return {platform,projectType:platform==="android"?"android-app":"web-app",features};
 }
 function requiredIds(description){
  const kind=classify(description),ids=new Set(PLATFORM[kind.platform]);
@@ -38,7 +38,7 @@ async function load(description,readBook){
   try{const content=await readBook(id);if(typeof content!=="string"||!content.trim())throw Error("empty");books.push({id,content,sections:sectionsOf(content)});}
   catch{missing.push(id);}
  }
- return {books,report:{mode:missing.length?"blocked":"library",projectType:kind.platform,features:kind.features,required,read:books.map(b=>b.id),missing,sections:books.map(b=>({id:b.id,headings:b.sections}))}};
+ return {books,report:{mode:missing.length?"blocked":"library",platform:kind.platform,projectType:kind.projectType,features:kind.features,required,read:books.map(b=>b.id),missing,sections:books.map(b=>({id:b.id,headings:b.sections}))}};
 }
 async function loadFromDisk(description){
  const fs=require("node:fs/promises"),path=require("node:path");
