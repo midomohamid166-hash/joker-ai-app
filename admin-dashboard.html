@@ -18,7 +18,7 @@ button,select{font:inherit;color:var(--text);background:#211a3d;border:1px solid
 .status{min-height:24px;color:#a4edff}.status.bad{color:#ff8ca0}.hidden{display:none!important}
 @media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-inline:10px}.wrap{padding:14px 10px 34px}.panel{padding:12px}}
 </style><link rel="stylesheet" href="./joker-royal.css">
-<style>.table-wrap{overflow-x:auto;max-width:100%;padding-bottom:8px}table{min-width:720px}td:last-child{min-width:190px;white-space:nowrap}td:last-child button{margin-inline-start:6px}.panel{min-width:0}</style></head>
+<style>.table-wrap{overflow-x:auto;max-width:100%;padding-bottom:8px}table{min-width:720px}td:last-child{min-width:190px;white-space:nowrap}td:last-child button{margin-inline-start:6px}.panel{min-width:0}@media(max-width:600px){.table-wrap{overflow:visible}table,thead,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}tr{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px}td{border:0;padding:6px;white-space:normal!important;overflow-wrap:anywhere}td:nth-child(1)::before{content:'رقم الطلب: '}td:nth-child(2)::before{content:'الحالة: '}td:nth-child(3)::before{content:'الإجمالي: '}td:last-child{min-width:0;display:flex;flex-wrap:wrap;gap:8px}td:last-child button{margin:0}td:last-child select{max-width:100%}}</style></head>
 <body>
 <header class="top"><strong>JOKER <span style="color:#62dfff">ADMIN</span></strong><a href="./store.html">العودة إلى المتجر</a></header>
 <main class="wrap">
@@ -53,7 +53,7 @@ button,select{font:inherit;color:var(--text);background:#211a3d;border:1px solid
  }
  async function loadDashboard(){try{setStatus("جارٍ التحقق من الصلاحيات وتحميل البيانات…");const status=await window.JokerSupabase.execute("status");if(!status.signedIn)throw Error("سجّل الدخول إلى Joker أولًا.");const data=await window.JokerSupabase.execute("getAdminDashboard",{limit:20});render(data);setStatus("تم تحميل البيانات المسموح بها من قاعدة البيانات.");}catch(e){$("metricsPanel").classList.add("hidden");$("ordersPanel").classList.add("hidden");showError(e);}}
  $("loadDashboard").addEventListener("click",loadDashboard);
- $("loadAudit").addEventListener("click",async()=>{try{const rows=await window.JokerSupabase.execute("getAdminAudit",{limit:50});$("audit").textContent=JSON.stringify(rows,null,2);$("auditPanel").classList.remove("hidden");setStatus("تم تحميل سجل التدقيق.");}catch(e){showError(e);}});
+ $("loadAudit").addEventListener("click",async()=>{try{const rows=await window.JokerSupabase.execute("getAdminAudit",{limit:50});const entries=Array.isArray(rows)?rows:[]; $("audit").replaceChildren(); for(const entry of entries){const line=document.createElement("p");line.textContent="العملية: "+String(entry.action||"—")+" · التاريخ: "+String(entry.created_at||"—");$("audit").append(line);} if(!entries.length)$("audit").textContent="لا توجد عمليات للعرض.";$("auditPanel").classList.remove("hidden");setStatus("تم تحميل سجل التدقيق.");}catch(e){showError(e);}});
  window.JokerAdminDashboard=Object.freeze({loadDashboard,render});
 })();
 </script></body></html>
