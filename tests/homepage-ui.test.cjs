@@ -9,12 +9,12 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.match(await page.locator("body").innerText(),/المحادثة/);
  assert.equal(await page.locator(".cards .card").count(),6);
  assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
- const mimo=page.locator("svg.mimo-art");
+ const mimo=page.locator("img.mimo-art");
  await mimo.waitFor();
  assert.equal(await mimo.count(),1,"Mimo full-body artwork must render");
  assert.ok(await mimo.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=300&&r.width>=200}),"Mimo must have a full-size hero frame");
  assert.equal(await mimo.evaluate(el=>getComputedStyle(el).animationName),"none","Mimo must remain static");
- assert.ok(await page.locator(".platform").isVisible(),"Mimo platform must be visible");
+ assert.equal(await page.locator(".platform").count(),1,"Mimo platform layer must remain present");\n assert.equal(await page.locator(".platform").evaluate(el=>getComputedStyle(el).display),"none","Decorative platform is intentionally hidden in the current hero design");
  fs.mkdirSync("test-results",{recursive:true});
  await page.screenshot({path:path.join("test-results","joker-homepage-mobile.png"),fullPage:true});
  await page.locator("#startChat").click();
