@@ -152,7 +152,7 @@ async function localFallback(parsed, res, reason, attempts = []) {
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { configured: attempts.configured || { groq: 0, gemini: 0, openai: 0 }, attempts: attempts.items || attempts, notice: reason === "groq_rate_limited" ? "انتهت الحصة اليومية لـ Groq؛ هذه إجابة محلية وليست من السحابة." : "تعذر الاتصال بسحابة Groq؛ هذه إجابة محلية." }, retryAfter: Number(attempts.retryAfter || 0) });
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { configured: attempts.configured || { groq: 0, gemini: 0, openai: 0 }, attempts: attempts.items || attempts, notice: reason === "groq_rate_limited" ? "انتهت الحصة اليومية لـ Groq؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.") : "تعذر الاتصال بسحابة Groq؛ هذه إجابة محلية." }, retryAfter: Number(attempts.retryAfter || 0) });
     return true;
   } catch (_) { return false; }
 }
