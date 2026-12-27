@@ -801,3 +801,52 @@ test("owner password step-up rejects missing, stale, and non-password confirmati
   assert.equal(hasRecentPasswordConfirmation(testJwt({ amr: [{ method: "password", timestamp: now + 10 }] }), now), false);
   assert.equal(hasRecentPasswordConfirmation(testJwt({ amr: [{ method: "password", timestamp: now }] }), now), true);
 });
+
+
+test("verified owner is denied self-development when password confirmation is missing", async t => {
+  isolateKeys(t);
+  configureOwnerSupabase();
+  process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
+  const tokenWithoutPassword = testJwt({
+    sub: "verified-owner-uuid",
+    amr: [{ method: "oauth", timestamp: Math.floor(Date.now() / 1000) }]
+  });
+  let proposalCalled = false;
+  const handler = createSelfDevelopmentHandler({
+    fetch: async () => jsonResponse({
+      id: "verified-owner-uuid", email: "owner@example.test",
+      email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: false
+    }),
+    generateProposal: async () => { proposalCalled = true; return { proposal: { summary: "should not run", files: [], tests: [] } }; }
+  });
+  const r = await call(handler, { method: "POST", body: { ...ownerAuthBody, accessToken: tokenWithoutPassword } });
+  assert.equal(r.code, 403);
+  assert.equal(r.payload.code, "OWNER_PASSWORD_CONFIRMATION_REQUIRED");
+  assert.equal(proposalCalled, false);
+});
+
+test("skill creation and application are denied without recent password confirmation", async t => {
+  isolateKeys(t);
+  configureOwnerSupabase();
+  process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
+  const tokenWithoutPassword = testJwt({
+    sub: "verified-owner-uuid",
+    amr: [{ method: "oauth", timestamp: Math.floor(Date.now() / 1000) }]
+  });
+  let modelCalls = 0;
+  const handler = createEvolutionHandler({
+    fetch: async () => jsonResponse({
+      id: "verified-owner-uuid", email: "owner@example.test",
+      email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: false
+    }),
+    callModel: async () => { modelCalls++; throw new Error("must not call model"); }
+  });
+  for (const action of ["invent", "apply"]) {
+    const r = await call(handler, { method: "POST", body: {
+      action, task: "test", skillName: "sample", accessToken: tokenWithoutPassword
+    }});
+    assert.equal(r.code, 403, action);
+    assert.equal(r.payload.code, "OWNER_PASSWORD_CONFIRMATION_REQUIRED", action);
+  }
+  assert.equal(modelCalls, 0);
+});
