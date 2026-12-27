@@ -1,6 +1,7 @@
 "use strict";
 
 const clean = value => typeof value === "string" ? value.trim() : "";
+const OWNER_PASSWORD_CONFIRMATION_WINDOW_SECONDS = 5 * 60;
 
 async function verifyOwner(accessToken, fetcher = fetch) {
   const url = clean(process.env.SUPABASE_URL);
@@ -57,7 +58,7 @@ function hasRecentPasswordConfirmation(accessToken, nowSeconds = Math.floor(Date
   let claims;
   try { claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")); }
   catch { return false; }
-  const maxAge = 5 * 60;
+  const maxAge = OWNER_PASSWORD_CONFIRMATION_WINDOW_SECONDS;
   const methods = Array.isArray(claims.amr) ? claims.amr : [];
   return methods.some(entry => {
     if (!entry || entry.method !== "password") return false;
