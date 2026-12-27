@@ -545,3 +545,11 @@ test("game smoke probe is inserted even when HTML omits head", () => {
   assert.equal(inject("<!doctype html><main>game</main>"),"<!doctype html>"+probe+"<main>game</main>");
   assert.equal(inject("<html><head></head></html>"),"<html><head>"+probe+"</head></html>");
 });
+
+test("game smoke report distinguishes canvas from visible play area", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  assert.ok(page.includes("visible=hasCanvas||"));
+  assert.ok(page.includes("canvas:hasCanvas,visible,interactive"));
+  assert.ok(page.includes("result.visible?"));
+  assert.ok(page.includes("result.canvas?"));
+});
