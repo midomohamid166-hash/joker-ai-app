@@ -15,6 +15,14 @@ on:
       - "tests/release-check.test.cjs"
       - "tests/homepage.test.cjs"
       - "tests/projects-dashboard.test.cjs"
+      - "tests/sections-ui.test.cjs"
+      - "program-studio.html"
+      - "game-studio.html"
+      - "store.html"
+      - "projects.html"
+      - "cyber-lab.html"
+      - "video-studio.html"
+      - "joker-royal.css"
       - "projects.html"
       - "tests/homepage-ui.test.cjs"
       - "tests/chat-provider-diagnostics.test.cjs"
@@ -57,6 +65,7 @@ jobs:
           node tests/homepage-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
           node tests/offline-sync-ui.test.cjs
+          node tests/sections-ui.test.cjs
       - name: Upload real mobile UI screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
