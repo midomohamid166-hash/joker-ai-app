@@ -510,3 +510,24 @@ test("failed generated game smoke test retains previous game", async () => {
   assert.equal(elements.frame.srcdoc,"old");
   assert.equal(elements.build.disabled,false);
 });
+
+test("generated game is committed only after a successful smoke test", async () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("async function build(){"),end=page.indexOf('$("testGame").onclick=',start);
+  const elements=Object.fromEntries(["idea","fullscreen","testGame","reviseGame","build","open","save","saveCopy","export","clear","saved","deleteSaved","backupGame","importGame","report","placeholder","frame","genre","camera","scale","visual"].map(id=>[id,{value:"idea",disabled:false,hidden:false}]));
+  let release,recorded=false;
+  const ctx={$:id=>elements[id],currentHtml:"old",currentName:"old",currentId:"old-id",safeHtml:x=>x,smoke:()=>new Promise(r=>{release=r;}),studioBrain:{generate:async()=>({result:{reply:"new game"}})},document:{querySelectorAll:()=>[]},setStatus:()=>{},recordDiscoveryPrototype:()=>{recorded=true;}};
+  vm.runInNewContext(page.slice(start,end),ctx);
+  const pending=ctx.build();
+  await new Promise(r=>setImmediate(r));
+  assert.equal(ctx.currentHtml,"old");
+  assert.equal(ctx.currentId,"old-id");
+  assert.equal(elements.save.disabled,true);
+  release({ok:true});
+  await pending;
+  assert.equal(ctx.currentHtml,"new game");
+  assert.equal(ctx.currentId,"");
+  assert.equal(elements.frame.srcdoc,"new game");
+  assert.equal(elements.save.disabled,false);
+  assert.equal(recorded,true);
+});
