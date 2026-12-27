@@ -19,3 +19,9 @@ test("bottom navigation is logical and uses the correct Arabic conversation labe
  assert.match(html,/data-nav="projects"/);
  assert.match(html,/data-nav="sections"/);
 });
+
+test("root URL opens the approved home and legacy chat query opens updated chat",()=>{
+ const index=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
+ assert.match(index,/location\.replace\("\.\/home\.html"/);
+ assert.match(index,/location\.replace\("\.\/chat\.html"/);
+});
