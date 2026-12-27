@@ -1,0 +1,15 @@
+/* Design package: first group, mobile-first palette */
+:root{color-scheme:dark;--bg:#0b1020;--gold:#e7b94b;--gold2:#ffe9a8;--text:#f5f7ff;--surface:#151d33;--surface2:#1b2745;--primary:#6d5dfc;--blue:#28bfff;--muted:#a7b0d0;--border:rgba(109,93,252,.32)}
+html,body{background:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 88% 0%,#6d5dfc44,transparent 45%),radial-gradient(ellipse at 0% 20%,#28bfff22,transparent 40%),var(--bg)}
+.card{background:linear-gradient(155deg,var(--surface2),var(--surface));border-color:var(--border);border-radius:16px}
+.card-icon{background:linear-gradient(135deg,var(--primary),#4f3fe0 55%,var(--blue));border:0;color:white}
+.card strong,.nav-btn{color:var(--text)}.section-title,.brand{color:var(--gold)}
+.bottom-nav{background:#10172b;border-color:var(--border)}
+.nav-btn[aria-current=page]{background:var(--surface2);border-color:var(--primary);color:var(--gold2)}
+.icon-btn{background:var(--surface);border-color:var(--border);color:var(--gold2)}
+.settings-card{background:var(--surface);border-color:var(--border)}
+.settings-action{background:var(--surface2);border-color:var(--border)}
+.settings-close,.start{background:linear-gradient(135deg,#ffe08a,#c9962e);color:#33240a}
+.card:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.group-page{max-width:760px;margin:auto;padding:20px 16px 100px}.group-page h1{font-size:24px;color:var(--gold2)}.group-page h2{font-size:18px;color:var(--text);margin:24px 0 12px}.group-page p{color:var(--muted);line-height:1.7}.group-link{display:flex;align-items:center;gap:12px;padding:14px;margin:8px 0;background:var(--surface);border:1px solid var(--border);border-radius:16px;color:var(--text);text-decoration:none;min-height:64px}.group-link span{display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--blue));border-radius:12px;width:44px;height:44px}.group-link b{flex:1}.group-link small{color:var(--muted)}.group-page button{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer}
