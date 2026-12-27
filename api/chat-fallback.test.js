@@ -2,12 +2,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const handler = require("./chat.js");
 
-test("same-origin chat falls back to Gemini when Groq is throttled", async (t) => {
+test("same-origin chat falls back locally when Groq is throttled", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY = "test-groq";
-  process.env.GEMINI_API_KEY = "test-gemini";
   t.after(() => {
     for (const k of names) delete process.env[k];
     Object.assign(process.env, saved);
@@ -17,15 +16,16 @@ test("same-origin chat falls back to Gemini when Groq is throttled", async (t) =
     calls.push(String(url));
     if (String(url).includes("api.groq.com"))
       return new Response(JSON.stringify({error:{message:"Rate limited"}}), {status:429,headers:{"retry-after":"30"}});
-    return new Response(JSON.stringify({candidates:[{content:{parts:[{text:"Hello"}]}}]}), {status:200});
+    throw new Error("Unexpected non-Groq provider call");
   });
   const res = {code:0, body:null, setHeader(){}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;}};
   await handler({method:"POST",headers:{},body:{message:"Hi"}},res);
   assert.equal(res.code,200);
-  assert.equal(res.body.provider,"Gemini");
-  assert.equal(res.body.reply,"Hello");
-  assert.ok(calls.some(u=>u.includes("api.groq.com")));
-  assert.ok(calls.some(u=>u.includes("generativelanguage.googleapis.com")));
+  assert.equal(res.body.provider,"Joker Local");
+  assert.equal(res.body.fallback,true);
+  assert.equal(res.headers?.["x-joker-fallback"],"groq_rate_limited");
+  assert.equal(calls.length,1);
+  assert.ok(calls[0].includes("api.groq.com"));
 });
 
 
@@ -60,7 +60,7 @@ test("Groq key pool tries every configured key and rotates its starting key", as
     assert.equal(res.code, 200);
     assert.equal(res.body.provider, "Joker Local");
     assert.ok(Array.isArray(res.body.diagnostics?.attempts));
-    assert.ok(res.body.diagnostics.attempts.every(item => ["Groq", "Gemini", "OpenAI"].includes(item.provider) && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
+    assert.ok(res.body.diagnostics.attempts.every(item => item.provider === "Groq" && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
   assert.deepEqual(seen.slice(0, 12), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
   assert.deepEqual(seen.slice(12, 24), ["Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-0"]);
@@ -70,12 +70,11 @@ test("Groq key pool tries every configured key and rotates its starting key", as
 
 
 
-test("Groq and Gemini key pools read and try the high-numbered _20 keys", async (t) => {
+test("Groq key pool reads and tries the high-numbered _20 key", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY_20 = "test-groq-high-20";
-  process.env.GEMINI_API_KEY_20 = "test-gemini-high-20";
   t.after(() => {
     for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
@@ -87,19 +86,19 @@ test("Groq and Gemini key pools read and try the high-numbered _20 keys", async 
     if (String(url).includes("api.groq.com")) {
       return new Response(JSON.stringify({ error: { message: "Rate limited" } }), { status: 429 });
     }
-    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Gemini high key worked" }] } }] }), { status: 200 });
+    throw new Error("Unexpected non-Groq provider call");
   });
 
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "Test high key" } }, res);
 
   assert.equal(res.code, 200);
-  assert.equal(res.body.provider, "Gemini");
-  assert.equal(res.body.reply, "Gemini high key worked");
+  assert.equal(res.body.provider, "Joker Local");
+  assert.equal(res.body.fallback, true);
+  assert.ok(res.body.diagnostics.attempts.some(item => item.provider === "Groq" && item.status === 429));
+  assert.equal(calls.length, 1);
   assert.ok(calls.some(call => call.url.includes("api.groq.com") && call.authorization === "Bearer test-groq-high-20"),
     "GROQ_API_KEY_20 must be sent to Groq");
-  assert.ok(calls.some(call => call.url.includes("generativelanguage.googleapis.com") && call.url.includes("test-gemini-high-20")),
-    "GEMINI_API_KEY_20 must be sent to Gemini");
 });
 
 test("provider network failures are reported without exposing error details", async (t) => {
