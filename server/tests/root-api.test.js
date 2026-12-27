@@ -7,6 +7,7 @@ import selfDevelopment, { createHandler as createSelfDevelopmentHandler } from "
 import { createHandler as createEvolutionHandler } from "../../api/evolution.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { hasRecentPasswordConfirmation } from "../../api/_owner-auth.js";
 
 const envNames = [
   "GROQ_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
@@ -536,10 +537,20 @@ test("Mimo persona preserves the same project creator identity", async t => {
 
 function configureOwnerSupabase() { process.env.SUPABASE_URL = "https://joker-test.supabase.co"; process.env.SUPABASE_ANON_KEY = "public-anon-key"; }
 
+function testJwt(claims) {
+  const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+  return encode({ alg: "none", typ: "JWT" }) + "." + encode(claims) + ".test-signature";
+}
+const recentPasswordAuthTime = Math.floor(Date.now() / 1000);
+const confirmedOwnerToken = testJwt({
+  sub: "verified-owner-uuid",
+  amr: [{ method: "password", timestamp: recentPasswordAuthTime }],
+  auth_time: recentPasswordAuthTime
+});
 const ownerAuthBody = {
   action: "propose",
   task: "طور نفسك وغير شكلك",
-  accessToken: "session-token"
+  accessToken: confirmedOwnerToken
 };
 
 test('self-development denies an ordinary authenticated user requesting "طور نفسك وغير شكلك"', async t => {
@@ -583,7 +594,7 @@ test("verified owner can request a development proposal, while apply, merge, and
     fetch: async (url, options) => {
       verifiedRequestCount++;
       assert.equal(String(url), "https://joker-test.supabase.co/auth/v1/user");
-      assert.equal(options.headers.Authorization, "Bearer session-token");
+      assert.equal(options.headers.Authorization, "Bearer " + confirmedOwnerToken);
       return jsonResponse({ id: "verified-owner-uuid", email: "owner@example.test", email_confirmed_at: "2026-01-01T00:00:00Z", is_anonymous: false });
     },
     generateProposal: async task => {
@@ -768,4 +779,25 @@ test("chat settings expose password recovery and a dedicated reset page consumes
   assert.match(chat, /resetPasswordForEmail/);
   assert.match(reset, /token_type.*recovery/);
   assert.match(reset, /updatePassword/);
+});
+
+
+test("weak passwords are rejected and strong mixed passwords satisfy the account policy", () => {
+  const chat = readFileSync(new URL("../../chat.html", import.meta.url), "utf8");
+  const client = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
+  const policy = /\\^\\(\\?=\\.\\*\\[a-z\\]\\)\\(\\?=\\.\\*\\[A-Z\\]\\)\\(\\?=\\.\\*\\\\d\\)\\(\\?=\\.\\*\\[\\^A-Za-z0-9\\]\\)\\.\\{12,\\}\\$/;
+  assert.match(chat, policy);
+  assert.match(client, policy);
+  const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/;
+  for (const weak of ["short1A!", "alllowercase123!", "ALLUPPERCASE123!", "NoDigitsHere!!", "NoSymbol12345A"]) assert.equal(strong.test(weak), false, weak);
+  assert.equal(strong.test("StrongPass123!"), true);
+});
+
+test("owner password step-up rejects missing, stale, and non-password confirmations", () => {
+  const now = Math.floor(Date.now() / 1000);
+  assert.equal(hasRecentPasswordConfirmation("not-a-jwt", now), false);
+  assert.equal(hasRecentPasswordConfirmation(testJwt({ amr: [{ method: "password", timestamp: now - 301 }] }), now), false);
+  assert.equal(hasRecentPasswordConfirmation(testJwt({ amr: [{ method: "oauth", timestamp: now }] }), now), false);
+  assert.equal(hasRecentPasswordConfirmation(testJwt({ amr: [{ method: "password", timestamp: now + 10 }] }), now), false);
+  assert.equal(hasRecentPasswordConfirmation(testJwt({ amr: [{ method: "password", timestamp: now }] }), now), true);
 });
