@@ -349,7 +349,7 @@ module.exports = async function handler(req, res) {
   let sawRateLimit = false;
   let authFailureCount = 0;
   const providerAttempts = [];
-  const groqModels = parsed.hasImage ? [groqModel] : [...new Set([groqModel, "openai/gpt-oss-20b"])];
+  const groqModels = [groqModel];
   for (const model of groqModels) {
   for (const key of groqKeys) {
     try {
