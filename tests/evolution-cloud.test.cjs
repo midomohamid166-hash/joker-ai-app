@@ -14,3 +14,36 @@ test("model-generated novel skill is saved to Supabase app_records and reused fo
  assert.equal(b.statusCode,200);assert.equal(b.body.usedSavedSkill,true);assert.match(b.body.application.result,/oxygen|communications/i);assert.equal(db.rows[0].data.skills[0].uses,1);assert.match(prompts[0],/coastal microgrid/);assert.match(prompts[1],/Tidal Microgrid Black-Start Planner/);assert.match(prompts[1],/mountain station/);
 });
 test("rejects weak model output without saving it",async()=>{const db=memoryFetch(),handler=createHandler({callModel:async()=>({provider:"Mock",content:'{"name":"weak"}'}),fetch:db.fetch});const r=res();await handler({method:"POST",body:{action:"invent",task:"Novel task",supabaseUrl:"https://unit.test",anonKey:"a",accessToken:"b"}},r);assert.equal(r.statusCode,503);assert.equal(db.rows.length,0);});
+
+test("provider failures expose safe per-provider diagnostics without credentials",async()=>{
+ const previous={groq:process.env.GROQ_API_KEY,gemini:process.env.GEMINI_API_KEY};
+ process.env.GROQ_API_KEY="groq-secret-diagnostic";
+ process.env.GEMINI_API_KEY="gemini-secret-diagnostic";
+ try{
+  const db=memoryFetch();
+  const handler=createHandler({fetch:async(url,opts)=>{
+   if(String(url).includes("/auth/v1/user")) return {ok:true,status:200,json:async()=>({id:"11111111-1111-4111-8111-111111111111"})};
+   if(String(url).includes("api.groq.com")) return {ok:false,status:401,json:async()=>({error:{code:"invalid_api_key",message:"Invalid API key groq-secret-diagnostic"}})};
+   if(String(url).includes("generativelanguage.googleapis.com")) return {ok:false,status:429,json:async()=>({error:{status:"RESOURCE_EXHAUSTED",message:"Quota exceeded for gemini-secret-diagnostic"}})};
+   throw Error("Unexpected URL");
+  }});
+  const r=res();
+  await handler({method:"POST",body:{action:"invent",task:"Invent a reusable method for a complex task",supabaseUrl:"https://unit.test",anonKey:"public-anon-key",accessToken:"owner-token"}},r);
+  assert.equal(r.statusCode,503);
+  assert.equal(r.body.code,"AI_PROVIDERS_UNAVAILABLE");
+  assert.deepEqual(r.body.providers.map(x=>x.provider),["Groq","Gemini"]);
+  assert.equal(r.body.providers[0].status,401);
+  assert.equal(r.body.providers[0].code,"invalid_api_key");
+  assert.match(r.body.providers[0].message,/Invalid API key/);
+  assert.equal(r.body.providers[1].status,429);
+  assert.equal(r.body.providers[1].code,"RESOURCE_EXHAUSTED");
+  assert.match(r.body.providers[1].message,/Quota exceeded/);
+  const exposed=JSON.stringify(r.body);
+  assert.equal(exposed.includes("groq-secret-diagnostic"),false);
+  assert.equal(exposed.includes("gemini-secret-diagnostic"),false);
+  assert.equal(db.rows.length,0);
+ }finally{
+  if(previous.groq===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=previous.groq;
+  if(previous.gemini===undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY=previous.gemini;
+ }
+});
