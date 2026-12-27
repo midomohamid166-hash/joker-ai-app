@@ -1,73 +1,61 @@
-/* Joker royal visual system */
-:root:not([data-theme="light"]){--bg:#090611;--panel:#151026;--panel2:#211737;--line:#4b3269;--text:#f6efff;--muted:#b9accd;--cyan:#7edfff;--violet:#b268ff;--accent:#a54dff;--accent2:#e2a3ff}
-html:not([data-theme="light"]) body{background:radial-gradient(ellipse at 8% 0%,#3b195d 0,transparent 38%),radial-gradient(ellipse at 95% 20%,#142e52 0,transparent 38%),#090611;color:#f6efff}
-html:not([data-theme="light"]) .top,html:not([data-theme="light"]) header.top{background:#100a20ed;border-color:#654183}
-html:not([data-theme="light"]) .hero,html:not([data-theme="light"]) .sidebar,html:not([data-theme="light"]) .main{border-color:#543578;box-shadow:0 8px 32px #0004}
-html:not([data-theme="light"]) .hero{background:linear-gradient(125deg,#30174c,#14142e 65%,#102740)}
-html:not([data-theme="light"]) .brand{color:#f5cf78;text-shadow:0 0 16px #e8ae4140}
-html:not([data-theme="light"]) .primary{background:linear-gradient(125deg,#7927df,#ae36f4 65%,#e5a94a);color:white;box-shadow:0 3px 16px #9e40ff44}
-html:not([data-theme="light"]) button:focus-visible,html:not([data-theme="light"]) a:focus-visible{outline:2px solid #f3c875;outline-offset:3px}
-html:not([data-theme="light"]) .nav-tool{border-color:#59367c;background:linear-gradient(120deg,#211437,#15152b);color:#f1e7ff}
-.joker-home-link{display:inline-flex;align-items:center;gap:6px;border:1px solid #79539d;border-radius:12px;padding:8px 12px;color:#f6d180!important;background:#211331;text-decoration:none;font:700 14px system-ui}
-
-
-/* Unified Joker Royal UI — shared visual layer */
+/* Joker Royal: one restrained purple-and-gold design system for every workspace. */
 :root:not([data-theme="light"]){
-  --joker-gold:#f2cc7b;--joker-violet:#a855f7;--joker-cyan:#75dcff;
-  --joker-glass:rgba(19,13,34,.88);--joker-border:rgba(160,112,205,.32);
+ --bg:#10091d;--panel:#1b1430;--panel2:#251a3d;--line:#59416f;--text:#fff8ef;--muted:#c4b7d4;
+ --cyan:#b7a0e3;--violet:#a66be4;--accent:#9851d5;--accent2:#e5bd70;
+ --joker-gold:#f2cc7b;--joker-violet:#a855f7;--joker-cyan:#b7a0e3;
+ --joker-glass:rgba(24,16,40,.94);--joker-border:rgba(190,148,91,.34);
 }
-html:not([data-theme="light"]) button,
-html:not([data-theme="light"]) input,
-html:not([data-theme="light"]) textarea,
-html:not([data-theme="light"]) select{accent-color:#b66cff}
-html:not([data-theme="light"]) button:not(.primary):not(.icon){
-  border-color:#54386f;background:linear-gradient(135deg,#21152f,#17172d);transition:border-color .18s,transform .18s,background .18s
+html:not([data-theme="light"]) body{
+ background:radial-gradient(ellipse at 12% 0%,#392052 0,transparent 36%),radial-gradient(ellipse at 92% 18%,#2a1c43 0,transparent 36%),#10091d!important;
+ color:var(--text)!important;
 }
-html:not([data-theme="light"]) button:hover:not(:disabled){border-color:#b17ad9;transform:translateY(-1px)}
-html:not([data-theme="light"]) button.primary{background:linear-gradient(115deg,#7b2acb,#a64ce9 58%,#d69b4b);box-shadow:0 5px 18px #8c3bc744}
-html:not([data-theme="light"]) input:focus,html:not([data-theme="light"]) textarea:focus,html:not([data-theme="light"]) select:focus{outline:2px solid #a95de8;outline-offset:1px;border-color:#c18ce9}
-html:not([data-theme="light"]) .top,html:not([data-theme="light"]) header.top{
-  background:rgba(15,9,28,.94);border-color:var(--joker-border);box-shadow:0 8px 30px #0003
+html:not([data-theme="light"]) a{color:var(--joker-gold)}
+html:not([data-theme="light"]) h1,html:not([data-theme="light"]) h2,html:not([data-theme="light"]) h3{color:#f2d79e}
+html:not([data-theme="light"]) header,html:not([data-theme="light"]) .top{
+ background:rgba(19,12,31,.96)!important;border-color:var(--joker-border)!important;box-shadow:0 5px 18px #0003!important
 }
-html:not([data-theme="light"]) .wrap{max-width:1440px}
-html:not([data-theme="light"]) .hero{
-  background:radial-gradient(circle at 90% 0%,#59307855,transparent 42%),linear-gradient(125deg,#2b1942,#17162f 62%,#10243a);
-  border-color:#694887;box-shadow:0 16px 42px #0004
+html:not([data-theme="light"]) .brand{color:var(--joker-gold)!important;text-shadow:none!important}
+html:not([data-theme="light"]) .hero,html:not([data-theme="light"]) .sidebar,html:not([data-theme="light"]) .main,
+html:not([data-theme="light"]) .panel,html:not([data-theme="light"]) .product,html:not([data-theme="light"]) .metric,
+html:not([data-theme="light"]) .card,html:not([data-theme="light"]) .tile,html:not([data-theme="light"]) .section-card{
+ background:linear-gradient(145deg,#261a3b,#191429 78%)!important;border-color:#604a76!important;box-shadow:0 6px 18px #0003!important
 }
-html:not([data-theme="light"]) .panel,html:not([data-theme="light"]) .product{
-  background:linear-gradient(150deg,rgba(31,21,48,.96),rgba(15,22,39,.96));border-color:#49345f;box-shadow:0 10px 30px #0002
+html:not([data-theme="light"]) .hero{background:linear-gradient(125deg,#302044,#1a1530 72%)!important}
+html:not([data-theme="light"]) .primary,html:not([data-theme="light"]) button.primary{
+ background:linear-gradient(115deg,#7133a9,#9955ca 58%,#c9954c)!important;color:#fff!important;border:1px solid #b58a59!important;box-shadow:0 4px 14px #0003!important
 }
-html:not([data-theme="light"]) .product{overflow:hidden}
-html:not([data-theme="light"]) .product img{background:#100d1c}
-html:not([data-theme="light"]) .price,html:not([data-theme="light"]) .tag{color:#f0cc82}
-html:not([data-theme="light"]) .stage{border-color:#49345f;background:#080b18}
-html:not([data-theme="light"]) .field input,html:not([data-theme="light"]) .field textarea,html:not([data-theme="light"]) .field select{border-color:#49345f;background:#100d1c}
-html:not([data-theme="light"]) .joker-home-link{border-color:#8056a2;background:linear-gradient(120deg,#281638,#17162c);box-shadow:0 4px 16px #0003}
-html:not([data-theme="light"]) .app .sidebar,html:not([data-theme="light"]) .app .main{border-color:#4c3564;box-shadow:0 12px 38px #0004}
-html:not([data-theme="light"]) .app .logo{background:linear-gradient(135deg,#7e31c5,#c28a4c)}
-html:not([data-theme="light"]) .app .composer,html:not([data-theme="light"]) .app .chat-input{border-color:#573b70}
-html:not([data-theme="light"]) .app .history-item.active{background:#2a1c3d;border-color:#62437e}
-html:not([data-theme="light"]) .app .message.user{border-color:#59427c}
+html:not([data-theme="light"]) button:not(.primary):not(.icon),html:not([data-theme="light"]) .nav-tool{
+ border-color:#70567e!important;background:linear-gradient(135deg,#281c3b,#1b1930)!important;color:#fff7eb!important
+}
+html:not([data-theme="light"]) button:hover:not(:disabled){border-color:#d0ae76!important;transform:translateY(-1px)}
+html:not([data-theme="light"]) input,html:not([data-theme="light"]) textarea,html:not([data-theme="light"]) select{
+ background:#130e21!important;color:#fff8ef!important;border-color:#604a76!important;accent-color:#bd9258
+}
+html:not([data-theme="light"]) input:focus,html:not([data-theme="light"]) textarea:focus,html:not([data-theme="light"]) select:focus{outline:2px solid #c39a62!important;outline-offset:1px}
+html:not([data-theme="light"]) .price,html:not([data-theme="light"]) .tag,html:not([data-theme="light"]) .status-label{color:var(--joker-gold)!important}
+html:not([data-theme="light"]) .stage{border-color:#604a76!important;background:#120d20!important}
+html:not([data-theme="light"]) .joker-home-link{border-color:#96724a!important;background:linear-gradient(120deg,#2b1d3d,#1b172b)!important;color:#f2cc7b!important}
+html:not([data-theme="light"]) button:focus-visible,html:not([data-theme="light"]) a:focus-visible{outline:2px solid #f2cc7b!important;outline-offset:3px}
 @media(max-width:850px){
-  .top{padding:11px 14px;gap:8px}
-  .wrap{padding:15px 12px 36px}
-  .hero{padding:17px!important;border-radius:19px}
-  .panel{padding:14px!important;border-radius:17px}
-  .layout{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-  .product img{height:150px!important}
-  .stage{min-height:320px}
-  .frame{height:58vh;min-height:340px}
+ .top{padding:11px 14px;gap:8px}
+ .wrap{padding:15px 12px 36px}
+ .hero{padding:17px!important;border-radius:19px}
+ .panel{padding:14px!important;border-radius:17px}
+ .layout{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .product img{height:150px!important}
+ .stage{min-height:320px}
+ .frame{height:58vh;min-height:340px}
 }
 @media(max-width:520px){
-  .top .brand{font-size:14px}
-  .top .row{gap:6px}
-  .grid,.grid2,.seller-grid{grid-template-columns:minmax(0,1fr)!important}
-  .product img{height:190px!important}
-  .hero h1,h1{font-size:clamp(22px,7vw,30px)}
-  .row>button{min-height:42px}
-  .panel,.hero{padding:13px!important}
+ .top .brand{font-size:14px}
+ .top .row{gap:6px}
+ .grid,.grid2,.seller-grid{grid-template-columns:minmax(0,1fr)!important}
+ .product img{height:190px!important}
+ .hero h1,h1{font-size:clamp(22px,7vw,30px)}
+ .row>button{min-height:42px}
+ .panel,.hero{padding:13px!important}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
