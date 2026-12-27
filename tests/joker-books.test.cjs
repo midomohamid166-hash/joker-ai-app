@@ -52,6 +52,8 @@ const book199 = fs.readFileSync(path.join(__dirname, "../docs/books/199-live-str
 const summary199 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/199-live-streaming-systems-architecture.summary.md"), "utf8");
 const book200 = fs.readFileSync(path.join(__dirname, "../docs/books/200-real-time-audio-video-communication.md"), "utf8");
 const summary200 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/200-real-time-audio-video-communication.summary.md"), "utf8");
+const book201 = fs.readFileSync(path.join(__dirname, "../docs/books/201-video-encoding-transcoding-media-processing.md"), "utf8");
+const summary201 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/201-video-encoding-transcoding-media-processing.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -60,7 +62,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 27);
+  assert.equal(api.books().length, 28);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -368,4 +370,16 @@ test("Book 200 retrieves jitter-buffer latency guidance from its source", () => 
   assert.equal(retrieved.source, "docs/books/200-real-time-audio-video-communication.md");
   assert.ok(retrieved.evidence.some(part => /jitter buffer/i.test(part)));
   assert.match(summary200, /jitter buffer يعوض اختلاف الوصول/);
+});
+
+test("Book 201 retrieves keyframe alignment guidance for adaptive bitrate", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "video encoding transcoding GOP keyframes adaptive bitrate";
+  const retrieved = api.retrieve(question, book201);
+  assert.equal(retrieved.book.id, 201);
+  assert.equal(retrieved.source, "docs/books/201-video-encoding-transcoding-media-processing.md");
+  assert.ok(retrieved.evidence.some(part => /keyframes/i.test(part)));
+  assert.match(summary201, /محاذاة keyframes بين مستويات الجودة/);
 });
