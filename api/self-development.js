@@ -6,6 +6,7 @@ const clean = (value, max = 12000) => typeof value === "string" ? value.trim().s
 
 function createHandler(deps = {}) {
   const fetcher = deps.fetch || fetch;
+  const verifyOwner = deps.verifyOwner || ((token) => require("./_owner-auth.js").verifyOwner(token, fetcher));
   const generateProposal = deps.generateProposal || (async task => {
     const engine = require("./evolution.js");
     if (typeof engine.callModel !== "function") throw Object.assign(new Error("Proposal engine unavailable"), { code: "PROPOSAL_ENGINE_UNAVAILABLE" });
@@ -46,39 +47,22 @@ function createHandler(deps = {}) {
     }
     const task = clean(body?.task);
     const accessToken = clean(body?.accessToken, 5000);
-    const supabaseUrl = clean(process.env.SUPABASE_URL || body?.supabaseUrl, 500);
-    const anonKey = clean(process.env.SUPABASE_ANON_KEY || body?.anonKey, 500);
-    const ownerId = clean(process.env.JOKER_OWNER_USER_ID, 100);
-
-    if (!task || !accessToken || !supabaseUrl || !anonKey) {
+    if (!task || !accessToken) {
       return res.status(400).json({ ok: false, code: "INVALID_REQUEST", error: "Task and a valid Supabase session are required." });
     }
-    if (!ownerId) {
-      return res.status(503).json({ ok: false, code: "OWNER_AUTH_NOT_CONFIGURED", error: "Owner verification is not configured; self-development is disabled." });
-    }
 
-    let parsedUrl;
-    try { parsedUrl = new URL(supabaseUrl); } catch {}
-    if (!parsedUrl || parsedUrl.protocol !== "https:" || !parsedUrl.hostname.endsWith(".supabase.co")) {
-      return res.status(400).json({ ok: false, code: "INVALID_SUPABASE_CONFIG", error: "A valid Supabase HTTPS URL is required." });
-    }
-
-    let user;
-    try {
-      const authResponse = await fetcher(parsedUrl.origin + "/auth/v1/user", {
-        method: "GET",
-        headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
+    const identity = await verifyOwner(accessToken);
+    if (!identity.ok) {
+      const status = identity.status || 401;
+      return res.status(status).json({
+        ok: false,
+        code: identity.code || "AUTH_REQUIRED",
+        error: status === 403
+          ? "Self-development is available only to the verified application owner."
+          : status === 503
+            ? "Owner verification is not configured; self-development is disabled."
+            : "Supabase session could not be verified."
       });
-      if (!authResponse.ok) return res.status(401).json({ ok: false, code: "AUTH_REQUIRED", error: "Supabase session could not be verified." });
-      user = await authResponse.json();
-    } catch {
-      return res.status(401).json({ ok: false, code: "AUTH_REQUIRED", error: "Supabase session could not be verified." });
-    }
-
-    // Compare immutable authenticated subject only. Never trust names, emails,
-    // chat text, profile metadata, or client-supplied owner flags.
-    if (!user?.id || user.id !== ownerId) {
-      return res.status(403).json({ ok: false, code: "OWNER_ONLY", error: "Self-development is available only to the verified application owner." });
     }
 
     try {
