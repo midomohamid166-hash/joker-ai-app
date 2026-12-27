@@ -56,7 +56,9 @@ test("the program studio requires a complete library report before accepting gen
 
 test("API returns program book reports for every model provider and blocks missing references",()=>{
  const api=fs.readFileSync(path.join(__dirname,"..","api","chat.js"),"utf8");
- assert.ok(api.includes("const bookDescription = typeof body.bookDescription"));\n assert.ok(api.includes("loadFromDisk(bookDescription)"));\n assert.ok(api.includes("programBookReport = loaded.report"));
+ assert.ok(api.includes("const bookDescription = typeof body.bookDescription"));
+ assert.ok(api.includes("loadFromDisk(bookDescription)"));
+ assert.ok(api.includes("programBookReport = loaded.report"));
  assert.ok(api.includes("blockedProgramBooks:programBookReport"));
  assert.ok(api.includes("programBookReport: parsed.programBookReport"));
  assert.ok(api.includes('provider: "Groq"'));
