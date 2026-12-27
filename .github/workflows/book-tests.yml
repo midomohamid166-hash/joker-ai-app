@@ -41,7 +41,11 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Start local test server
-        run: python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/joker-http.log 2>&1 &
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/joker-http.log 2>&1 &
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/home.html >/dev/null && exit 0; sleep 0.5; done
+          cat /tmp/joker-http.log
+          exit 1
       - name: Run Book 175–178 and homepage tests
         run: |
           node --test tests/homepage.test.cjs tests/chat-provider-diagnostics.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/release-check.test.cjs
