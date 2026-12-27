@@ -244,8 +244,22 @@ jobs:
       - name: Live Joker and Mimo book-citation E2E on the same-origin backend
         if: steps.preview.outputs.current == 'true'
         run: node tests/live-joker-mimo-book-e2e.cjs
+      - name: Record why live Joker and Mimo testing was deferred
+        if: steps.preview.outputs.current != 'true'
+        run: |
+          mkdir -p test-results
+          node <<'NODE'
+          const fs = require('node:fs');
+          fs.writeFileSync('test-results/joker-mimo-live-evidence.json', JSON.stringify({
+            status: 'skipped',
+            reason: 'The configured Preview is unavailable or its deployed commit does not match the tested feature branch. No live model reply is claimed.',
+            expectedCommit: process.env.EXPECTED_COMMIT_SHA || null,
+            previewUrl: process.env.BASE_URL,
+            at: new Date().toISOString()
+          }, null, 2) + '\n');
+          NODE
       - name: Upload Joker and Mimo live response evidence
-        if: always() && steps.preview.outputs.current == 'true'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: joker-mimo-book-live-evidence
