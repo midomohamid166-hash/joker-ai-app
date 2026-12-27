@@ -6,7 +6,7 @@ const RULES=[
  ["038",/3\s*d\b|three.dimensional|ثلاثي|ثلاثية|ثلاثيه/i],
  ["040",/multiplayer|multi.player|co.op|لعب جماعي|متعددة اللاعبين|متعدده اللاعبين|متعدد اللاعبين/i],
  ["041",/enemy|enemies|enemy ai|ذكاء الأعداء|ذكاء الاعداء|أعداء|اعداء|خصوم/i],
- ["036",/physics|gravity|jump|platform|منصات|بلاتفورم|فيزياء|جاذبية|قفز/i],
+ ["036",/physics|gravity|jump|rigidbody|collider|impulse|collision|falling|bounc(e|ing)|platformer|\bplatform game\b|فيزياء|جاذبية|قفز|تصادم|ارتداد|سقوط|منصات/i],
  ["035",/character|characters|شخصيات|شخصية|شخصيه/i],
  ["044",/pixel art|pixel-art|بيكسل|بكسل/i],
  ["045",/sprite|animation|animate|تحريك|رسوم متحركة|رسوم متحركه/i]
