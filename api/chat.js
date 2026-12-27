@@ -152,7 +152,7 @@ async function localFallback(parsed, res, reason, attempts = []) {
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { configured: attempts.configured || { groq: 0, gemini: 0, openai: 0 }, attempts: attempts.items || attempts } });
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { configured: attempts.configured || { groq: 0, gemini: 0, openai: 0 }, attempts: attempts.items || attempts }, retryAfter: Number(attempts.retryAfter || 0) });
     return true;
   } catch (_) { return false; }
 }
@@ -317,7 +317,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (await localFallback(parsed, res, sawRateLimit ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts })) return;
+  if (await localFallback(parsed, res, sawRateLimit ? "cloud_rate_limited" : "cloud_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
