@@ -1,0 +1,54 @@
+name: Groq book 184 live test
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: ['.github/workflows/groq-book184-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Test actual chat handler with Groq only
+        env:
+          JOKER_GROQ_ONLY_TEST: "1"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const handler = require('./api/chat.js');
+          const book = fs.readFileSync('docs/books/184-game-networking-netcode-engineering.md','utf8');
+          if (!process.env.GROQ_API_KEY) { console.log('GROQ_API_KEY missing'); process.exit(1); }
+          for (const k of Object.keys(process.env)) if (/^(GEMINI|OPENROUTER|GROQ_API_KEY_)/.test(k)) delete process.env[k];
+          const questions = [
+            ['gpt','من الكتاب 184: ما دور allocator في توسيع خوادم الألعاب؟ أجب من الكتاب فقط.'],
+            ['mimo','من الكتاب 184: كيف تؤثر سعة الخوادم على تخصيص المباريات؟ أجب من الكتاب فقط.']
+          ];
+          (async()=>{
+            const response=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+process.env.GROQ_API_KEY}});
+            if(!response.ok) throw new Error('Model list HTTP '+response.status);
+            const models=(await response.json()).data.filter(m=>m.active!==false).map(m=>m.id);
+            console.log('Available model IDs:',JSON.stringify(models));
+            const chosen=models.find(m=>m==='openai/gpt-oss-20b');
+            if(!chosen){console.log('No suitable lightweight model available');process.exitCode=1;return;}
+            process.env.GROQ_MODEL=chosen; console.log('Selected model:',chosen);
+            for (const [persona, message] of questions) {
+              let status, data;
+              const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
+              for(let attempt=0;attempt<3;attempt++) {
+                await handler({method:'POST',headers:{},body:{persona,message,max_tokens:1840}},res);
+                if(status!==429 || attempt===2) break;
+                await new Promise(resolve=>setTimeout(resolve,65000));
+              }
+              const out={persona,status,...data};
+              const secret=process.env.GROQ_API_KEY;
+              console.log(JSON.stringify(out).split(secret).join('[REDACTED]'));
+              if(!data?.ok || data.provider!=='Groq' || data.learning_reference?.id!==184 || data.model!==chosen || data.finish_reason!=='stop' || !data.reply || data.reply.replace(/المصدر[^\n]*/g,'').trim().length<100) process.exitCode=1;
+            }
+          })().catch(()=>{console.log('Test execution failed');process.exitCode=1;});
+          NODE
