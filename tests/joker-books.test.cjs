@@ -20,6 +20,8 @@ const book183 = fs.readFileSync(path.join(__dirname, "../docs/books/183-backend-
 const summary183 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/183-backend-engineering-for-online-games.summary.md"), "utf8");
 const book184 = fs.readFileSync(path.join(__dirname, "../docs/books/184-game-server-scaling-cloud-infrastructure.md"), "utf8");
 const summary184 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/184-game-server-scaling-cloud-infrastructure.summary.md"), "utf8");
+const book185 = fs.readFileSync(path.join(__dirname, "../docs/books/185-multiplayer-game-security-anti-cheat.md"), "utf8");
+const summary185 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/185-multiplayer-game-security-anti-cheat.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -28,7 +30,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 11);
+  assert.equal(api.books().length, 12);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -144,4 +146,16 @@ test("Book 184 retrieves readiness and drain guidance from its source", () => {
   assert.equal(retrieved.source, "docs/books/184-game-server-scaling-cloud-infrastructure.md");
   assert.ok(retrieved.evidence.some(part => /readiness|liveness/i.test(part)));
   assert.match(summary184, /readiness تمنع استقبال مباريات جديدة/);
+});
+
+test("Book 185 retrieves server-authority and client-tampering defenses", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "multiplayer game security anti-cheat server authority client integrity";
+  const retrieved = api.retrieve(question, book185);
+  assert.equal(retrieved.book.id, 185);
+  assert.equal(retrieved.source, "docs/books/185-multiplayer-game-security-anti-cheat.md");
+  assert.ok(retrieved.evidence.some(part => /client integrity|الخادم المرجع النهائي/i.test(part)));
+  assert.match(summary185, /فحوص العميل وحدها قابلة للتجاوز/);
 });
