@@ -65,35 +65,3 @@ jobs:
           path: test-results/*.png
           if-no-files-found: warn
           retention-days: 7
-
-  preview-provider-smoke:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Test existing feature Preview without exposing provider keys
-        shell: bash
-        run: |
-          set +x
-          URL="https://joker-ai-hfr1jnci6-joker-994d.vercel.app/api/chat"
-          cat > /tmp/joker-chat-request.json <<'JSON'
-          {"messages":[{"role":"user","content":"Reply with exactly: GROQ_LIVE_TEST_OK"}]}
-          JSON
-          HTTP_CODE="$(curl -sS -o /tmp/joker-chat-response.json -w '%{http_code}' "$URL" -H 'Content-Type: application/json' --data-binary @/tmp/joker-chat-request.json)"
-          echo "HTTP_CODE=$HTTP_CODE"
-          python3 - <<'PY'
-          import json,re
-          raw=open('/tmp/joker-chat-response.json',encoding='utf-8').read()
-          raw=re.sub(r'gsk_[A-Za-z0-9]+','[REDACTED_GROQ_KEY]',raw)
-          try:
-              data=json.loads(raw)
-              print('PROVIDER='+str(data.get('provider','unknown')))
-              print('MODEL='+str(data.get('model','unknown')))
-              if data.get('reply'): print('REPLY='+str(data['reply'])[:500])
-              if data.get('error'): print('ERROR='+str(data['error']))
-              if data.get('details'): print('DETAILS='+json.dumps(data['details'],ensure_ascii=False))
-              if data.get('diagnostics'): print('DIAGNOSTICS='+json.dumps(data['diagnostics'],ensure_ascii=False))
-              if data.get('provider') != 'Groq' or not data.get('reply'): raise SystemExit(1)
-          except Exception:
-              print('SAFE_RESPONSE='+raw[:4000])
-              raise
-          PY
-          case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
