@@ -32,6 +32,8 @@ const book189 = fs.readFileSync(path.join(__dirname, "../docs/books/189-real-tim
 const summary189 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/189-real-time-voice-chat-social-systems.summary.md"), "utf8");
 const book190 = fs.readFileSync(path.join(__dirname, "../docs/books/190-game-network-testing-simulation.md"), "utf8");
 const summary190 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/190-game-network-testing-simulation.summary.md"), "utf8");
+const book191 = fs.readFileSync(path.join(__dirname, "../docs/books/191-advanced-mobile-app-development.md"), "utf8");
+const summary191 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/191-advanced-mobile-app-development.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -40,7 +42,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 17);
+  assert.equal(api.books().length, 18);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -228,4 +230,16 @@ test("Book 190 retrieves load, stress and soak testing distinctions", () => {
   assert.equal(retrieved.source, "docs/books/190-game-network-testing-simulation.md");
   assert.ok(retrieved.evidence.some(part => /Load test|Stress test|Soak test/i.test(part)));
   assert.match(summary190, /Load يقيس النظام.*Stress يتجاوز السعة.*Soak يشغل حملًا مستمرًا/);
+});
+
+test("Book 191 retrieves mobile background-work checkpoint guidance", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "advanced mobile app development background work checkpoint";
+  const retrieved = api.retrieve(question, book191);
+  assert.equal(retrieved.book.id, 191);
+  assert.equal(retrieved.source, "docs/books/191-advanced-mobile-app-development.md");
+  assert.ok(retrieved.evidence.some(part => /checkpoint|WorkManager|Background Work/i.test(part)));
+  assert.match(summary191, /حفظ checkpoint/);
 });
