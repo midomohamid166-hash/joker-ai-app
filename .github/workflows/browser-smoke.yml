@@ -23,6 +23,7 @@ jobs:
           node tests/home-media.browser.test.cjs
           node tests/storefront-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
+          node tests/admin-dashboard-evidence.test.cjs
           node tests/offline-sync-ui.test.cjs
           node <<'NODE'
           const {chromium}=require('playwright');
@@ -287,13 +288,17 @@ jobs:
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
-      - name: Upload mobile walkthrough video
+      - name: Upload admin dashboard screenshots and mobile walkthrough
+
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: joker-mobile-walkthrough
+          name: joker-admin-dashboard-evidence-and-mobile-walkthrough
           path: |
             test-results/videos/*.webm
             test-results/mimo-preview.png
+            test-results/admin-manager-mobile.png
+            test-results/admin-manager-desktop.png
+            test-results/admin-employee-mobile.png
           if-no-files-found: warn
           retention-days: 7
