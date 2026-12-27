@@ -95,5 +95,6 @@ function recordDiscoveryPrototype(type,test,name){const params=new URLSearchPara
 function gamePreviewSize(mobile){$("stage").classList.toggle("mobile-preview",mobile);$("gameMobile").setAttribute("aria-pressed",String(mobile));$("gameWide").setAttribute("aria-pressed",String(!mobile));}
 $("gameMobile").onclick=()=>gamePreviewSize(true);$("gameWide").onclick=()=>gamePreviewSize(false);
 const ideaFromDiscovery=new URLSearchParams(location.search).get("idea");if(ideaFromDiscovery){$("idea").value=ideaFromDiscovery;setStatus("تم استيراد فكرة مختبر الاكتشاف. راجع إعدادات اللعبة ثم ابدأ البناء.","good");}
+const requestedProject=new URLSearchParams(location.search).get("project");if(requestedProject){if(projects().some(p=>p.id===requestedProject)){$("saved").value=requestedProject;$("open").click();}else setStatus("المشروع المحلي غير موجود.","warn");}
 })();
 </script></body></html>
