@@ -566,3 +566,13 @@ test("manual game smoke report shows individual results", async () => {
   assert.match(elements.report.textContent,/Canvas: غير مستخدم/);
   assert.match(elements.report.textContent,/التحكم: موجود/);
 });
+
+test("game smoke check requires visible surfaces and enabled controls", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const start=page.indexOf("function smoke(html)"),end=page.indexOf("async function build()",start);
+  const probe=page.slice(start,end);
+  assert.ok(probe.includes("shown(canvas)"));
+  assert.ok(probe.includes("shown(e)&&r.width>100"));
+  assert.ok(probe.includes("!e.disabled&&shown(e)"));
+  assert.ok(probe.includes('c.visibility!=="hidden"'));
+});
