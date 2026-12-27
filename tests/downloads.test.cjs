@@ -58,7 +58,6 @@ test("active downloads expose an accessible cancel control in the fixed shelf", 
 });
 
 test("completed exports clear stale progress from a previous download", () => {
-  const record = downloads.match(/function record\\(name,size,state\\)\\{[^\\n]+/);
-  assert.ok(record);
-  assert.match(record[0], /existing\\.percent=null/);
+  const record = downloads.split("function record(name,size,state)")[1].split("function trigger")[0];
+  assert.ok(record.includes("existing.percent=null"));
 });
