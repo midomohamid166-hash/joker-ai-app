@@ -576,3 +576,12 @@ test("game smoke check requires visible surfaces and enabled controls", () => {
   assert.ok(probe.includes("!e.disabled&&shown(e)"));
   assert.ok(probe.includes('c.visibility!=="hidden"'));
 });
+
+
+test("opening or importing a game clears the previous test report", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","game-studio.html"),"utf8");
+  const open=page.slice(page.indexOf('$("open").onclick='),page.indexOf('$("export").onclick='));
+  const imported=page.slice(page.indexOf('$("gameFile").onchange='),page.indexOf('function recordDiscoveryPrototype'));
+  assert.ok(open.includes('$("report").textContent="تم فتح اللعبة.'));
+  assert.ok(imported.includes('$("report").textContent="تم استيراد اللعبة.'));
+});
