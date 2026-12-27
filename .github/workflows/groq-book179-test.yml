@@ -1,0 +1,42 @@
+name: Groq book 179 live test
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: ['.github/workflows/groq-book179-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Test actual chat handler with Groq only
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const handler = require('./api/chat.js');
+          const book = fs.readFileSync('docs/books/179-multiplayer-game-server-architecture.md','utf8');
+          if (!process.env.GROQ_API_KEY) { console.log('GROQ_API_KEY missing'); process.exit(1); }
+          for (const k of Object.keys(process.env)) if (/^(GEMINI|OPENROUTER|GROQ_API_KEY_)/.test(k)) delete process.env[k];
+          const questions = [
+            ['gpt','من الكتاب 179: ما الفرق بين authoritative server وrelay؟ أجب من الكتاب فقط.'],
+            ['mimo','من الكتاب 179: كيف يمنع الخادم تكرار خصم العملة عند إعادة إرسال طلب شراء؟ أجب من الكتاب فقط.']
+          ];
+          (async()=>{
+            for (const [persona, message] of questions) {
+              let status, data;
+              const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
+              await handler({method:'POST',headers:{},body:{persona,message}},res);
+              const out={persona,status,...data};
+              const secret=process.env.GROQ_API_KEY;
+              console.log(JSON.stringify(out).split(secret).join('[REDACTED]'));
+              if(!data?.ok || data.provider!=='Groq' || data.learning_reference?.id!==179) process.exitCode=1;
+            }
+          })().catch(()=>{console.log('Test execution failed');process.exitCode=1;});
+          NODE
