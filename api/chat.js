@@ -222,6 +222,7 @@ module.exports = async function handler(req, res) {
 
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
+  if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) {
     // The local reply is useful, but make the cloud limitation explicit to the UI.
     res.setHeader("X-Joker-Cloud-Notice", sawRateLimit ? "groq_daily_quota_exhausted" : "groq_unavailable");
