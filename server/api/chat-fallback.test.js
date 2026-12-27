@@ -2,12 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import handler from "./chat.js";
 
-test("chat falls back to Gemini after Groq rate limit", async (t) => {
-  const old = { groq: process.env.GROQ_API_KEY, gemini: process.env.GEMINI_API_KEY };
+test("chat stays Groq-only after rate limit and preserves retry timing", async (t) => {
   const saved = Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(GROQ|GEMINI)_API_KEY(_[1-8])?$/.test(k)));
   for (const k of Object.keys(saved)) delete process.env[k];
   process.env.GROQ_API_KEY = "test-groq";
-  process.env.GEMINI_API_KEY = "test-gemini";
   t.after(() => {
     delete process.env.GROQ_API_KEY; delete process.env.GEMINI_API_KEY;
     Object.assign(process.env, saved);
@@ -17,12 +15,14 @@ test("chat falls back to Gemini after Groq rate limit", async (t) => {
     calls.push(String(url));
     if (String(url).includes("api.groq.com"))
       return new Response(JSON.stringify({error:{message:"Rate limited"}}), {status:429,headers:{"retry-after":"30"}});
-    return new Response(JSON.stringify({candidates:[{content:{parts:[{text:"Hello"}]}}]}), {status:200});
+    throw new Error("Unexpected non-Groq provider call");
   });
-  const res = { code:0, body:null, setHeader(){}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;} };
+  const res = { code:0, body:null, headers:{}, setHeader(k,v){this.headers[k]=v;}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;} };
   await handler({method:"POST",headers:{},body:{message:"Hi"}},res);
-  assert.equal(res.code,200);
-  assert.equal(res.body.provider,"Gemini");
-  assert.equal(res.body.reply,"Hello");
-  assert.equal(calls.length,2);
+  assert.equal(res.code,429);
+  assert.match(res.body.error,/rate limit/i);
+  assert.equal(res.body.retryAfter,30);
+  assert.equal(res.headers["Retry-After"],"30");
+  assert.equal(calls.length,1);
+  assert.ok(calls[0].includes("api.groq.com"));
 });
