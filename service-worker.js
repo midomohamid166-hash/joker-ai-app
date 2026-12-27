@@ -33,7 +33,7 @@ self.addEventListener("push",event=>{
 self.addEventListener("notificationclick",event=>{
   event.notification.close();
   const target=event.notification.data&&event.notification.data.url||"/";
-  event.waitUntil((async()=>{const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of clients){if("focus" in client){await client.focus();client.postMessage({type:"JOKER_NOTIFICATION_OPEN",url:target});return}}if(self.clients.openWindow)await self.clients.openWindow(target)})());
+  event.waitUntil((async()=>{const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of clients){if("navigate" in client)await client.navigate(target);if("focus" in client){await client.focus();client.postMessage({type:"JOKER_NOTIFICATION_OPEN",url:target});return}}if(self.clients.openWindow)await self.clients.openWindow(target)})());
 });
 self.addEventListener("sync",event=>{
   if(event.tag!=="joker-offline-sync")return;
