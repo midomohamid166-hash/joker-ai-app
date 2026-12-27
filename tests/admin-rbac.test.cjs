@@ -33,3 +33,14 @@ test("Book 175 has 12 named sections and a manager workflow example",()=>{
  assert.match(book,/app_metadata\.joker_role/);
  assert.match(book,/لا يُنشأ مدير من داخل الواجهة/);
 });
+
+test("Book 175 dashboard example is wired to the authenticated admin workflow",()=>{
+ assert.match(dashboard,/getAdminDashboard/);
+ assert.match(dashboard,/adminUpdateOrderStatus/);
+ assert.match(dashboard,/getAdminAudit/);
+ assert.match(dashboard,/ROLE_REQUIRED|سجّل الدخول/);
+ assert.match(migration,/create or replace function public\.get_admin_dashboard/);
+ assert.match(migration,/create or replace function public\.admin_update_order_status/);
+ assert.match(migration,/insert into public\.admin_audit_log/);
+ assert.match(book,/مثال تطبيقي/);
+});
