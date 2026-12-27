@@ -1019,5 +1019,185 @@
       "الأداء والوصول",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 73,
+    "title": "Follow and Friends Guide",
+    "topic": "المتابعة والأصدقاء",
+    "path": "knowledge/books/073.md",
+    "summaryPath": "knowledge/books/summaries/073.summary.md",
+    "sections": [
+      "نماذج العلاقات",
+      "سلامة البيانات",
+      "الصلاحيات والخصوصية",
+      "الإشعارات والتزامن",
+      "القياس ومكافحة الإساءة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 74,
+    "title": "Search Guide",
+    "topic": "البحث داخل التطبيق",
+    "path": "knowledge/books/074.md",
+    "summaryPath": "knowledge/books/summaries/074.summary.md",
+    "sections": [
+      "فهم استعلام البحث",
+      "الفهرسة والاستعلام",
+      "الأمان ومنع الحقن",
+      "الملاءمة والترتيب",
+      "تجربة الاستخدام",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 75,
+    "title": "Trending Guide",
+    "topic": "الترند والمحتوى المنتشر",
+    "path": "knowledge/books/075.md",
+    "summaryPath": "knowledge/books/summaries/075.summary.md",
+    "sections": [
+      "تعريف الترند",
+      "حساب الاتجاه",
+      "التنوع والجودة",
+      "التحديث والأداء",
+      "مقاومة التلاعب",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 76,
+    "title": "Backend Development Guide",
+    "topic": "برمجة السيرفر",
+    "path": "knowledge/books/076.md",
+    "summaryPath": "knowledge/books/summaries/076.summary.md",
+    "sections": [
+      "مسؤوليات الخلفية",
+      "تصميم الطبقات",
+      "التحقق والأخطاء",
+      "الأمن والتشغيل",
+      "المراقبة والاختبارات",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 77,
+    "title": "Node.js Guide",
+    "topic": "سيرفرات جافا سكريبت",
+    "path": "knowledge/books/077.md",
+    "summaryPath": "knowledge/books/summaries/077.summary.md",
+    "sections": [
+      "بيئة التشغيل",
+      "إدارة الحزم",
+      "الخادم والمسارات",
+      "الأخطاء والموارد",
+      "الأمن",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 78,
+    "title": "Firebase Guide",
+    "topic": "فايربيز وقواعد البيانات",
+    "path": "knowledge/books/078.md",
+    "summaryPath": "knowledge/books/summaries/078.summary.md",
+    "sections": [
+      "مكونات Firebase",
+      "المصادقة",
+      "Firestore وقواعد الأمان",
+      "Storage والملفات",
+      "الاختبار والمراقبة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 79,
+    "title": "REST API Guide",
+    "topic": "ربط التطبيق بالسيرفر",
+    "path": "knowledge/books/079.md",
+    "summaryPath": "knowledge/books/summaries/079.summary.md",
+    "sections": [
+      "الموارد والطرق",
+      "حالات الاستجابة",
+      "المصادقة والصلاحيات",
+      "التحقق والتوافق",
+      "الاعتمادية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 80,
+    "title": "Database Design Guide",
+    "topic": "تصميم قواعد البيانات",
+    "path": "knowledge/books/080.md",
+    "summaryPath": "knowledge/books/summaries/080.summary.md",
+    "sections": [
+      "تحليل الكيانات",
+      "التطبيع والعلاقات",
+      "الفهارس والاستعلامات",
+      "المعاملات والاتساق",
+      "الأمان والنسخ الاحتياطي",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 81,
+    "title": "Cloud Computing Guide",
+    "topic": "سيرفرات سحابية",
+    "path": "knowledge/books/081.md",
+    "summaryPath": "knowledge/books/summaries/081.summary.md",
+    "sections": [
+      "نماذج الخدمة",
+      "تصميم الموارد",
+      "التوسع والتكلفة",
+      "الأمن والهوية",
+      "الاعتمادية والمراقبة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 82,
+    "title": "Server Management Guide",
+    "topic": "إدارة سيرفرات",
+    "path": "knowledge/books/082.md",
+    "summaryPath": "knowledge/books/summaries/082.summary.md",
+    "sections": [
+      "إدارة النظام",
+      "التحديثات والصيانة",
+      "المراقبة والتنبيهات",
+      "الوصول الآمن",
+      "النسخ والتعافي",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 83,
+    "title": "Docker Guide",
+    "topic": "تشغيل الشغل في حاويات",
+    "path": "knowledge/books/083.md",
+    "summaryPath": "knowledge/books/summaries/083.summary.md",
+    "sections": [
+      "مفهوم الحاويات",
+      "Dockerfile والصور",
+      "التشغيل والشبكات",
+      "التخزين والأسرار",
+      "الفحص والتحديث",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 84,
+    "title": "Linux Guide",
+    "topic": "نظام لينكس للسيرفرات",
+    "path": "knowledge/books/084.md",
+    "summaryPath": "knowledge/books/summaries/084.summary.md",
+    "sections": [
+      "الملفات والصلاحيات",
+      "المستخدمون والعمليات",
+      "الشبكات والجدار الناري",
+      "التحديث والسجلات",
+      "النسخ والمهام المجدولة",
+      "تطبيق عملي"
+    ]
   }
 ]
