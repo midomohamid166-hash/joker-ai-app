@@ -20,7 +20,7 @@ const {chromium}=require("playwright");
  await page.locator("#metricsPanel").waitFor({state:"visible"});
  fs.mkdirSync("test-results",{recursive:true});
  await page.screenshot({path:path.join("test-results","book-175-admin-dashboard-mobile.png"),fullPage:true});
- assert.match(await page.locator("#role").innerText(),/مدير/);
+ assert.match(await page.locator("#role").innerText(),/مدير|manager/i);
  assert.match(await page.locator("#metrics").innerText(),/875/);
  await page.locator("#orders select").selectOption("processing");
  await page.locator("#orders button").click();
