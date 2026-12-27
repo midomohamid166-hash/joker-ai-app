@@ -231,3 +231,17 @@ test("game generation locks saved-project actions until completion", () => {
   assert.match(build,/\$\(id\)\.disabled=true/);
   assert.match(build,/\$\(id\)\.disabled=false/);
 });
+
+test("program generation locks project actions and restores undo availability", () => {
+  const page=fs.readFileSync(path.join(__dirname,"..","program-studio.html"),"utf8");
+  const start=page.indexOf("const projectActionIds=");
+  const end=page.indexOf("function previewWidth",start);
+  assert.ok(start>=0&&end>start);
+  const section=page.slice(start,end);
+  for(const id of ["undoEdit","configure","signup","signin","signout","cloudSave","cloudList","localList","saved","open","save","export","backup","backupData","restore","duplicateProject","removeProject"]){
+    assert.ok(section.includes("'"+id+"'"),id);
+  }
+  assert.match(section,/generationBusy=true;const unlock=lockProjectActions\(\)/);
+  assert.match(section,/finally\{unlock\(\);generationBusy=false/);
+  assert.match(section,/\$\('undoEdit'\)\.disabled=!previousEdit/);
+});
