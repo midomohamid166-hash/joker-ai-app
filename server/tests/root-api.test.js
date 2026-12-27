@@ -100,16 +100,11 @@ test("same-origin chat tries all configured Groq keys before returning", async t
   process.env.GROQ_API_KEY_8 = "ninth-key";
   process.env.GROQ_API_KEY_11 = "eleventh-key";
   const seen = [];
+  const requests = [];
   globalThis.fetch = async (url, options) => {
     seen.push(options.headers.Authorization);
+    requests.push({ url: String(url), payload: JSON.parse(options.body) });
     if (seen.length <= 2) return jsonResponse({ error: { message: "invalid key" } }, 401);
-    const sent = JSON.parse(options.body);
-    assert.equal(sent.model, "openai/gpt-oss-120b");
-    assert.equal(sent.messages[0].role, "system");
-    assert.match(sent.messages[0].content, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
-    assert.match(sent.messages[0].content, /لا تدّعِ أنك نموذج OpenAI/);
-    assert.match(sent.messages[0].content, /لا تخترع حقائق أو مصادر أو نتائج اختبارات/);
-    assert.equal(sent.messages.at(-1).content, "hello");
     return jsonResponse({ choices: [{ message: { content: "Joker reply" } }] });
   };
   const r = await call(chat, {
@@ -117,6 +112,15 @@ test("same-origin chat tries all configured Groq keys before returning", async t
     body: { persona: "unknown-user-instructions", messages: [{ role: "user", content: "hello" }] }
   });
   assert.deepEqual(seen, ["Bearer first-key", "Bearer ninth-key", "Bearer eleventh-key"]);
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2].url, "https://api.groq.com/openai/v1/chat/completions");
+  const sent = requests[2].payload;
+  assert.equal(sent.model, "openai/gpt-oss-120b");
+  assert.equal(sent.messages[0].role, "system");
+  assert.match(sent.messages[0].content, /أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker/);
+  assert.match(sent.messages[0].content, /لا تدّعِ أنك نموذج OpenAI/);
+  assert.match(sent.messages[0].content, /لا تخترع حقائق أو مصادر أو نتائج اختبارات/);
+  assert.equal(sent.messages.at(-1).content, "hello");
   assert.equal(r.code, 200);
   assert.equal(r.payload.reply, "Joker reply");
   assert.equal(r.payload.provider, "Groq");
