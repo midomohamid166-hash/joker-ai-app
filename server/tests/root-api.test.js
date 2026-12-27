@@ -4,12 +4,13 @@ import chat from "../../api/chat.js";
 import health from "../../api/health.js";
 import runway from "../../api/runway.js";
 import selfDevelopment, { createHandler as createSelfDevelopmentHandler } from "../../api/self-development.js";
+import { createHandler as createEvolutionHandler } from "../../api/evolution.js";
 import { readFileSync } from "node:fs";
 
 const envNames = [
   "GROQ_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
   "GEMINI_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GEMINI_API_KEY_${i + 1}`),
-  "OPENAI_API_KEY", "JOKER_OWNER_USER_ID", "SUPABASE_URL", "SUPABASE_ANON_KEY", "GROQ_MODEL", "GROQ_VISION_MODEL", "GEMINI_MODEL", "RUNWAYML_API_SECRET", "RUNWAY_API_KEY"
+  "OPENAI_API_KEY", "JOKER_OWNER_USER_ID", "JOKER_OWNER_EMAIL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "GROQ_MODEL", "GROQ_VISION_MODEL", "GEMINI_MODEL", "RUNWAYML_API_SECRET", "RUNWAY_API_KEY"
 ];
 function isolateKeys(t) {
   const previous = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
@@ -532,16 +533,17 @@ test("Mimo persona preserves the same project creator identity", async t => {
 });
 
 
+function configureOwnerSupabase() { process.env.SUPABASE_URL = "https://joker-test.supabase.co"; process.env.SUPABASE_ANON_KEY = "public-anon-key"; }
+
 const ownerAuthBody = {
   action: "propose",
   task: "طور نفسك وغير شكلك",
-  supabaseUrl: "https://joker-test.supabase.co",
-  anonKey: "public-anon-key",
   accessToken: "session-token"
 };
 
 test('self-development denies an ordinary authenticated user requesting "طور نفسك وغير شكلك"', async t => {
   isolateKeys(t);
+  configureOwnerSupabase();
   process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
   let proposalCalled = false;
   const handler = createSelfDevelopmentHandler({
@@ -617,6 +619,7 @@ test("verified owner can request a development proposal, while apply, merge, and
 
 test("self-development fails closed when the server owner identity is not configured", async t => {
   isolateKeys(t);
+  configureOwnerSupabase();
   const handler = createSelfDevelopmentHandler({
     fetch: async () => jsonResponse({ id: "any-authenticated-user" }),
     generateProposal: async () => { throw new Error("must not be called"); }
@@ -624,4 +627,27 @@ test("self-development fails closed when the server owner identity is not config
   const r = await call(handler, { method: "POST", body: ownerAuthBody });
   assert.equal(r.code, 503);
   assert.equal(r.payload.code, "OWNER_AUTH_NOT_CONFIGURED");
+});
+
+
+test("skill invention and application reject authenticated non-owners before model or database access", async t => {
+  isolateKeys(t);
+  configureOwnerSupabase();
+  process.env.JOKER_OWNER_USER_ID = "verified-owner-uuid";
+  let modelCalls = 0;
+  const handler = createEvolutionHandler({
+    fetch: async url => {
+      assert.equal(String(url), "https://joker-test.supabase.co/auth/v1/user");
+      return jsonResponse({ id: "ordinary-user-uuid" });
+    },
+    callModel: async () => { modelCalls++; throw new Error("must not call model"); }
+  });
+  for (const action of ["invent", "apply"]) {
+    const r = await call(handler, { method: "POST", body: {
+      action, task: "create or apply a skill", skillName: "sample", accessToken: "session-token"
+    }});
+    assert.equal(r.code, 403, action);
+    assert.equal(r.payload.code, "OWNER_ONLY", action);
+  }
+  assert.equal(modelCalls, 0);
 });
