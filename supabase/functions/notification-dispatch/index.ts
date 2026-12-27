@@ -16,15 +16,21 @@ Deno.serve(async(req)=>{
   const {data:claimed,error:claimError}=await supabase.from("notification_outbox").update({status:"sending",attempts:event.attempts+1}).eq("id",event.id).in("status",["queued","retry"]).select("id").maybeSingle();
   if(claimError||!claimed){results.push({id:event.id,status:"skipped"});continue}
   try{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-   let response;try{response=await fetch(providerUrl,{method:"POST",headers:{"Authorization":"Bearer "+providerToken,"Content-Type":"application/json","Idempotency-Key":event.event_key},body:JSON.stringify({eventId:event.id,eventKey:event.event_key,ownerId:event.owner_id,title:event.title,body:event.body,url:event.target_path}),signal:controller.signal})}finally{clearTimeout(timer)}
-   if(!response.ok)throw new Error("PUSH_PROVIDER_HTTP_"+response.status);
-   await supabase.from("notification_outbox").update({status:"sent",delivered_at:new Date().toISOString(),last_error:null}).eq("id",event.id);
+   const {data:subscriptions,error:subscriptionError}=await supabase.from("push_subscriptions").select("id,subscription").eq("owner_id",event.owner_id).eq("enabled",true);
+   if(subscriptionError)throw new Error("PUSH_SUBSCRIPTIONS_READ_FAILED");
+   if(!subscriptions||!subscriptions.length)throw new Error("NO_ACTIVE_PUSH_SUBSCRIPTIONS");
+   for(const subscription of subscriptions){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    let response;try{response=await fetch(providerUrl,{method:"POST",headers:{"Authorization":"Bearer "+providerToken,"Content-Type":"application/json","Idempotency-Key":event.event_key+":"+subscription.id},body:JSON.stringify({eventId:event.id,eventKey:event.event_key,ownerId:event.owner_id,subscription:subscription.subscription,title:event.title,body:event.body,url:event.target_path}),signal:controller.signal})}finally{clearTimeout(timer)}
+    if(!response.ok)throw new Error("PUSH_PROVIDER_HTTP_"+response.status);
+   }
+   const {error:sentError}=await supabase.from("notification_outbox").update({status:"sent",delivered_at:new Date().toISOString(),last_error:null}).eq("id",event.id);
+   if(sentError)throw new Error("OUTBOX_SENT_UPDATE_FAILED");
    results.push({id:event.id,status:"sent"});
   }catch(e){
    const attempts=event.attempts+1,terminal=attempts>=5,delay=Math.min(3600000,30000*Math.pow(2,attempts-1));
-   await supabase.from("notification_outbox").update({status:terminal?"failed":"retry",next_attempt_at:new Date(Date.now()+delay).toISOString(),last_error:String(e.message||e).slice(0,300)}).eq("id",event.id);
-   results.push({id:event.id,status:terminal?"failed":"retry"});
+   const {error:retryError}=await supabase.from("notification_outbox").update({status:terminal?"failed":"retry",next_attempt_at:new Date(Date.now()+delay).toISOString(),last_error:String(e.message||e).slice(0,300)}).eq("id",event.id);
+   results.push({id:event.id,status:retryError?"state_update_failed":terminal?"failed":"retry"});
   }
  }
  return json({processed:results.length,results});

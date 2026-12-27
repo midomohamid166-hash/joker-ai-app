@@ -25,6 +25,7 @@ jobs:
           node tests/admin-dashboard-ui.test.cjs
           node tests/admin-dashboard-evidence.test.cjs
           node tests/offline-sync-ui.test.cjs
+          node tests/notification-delivery-ui.test.cjs
           node <<'NODE'
           const {chromium}=require('playwright');
           (async()=>{

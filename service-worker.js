@@ -3,7 +3,7 @@ const CACHE_NAME="joker-shell-v3";
 const CORE_FILES=[
   "/","/index.html","/chat.html","/joker-brain-router.js","/joker-local-brain.js",
   "/joker-memory.js","/joker-skills.js","/joker-learning.js",
-  "/mimo-chat-state.js","/dev-workbench.js","/supabase/client.js","/joker-offline-sync.js","/offline-sync-lab.html"
+  "/mimo-chat-state.js","/dev-workbench.js","/supabase/client.js","/joker-offline-sync.js","/offline-sync-lab.html","/joker-notification-delivery.js","/notifications.html"
 ];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
