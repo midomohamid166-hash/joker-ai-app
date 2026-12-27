@@ -7,7 +7,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await page.getByRole("heading",{name:"مرحبًا بك في Joker AI"}).waitFor();
  assert.match(await page.locator("body").innerText(),/صانع البرامج/);
  assert.match(await page.locator("body").innerText(),/المحادثة/);
- assert.equal(await page.locator(".cards .card").count(),6);
+ assert.equal(await page.locator(".cards .card").count(),7);
  assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
  const mimo=page.locator("img.mimo-art");
  await mimo.waitFor();
@@ -21,6 +21,6 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await page.locator("#startChat").click();
  await page.locator("#sectionView.show").waitFor();
  assert.match(await page.locator("#sectionFrame").getAttribute("src"),/chat\.html\?chat=1/);
- console.log("PASS Joker home: Arabic text, six real links, static Mimo, and chat navigation.");
+ console.log("PASS Joker home: Arabic text, seven real links, static Mimo, and chat navigation.");
  await browser.close();
 })().catch(error=>{console.error(error);process.exit(1);});
