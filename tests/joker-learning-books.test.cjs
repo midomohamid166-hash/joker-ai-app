@@ -21,3 +21,12 @@ test("books 174-178 retrieve evidence from their own source and expose the match
   assert.ok(learning.contextFor(prompt).includes(book.summaryPath),"summary path absent from context for "+id);
  }
 });
+
+test("book 180 section 13 retrieval supports Arabic and Persian digits",()=>{
+ const body=fs.readFileSync(path.join(__dirname,"../docs/books/180-game-networking-netcode-engineering.md"),"utf8");
+ for(const q of ["الكتاب ١٨٠ القسم ١٣","الكتاب ۱۸۰ الفصل ۱۳","book 180 section 13"]){
+  const result=learning.retrieve(q,body);
+  assert.equal(result.book.id,180);
+  assert.ok(result.evidence.some(x=>x.includes("13. الاختبار والمحاكاة")));
+ }
+});
