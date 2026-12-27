@@ -320,7 +320,7 @@ module.exports = async function handler(req, res) {
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
-    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
+    // Cloud-only chat: do not substitute a local answer for a live request.
     return res.status(503).json({ ok: false, error: "Groq API key is not configured and Gemini fallback is unavailable", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
   }
 
@@ -374,7 +374,7 @@ module.exports = async function handler(req, res) {
   if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(sawRateLimit ? 429 : 503).json({ ok: false, provider: "Groq", model: groqModel, code: "GROQ_TEST_FAILED", retryAfter, attempts: providerAttempts });
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
-  if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", { configured: providerKeyCounts, items: providerAttempts, retryAfter })) return;
+  // Cloud-only chat: report provider failure instead of a local answer.
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
