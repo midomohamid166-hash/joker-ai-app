@@ -28,6 +28,8 @@ const book187 = fs.readFileSync(path.join(__dirname, "../docs/books/187-distribu
 const summary187 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/187-distributed-systems-real-time-data-synchronization.summary.md"), "utf8");
 const book188 = fs.readFileSync(path.join(__dirname, "../docs/books/188-multiplayer-game-hosting-server-operations.md"), "utf8");
 const summary188 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/188-multiplayer-game-hosting-server-operations.summary.md"), "utf8");
+const book189 = fs.readFileSync(path.join(__dirname, "../docs/books/189-real-time-voice-chat-social-systems.md"), "utf8");
+const summary189 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/189-real-time-voice-chat-social-systems.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -36,7 +38,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 15);
+  assert.equal(api.books().length, 16);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -200,4 +202,16 @@ test("Book 188 retrieves backup restore and recovery evidence", () => {
   assert.equal(retrieved.source, "docs/books/188-multiplayer-game-hosting-server-operations.md");
   assert.ok(retrieved.evidence.some(part => /restore|استعادة/i.test(part)));
   assert.match(summary188, /اختبار restore/);
+});
+
+test("Book 189 retrieves WebRTC signaling versus media-plane evidence", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "real-time voice WebRTC signaling media plane";
+  const retrieved = api.retrieve(question, book189);
+  assert.equal(retrieved.book.id, 189);
+  assert.equal(retrieved.source, "docs/books/189-real-time-voice-chat-social-systems.md");
+  assert.ok(retrieved.evidence.some(part => /signaling|media plane/i.test(part)));
+  assert.match(summary189, /signaling يتبادل offer\/answer/);
 });
