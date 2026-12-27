@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "title": "Kotlin Programming Guide",
+    "topic": "كوتلن لبرمجة أندرويد",
+    "path": "knowledge/books/001.md",
+    "summaryPath": "knowledge/books/summaries/001.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Java Programming Guide",
+    "topic": "لغة جافا",
+    "path": "knowledge/books/002.md",
+    "summaryPath": "knowledge/books/summaries/002.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Python Programming Guide",
+    "topic": "لغة بايثون",
+    "path": "knowledge/books/003.md",
+    "summaryPath": "knowledge/books/summaries/003.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 4,
+    "title": "JavaScript Guide",
+    "topic": "لغة جافا سكريبت",
+    "path": "knowledge/books/004.md",
+    "summaryPath": "knowledge/books/summaries/004.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "TypeScript Guide",
+    "topic": "تايب سكريبت",
+    "path": "knowledge/books/005.md",
+    "summaryPath": "knowledge/books/summaries/005.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 6,
+    "title": "HTML and CSS Guide",
+    "topic": "صفحات وتصميم المواقع",
+    "path": "knowledge/books/006.md",
+    "summaryPath": "knowledge/books/summaries/006.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Dart and Flutter Guide",
+    "topic": "تطبيقات الموبايل",
+    "path": "knowledge/books/007.md",
+    "summaryPath": "knowledge/books/summaries/007.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 8,
+    "title": "C Sharp Programming Guide",
+    "topic": "برمجة الألعاب",
+    "path": "knowledge/books/008.md",
+    "summaryPath": "knowledge/books/summaries/008.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 9,
+    "title": "SQL Guide",
+    "topic": "قواعد البيانات",
+    "path": "knowledge/books/009.md",
+    "summaryPath": "knowledge/books/summaries/009.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Git and GitHub Guide",
+    "topic": "حفظ الشغل والنسخ",
+    "path": "knowledge/books/010.md",
+    "summaryPath": "knowledge/books/summaries/010.summary.md",
+    "sections": [
+      "الوصف",
+      "درس تطبيقي",
+      "التحقق"
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Data Structures Guide",
+    "topic": "ترتيب البيانات",
+    "path": "knowledge/books/011.md",
+    "summaryPath": "knowledge/books/summaries/011.summary.md",
+    "sections": [
+      "الفكرة الأساسية",
+      "المصفوفات والقوائم",
+      "Stack وQueue",
+      "Hash Map والأشجار والرسوم البيانية",
+      "الاختيار والاختبار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Algorithms Guide",
+    "topic": "حل المشاكل بخطوات",
+    "path": "knowledge/books/012.md",
+    "summaryPath": "knowledge/books/summaries/012.summary.md",
+    "sections": [
+      "صياغة المشكلة",
+      "تحليل التعقيد",
+      "البحث",
+      "الفرز والتقسيم",
+      "إثبات الصحة والاختبار",
+      "تطبيق عملي"
+    ]
+  }
+]
