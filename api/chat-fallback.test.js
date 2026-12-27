@@ -18,7 +18,7 @@ test("same-origin chat falls back locally when Groq is throttled", async (t) => 
       return new Response(JSON.stringify({error:{message:"Rate limited"}}), {status:429,headers:{"retry-after":"30"}});
     throw new Error("Unexpected non-Groq provider call");
   });
-  const res = {code:0, body:null, headers:{}, setHeader(k,v){this.headers[k]=v;}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;}};
+  const res = {code:0, body:null, headers:{}, setHeader(k,v){this.headers[k.toLowerCase()]=v;}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;}};
   await handler({method:"POST",headers:{},body:{message:"Hi"}},res);
   assert.equal(res.code,200);
   assert.equal(res.body.provider,"Joker Local");
