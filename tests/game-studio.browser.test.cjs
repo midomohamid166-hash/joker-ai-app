@@ -48,15 +48,14 @@ async function openStudio(page) {
     const game = page.frameLocator("#frame");
     await game.locator("#game").waitFor({ state: "visible" });
     await game.locator("#start").click();
-    assert.equal(await game.locator("#score").innerText(), "0", "starting must reset the score");
-    await game.locator("#game").evaluate(canvas => {
-      const r = canvas.getBoundingClientRect();
-      canvas.dispatchEvent(new PointerEvent("pointerdown", {
-        bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
-        pointerId: 1, pointerType: "touch"
-      }));
-    });
-    await game.locator("#score").filter({ hasText: "1" }).waitFor({ timeout: 5000 });
+    const initialY = Number(await game.locator("#height").innerText());
+    await game.locator("#jump").click();
+    await page.waitForTimeout(100);
+    assert.ok(Number(await game.locator("#height").innerText()) > initialY, "jump button must move the player upward");
+    for (let i = 0; i < 23; i++) await game.locator("#right").click();
+    await game.locator("#stage").filter({ hasText: "2 / 3" }).waitFor({ timeout: 5000 });
+    assert.equal(await game.locator("#position").innerText(), "35", "new level must reset player position");
+    assert.ok(await game.locator("body").evaluate(() => !!localStorage.getItem("joker-stage-one")),"stage progress must be saved locally");
     assert.deepEqual(errors, [], "the studio page must not emit uncaught errors");
     console.log("PASS: mocked cloud build -> book report validation -> mobile preview -> jump -> touch movement -> stage progression");
 
