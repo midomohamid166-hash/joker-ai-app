@@ -7,15 +7,18 @@ const learning = fs.readFileSync(path.join(__dirname, "../joker-learning.js"), "
 const book = fs.readFileSync(path.join(__dirname, "../docs/books/174-e-commerce-store-order-management.md"), "utf8");
 const sandbox = fs.readFileSync(path.join(__dirname, "../store-sandbox-payment.js"), "utf8");
 const storePage = fs.readFileSync(path.join(__dirname, "../store.html"), "utf8");
+const book179 = fs.readFileSync(path.join(__dirname, "../docs/books/179-multiplayer-game-server-architecture.md"), "utf8");
+const summary179 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/179-multiplayer-game-server-architecture.summary.md"), "utf8");
+const chatPage = fs.readFileSync(path.join(__dirname, "../chat.html"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
   vm.runInNewContext(learning, context);
   const api = context.JokerLearning;
-  assert.equal(api.version, 2);
+  assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 5);
+  assert.equal(api.books().length, 6);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -25,6 +28,13 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.bookFor("CI/CD وتجهيز إصدار وتراجع").id, 178);
   assert.equal(api.books().find(book => book.id === 178).sections.length, 12);
   assert.equal(api.books()[0].sections.length, 12);
+  const multiplayer = api.bookFor("multiplayer game server authoritative");
+  assert.equal(multiplayer.id, 179);
+  assert.equal(multiplayer.path, "docs/books/179-multiplayer-game-server-architecture.md");
+  assert.equal(multiplayer.summaryPath, "docs/books/summaries/179-multiplayer-game-server-architecture.summary.md");
+  assert.equal(api.books().find(item => item.id === 179).sections.length, 12);
+  assert.match(api.contextFor("multiplayer game server"), /179 — Multiplayer Game Server Architecture/);
+  assert.match(api.contextFor("multiplayer game server"), /179-multiplayer-game-server-architecture.summary.md/);
 });
 
 test("Book 174 has all named sections and the sandbox example", () => {
@@ -42,4 +52,19 @@ test("Sandbox helper is local-only and has no real payment provider or card fiel
   assert.match(sandbox, /declined/);
   assert.match(sandbox, /cancelled/);
   assert.match(sandbox, /approved/);
+});
+
+test("Book 179 source retrieval answers an idempotency question from the actual book text", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "multiplayer game server idempotency";
+  const retrieved = api.retrieve(question, book179);
+  assert.equal(retrieved.book.id, 179);
+  assert.equal(retrieved.source, "docs/books/179-multiplayer-game-server-architecture.md");
+  assert.ok(retrieved.evidence.some(part => /idempotency/i.test(part)), "Evidence must contain the book's idempotency guidance");
+  assert.match(book179, /Dedicated Game Server/);
+  assert.match(summary179, /سؤال اختبار مرتبط بالمحتوى/);
+  assert.match(chatPage, /JokerLearning\?\.retrieve\(userText,documentText\)/);
+  assert.match(chatPage, /مقاطع مسترجعة من المصدر/);
 });
