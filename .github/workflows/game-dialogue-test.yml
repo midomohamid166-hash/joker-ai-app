@@ -1,29 +1,15 @@
-name: Game dialogue test
+name: Live Groq game dialogue
 on:
   push:
     branches: [feature/joker-full-upgrade]
     paths: ['.github/workflows/game-dialogue-test.yml']
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Exercise game dialogue
-        run: |
-          node <<'NODE'
-          const fs=require('fs'),vm=require('vm'),assert=require('assert');
-          const html=fs.readFileSync('game-studio.html','utf8');
-          const code=html.slice(html.indexOf('const dialogue=[]'),html.indexOf('const KEY="joker.game.projects.v2"'));
-          const els={};function el(id){return els[id]??=( {value:'',hidden:true,disabled:true,children:[],append(p){this.children.push(p)},replaceChildren(){this.children=[]},style:{}} )}
-          const ctx={$:el,document:{getElementById:el,createElement:()=>({style:{}})}};
-          vm.runInNewContext(code,ctx);
-          function send(t){el('idea').value=t;el('sendIdea').onclick()}
-          function log(){return el('gameDialogue').children.map(x=>x.textContent).join('\n')}
-          send('عايز لعبة مطورة');assert(log().includes('اللاعب هيعمل'));assert(el('build').disabled);
-          send('اللاعب يقود سيارة ويجمع نقاط للوصول للخط النهائي');assert(log().includes('مراحل'));assert(el('build').disabled);
-          send('ثلاث مراحل، صعوبة متوسطة، ألوان زرقاء، تحكم بالموبايل، البطل سائق');assert(!el('approveIdea').hidden);assert(el('build').disabled);
-          el('approveIdea').onclick();assert(!el('build').disabled);
-          console.log(log());console.log('PASS: approval gate');
-          NODE
-
-# Retest corrected harness
+      - name: Live Groq dialogue
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node tests/game-dialogue-live.cjs
