@@ -64,13 +64,48 @@
         return { user: d.user, isAnonymous: !!d.user.is_anonymous };
       }
       case "signUp": {
+        // Convert the current anonymous Supabase user in-place. Updating the
+        // current user preserves its UUID, so existing RLS-owned rows remain linked.
+        if (s && s.access_token && s.user && s.user.is_anonymous) {
+          const linked = await request("/auth/v1/user", {
+            method: "PUT",
+            body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } })
+          });
+          if (!linked || linked.id !== s.user.id) throw new Error("تعذر ربط حساب الضيف؛ لم يتغير معرّف الحساب.");
+          saveSession(Object.assign({}, s, { user: linked }));
+          return { user: linked, linkedGuest: true, needsEmailConfirmation: !linked.email_confirmed_at };
+        }
         const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password, data: { display_name: p.displayName || "" } }) }, false);
         if (d.access_token) saveSession(d);
-        return { user: d.user || null, needsEmailConfirmation: !d.access_token };
+        return { user: d.user || null, linkedGuest: false, needsEmailConfirmation: !d.access_token };
       }
       case "signIn": {
         const d = await request("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) }, false);
         saveSession(d); return { user: d.user };
+      }
+      case "resetPasswordForEmail": {
+        const redirectTo = String(p.redirectTo || (typeof location !== "undefined" ? location.origin + "/reset-password.html" : ""));
+        if (!p.email || !redirectTo) throw new Error("البريد الإلكتروني ورابط الاستعادة مطلوبان.");
+        await request("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo), {
+          method: "POST", body: JSON.stringify({ email: p.email })
+        }, false);
+        return { ok: true };
+      }
+      case "setRecoverySession": {
+        if (!p.access_token || !p.refresh_token) throw new Error("رابط استعادة كلمة المرور غير صالح أو منتهي.");
+        const recovery = { access_token: p.access_token, refresh_token: p.refresh_token, token_type: p.token_type || "bearer", expires_in: Number(p.expires_in) || 3600, expires_at: Math.floor(Date.now()/1000) + (Number(p.expires_in) || 3600) };
+        saveSession(recovery);
+        const user = await request("/auth/v1/user", { method: "GET" });
+        saveSession(Object.assign({}, recovery, { user }));
+        return { user };
+      }
+      case "updatePassword": {
+        if (!s || !s.access_token) throw new Error("افتح رابط الاستعادة أولًا.");
+        if (typeof p.password !== "string" || p.password.length < 8) throw new Error("كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.");
+        const user = await request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: p.password }) });
+        const latest = session();
+        if (latest) saveSession(Object.assign({}, latest, { user }));
+        return { user };
       }
       case "signOut": await request("/auth/v1/logout", { method: "POST" }); saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); return { ok: true };
       case "getSession": return { user: s?.user || null };
