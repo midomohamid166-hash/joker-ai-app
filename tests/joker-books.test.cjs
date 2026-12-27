@@ -68,6 +68,8 @@ const book207 = fs.readFileSync(path.join(__dirname, "../docs/books/207-event-dr
 const summary207 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/207-event-driven-architecture-message-streaming.summary.md"), "utf8");
 const book208 = fs.readFileSync(path.join(__dirname, "../docs/books/208-cloud-native-applications-container-orchestration.md"), "utf8");
 const summary208 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/208-cloud-native-applications-container-orchestration.summary.md"), "utf8");
+const book209 = fs.readFileSync(path.join(__dirname, "../docs/books/209-large-scale-data-processing-caching-systems.md"), "utf8");
+const summary209 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/209-large-scale-data-processing-caching-systems.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -76,7 +78,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 35);
+  assert.equal(api.books().length, 36);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -480,4 +482,16 @@ test("Book 208 retrieves readiness and liveness probe guidance", () => {
   assert.equal(retrieved.source, "docs/books/208-cloud-native-applications-container-orchestration.md");
   assert.ok(retrieved.evidence.some(part => /readiness|liveness/i.test(part)));
   assert.match(summary208, /readiness تحدد هل تستقبل الخدمة traffic جديدًا/);
+});
+
+test("Book 209 retrieves cache-stampede mitigation from its source", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "large-scale data processing caching systems cache stampede";
+  const retrieved = api.retrieve(question, book209);
+  assert.equal(retrieved.book.id, 209);
+  assert.equal(retrieved.source, "docs/books/209-large-scale-data-processing-caching-systems.md");
+  assert.ok(retrieved.evidence.some(part => /cache stampede|request coalescing/i.test(part)));
+  assert.match(summary209, /request coalescing/);
 });
