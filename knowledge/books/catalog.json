@@ -661,5 +661,183 @@
       "المواد والإضاءة",
       "تطبيق عملي"
     ]
+  },
+  {
+    "id": 49,
+    "title": "Animation Guide",
+    "topic": "أنيميشن وتحريك",
+    "path": "knowledge/books/049.md",
+    "summaryPath": "knowledge/books/summaries/049.summary.md",
+    "sections": [
+      "مبادئ الحركة",
+      "Anticipation",
+      "Timing وSpacing",
+      "Keyframes وCurves",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 50,
+    "title": "Story Writing Guide",
+    "topic": "كتابة قصص وحكايات",
+    "path": "knowledge/books/050.md",
+    "summaryPath": "knowledge/books/summaries/050.summary.md",
+    "sections": [
+      "الفكرة والصراع",
+      "بنية القصة",
+      "قوس الشخصية",
+      "الحوار",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 51,
+    "title": "Screenwriting Guide",
+    "topic": "كتابة سيناريو أفلام",
+    "path": "knowledge/books/051.md",
+    "summaryPath": "knowledge/books/summaries/051.summary.md",
+    "sections": [
+      "الفكرة واللوغلاين",
+      "البناء الدرامي",
+      "المشاهد والعناوين",
+      "الحوار والشخصيات",
+      "التنسيق والمراجعة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 52,
+    "title": "Film Making Guide",
+    "topic": "صناعة أفلام",
+    "path": "knowledge/books/052.md",
+    "summaryPath": "knowledge/books/summaries/052.summary.md",
+    "sections": [
+      "مراحل الإنتاج",
+      "السيناريو والتخطيط",
+      "التصوير والكاميرا",
+      "الصوت والإضاءة",
+      "إدارة الملفات والمراجعة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 53,
+    "title": "Video Editing Guide",
+    "topic": "مونتاج فيديو",
+    "path": "knowledge/books/053.md",
+    "summaryPath": "knowledge/books/summaries/053.summary.md",
+    "sections": [
+      "تنظيم المشروع",
+      "Timeline والقص",
+      "الصوت والمزامنة",
+      "اللون والعناوين",
+      "التصدير والجودة",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 54,
+    "title": "Sound Design Guide",
+    "topic": "مؤثرات صوتية",
+    "path": "knowledge/books/054.md",
+    "summaryPath": "knowledge/books/summaries/054.summary.md",
+    "sections": [
+      "طبقات الصوت",
+      "Foley والمؤثرات",
+      "Ambience والمكان",
+      "التسجيل والتنظيف",
+      "المزج والصوت المكاني",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 55,
+    "title": "Music Production Guide",
+    "topic": "صناعة موسيقى",
+    "path": "knowledge/books/055.md",
+    "summaryPath": "knowledge/books/summaries/055.summary.md",
+    "sections": [
+      "فكرة المقطوعة",
+      "DAW والمسارات",
+      "MIDI والترتيب",
+      "التسجيل والتحرير",
+      "Mixing وMastering",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 56,
+    "title": "Voice Acting Guide",
+    "topic": "تمثيل صوتي ودبلجة",
+    "path": "knowledge/books/056.md",
+    "summaryPath": "knowledge/books/summaries/056.summary.md",
+    "sections": [
+      "فهم الشخصية والنص",
+      "الأداء والتنفس",
+      "التسجيل والميكروفون",
+      "الدبلجة والمزامنة",
+      "التحرير والخصوصية",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 57,
+    "title": "Logo and Branding Guide",
+    "topic": "لوجو وهوية بصرية",
+    "path": "knowledge/books/057.md",
+    "summaryPath": "knowledge/books/summaries/057.summary.md",
+    "sections": [
+      "استراتيجية العلامة",
+      "مفاهيم الشعار",
+      "الألوان والطباعة",
+      "Brand Guidelines",
+      "الاتساق والتطبيق",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 58,
+    "title": "Photoshop and Image Editing Guide",
+    "topic": "تعديل صور",
+    "path": "knowledge/books/058.md",
+    "summaryPath": "knowledge/books/summaries/058.summary.md",
+    "sections": [
+      "تنظيم العمل",
+      "التحديد والأقنعة",
+      "التعديل غير الهدام",
+      "Retouching والألوان",
+      "التصدير",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 59,
+    "title": "UI UX Design Guide",
+    "topic": "تجربة المستخدم وسهولة الاستخدام",
+    "path": "knowledge/books/059.md",
+    "summaryPath": "knowledge/books/summaries/059.summary.md",
+    "sections": [
+      "فهم المستخدم",
+      "User Flow وWireframes",
+      "النماذج الأولية",
+      "قابلية الاستخدام",
+      "الوصول والشمول",
+      "تطبيق عملي"
+    ]
+  },
+  {
+    "id": 60,
+    "title": "Color Theory Guide",
+    "topic": "نظرية الألوان",
+    "path": "knowledge/books/060.md",
+    "summaryPath": "knowledge/books/summaries/060.summary.md",
+    "sections": [
+      "خصائص اللون",
+      "عجلة الألوان",
+      "التباين والقراءة",
+      "بناء Palette",
+      "السياق والإدراك",
+      "تطبيق عملي"
+    ]
   }
 ]
