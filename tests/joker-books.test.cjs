@@ -46,6 +46,8 @@ const book196 = fs.readFileSync(path.join(__dirname, "../docs/books/196-database
 const summary196 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/196-database-architecture-high-performance-data-systems.summary.md"), "utf8");
 const book197 = fs.readFileSync(path.join(__dirname, "../docs/books/197-cross-platform-development-native-integration.md"), "utf8");
 const summary197 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/197-cross-platform-development-native-integration.summary.md"), "utf8");
+const book198 = fs.readFileSync(path.join(__dirname, "../docs/books/198-software-testing-quality-assurance-automation.md"), "utf8");
+const summary198 = fs.readFileSync(path.join(__dirname, "../docs/books/summaries/198-software-testing-quality-assurance-automation.summary.md"), "utf8");
 
 test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   const context = {};
@@ -54,7 +56,7 @@ test("Joker Learning registers Book 174 and maps commerce prompts", () => {
   assert.equal(api.version, 3);
   assert.equal(api.bookFor("متجر وطلبات ومخزون").id, 174);
   assert.match(api.contextFor("إدارة المتجر والطلبات"), /174 — E-Commerce Store/);
-  assert.equal(api.books().length, 24);
+  assert.equal(api.books().length, 25);
   assert.equal(api.bookFor("لوحة الإدارة والصلاحيات وسير العمل").id, 175);
   assert.equal(api.books().find(book => book.id === 175).sections.length, 12);
   assert.equal(api.bookFor("مزامنة دون اتصال").id, 176);
@@ -326,4 +328,16 @@ test("Book 197 retrieves native-bridge contract guidance", () => {
   assert.equal(retrieved.source, "docs/books/197-cross-platform-development-native-integration.md");
   assert.ok(retrieved.evidence.some(part => /native bridge|bridge contract/i.test(part)));
   assert.match(summary197, /Native Bridge contracts محددة الأنواع/);
+});
+
+test("Book 198 retrieves CI report evidence about skipped and unrun tests", () => {
+  const context = {};
+  vm.runInNewContext(learning, context);
+  const api = context.JokerLearning;
+  const question = "software testing quality assurance CI report skipped not run";
+  const retrieved = api.retrieve(question, book198);
+  assert.equal(retrieved.book.id, 198);
+  assert.equal(retrieved.source, "docs/books/198-software-testing-quality-assurance-automation.md");
+  assert.ok(retrieved.evidence.some(part => /skipped|not run|لم تعمل/i.test(part)));
+  assert.match(summary198, /skipped\/blocked\/not run/);
 });
