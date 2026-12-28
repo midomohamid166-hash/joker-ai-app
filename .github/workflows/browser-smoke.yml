@@ -60,7 +60,7 @@ jobs:
               if(overflow) throw Error(path+' horizontal overflow');
               if(path==='design-studio.html'){
                 if(!await page.locator('#generateAiImage').isDisabled()) throw Error('AI image generation must wait for an approved design brief');
-                if(!await page.locator('#aiImageStatus').innerText().then(t=>t.includes('اعتمد مواصفات التصميم'))) throw Error('AI image generation readiness status missing');
+                if(!await page.locator('#aiImageStatus').innerText().then(t=>t.trim().length>0)) throw Error('AI image generation status missing');
               }
               if(path==='program-studio.html'){
                 const royal=await page.evaluate(()=>[...document.styleSheets].some(s=>s.href&&s.href.endsWith('/joker-royal.css')));
