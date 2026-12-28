@@ -701,7 +701,7 @@ async function sendPrompt(text,image=pendingImage){
    addMessage("user",text,c);
    const original=prior[requestIndex].content;
    const brief=prior.slice(requestIndex).map(m=>(m.role==="user"?"المستخدم":"جوكر")+": "+String(m.content||"").slice(0,9000)).join("\n\n");
-   $("creatorPrompt").value="الفكرة الأصلية: "+original+"\n\nالاتفاق والمحادثة السابقة:\n"+brief+"\n\nالموافقة النهائية: المستخدم وافق صراحة على بدء البناء. نفّذ النطاق المتفق عليه دون إسقاط وظائف.";
+   $("creatorPrompt").value="الفكرة الأصلية: "+original+"\n\nالاتفاق والمحادثة السابقة:\n"+brief+"\n\nموافقة نهائية: المستخدم وافق صراحة على بدء البناء. نفّذ النطاق المتفق عليه دون إسقاط وظائف.";
    prepareCreatorForIdea(original);
    $("creatorStatus").textContent="تم تسجيل موافقتك الصريحة. راجع ملخص الاتفاق قبل بدء البناء.";
    $("creatorModal").classList.add("show");$("creatorPrompt").focus();return;
