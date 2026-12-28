@@ -86,7 +86,7 @@ module.exports=async function handler(req,res){
   {id:"agent-router",name:"محرك توزيع الوكلاء",file:"lib/joker-agent-router.js",api:"route",module:router,testRun:52349524224,testState:"success",connected:chatSource.includes("JokerAgentRouter")},
   {id:"book-retrieval",name:"محرك استرجاع الكتب",file:"lib/joker-book-retrieval.js",api:"retrieveForAgent",module:retrieval,testRun:52349524243,testState:"success",connected:chatSource.includes("JokerBookRetrieval")},
   {id:"studio",name:"محرك إنشاء البرامج",file:"studio-engine.js",api:"JokerStudio",module:null,testRun:52349524242,testState:"success",connected:false},
-  {id:"local-brain",name:"العقل المحلي",file:"joker-local-brain.js",api:"generate",module:null,testRun:52347844717,testState:"success",connected:false}
+  {id:"local-brain",name:"العقل المحلي",file:"joker-local-brain.js",api:"generate",module:null,testRun:52349524242,testState:"success",connected:false}
  ].map(engine=>{
   const exists=fs.existsSync(path.join(ROOT,engine.file));
   const moduleReady=engine.id==="studio"||engine.id==="local-brain"?null:!!engine.module&&typeof engine.module[engine.api]==="function";
