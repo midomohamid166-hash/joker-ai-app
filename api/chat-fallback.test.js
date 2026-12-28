@@ -62,19 +62,21 @@ test("Groq key pool tries every configured key in configured order on each reque
     assert.ok(Array.isArray(res.body.diagnostics?.attempts));
     assert.ok(res.body.diagnostics.attempts.every(item => item.provider === "Groq" && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
   }
-  assert.deepEqual(seen.slice(0, 12), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
-  assert.deepEqual(seen.slice(12, 24), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
-  assert.deepEqual(seen.slice(24, 36), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9", "Bearer test-groq-10", "Bearer test-groq-11"]);
+  const expected = Array.from({length:12},(_,i)=>"Bearer test-groq-"+i);
+  for(let request=0;request<3;request++){
+    const start=request%12;
+    assert.deepEqual(seen.slice(request*12,(request+1)*12),expected.map((_,i)=>expected[(start+i)%12]));
+  }
   assert.deepEqual([...new Set(seen)].sort(), ["Bearer test-groq-0", "Bearer test-groq-1", "Bearer test-groq-10", "Bearer test-groq-11", "Bearer test-groq-2", "Bearer test-groq-3", "Bearer test-groq-4", "Bearer test-groq-5", "Bearer test-groq-6", "Bearer test-groq-7", "Bearer test-groq-8", "Bearer test-groq-9"]);
 });
 
 
 
-test("Groq key pool reads and tries the high-numbered _20 key", async (t) => {
+test("Groq key pool reads and tries the highest supported _12 key", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
-  process.env.GROQ_API_KEY_20 = "test-groq-high-20";
+  process.env.GROQ_API_KEY_12 = "test-groq-high-12";
   t.after(() => {
     for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k))) delete process.env[k];
     Object.assign(process.env, saved);
@@ -97,8 +99,8 @@ test("Groq key pool reads and tries the high-numbered _20 key", async (t) => {
   assert.equal(res.body.fallback, true);
   assert.ok(res.body.diagnostics.attempts.some(item => item.provider === "Groq" && item.status === 429));
   assert.equal(calls.length, 1);
-  assert.ok(calls.some(call => call.url.includes("api.groq.com") && call.authorization === "Bearer test-groq-high-20"),
-    "GROQ_API_KEY_20 must be sent to Groq");
+  assert.ok(calls.some(call => call.url.includes("api.groq.com") && call.authorization === "Bearer test-groq-high-12"),
+    "GROQ_API_KEY_12 must be sent to Groq");
 });
 
 test("provider network failures are reported without exposing error details", async (t) => {
@@ -231,4 +233,17 @@ test("all 32 configured key slots are tried in Groq, Gemini, OpenRouter order", 
   assert.equal(new Set(calls.slice(28).map(x=>x.credential)).size,4);
   assert.deepEqual(res.body.diagnostics.configured,{groq:13,gemini:15,openrouter:4});
   assert.equal(JSON.stringify(res.body).includes("test-only-"),false);
+});
+
+
+test("OpenRouter rotates its first key while preserving numeric order and skipping gaps", async (t) => {
+  const names=["GROQ_API_KEY","GEMINI_API_KEY_1","OPENROUTER_API_KEY_1","OPENROUTER_API_KEY_2","OPENROUTER_API_KEY_4"];
+  const saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));names.forEach(k=>delete process.env[k]);
+  process.env.GROQ_API_KEY="test-groq-rotate";process.env.GEMINI_API_KEY_1="test-gemini-rotate";
+  process.env.OPENROUTER_API_KEY_1="test-openrouter-1";process.env.OPENROUTER_API_KEY_2="test-openrouter-2";process.env.OPENROUTER_API_KEY_4="test-openrouter-4";
+  t.after(()=>names.forEach(k=>saved[k]===undefined?delete process.env[k]:process.env[k]=saved[k]));
+  const seen=[];t.mock.method(globalThis,"fetch",async(url,options={})=>{const u=String(url);seen.push({url:u,auth:options.headers?.Authorization||options.headers?.["x-goog-api-key"]||""});return new Response(JSON.stringify({error:{code:"invalid_api_key",message:"test failure"}}),{status:401});});
+  for(let i=0;i<2;i++){const res={code:0,body:null,setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};await handler({method:"POST",headers:{},body:{message:"Rotate keys"}},res);assert.equal(res.code,200);assert.equal(res.body.provider,"Joker Local");}
+  const open=seen.filter(x=>x.url.includes("openrouter.ai")).map(x=>x.auth);
+  assert.deepEqual(open,["Bearer test-openrouter-1","Bearer test-openrouter-2","Bearer test-openrouter-4","Bearer test-openrouter-2","Bearer test-openrouter-4","Bearer test-openrouter-1"]);
 });

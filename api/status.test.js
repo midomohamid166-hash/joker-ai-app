@@ -1,15 +1,38 @@
 "use strict";
-const test=require("node:test"),assert=require("node:assert/strict"),handler=require("./status.js");
-const names=["GROQ_API_KEY",...Array.from({length:12},(_,i)=>"GROQ_API_KEY_"+(i+1)),...Array.from({length:15},(_,i)=>"GEMINI_API_KEY_"+(i+1)),...Array.from({length:4},(_,i)=>"OPENROUTER_API_KEY_"+(i+1))];
-const auth=["SUPABASE_URL","SUPABASE_ANON_KEY","JOKER_OWNER_USER_ID"],all=[...names,...auth];
-function setup(t,env){const old=Object.fromEntries(all.map(k=>[k,process.env[k]]));all.forEach(k=>delete process.env[k]);Object.assign(process.env,env);t.after(()=>all.forEach(k=>old[k]===undefined?delete process.env[k]:process.env[k]=old[k]));}
-function res(){return{statusCode:200,body:null,setHeader(){},status(n){this.statusCode=n;return this;},json(v){this.body=v;return this;}};}
-function mockFetch(t,fn){t.mock.method(globalThis,"fetch",fn);}
-test("public GET only returns aggregate configuration counts",async t=>{setup(t,Object.fromEntries(names.map(k=>[k,"secret-"+k])));const r=res();await handler({method:"GET",headers:{}},r);assert.equal(r.body.total.configured,32);assert.equal(r.body.total.unchecked,32);assert.equal(JSON.stringify(r.body).includes("secret-"),false);assert.equal(JSON.stringify(r.body).includes("GROQ_API_KEY"),false);});
-test("owner probe classifies every configured key and exposes failed variable names only",async t=>{
- const env=Object.fromEntries(names.map(k=>[k,"secret-"+k]));Object.assign(env,{SUPABASE_URL:"https://joker-test.supabase.co",SUPABASE_ANON_KEY:"anon",JOKER_OWNER_USER_ID:"owner"});setup(t,env);let probes=0;
- mockFetch(t,async(url)=>{if(String(url).endsWith("/auth/v1/user"))return{ok:true,status:200,json:async()=>({id:"owner",email:"owner@example.test",email_confirmed_at:"confirmed"})};probes++;const status=probes===1?200:probes===2?401:probes===3?429:500;return{ok:status===200,status,json:async()=>status===401?{error:{code:"invalid_api_key",message:"invalid key"}}:{error:{message:"provider private detail"}}};});
- const r=res();await handler({method:"POST",headers:{authorization:"Bearer owner-token"}},r);assert.equal(probes,32);assert.equal(r.body.total.responsive,1);assert.equal(r.body.total.invalid_or_revoked,1);assert.equal(r.body.total.temporary_limit,1);assert.equal(r.body.total.other_error,29);assert.equal(r.body.failedKeys.length,31);assert.equal(r.body.failedKeys[0].envName,"GROQ_API_KEY_1");assert.equal(r.body.failedKeys[0].category,"invalid_or_revoked");assert.equal(r.body.failedKeys[1].category,"temporary_limit");assert.equal(r.body.failedKeys[2].category,"other_error");assert.match(r.body.probeScope,/does not verify generation/);assert.equal(JSON.stringify(r.body).includes("secret-"),false);assert.equal(JSON.stringify(r.body).includes("provider private detail"),false);
+const test=require("node:test"),assert=require("node:assert/strict");
+const handler=require("./status.js");
+const keyNames=["GROQ_API_KEY",...Array.from({length:12},(_,i)=>"GROQ_API_KEY_"+(i+1)),...Array.from({length:15},(_,i)=>"GEMINI_API_KEY_"+(i+1)),...Array.from({length:4},(_,i)=>"OPENROUTER_API_KEY_"+(i+1))];
+const authNames=["SUPABASE_URL","SUPABASE_ANON_KEY","JOKER_OWNER_USER_ID"],allNames=[...keyNames,...authNames];
+function saveAndSet(t,values){const saved=Object.fromEntries(allNames.map(k=>[k,process.env[k]]));for(const k of allNames)delete process.env[k];Object.assign(process.env,values);t.after(()=>{for(const k of allNames){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];}});}
+function response(){return{statusCode:200,body:null,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.statusCode=n;return this;},json(v){this.body=v;return this;}};}
+test("GET reports all 32 provider slots without probing or exposing key values",async t=>{
+ saveAndSet(t,Object.fromEntries(keyNames.map(k=>[k,"test-only-"+k])));
+ const res=response();await handler({method:"GET",headers:{}},res);
+ assert.equal(res.statusCode,200);
+ assert.deepEqual(res.body.total,{slots:32,configured:32,working:null,failed:null,unchecked:32,missing:0});
+ assert.deepEqual(res.body.providers.groq,{slots:13,configured:13,working:null,failed:null,unchecked:13,missing:0});
+ assert.deepEqual(res.body.providers.gemini,{slots:15,configured:15,working:null,failed:null,unchecked:15,missing:0});
+ assert.deepEqual(res.body.providers.openrouter,{slots:4,configured:4,working:null,failed:null,unchecked:4,missing:0});
+ assert.equal(JSON.stringify(res.body).includes("test-only-"),false);
 });
-test("403 permission denial is other_error, not assumed revoked",async t=>{setup(t,{GROQ_API_KEY:"secret",SUPABASE_URL:"https://joker-test.supabase.co",SUPABASE_ANON_KEY:"anon",JOKER_OWNER_USER_ID:"owner"});mockFetch(t,async url=>String(url).endsWith("/auth/v1/user")?{ok:true,status:200,json:async()=>({id:"owner",email:"owner@example.test",email_confirmed_at:"confirmed"})}:{ok:false,status:403,json:async()=>({error:{message:"permission denied"}})});const r=res();await handler({method:"POST",headers:{authorization:"Bearer owner-token"}},r);assert.equal(r.body.failedKeys[0].category,"other_error");});
-test("POST without owner token reveals no key names",async t=>{setup(t,{GROQ_API_KEY:"secret"});const r=res();await handler({method:"POST",headers:{}},r);assert.equal(r.statusCode,401);assert.equal(r.body.failedKeys,undefined);});
+test("owner POST probes all configured keys and returns only aggregate counts",async t=>{
+ const values=Object.fromEntries(keyNames.map(k=>[k,"test-only-"+k]));
+ Object.assign(values,{SUPABASE_URL:"https://joker-test.supabase.co",SUPABASE_ANON_KEY:"test-anon",JOKER_OWNER_USER_ID:"owner-uuid"});
+ saveAndSet(t,values);const probes=[];
+ t.mock.method(globalThis,"fetch",async(url,options={})=>{
+  const endpoint=String(url);
+  if(endpoint.endsWith("/auth/v1/user"))return{ok:true,json:async()=>({id:"owner-uuid",email:"owner@example.test",email_confirmed_at:"confirmed"})};
+  probes.push({endpoint,headers:options.headers||{}});
+  return{ok:!endpoint.includes("generativelanguage.googleapis.com")};
+ });
+ const res=response();await handler({method:"POST",headers:{authorization:"Bearer owner-session-token"}},res);
+ assert.equal(res.statusCode,200);assert.equal(probes.length,32);
+ assert.equal(probes.filter(x=>x.endpoint.includes("api.groq.com")).length,13);
+ assert.equal(probes.filter(x=>x.endpoint.includes("generativelanguage.googleapis.com")).length,15);
+ assert.equal(probes.filter(x=>x.endpoint.includes("openrouter.ai")).length,4);
+ assert.equal(res.body.providers.groq.working,13);assert.equal(res.body.providers.groq.failed,0);
+ assert.equal(res.body.providers.gemini.working,0);assert.equal(res.body.providers.gemini.failed,15);
+ assert.equal(res.body.providers.openrouter.working,4);assert.equal(res.body.providers.openrouter.failed,0);
+ assert.deepEqual(res.body.total,{slots:32,configured:32,working:17,failed:15,unchecked:0,missing:0});
+ assert.equal(JSON.stringify(res.body).includes("test-only-"),false);
+});

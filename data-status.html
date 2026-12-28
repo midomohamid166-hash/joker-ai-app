@@ -1,20 +1,37 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بيانات Joker</title>
-<style>body{font:16px system-ui;background:#101522;color:#eef3ff;margin:0;padding:16px}main{max-width:800px;margin:auto}section{background:#1c2638;border:1px solid #35445c;border-radius:16px;padding:14px;margin:12px 0}a{font:inherit;color:#fff;background:#315ac4;border-radius:12px;padding:10px 14px;text-decoration:none;display:inline-block}p{overflow-wrap:anywhere}.muted{color:#aab8cf}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.stat{background:#111b2b;padding:12px;border-radius:12px}.bad{color:#ff9d9d}.good{color:#8ee6b1}</style>
-<link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script></head><body><main>
-<h1>بيانات النظام</h1><a href="./index.html">الرئيسية</a>
-<section><h2>السيرفر</h2><p id="server">جارٍ التحقق…</p><p id="book">آخر كتاب: —</p></section>
-<section id="ownerPanel" hidden><h2>حالة مفاتيح الخدمات — فحص تلقائي</h2><p id="status">جارٍ فحص المفاتيح…</p>
-<div class="stats"><div class="stat">الخانات: <b id="total">—</b></div><div class="stat good">مستجيب: <b id="responsive">—</b></div><div class="stat bad">باطل/ملغي: <b id="invalid">—</b></div><div class="stat">حد مؤقت: <b id="limited">—</b></div><div class="stat">أخطاء أخرى: <b id="other">—</b></div><div class="stat">غير مسجل: <b id="missing">—</b></div></div>
-<div id="providers"></div><h3>المفاتيح غير المستجيبة</h3><ul id="failed"></ul>
-<p class="muted">الفحص يختبر واجهات بيانات المزود فقط. نجاح Gemini هنا لا يثبت التوليد أو صلاحية النموذج للتوليد أو الرصيد/الحصة المتبقية.</p></section>
-<section id="publicPanel"><p>تفاصيل الخدمات مخصصة لمالك التطبيق بعد التحقق من هويته.</p></section>
+<style>body{font:16px system-ui;background:#101522;color:#eef3ff;margin:0;padding:16px}main{max-width:800px;margin:auto}section{background:#1c2638;border:1px solid #35445c;border-radius:16px;padding:14px;margin:12px 0}button,a{font:inherit;color:#fff;background:#315ac4;border:0;border-radius:12px;padding:10px 14px}a{display:inline-block;text-decoration:none}p{overflow-wrap:anywhere}.muted{color:#aab8cf}</style><link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script></head><body><main>
+<h1>بيانات النظام</h1><a href="./index.html">الرئيسية</a> <button id="refresh">تحديث</button> <button id="probe">فحص مفاتيح الذكاء الاصطناعي للمالك (32)</button>
+<section><h2>السيرفر</h2><p id="server">غير متاح</p><p id="book">آخر كتاب: غير متاح</p></section>
+<section><h2>مفاتيح الذكاء الاصطناعي — 32 خانة</h2><p id="totalKeys">غير متاح</p>
+<div><h3>Groq — 13</h3><p id="groqKeys">غير متاح</p><p id="groqCheck">لم يتم الفحص</p></div>
+<div><h3>Gemini — 15</h3><p id="geminiKeys">غير متاح</p><p id="geminiCheck">لم يتم الفحص</p></div>
+<div><h3>OpenRouter — 4</h3><p id="openrouterKeys">غير متاح</p><p id="openrouterCheck">لم يتم الفحص</p></div>
+<p class="muted">فحص المالك يختبر وصول كل مفتاح إلى واجهة بيانات المزود فقط؛ لا يثبت نجاح توليد الرد أو الحصة المتبقية.</p></section>
 <section><h2>المشاريع والمتجر على الجهاز</h2><p id="projects">غير متاح</p><p id="store">غير متاح</p></section>
+<section><h2>الأخطاء</h2><p id="errors">سجل الأخطاء غير متاح</p></section>
 </main><script>
 const el=id=>document.getElementById(id);
-function token(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const s=JSON.parse(localStorage.getItem(k));if(s?.access_token)return s.access_token;}}}catch{}return null;}
+function show(h){
+el("server").textContent=h.server==="responding"?"السيرفر يستجيب":"غير متاح";
+el("book").textContent=h.lastBook?"آخر كتاب: "+h.lastBook.id+" — "+h.lastBook.title:"آخر كتاب: غير متاح";
+const total=h.total;
+el("totalKeys").textContent=total?"الموجود: "+total.configured+" من "+total.slots+"، الناقص: "+total.missing:"غير متاح";
+for(const id of ["groq","gemini","openrouter"]){
+ const p=h.providers?.[id];
+ el(id+"Keys").textContent=p?"موجود: "+p.configured+" من "+p.slots+"، ناقص: "+p.missing:"غير متاح";
+ el(id+"Check").textContent=!p||p.working===null?"لم يتم فحص الاتصال":("يستجيب: "+p.working+"، فشل/متوقف: "+p.failed+"، لم يفحص: "+p.unchecked);
+}
+el("errors").textContent=h.errors===null?"سجل الأخطاء غير متاح":JSON.stringify(h.errors);
+}
+async function refresh(){try{const r=await fetch("./api/status",{cache:"no-store"});if(!r.ok)throw Error();show(await r.json());}catch{el("server").textContent="غير متاح";el("totalKeys").textContent="غير متاح";for(const id of ["groq","gemini","openrouter"]){el(id+"Keys").textContent="غير متاح";el(id+"Check").textContent="غير متاح";}el("book").textContent="آخر كتاب: غير متاح";el("errors").textContent="تعذر طلب الحالة";}}
 function count(k){try{const raw=localStorage.getItem(k);if(raw===null)return "غير متاح";const a=JSON.parse(raw);return Array.isArray(a)?a.length:"غير متاح";}catch{return "غير متاح";}}
-el("projects").textContent="برامج: "+count("joker.studio.v2")+"، ألعاب: "+count("joker.game.projects.v2");el("store").textContent="السلة المحلية: "+count("joker.store.cart.v1");
-async function probe(t){el("ownerPanel").hidden=false;el("publicPanel").hidden=true;el("status").textContent="جارٍ فحص كل مفتاح مسجل…";try{const r=await fetch("./api/status",{method:"POST",headers:{Authorization:"Bearer "+t},cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.code||"OWNER_CHECK_FAILED");el("total").textContent=d.total.configured+" / "+d.total.slots;el("responsive").textContent=d.total.responsive;el("invalid").textContent=d.total.invalid_or_revoked;el("limited").textContent=d.total.temporary_limit;el("other").textContent=d.total.other_error;el("missing").textContent=d.total.missing;el("providers").replaceChildren();for(const [n,p] of Object.entries(d.providers)){const x=document.createElement("p");x.textContent=n+": مستجيب "+p.responsive+"، باطل/ملغي "+p.invalid_or_revoked+"، حد مؤقت "+p.temporary_limit+"، أخطاء أخرى "+p.other_error+"، غير مسجل "+p.missing;el("providers").append(x);}el("failed").replaceChildren();for(const x of d.failedKeys){const li=document.createElement("li");li.textContent=x.envName+" — "+x.category+" — "+x.reason+(x.httpStatus?" (HTTP "+x.httpStatus+")":"");el("failed").append(li);}el("status").textContent="اكتمل الفحص: "+new Date().toLocaleString("ar-EG");}catch(e){el("status").textContent="تعذر الفحص: "+String(e.message||e);}}
-(async()=>{try{const r=await fetch("./api/status",{cache:"no-store"}),d=await r.json();el("server").textContent=d.server==="responding"?"السيرفر يستجيب":"غير متاح";el("book").textContent=d.lastBook?"آخر كتاب: "+d.lastBook.id+" — "+d.lastBook.title:"آخر كتاب: غير متاح";}catch{el("server").textContent="غير متاح";}const t=token();if(!t)return;try{const r=await fetch("./api/status",{headers:{Authorization:"Bearer "+t},cache:"no-store"}),d=await r.json();if(r.ok&&d.owner)await probe(t);}catch{}})();
+el("projects").textContent="برامج: "+count("joker.studio.v2")+"، ألعاب: "+count("joker.game.projects.v2");
+el("store").textContent="السلة المحلية: "+count("joker.store.cart.v1");
+el("refresh").onclick=refresh;
+el("probe").onclick=async()=>{let token=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const s=JSON.parse(localStorage.getItem(k));if(s?.access_token){token=s.access_token;break;}}}}catch{}
+if(!token){for(const id of ["groq","gemini","openrouter"])el(id+"Check").textContent="يلزم تسجيل دخول المالك أولًا؛ لا توجد جلسة متاحة هنا.";return;}
+el("probe").disabled=true;for(const id of ["groq","gemini","openrouter"])el(id+"Check").textContent="جارٍ الفحص";
+try{const r=await fetch("./api/status",{method:"POST",headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!r.ok){for(const id of ["groq","gemini","openrouter"])el(id+"Check").textContent="الفحص غير متاح أو الجلسة غير مخولة.";return;}show(await r.json());}catch{for(const id of ["groq","gemini","openrouter"])el(id+"Check").textContent="تعذر الفحص";}finally{el("probe").disabled=false;}};
+refresh();
 </script></body></html>

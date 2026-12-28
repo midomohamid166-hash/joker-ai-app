@@ -582,20 +582,6 @@ async function handleCloudEvolutionCommand(text){
 }
 async function sendPrompt(text,image=pendingImage){
  text=text.trim();if((!text&&!image)||state.busy)return;
- if(!image&&/(حالة المفاتيح|حالة الخدمات|بيانات النظام|فحص المفاتيح|كام مفتاح|عدد المفاتيح|المفاتيح شغالة|المفاتيح الشغالة)/i.test(text)){
-  let ownerToken=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v?.access_token){ownerToken=v.access_token;break;}}}}catch{}
-  addMessage("user",text,active());
-  if(!ownerToken){addMessage("assistant","تفاصيل حالة المفاتيح متاحة لمالك التطبيق بعد التحقق من جلسة المالك.",active());return;}
-  try{const r=await fetch("./api/status",{method:"POST",headers:{Authorization:"Bearer "+ownerToken},cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.code||"OWNER_CHECK_FAILED");
-   const lines=["تقرير ميمو من فحص مباشر:", "الإجمالي: "+d.total.configured+"/"+d.total.slots+" · مستجيب: "+d.total.responsive+" · باطل/ملغي: "+d.total.invalid_or_revoked+" · حد مؤقت: "+d.total.temporary_limit+" · أخطاء أخرى: "+d.total.other_error+" · غير مسجل: "+d.total.missing];
-   for(const [n,p] of Object.entries(d.providers))lines.push(n+": مستجيب "+p.responsive+"، باطل/ملغي "+p.invalid_or_revoked+"، حد مؤقت "+p.temporary_limit+"، أخطاء أخرى "+p.other_error+"، غير مسجل "+p.missing);
-   if(d.failedKeys.length)lines.push("أسماء المتغيرات غير المستجيبة: "+d.failedKeys.map(x=>x.envName+" ("+x.category+")").join("، "));
-   lines.push("تنبيه: فحص Gemini هنا لواجهة بيانات الموديل فقط، ولا يثبت نجاح التوليد أو توفر الحصة.");
-   addMessage("assistant",lines.join("\\n"),active());
-  }catch(e){addMessage("assistant","تعذر جلب حالة الخدمات: "+String(e.message||e),active());}
-  return;
- }
-
  if(!text&&image)text="حلّل الصورة المرفقة واشرح ما يظهر فيها.";
  if(!image&&await handleCloudEvolutionCommand(text)){$("prompt").value="";return;}
  $("prompt").value="";$("prompt").style.height="auto";

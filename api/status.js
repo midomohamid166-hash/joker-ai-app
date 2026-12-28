@@ -1,16 +1,68 @@
-"use strict";
+// Read-only key counts; authenticated owner POST probes provider access without returning credentials.
 const { verifyOwner } = require("./_owner-auth.js");
-const groups = {
- groq:{prefix:"GROQ_API_KEY",count:12,base:true,slots:13},
- gemini:{prefix:"GEMINI_API_KEY",count:15,base:false,slots:15},
- openrouter:{prefix:"OPENROUTER_API_KEY",count:4,base:false,slots:4}
+const keyPool = (name, count, includeBase = false) => [
+  ...(includeBase ? [process.env[name]] : []),
+  ...Array.from({ length: count }, (_, i) => process.env[`${name}_${i + 1}`])
+].map(value => typeof value === "string" && value.trim() ? value.trim() : "").filter(Boolean);
+function lastBook() {
+  try {
+    const books = require("../joker-learning.js").books();
+    const b = books.reduce((a, x) => Number(x.id) > Number(a?.id || 0) ? x : a, null);
+    return b ? { id: Number(b.id), title: String(b.title || "") } : null;
+  } catch { return null; }
+}
+async function probeKey(provider, key) {
+  let url, headers;
+  if (provider === "groq") {
+    url = "https://api.groq.com/openai/v1/models";
+    headers = { Authorization: "Bearer " + key };
+  } else if (provider === "gemini") {
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model);
+    headers = { "x-goog-api-key": key };
+  } else {
+    url = "https://openrouter.ai/api/v1/models";
+    headers = { Authorization: "Bearer " + key };
+  }
+  try {
+    const response = await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(5000) });
+    return response.ok ? "working" : "failed";
+  } catch { return "failed"; }
+}
+async function probePool(provider, keys, slots) {
+  const checks = await Promise.all(keys.map(key => probeKey(provider, key)));
+  return { slots, configured: keys.length, working: checks.filter(x => x === "working").length,
+    failed: checks.filter(x => x === "failed").length, unchecked: 0, missing: slots - keys.length };
+}
+module.exports = async function (req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!["GET", "POST"].includes(req.method)) return res.status(405).json({ ok: false });
+  const keys = {
+    groq: keyPool("GROQ_API_KEY", 12, true),
+    gemini: keyPool("GEMINI_API_KEY", 15),
+    openrouter: keyPool("OPENROUTER_API_KEY", 4)
+  };
+  const providers = {
+    groq: { slots: 13, configured: keys.groq.length, working: null, failed: null, unchecked: keys.groq.length, missing: 13 - keys.groq.length },
+    gemini: { slots: 15, configured: keys.gemini.length, working: null, failed: null, unchecked: keys.gemini.length, missing: 15 - keys.gemini.length },
+    openrouter: { slots: 4, configured: keys.openrouter.length, working: null, failed: null, unchecked: keys.openrouter.length, missing: 4 - keys.openrouter.length }
+  };
+  const totalConfigured = providers.groq.configured + providers.gemini.configured + providers.openrouter.configured;
+  const total = { slots: 32, configured: totalConfigured, working: null, failed: null, unchecked: totalConfigured, missing: 32 - totalConfigured };
+  const result = { ok: true, server: "responding", total, providers, lastBook: lastBook(), errors: null };
+  if (req.method === "POST") {
+    const token = String(req.headers.authorization || "").match(/^Bearer (.+)$/i)?.[1];
+    if (!token) return res.status(401).json({ ok: false, code: "AUTH_REQUIRED" });
+    const owner = await verifyOwner(token);
+    if (!owner.ok) return res.status(owner.status).json({ ok: false, code: owner.code });
+    [providers.groq, providers.gemini, providers.openrouter] = await Promise.all([
+      probePool("groq", keys.groq, 13), probePool("gemini", keys.gemini, 15), probePool("openrouter", keys.openrouter, 4)
+    ]);
+    const working = providers.groq.working + providers.gemini.working + providers.openrouter.working;
+    const failed = providers.groq.failed + providers.gemini.failed + providers.openrouter.failed;
+    const missing = providers.groq.missing + providers.gemini.missing + providers.openrouter.missing;
+    result.total = { slots: 32, configured: totalConfigured, working, failed, unchecked: 0, missing };
+    result.probe = "provider metadata endpoints only; generation, model availability, and quota are not verified";
+  }
+  return res.status(200).json(result);
 };
-function keysFor(g){const names=[...(g.base?[g.prefix]:[]),...Array.from({length:g.count},(_,i)=>g.prefix+"_"+(i+1))];return names.map(name=>({name,key:String(process.env[name]||"").trim()})).filter(x=>x.key);}
-function lastBook(){try{const books=require("../joker-learning.js").books();const b=books.reduce((a,x)=>Number(x.id)>Number(a?.id||0)?x:a,null);return b?{id:Number(b.id),title:String(b.title||"")}:null;}catch{return null;}}
-function classify(status,error){const code=String(error?.code||error?.status||"").toLowerCase(),message=String(error?.message||"").toLowerCase(),invalid=/invalid_api_key|api_key_invalid|key_invalid|revoked_api_key|api key (?:is )?(?:invalid|revoked)|invalid api key/.test(code+" "+message);if(status>=200&&status<300)return{category:"responsive",reason:"HTTP_SUCCESS"};if(status===429)return{category:"temporary_limit",reason:"RATE_LIMIT_OR_QUOTA"};if(status===401||((status===403)&&invalid)||invalid)return{category:"invalid_or_revoked",reason:"INVALID_OR_REVOKED_CREDENTIAL"};return{category:"other_error",reason:status?"HTTP_"+status:"NETWORK_OR_TIMEOUT"};}
-async function probe(provider,item){let url,headers;if(provider==="groq"){url="https://api.groq.com/openai/v1/models";headers={Authorization:"Bearer "+item.key};}else if(provider==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(process.env.GEMINI_MODEL||"gemini-3.5-flash-lite");headers={"x-goog-api-key":item.key};}else{url="https://openrouter.ai/api/v1/models";headers={Authorization:"Bearer "+item.key};}try{const r=await fetch(url,{method:"GET",headers,signal:AbortSignal.timeout(5000)});let body={};try{body=await r.json();}catch{}return{envName:item.name,provider,...classify(r.status,body?.error||body),httpStatus:r.status};}catch{return{envName:item.name,provider,...classify(0,null),httpStatus:null};}}
-module.exports=async function(req,res){res.setHeader("Cache-Control","no-store");if(!["GET","POST"].includes(req.method))return res.status(405).json({ok:false});const token=String(req.headers.authorization||"").match(/^Bearer (.+)$/i)?.[1]||"";if(req.method==="GET"&&token){const owner=await verifyOwner(token);if(!owner.ok)return res.status(owner.status).json({ok:false,code:owner.code});return res.status(200).json({ok:true,owner:true});}
- const pools=Object.fromEntries(Object.entries(groups).map(([n,g])=>[n,keysFor(g)])),configured=Object.values(pools).reduce((n,a)=>n+a.length,0),providers={};for(const [n,g] of Object.entries(groups))providers[n]={slots:g.slots,configured:pools[n].length,unchecked:pools[n].length,missing:g.slots-pools[n].length};
- const result={ok:true,server:"responding",owner:false,total:{slots:32,configured,unchecked:configured,missing:32-configured},providers,lastBook:lastBook()};
- if(req.method==="POST"){if(!token)return res.status(401).json({ok:false,code:"AUTH_REQUIRED"});const owner=await verifyOwner(token);if(!owner.ok)return res.status(owner.status).json({ok:false,code:owner.code});const checks=await Promise.all(Object.entries(pools).flatMap(([p,items])=>items.map(item=>probe(p,item))));const counts={responsive:0,invalid_or_revoked:0,temporary_limit:0,other_error:0};for(const c of checks)counts[c.category]++;for(const [n,g] of Object.entries(groups)){const own=checks.filter(c=>c.provider===n);const c={responsive:0,invalid_or_revoked:0,temporary_limit:0,other_error:0};for(const x of own)c[x.category]++;providers[n]={slots:g.slots,configured:pools[n].length,...c,unchecked:0,missing:g.slots-pools[n].length,metadataOnly:true};}result.owner=true;result.providers=providers;result.total={slots:32,configured,unchecked:0,missing:32-configured,...counts};result.failedKeys=checks.filter(c=>c.category!=="responsive").map(({envName,provider,category,reason,httpStatus})=>({envName,provider,category,reason,httpStatus}));result.probeScope="Provider metadata/list endpoints only. Gemini metadata success does not verify generation, model access for generation, or remaining quota. No generation request was made.";}
- return res.status(200).json(result);};

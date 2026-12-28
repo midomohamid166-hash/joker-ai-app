@@ -91,13 +91,11 @@ const providerKeys = (name, numberedCount, includeBase = false) => {
 // Round-robin the starting key per warm runtime; every configured key is still tried.
 let groqKeyCursor = 0;
 let geminiKeyCursor = 0;
-let openRouterKeyCursor = 0;
 function rotatingKeyBatch(keys, provider) {
   if (!keys.length) return [];
-  const start = provider === "Gemini" ? geminiKeyCursor : provider === "OpenRouter" ? openRouterKeyCursor : groqKeyCursor;
+  const start = provider === "Gemini" ? geminiKeyCursor : groqKeyCursor;
   const batch = Array.from({ length: keys.length }, (_, i) => keys[(start + i) % keys.length]);
   if (provider === "Gemini") geminiKeyCursor = (start + 1) % keys.length;
-  else if (provider === "OpenRouter") openRouterKeyCursor = (start + 1) % keys.length;
   else groqKeyCursor = (start + 1) % keys.length;
   return batch;
 }
@@ -195,7 +193,7 @@ function safeProviderError(upstream, credentials = []) {
 }
 
 async function openRouterFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(providerKeys("OPENROUTER_API_KEY", 4), "OpenRouter");
+  const keys = Array.from({ length: 4 }, (_, i) => (process.env[`OPENROUTER_API_KEY_${i + 1}`] || "").trim()).filter(Boolean);
   configured.openrouter = keys.length;
   if (!keys.length) return false;
   const model = process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free";
