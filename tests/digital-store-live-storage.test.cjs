@@ -29,13 +29,21 @@ async function anonymousUser() {
 }
 
 (async () => {
-  let owner, reader, appId, objectPath;
+  let owner, reader, productId, appId, objectPath, orderId;
   try {
     owner = await anonymousUser();
     reader = await anonymousUser();
+    const product = await call("/rest/v1/products?select=id", {
+      method: "POST", token: owner.token, headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ owner_id: owner.id, name: "CI Storage Product " + Date.now(), description: "Temporary integration test", price: 0, stock: 1, is_published: true })
+    });
+    assert.equal(product.response.ok, true, "test product insert failed: " + product.raw);
+    productId = product.data?.[0]?.id;
+    assert.ok(productId, "test product id missing");
+
     const created = await call("/rest/v1/digital_apps?select=id", {
       method: "POST", token: owner.token, headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ owner_id: owner.id, name: "CI Live Storage " + Date.now(), kind: "برنامج", description: "Temporary integration-test package", icon: "🧪", is_published: false })
+      body: JSON.stringify({ owner_id: owner.id, product_id: productId, name: "CI Live Storage " + Date.now(), kind: "برنامج", description: "Temporary integration-test package", icon: "🧪", is_published: false })
     });
     assert.equal(created.response.ok, true, "digital app insert failed: " + created.raw);
     assert.ok(Array.isArray(created.data) && created.data[0]?.id, "digital app id missing");
@@ -74,6 +82,27 @@ async function anonymousUser() {
     });
     assert.equal(publish.response.ok, true, "publishing test package failed: " + publish.raw);
 
+    const noLibrarySign = await call("/storage/v1/object/sign/" + BUCKET + "/" + encodedPath, {
+      method: "POST", token: reader.token, body: JSON.stringify({ expiresIn: 120, download: fileName })
+    });
+    assert.equal(noLibrarySign.response.ok, false, "published file was downloadable before library ownership");
+
+    const anonymousSign = await call("/storage/v1/object/sign/" + BUCKET + "/" + encodedPath, {
+      method: "POST", token: KEY, body: JSON.stringify({ expiresIn: 120, download: fileName })
+    });
+    assert.equal(anonymousSign.response.ok, false, "anonymous visitor signed a private package");
+
+    const purchase = await call("/rest/v1/rpc/purchase_digital_product", {
+      method: "POST", token: reader.token, body: JSON.stringify({ p_product_id: productId })
+    });
+    assert.equal(purchase.response.ok, true, "zero-price demo purchase failed: " + purchase.raw);
+    orderId = purchase.data?.order?.id;
+    assert.ok(orderId, "purchase order id missing");
+
+    const library = await call("/rest/v1/user_library?select=id&owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { token: reader.token });
+    assert.equal(library.response.ok, true, "buyer library query failed: " + library.raw);
+    assert.equal(library.data?.length, 1, "successful purchase did not create a library entry");
+
     const publicRead = await call("/rest/v1/digital_app_versions?select=id&id=eq." + encodeURIComponent(versionId), { token: reader.token });
     assert.equal(publicRead.response.ok, true, "published metadata read failed: " + publicRead.raw);
     assert.equal(publicRead.data?.length, 1, "published version is not visible to a second account");
@@ -88,10 +117,12 @@ async function anonymousUser() {
     assert.equal(download.ok, true, "signed download failed: HTTP " + download.status);
     assert.deepEqual(Buffer.from(await download.arrayBuffer()), bytes, "downloaded bytes differ from uploaded package");
 
-    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "cross-account delete denial", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testAppId: appId, storagePath: objectPath }));
+    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "cross-account delete denial", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
   } finally {
+    if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
     if (owner && objectPath) await call("/storage/v1/object/" + BUCKET + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), { method: "DELETE", token: owner.token }).catch(() => {});
     if (owner && appId) await call("/rest/v1/digital_apps?id=eq." + encodeURIComponent(appId), { method: "DELETE", token: owner.token }).catch(() => {});
-    console.log("CLEANUP: temporary app and object deletion attempted; auth test user ids are logged for SQL cleanup.");
+    if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "DELETE", token: owner.token }).catch(() => {});
+    console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; auth test user ids are logged for SQL cleanup.");
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
