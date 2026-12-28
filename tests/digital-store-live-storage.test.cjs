@@ -128,3 +128,5 @@ async function anonymousUser() {
     console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; SQL cleanup context printed above.");
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+// [live-storage-test] one-time verification against the development bucket.
