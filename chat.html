@@ -582,7 +582,7 @@ async function handleCloudEvolutionCommand(text){
 }
 async function sendPrompt(text,image=pendingImage){
  text=text.trim();if((!text&&!image)||state.busy)return;
- if(!image&&/(حالة المفاتيح|حالة الخدمات|بيانات النظام|فحص المفاتيح|كام مفتاح|عدد المفاتيح|المفاتيح شغالة|المفاتيح الشغالة)/i.test(text)){
+ if(!image&&state.settings.identity==="mimo"&&/(حالة المفاتيح|حالة الخدمات|بيانات النظام|فحص المفاتيح|كام مفتاح|عدد المفاتيح|المفاتيح شغالة|المفاتيح الشغالة)/i.test(text)){
   let ownerToken=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v?.access_token){ownerToken=v.access_token;break;}}}}catch{}
   addMessage("user",text,active());
   if(!ownerToken){addMessage("assistant","تفاصيل حالة المفاتيح متاحة لمالك التطبيق بعد التحقق من جلسة المالك.",active());return;}
