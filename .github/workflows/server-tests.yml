@@ -23,6 +23,12 @@ jobs:
       - run: npm test
       - run: node --test tests/chat-fallback.test.js
         working-directory: .
+      - name: Test Egyptian Arabic understanding engine
+        run: node --test tests/joker-understanding.test.cjs
+        working-directory: .
+      - name: Check understanding and chat endpoint syntax
+        run: node --check joker-understanding.js && node --check api/chat.js
+        working-directory: .
       - run: node --test tests/mimo-joker-bridge.test.js
         if: always()
         working-directory: .
