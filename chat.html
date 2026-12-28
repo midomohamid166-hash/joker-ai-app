@@ -428,6 +428,9 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./joker-offline-sync.js"></script>
 <script src="./mimo-tasks.js"></script>
 <script src="./joker-memory.js"></script>
+<script src="./joker-understanding.js"></script>
+<script src="./joker-planning.js"></script>
+<script src="./joker-central-brain.js"></script>
 <script src="./joker-evolution-engine.js"></script>
 <script src="./joker-evolution-cloud.js"></script>
 <script src="./joker-local-brain.js"></script>
@@ -448,6 +451,7 @@ const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{the
 const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",mimo:"أنت ميمو، مديرة الخدمات الخارجية ومتابعة المهام في Joker AI. اختصاصك متابعة مزودي النماذج والخدمات الخارجية والمفاتيح والاتصالات والتكاملات ونتائج الفحص، وكذلك قائمة المهام المحلية التي تظهر في سياق المحادثة. عند سؤال المالك عن حالة المفاتيح أو الخدمات، استخدمي قناة التقرير الداخلية المحمية، وانقلي الأعداد والتصنيفات وأسماء المتغيرات الواقفة وأسبابها ووقت الفحص فقط، دون أي قيمة سرية. لا تخمني نتيجة ولا تعرضي أرقامًا قبل فحص حقيقي. تقدري تسجلي مهمة بصيغة «سجلي مهمة: ...»، وتعرضي المهام بقول «اعرضي مهامي»، وتبدئي مهمة أو تعلميها مكتملة من القائمة المحلية. لا تدّعي مزامنة سحابية للمهام؛ هي محفوظة على هذا الجهاز فقط. لو طلب المستخدم برنامجًا أو لعبة أو تصميمًا أو فيديو، وجّهيه لجوكر. تحدثي بالمصرية الطبيعية وباختصار.",expert:"أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",teacher:"أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",creative:"أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",concise:"أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
+const jokerCentralBrain=window.JokerCentralBrain?.create({understanding:window.JokerUnderstanding,memory:jokerMemory,planning:window.JokerPlanning});
 const jokerEvolution=window.JokerEvolutionEngine?.create({memory:jokerMemory});
 const jokerSkills=window.JokerSkills;
 const jokerBookCatalog=window.JokerLearning?.books?.()||[];
@@ -474,7 +478,7 @@ window.localGenerate=localGenerate;
 window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
 const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
- cloud:async({messages,persona})=>{
+ cloud:async({messages,persona,centralContext})=>{
   let learning_context="";
   try{
    const latestUser=[...messages].reverse().find(item=>item&&item.role==="user");
@@ -500,7 +504,7 @@ const brainRouter=window.JokerBrainRouter?.create({
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),90000);
   let response;
-  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,learning_context}),signal:controller.signal});}
+  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,learning_context,central_context:typeof centralContext==="string"?centralContext:""}),signal:controller.signal});}
   finally{clearTimeout(timer);}
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok===false){
@@ -614,9 +618,9 @@ function buildChatPayload(history){
  }
  return out;
 }
-async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;const requestPersona=state.settings.identity==="mimo"?"mimo":state.settings.persona;const requestSpeaker=state.settings.identity==="mimo"?"Mimo":"Joker";if(requestPersona==="mimo"){const taskCommand=window.JokerMimoTasks?.handleCommand(prompt);if(taskCommand?.handled){addMessage("assistant",taskCommand.reply,c,null,"Mimo");setStatus("تم تحديث قائمة مهام ميمو المحلية.",true);return;}}state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing(requestSpeaker);const mimoRequest=requestPersona==="mimo"?mimoChat.startRequest():null;try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){if(memoryContext&&(last.content.startsWith("اسأل ذاكرتي:")||last.content.startsWith("اسأل ذاكرتي：")))last.content=String(prompt||last.content);const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";
+async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;const requestPersona=state.settings.identity==="mimo"?"mimo":state.settings.persona;const requestSpeaker=state.settings.identity==="mimo"?"Mimo":"Joker";if(requestPersona==="mimo"){const taskCommand=window.JokerMimoTasks?.handleCommand(prompt);if(taskCommand?.handled){addMessage("assistant",taskCommand.reply,c,null,"Mimo");setStatus("تم تحديث قائمة مهام ميمو المحلية.",true);return;}}state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing(requestSpeaker);const mimoRequest=requestPersona==="mimo"?mimoChat.startRequest():null;try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){if(memoryContext&&(last.content.startsWith("اسأل ذاكرتي:")||last.content.startsWith("اسأل ذاكرتي：")))last.content=String(prompt||last.content);const centralResult=jokerCentralBrain?.process({messages,memoryContext:memoryContext||undefined});const relevantMemory=memoryContext||centralResult?.memory?.context||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";
 const evolutionContext=jokerEvolution?.listSkills().slice(0,2).map(skill=>{try{const applied=jokerEvolution.useSkill(skill.name,prompt);return applied.summary.classified?("مهارة تطورية محفوظة ومستخدمة: "+JSON.stringify(applied)):"";}catch(_){return "";}}).filter(Boolean).join("\n\n")||"";const conversationalGuidance="تعليمات أسلوب الحوار: افهم العامية المصرية والمقصود من سياق المحادثة، واربط الإجابة بالاتفاقات والتعديلات السابقة. لا تفترض تفاصيل لم يذكرها المستخدم. إذا كان الغموض مؤثرًا اسأل سؤالًا توضيحيًا واحدًا بدل التخمين. أجب مباشرة وبشكل محدد دون ردود عامة جاهزة. لا تدّع تذكر معلومات غير موجودة في السياق أو الذاكرة المتاحة.";
-const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||""):"";const context=[conversationalGuidance,relevantMemory,skillContext,evolutionContext,taskContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:requestPersona,messages});
+const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||""):"";const context=[conversationalGuidance,centralResult?"":relevantMemory,skillContext,evolutionContext,taskContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:requestPersona,messages,centralContext:centralResult?.promptContext||""});
 const data=routed.result;
 const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c,null,requestSpeaker);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);if(mimoRequest)mimoRequest.reply(reply.trim());if(routed.cloudError){setStatus("تم الرد محليًا؛ فشل مزود السحابة: "+routed.cloudError.message,false);}else{setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);}state.lastFailedPrompt="";}catch(e){if(mimoRequest)mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الاتصال بالمحادثة. تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
 function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
