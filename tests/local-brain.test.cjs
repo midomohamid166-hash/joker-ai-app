@@ -84,10 +84,10 @@ test('server API and frontend regression suite passes', () => {
     timeout: 120000
   });
   assert.equal(result.error, undefined, result.error?.message || 'server test process failed to start');
-  assert.equal(result.status, 0, (result.stdout || '') + '\\n' + (result.stderr || ''));
-  const summary = String(result.stdout || '').match(/# tests (\\d+)/);
-  const passed = String(result.stdout || '').match(/# pass (\\d+)/);
-  const failed = String(result.stdout || '').match(/# fail (\\d+)/);
+  assert.equal(result.status, 0, (result.stdout || '') + '\n' + (result.stderr || ''));
+  const summary = String(result.stdout || '').match(/# tests (\d+)/);
+  const passed = String(result.stdout || '').match(/# pass (\d+)/);
+  const failed = String(result.stdout || '').match(/# fail (\d+)/);
   assert.ok(summary && Number(summary[1]) >= 10, 'server test discovery did not execute the regression suite');
   assert.ok(passed && failed, 'server test summary was not reported');
   assert.equal(Number(failed[1]), 0, result.stdout);
