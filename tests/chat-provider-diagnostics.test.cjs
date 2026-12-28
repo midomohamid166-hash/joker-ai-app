@@ -26,7 +26,7 @@ test("Groq organization daily quota stops numbered-key retries and preserves the
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GROQ_API_KEY_1,process.env.GROQ_API_KEY_2,process.env.GEMINI_API_KEY_1,process.env.OPENAI_API_KEY];let calls=0;
  process.env.GROQ_API_KEY="gsk_test_A";process.env.GROQ_API_KEY_1="gsk_test_B";process.env.GROQ_API_KEY_2="gsk_test_C";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>{calls++;return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,1);assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details,undefined);assert.equal(res.body.configured,undefined);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,1);assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details,undefined);assert.doesNotMatch(res.body.error,/Groq|Gemini|OpenRouter|HTTP|API|key/i);assert.equal(res.body.configured,undefined);}
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });;
 
