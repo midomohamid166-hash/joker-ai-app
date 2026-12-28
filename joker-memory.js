@@ -98,7 +98,7 @@
         }
       } catch (_) {}
       if (!lines.length && !bookContext) return "";
-      return ("سياق من ذاكرة Joker المحلية وفهرس الكتب. استخدمه كسياق مساعد فقط، وكلام المستخدم الحالي هو المرجع عند التعارض:\n" + lines.join("\n") + bookContext).slice(0, 12000);
+      return ("سياق من ذاكرة جوكر المحلية وفهرس الكتب. استخدمه كسياق مساعد فقط، وكلام المستخدم الحالي هو المرجع عند التعارض:\n" + lines.join("\n") + bookContext).slice(0, 12000);
     }
     function remove(id) {
       const items = read(), next = items.filter(item => item.id !== id);
