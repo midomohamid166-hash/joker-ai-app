@@ -600,7 +600,7 @@ function buildChatPayload(history){
  return out;
 }
 async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;const requestPersona=state.settings.identity==="mimo"?"mimo":state.settings.persona;const requestSpeaker=state.settings.identity==="mimo"?"Mimo":"Joker";if(requestPersona==="mimo"){const taskCommand=window.JokerMimoTasks?.handleCommand(prompt);if(taskCommand?.handled){addMessage("assistant",taskCommand.reply,c,null,"Mimo");setStatus("تم تحديث قائمة مهام ميمو المحلية.",true);return;}}state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing(requestSpeaker);const mimoRequest=requestPersona==="mimo"?mimoChat.startRequest():null;try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){if(memoryContext&&(last.content.startsWith("اسأل ذاكرتي:")||last.content.startsWith("اسأل ذاكرتي：")))last.content=String(prompt||last.content);const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";
-const evolutionContext=jokerEvolution?.listSkills().slice(0,2).map(skill=>{try{const applied=jokerEvolution.useSkill(skill.name,prompt);return applied.summary.classified?("مهارة تطورية محفوظة ومستخدمة: "+JSON.stringify(applied)):"";}catch(_){return "";}}).filter(Boolean).join("\n\n")||"";const conversationalGuidance="تعليمات أسلوب الحوار: افهم العامية المصرية والمقصود من سياق المحادثة، واربط الإجابة بالاتفاقات والتعديلات السابقة. لا تفترض تفاصيل لم يذكرها المستخدم. إذا كان الغموض مؤثرًا اسأل سؤالًا توضيحيًا واحدًا بدل التخمين. أجب مباشرة وبشكل محدد دون ردود عامة جاهزة. لا تدّع تذكر معلومات غير موجودة في السياق أو الذاكرة المتاحة.";
+const evolutionContext=jokerEvolution?.listSkills().slice(0,2).map(skill=>{try{const applied=jokerEvolution.useSkill(skill.name,prompt);return applied.summary.classified?("مهارة تطورية محفوظة ومستخدمة: "+JSON.stringify(applied)):"";}catch(_){return "";}}).filter(Boolean).join("\n\n")||"";const conversationalGuidance="تعليمات أسلوب الحوار: افهم العامية المصرية والمقصود من سياق المحادثة، واربط الإجابة بالاتفاقات والتعديلات السابقة. لا تفترض تفاصيل لم يذكرها المستخدم. إذا كان الغموض مؤثرًا اسأل سؤالًا توضيحيًا واحدًا بدل التخمين. أجب مباشرة وبشكل محدد دون ردود عامة جاهزة. لا تدّع تذكر معلومات غير موجودة في السياق أو الذاكرة المتاحة.\nعند طلب إنشاء تطبيق أو لعبة: ناقش الفكرة أولًا بالمصرية الطبيعية، واستند إلى كل ما سبق من الحوار. لخّص فهمك واقترح تصورًا بصريًا وصفحات ووظائف مناسبة للفكرة، واسأل عن أهم نقطة ناقصة فقط. لا تعتبر اختيار نوع المشروع أو الموافقة العامة موافقة على البناء. قبل التنفيذ اعرض ملخص النطاق المتفق عليه وقيوده بوضوح واطلب موافقة صريحة على بدء البناء. لا تدّعِ أنك أنشأت مشروعًا أو صورة أو اختبرتها دون نتيجة فعلية. إذا طلب المستخدم صورة ولم تتوفر أداة توليد صور فصرّح بذلك، واعرض وصفًا بصريًا بدل اختلاق صورة أو رابط. عند تعديل الفكرة احتفظ بالاتفاق السابق ما لم يغيّره المستخدم.";
 const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||""):"";const context=[conversationalGuidance,relevantMemory,skillContext,evolutionContext,taskContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:requestPersona,messages});
 const data=routed.result;
 const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c,null,requestSpeaker);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);if(mimoRequest)mimoRequest.reply(reply.trim());if(routed.cloudError){setStatus("تم الرد محليًا؛ فشل مزود السحابة: "+routed.cloudError.message,false);}else{setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);}state.lastFailedPrompt="";}catch(e){if(mimoRequest)mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الاتصال بالمحادثة. تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
@@ -677,19 +677,8 @@ async function sendPrompt(text,image=pendingImage){
  if(!image&&state.settings.identity==="mimo"&&isProjectCreationRequest(text)){
   state.settings.identity="joker";saveSettings();applySettings();
  }
- if(!image&&state.settings.identity==="joker"&&isProjectCreationRequest(text)){
-  const chat=active(),history=chat?.messages||[];
-  let previousProject=-1;
-  for(let i=history.length-1;i>=0;i--){if(history[i].role==="user"&&isProjectCreationRequest(history[i].content)){previousProject=i;break;}}
-  const alreadyDiscussing=previousProject>=0&&history.slice(previousProject+1).some(m=>m.role==="assistant");
-  if(!alreadyDiscussing){
-   addMessage("user",text,chat);
-   const promptMessage=addMessage("assistant","خلينا نحدد فكرتك الأول قبل أي بناء. اختار نوع المشروع من البطاقات المصوّرة، أو اكتب وصفك بحرية بالعربي. بعد اختيارك هنناقش الجمهور والصفحات والشكل والوظائف والبيانات، ومش هيبدأ الإنشاء إلا بعد موافقتك الصريحة.",chat,null,"Joker");
-   promptMessage.projectChoices=true;save();renderChat();
-   $("prompt").placeholder="اكتب فكرتك بالعربي بالتفصيل أو اختر بطاقة من الحوار...";
-   $("prompt").focus();return;
-  }
- }
+ // Project requests enter the same conversational model as ordinary messages.
+ // Do not replace the user's idea with a fixed category picker.
  if(!image&&state.settings.identity==="joker"&&isProjectBuildApproval(text)){
   const c=active();
   const prior=[...(c?.messages||[])];
