@@ -12,7 +12,7 @@ test("chat API injects verified book excerpts into the selected specialist promp
  };
  t.after(()=>{if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;global.fetch=oldFetch;});
  const handler=require("../api/chat.js");
- const req={method:"POST",body:{messages:[{role:"user",content:"API backend idempotency transaction validation"}]}};
+ const req={method:"POST",body:{messages:[{role:"user",content:"REST GraphQL API contracts backend architecture database transactions idempotency"}]}};
  const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
  await handler(req,res);
  assert.equal(res.statusCode,200);
