@@ -50,6 +50,9 @@ jobs:
           fi
           echo "current=true" >> "$GITHUB_OUTPUT"
           echo "PASS Preview deployment matches commit $EXPECTED_COMMIT_SHA"
+      - name: Test live Joker and Mimo book responses
+        if: steps.preview.outputs.current == 'true'
+        run: node tests/live-joker-mimo-book-e2e.cjs
       - name: Test live chat, anonymous login, cloud save and restore on mobile
         if: steps.preview.outputs.current == 'true'
         run: |
