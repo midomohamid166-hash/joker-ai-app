@@ -245,7 +245,7 @@ test("Workbench draft restoration is account scoped and prefers the latest valid
   assert.match(source, /validDraft\(local\)/);
 });
 
-test("Video Studio connects its AI generation panel to authenticated Runway tasks", () => {
+test("Video Studio keeps local editing and disables paid AI generation", () => {
   const scripts = inlineScripts(videoStudio);
   assert.ok(scripts.length > 0, "expected Video Studio controller");
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
@@ -253,11 +253,10 @@ test("Video Studio connects its AI generation panel to authenticated Runway task
   for (const id of ["aiPrompt","aiDuration","aiRatio","aiAudio","aiGenerate","aiStatus","aiResult","aiDownload"]) {
     assert.match(videoStudio, new RegExp('id="' + id + '"'));
   }
-  assert.match(videoStudio, /JokerSupabase\.execute\("getAuthContext"\)/);
-  assert.match(videoStudio, /fetch\("\/api\/runway"/);
-  assert.match(videoStudio, /aiRequest\("video"/);
-  assert.match(videoStudio, /aiRequest\("status"/);
-  assert.match(videoStudio, /Runway/);
+  assert.match(videoStudio, /aiButton\.disabled=true/);
+  assert.match(videoStudio, /التوليد الحي عبر مزود مدفوع متوقف/);
+  assert.doesNotMatch(videoStudio, /fetch\("\/api\/runway"/);
+  assert.match(videoStudio, /أدوات القص وإضافة العناوين والتصدير المحلي/);
 });
 
 test("store cart validates restored local rows and offers stock-bounded quantity controls", () => {
