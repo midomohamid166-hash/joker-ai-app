@@ -2,7 +2,12 @@ name: Groq book 190 live test
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: ['.github/workflows/groq-book190-test.yml']
+    paths:
+      - '.github/workflows/groq-book190-test.yml'
+      - 'api/chat.js'
+      - 'joker-learning.js'
+      - 'knowledge/books/**'
+      - 'docs/books/190-game-network-testing-simulation.md'
 permissions:
   contents: read
 jobs:
