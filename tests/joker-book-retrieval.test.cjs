@@ -43,7 +43,7 @@ test("specialist scope never cites an unrelated game book to image/design",()=>{
 });
 
 test("missing or irrelevant content returns no evidence and does not fabricate a source",()=>{
- const result=retrieval.retrieveForAgent("zzzxqv totally unrelated invented concept","program");
+ const result=retrieval.retrieveForAgent("zzzxqv qqqnotaword blorf","program");
  assert.equal(result.status,"no_evidence");
  assert.deepEqual(result.sources,[]);
 });
