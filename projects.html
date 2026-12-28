@@ -85,7 +85,7 @@ function renderList(target,items,kind){const box=$(target);box.replaceChildren()
  for(const item of items){if(kind==="design"){box.append(card(item.name||"تصميم بدون اسم","تصميم محفوظ على هذا الجهاز",[
   {label:"معاينة التصميم",run:()=>previewDesign(item)},
   {label:"تعديل التصميم",run:()=>location.href="./design-studio.html?project="+encodeURIComponent(item.id)},
-  {label:"تصدير SVG",run:()=>download(item.name||"joker-design",item.svg||"")},
+  {label:"تصدير SVG",run:()=>downloadSvg(item.name||"joker-design",item.svg||"")},
   {label:"حذف",danger:true,run:()=>remove(DESIGN_KEY,item.id)}
  ]));}else if(kind==="program"){const spec=item.spec||{},pages=Array.isArray(spec.pages)?spec.pages.length:0;box.append(card(spec.name||"مشروع بدون اسم",pages+" صفحات · محفوظ على هذا الجهاز",[
   {label:"تشغيل المعاينة",run:()=>previewProject(item,"program")},
@@ -100,6 +100,7 @@ function renderList(target,items,kind){const box=$(target);box.replaceChildren()
  ]));}}
 }
 function downloadJSON(name,item){const blob=new Blob([JSON.stringify(item,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=String(name).replace(/[^\p{L}\p{N}_-]+/gu,"-")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("بدأ تصدير بيانات المشروع.");}
+function downloadSvg(name,svg){if(!svg){status("لا يوجد تصميم صالح للتصدير.");return}const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=String(name||"joker-design").replace(/[^\\p{L}\\p{N}_-]+/gu,"-")+".svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);status("بدأ تصدير ملف SVG.");}
 function download(name,html){if(!html){status("لا يوجد ملف HTML صالح للتصدير.");return}const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name.replace(/[^\p{L}\p{N}_-]+/gu,"-")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("بدأ تصدير نسخة HTML.");}
 function remove(key,id){if(!id)return;const label=key===PROGRAM_KEY?"البرنامج":key===GAME_KEY?"اللعبة":"التصميم";if(!confirm("حذف "+label+" من التخزين المحلي؟"))return;const items=read(key).filter(x=>x.id!==id);localStorage.setItem(key,JSON.stringify(items));render();status("تم حذف المشروع من هذا الجهاز.");}
 function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x.id==="string"),games=read(GAME_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.html==="string"),designs=read(DESIGN_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.svg==="string");$("programCount").textContent=programs.length;$("gameCount").textContent=games.length;$("designCount").textContent=designs.length;const query=$("projectSearch").value.trim().toLocaleLowerCase("ar"),kind=$("projectKind").value;

@@ -11,3 +11,9 @@ test("design projects persist locally and can be reopened for editing and export
  assert.match(html,/joker\.design\.projects\.v1/);assert.match(html,/localStorage\.setItem\(KEY/);
  assert.match(html,/location\.search\)\.get\("project"\)/);assert.match(html,/downloadSvg/);assert.match(html,/downloadPng/);
 });
+
+test("design canvas dimensions are bounded and custom sizes reload into the editor",()=>{
+ assert.match(html,/Math\.max\(256,Math\.min\(4096/);
+ assert.match(html,/savedSize=item\.brief\.width\+"x"\+item\.brief\.height/);
+ assert.match(html,/new Option\(savedSize,savedSize\)/);
+});
