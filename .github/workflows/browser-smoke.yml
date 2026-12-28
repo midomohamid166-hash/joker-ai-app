@@ -22,6 +22,7 @@ jobs:
           node tests/project-library-navigation.browser.test.cjs
           node tests/chat-conversation.browser.test.cjs
           node --test tests/digital-store-contract.test.cjs
+          node tests/digital-store-bridge.browser.test.cjs
           node tests/storefront-ui.test.cjs
           node tests/digital-store-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs
