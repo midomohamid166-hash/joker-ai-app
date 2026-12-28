@@ -130,7 +130,7 @@ test("Joker project decisions and actual book catalog survive closing and openin
   assert.equal(saved.filter(item => item.kind === "book").length, 1);
   assert.match(afterReopen.contextFor("ما هو مشروع Joker؟"), /تطبيق ذكاء اصطناعي متكامل/);
   assert.match(afterReopen.contextFor("قرارات التطوير Groq وProduction"), /ممنوع main وProduction/);
-  assert.match(afterReopen.contextFor("إعداد مزود الذكاء الاصطناعي"), /Groq أساسي وGemini Flash-Lite/);
+  assert.match(afterReopen.contextFor("Groq Gemini"), /الأولوية لمزوّد Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل/);
   assert.match(afterReopen.contextFor("فهرس الكتب"), /202 كتابًا/);
   const actualBook = afterReopen.contextFor("كتاب 174");
   assert.ok(actualBook.includes(books.find(book => book.id === 174).title));
