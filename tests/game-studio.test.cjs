@@ -88,3 +88,12 @@ test("game generation stays locked until explicit approval and revisions reset a
   assert.match(source, /async function build\(\)\{if\(!approved\)\{/);
   assert.match(source, /const wasAwaiting=awaiting\|\|approved;lock\(\);revision\+\+/);
 });
+
+
+test("game builder requires at least three progressive stages and pauses when hidden", () => {
+  assert.match(source, /3 مراحل أو مهام متدرجة/);
+  assert.match(source, /if\(stages\.length<3\)/);
+  assert.match(source, /document\.addEventListener\("visibilitychange"/);
+  assert.match(source, /game\.loop\.sleep\(\)/);
+  assert.match(source, /game\.loop\.wake\(\)/);
+});
