@@ -28,6 +28,8 @@ jobs:
         run: node --test tests/local-brain.test.cjs
       - name: Test generated program engine and data portability
         run: node --test tests/studio-engine.test.cjs
+      - name: Test cloud and local brain routing, including vision fallback
+        run: node --test tests/joker-brain-router.test.cjs
       - name: Test Joker Evolution skill invention, persistence and reuse
         run: node --test tests/joker-evolution-engine.test.cjs
       - name: Check model-driven cloud evolution endpoint syntax
