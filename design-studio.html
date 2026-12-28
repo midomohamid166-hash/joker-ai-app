@@ -87,7 +87,8 @@ a{color:#e9ca91!important}
   try{
    const response=await fetch("/api/runway",{cache:"no-store"});
    const data=await response.json().catch(()=>({}));
-   runwayConfigured=!!(response.ok&&data.ok&&data.configured);
+   if(!response.ok||!data.ok)throw Error("Runway status endpoint unavailable");
+   runwayConfigured=!!data.configured;
    if(!runwayConfigured)$("aiImageStatus").textContent="مولد الصور غير مربوط حاليًا على الخادم. باقي أدوات التصميم والمعاينة والتصدير تظل متاحة.";
    else $("aiImageStatus").textContent=candidate?"خدمة Runway متصلة. يمكنك توليد الصورة بعد اعتماد المواصفات.":"خدمة Runway متصلة. اعتمد المواصفات أولًا لتفعيل التوليد.";
   }catch{
