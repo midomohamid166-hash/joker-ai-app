@@ -7,7 +7,7 @@ import selfDevelopment, { createHandler as createSelfDevelopmentHandler } from "
 import { createHandler as createEvolutionHandler } from "../../api/evolution.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { hasRecentPasswordConfirmation } from "../../api/_owner-auth.js";
+import { hasRecentPasswordConfirmation } from "../../lib/owner-auth.js";
 
 const envNames = [
   "GROQ_API_KEY", ...Array.from({ length: 11 }, (_, i) => `GROQ_API_KEY_${i + 1}`),
