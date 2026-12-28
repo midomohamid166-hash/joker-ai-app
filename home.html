@@ -148,7 +148,7 @@ $("sectionFrame").addEventListener("load",()=>{try{
  const style=d.createElement("style");style.textContent=".bottom-nav, .joker-home-link, #backHome, #sectionView {display:none!important}";d.head.appendChild(style);
  d.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const link=new URL(a.href,u);if(link.origin!==location.origin)return;
  if(/\/(?:home|index)\.html$/.test(link.pathname)||link.pathname==="/"){e.preventDefault();e.stopPropagation();closeSection();return;}
- const page=link.pathname.split("/").pop();if(/^(chat|program-studio|game-studio|store|store-digital|projects|cyber-lab|video-studio|design-studio|design-gallery|joker-tools|notifications|media-studio|offline-sync-lab|library)\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
+ const page=link.pathname.split("/").pop();if(/^(chat|program-studio|game-studio|store|store-digital|projects|cyber-lab|video-studio|design-studio|design-gallery|joker-tools|notifications|media-studio|offline-sync-lab|library|agent-status)\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
  },true);
 }catch{}});
 
