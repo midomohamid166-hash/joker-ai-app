@@ -92,6 +92,59 @@ test("recovers safely from corrupted local storage", () => {
 });
 
 
+
+test("Joker project decisions and actual book catalog survive closing and opening a new page context", () => {
+  const learningSource = fs.readFileSync(path.join(__dirname, "..", "joker-learning.js"), "utf8");
+  const learningSandbox = { console, Math, Set, Map, Array, String, Number, Object, RegExp };
+  learningSandbox.globalThis = learningSandbox;
+  vm.runInNewContext(learningSource, learningSandbox, { filename: "joker-learning.js" });
+  const learning = learningSandbox.JokerLearning;
+  assert.ok(learning, "real JokerLearning catalog must load");
+  const books = learning.books();
+  const ids = books.map(book => Number(book.id)).sort((a, b) => a - b);
+  assert.equal(books.length, 202);
+  assert.equal(ids.includes(166), false);
+  assert.equal(ids.includes(174), true);
+  assert.equal(ids.includes(210), true);
+
+  const { memory, reopen } = createMemory(learning);
+  const snapshot = {
+    project: "Joker AI تطبيق ذكاء اصطناعي متكامل، والمحادثة وصانع البرامج والألعاب والمتجر واستوديوهات الصور والفيديو ومحرك المعرفة.",
+    decisions: [
+      { key: "development-safety", text: "التطوير على feature/joker-full-upgrade والفروع المؤقتة فقط؛ ممنوع main وProduction." },
+      { key: "providers", text: "Groq أساسي وGemini Flash-Lite بديل؛ لا مفتاح OpenAI مدفوع دون موافقة." },
+      { key: "build-quality", text: "بناء البرامج والألعاب كاملًا بعد اتفاق واضح واختبار كل وظيفة." },
+      { key: "store", text: "المتجر رقمي للألعاب والتطبيقات والبرامج، والمرحلة التجريبية بلا دفع حقيقي." }
+    ],
+    books: "فهرس JokerLearning الفعلي: " + books.length + " كتابًا؛ المعرّفات الموجودة 1–165 و174–210؛ الناقصة 166–173. كتاب 166 لم يُنشأ."
+  };
+  assert.equal(memory.rememberProjectSnapshot(snapshot).length, 6);
+
+  // A new VM represents a closed page and a newly opened page sharing only browser localStorage.
+  const afterReopen = reopen();
+  const saved = afterReopen.list(30);
+  assert.equal(saved.filter(item => item.kind === "project").length, 1);
+  assert.equal(saved.filter(item => item.kind === "decision").length, 4);
+  assert.equal(saved.filter(item => item.kind === "book").length, 1);
+  assert.match(afterReopen.contextFor("ما هو مشروع Joker؟"), /تطبيق ذكاء اصطناعي متكامل/);
+  assert.match(afterReopen.contextFor("قرارات التطوير Groq وProduction"), /ممنوع main وProduction/);
+  assert.match(afterReopen.contextFor("إعداد مزود الذكاء الاصطناعي"), /Groq أساسي وGemini Flash-Lite/);
+  assert.match(afterReopen.contextFor("فهرس الكتب"), /202 كتابًا/);
+  const actualBook = afterReopen.contextFor("كتاب 174");
+  assert.match(actualBook, new RegExp(books.find(book => book.id === 174).title.replace(/[.*+?^${}()|[\]\\]/g, "\\
+test("chat page loads the memory engine")));
+  assert.match(actualBook, /docs\\/books\\/174-/);
+});
+
+test("chat startup refreshes the project snapshot from the real JokerLearning catalog", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "chat.html"), "utf8");
+  assert.ok(html.indexOf('<script src="./joker-learning.js"></script>') < html.indexOf("jokerBookCatalog"));
+  assert.match(html, /jokerMemory\?\.rememberProjectSnapshot\(/);
+  assert.match(html, /jokerMissingBookIds/);
+  assert.match(html, /Groq أساسي وGemini Flash-Lite بديل/);
+  assert.match(html, /ممنوع تعديل main أو Production/);
+});
+
 test("chat page loads the memory engine and injects relevant saved context", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "chat.html"), "utf8");
   assert.match(html, /<script src="\.\/joker-memory\.js"><\/script>/);
