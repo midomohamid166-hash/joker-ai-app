@@ -15,3 +15,11 @@ test("server-side Mimo persona is a services manager, not a provider or casual c
  const api=fs.readFileSync(path.join(root,"api/chat.js"),"utf8");
  assert.match(api,/أنت Mimo، مديرة الخدمات الخارجية/);assert.match(api,/قناة التقرير الداخلية المحمية/);assert.match(api,/لا تخلطي بين مزودي النماذج وبين هويات المساعدين/);
 });
+
+test("Mimo creation requests hand off to Joker and assistant labels follow selected identity",()=>{
+ const html=fs.readFileSync(path.join(root,"chat.html"),"utf8");
+ assert.ok(html.includes('state.settings.identity==="mimo"&&isProjectCreationRequest(text)'));
+ assert.ok(html.includes('state.settings.identity="joker";saveSettings();applySettings();'));
+ assert.ok(html.includes('حوّلتك له'));
+ assert.ok(html.includes('speaker||(state.settings.identity==="mimo"?"Mimo":"Joker")'));
+});
