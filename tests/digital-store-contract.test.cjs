@@ -34,7 +34,7 @@ test("downloads use short-lived signed storage URLs and create a real browser fi
   assert.ok(bridge.includes("expiresIn:120"));
   assert.ok(bridge.includes("a.download=String(item.file_name"));
   assert.doesNotMatch(bridge, /response\.blob\(\)/);
-});;;
+});
 
 test("digital store loads the shared authenticated bridge without an extra SDK dependency", () => {
   const client = page.indexOf("./supabase/client.js");
