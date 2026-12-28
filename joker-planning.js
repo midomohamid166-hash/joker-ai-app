@@ -51,11 +51,10 @@
     return ["program","game","code","books","store","image","video","brain"].includes(hinted)?hinted:"general";
   }
   function isNegatedMention(text,index){
-    const prefix=String(text).slice(Math.max(0,index-100),index);
+    const prefix=String(text).slice(Math.max(0,index-120),index);
     const boundary=Math.max(prefix.lastIndexOf("."),prefix.lastIndexOf("؟"),prefix.lastIndexOf("!"),prefix.lastIndexOf("؛"));
     const clause=prefix.slice(boundary+1);
-    return /(?:من غير|بدون|دون|عدم|ممنوع|ولا|مش|never|do not|don't|no)\\s+[\\s\\S]{0,100}$/iu.test(clause) ||
-      /(?:^|\\s)لا\\s+[\\s\\S]{0,100}$/iu.test(clause);
+    return /(?:من غير|بدون|دون|عدم|ممنوع|ولا|مش|never|do not|don't|no|لا)\s+[\s\S]{0,100}$/iu.test(clause);
   }
   function approvalsFor(text){
     const approvals=[];
