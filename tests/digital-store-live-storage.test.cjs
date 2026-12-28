@@ -21,18 +21,24 @@ async function call(path, { method = "GET", token = KEY, body, contentType = "ap
   return { response, data, raw };
 }
 
-async function anonymousUser() {
-  const { response, data, raw } = await call("/auth/v1/signup", { method: "POST", body: JSON.stringify({ data: {} }) });
-  assert.equal(response.ok, true, "anonymous signup failed: HTTP " + response.status + " " + raw);
-  assert.ok(data && data.access_token && data.user && data.user.id, "anonymous signup returned no session");
+async function emailUser(email, password, label) {
+  assert.ok(email && password, label + " test email/password secrets are required");
+  const { response, data, raw } = await call("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    body: JSON.stringify({ email, password })
+  });
+  assert.equal(response.ok, true, label + " email/password sign-in failed: HTTP " + response.status + " " + raw);
+  assert.ok(data && data.access_token && data.user && data.user.id, label + " sign-in returned no session");
+  assert.ok(data.user.email_confirmed_at || data.user.confirmed_at, label + " test email must be confirmed");
   return { id: data.user.id, token: data.access_token };
 }
 
 (async () => {
   let owner, reader, productId, appId, versionId, objectPath, orderId;
   try {
-    owner = await anonymousUser();
-    reader = await anonymousUser();
+    owner = await emailUser(process.env.JOKER_TEST_OWNER_EMAIL, process.env.JOKER_TEST_OWNER_PASSWORD, "Owner");
+    reader = await emailUser(process.env.JOKER_TEST_READER_EMAIL, process.env.JOKER_TEST_READER_PASSWORD, "Reader");
+    assert.notEqual(owner.id, reader.id, "owner and reader must be two distinct confirmed email accounts");
     const product = await call("/rest/v1/products?select=id,stock", {
       method: "POST", token: owner.token, headers: { Prefer: "return=representation" },
       body: JSON.stringify({ owner_id: owner.id, name: "CI Storage Product " + Date.now(), description: "Temporary integration test", price: 0, is_published: true })
@@ -97,7 +103,7 @@ async function anonymousUser() {
     const anonymousSign = await call("/storage/v1/object/sign/" + BUCKET + "/" + encodedPath, {
       method: "POST", token: KEY, body: JSON.stringify({ expiresIn: 120, download: fileName })
     });
-    assert.equal(anonymousSign.response.ok, false, "anonymous visitor signed a private package");
+    assert.equal(anonymousSign.response.ok, false, "unauthenticated visitor signed a private package");
 
     const purchase = await call("/rest/v1/rpc/purchase_digital_product", {
       method: "POST", token: reader.token, body: JSON.stringify({ p_product_id: productId })
@@ -130,7 +136,7 @@ async function anonymousUser() {
     assert.equal(download.ok, true, "signed download failed: HTTP " + download.status);
     assert.deepEqual(Buffer.from(await download.arrayBuffer()), bytes, "downloaded bytes differ from uploaded package");
 
-    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "direct file read denial before purchase", "cross-account delete denial", "zero-inventory purchase", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
+    console.log(JSON.stringify({ result: "PASS", checks: ["two confirmed email/password accounts", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "direct file read denial before purchase", "cross-account delete denial", "zero-inventory purchase", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
   } finally {
     console.log("TEST_CONTEXT " + JSON.stringify({ testUserIds: [owner?.id, reader?.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
     if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
