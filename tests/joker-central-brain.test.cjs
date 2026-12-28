@@ -37,7 +37,7 @@ test("one multi-turn conversation flows through understanding, memory retrieval,
   const conversation=[
     {role:"user",content:"خلينا نراجع اتفاق تطوير المتجر الرقمي في Joker."},
     {role:"assistant",content:"المتجر رقمي، والمرحلة الحالية تجريبية دون مدفوعات حقيقية."},
-    {role:"user",content:"طيب كمل زي ما اتفقنا تطوير متجر Joker الرقمي. راجع ملفات ومكتبات المتجر، ورتب تطوير الوظائف واختبرها، ومن غير دمج أو نشر Production دلوقتي."}
+    {role:"user",content:"طيب كمل الموضوع ده لتطوير متجر Joker الرقمي. راجع ملفات ومكتبات المتجر، ورتب تطوير الوظائف واختبرها، ومن غير دمج أو نشر Production دلوقتي."}
   ];
   const result=central.process({messages:conversation});
   assert.equal(result.engines.join(","),"understanding,memory,planning");
