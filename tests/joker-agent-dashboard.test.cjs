@@ -1,6 +1,8 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
 const handler=require("../api/agent-dashboard.js");
 function response(){return {headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};}
 
@@ -35,4 +37,9 @@ test("dashboard book records are based on actual files and report evidence witho
  assert.equal(book195.contentStatus,"file_present");
  assert.ok(res.body.retrievalSamples.every(s=>s.status==="passed"||s.status==="failed"));
  assert.ok(res.body.retrievalSamples.find(s=>s.agent==="game").topSources.every(s=>s.bookId>=179&&s.bookId<=190));
+});
+
+test("Vercel bundles the book corpus for the server-side dashboard reader",()=>{
+ const config=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../vercel.json"),"utf8"));
+ assert.equal(config.functions["api/agent-dashboard.js"].includeFiles,"{docs/books/**,knowledge/books/**}");
 });
