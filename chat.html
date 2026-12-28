@@ -360,6 +360,15 @@ html[data-lite="true"] .welcome:before,html[data-lite="true"] .topbar:after{disp
 .feed{padding:10px 7px}
 }
 </style>
+<style id="static-characters">
+/* Character art is deliberately static on all devices. */
+#mimoChip, #mimoChip *, .mimo-motion, .mimo-face, .joker-static-art {
+ animation:none!important;transition:none!important;transform:none!important;
+}
+#mimoChip .mimo-face{width:64px!important;height:64px!important;flex:0 0 64px!important;overflow:hidden;background:#101524}
+#mimoChip .mimo-motion{display:block;width:100%;height:100%;object-fit:contain}
+#mimoChip .mimo-face::after{content:none!important}
+</style>
 </head>
 <body>
 
