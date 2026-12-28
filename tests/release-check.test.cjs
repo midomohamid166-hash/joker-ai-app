@@ -18,3 +18,10 @@ test("release rehearsal inventories all approved Joker section screens",()=>{
  for(const page of ["program-studio.html","game-studio.html","store.html","projects.html","cyber-lab.html","video-studio.html","joker-royal.css"])assert.ok(script.includes(page),"missing "+page);
  assert.match(script,/localHtmlPages:12/);
 });
+
+test("release asset scan does not mistake embedded game bundle templates for missing static files",()=>{
+ const game=fs.readFileSync(path.join(__dirname,"../game-studio.html"),"utf8");
+ assert.match(game,/h'\+'ref="style\.css"/);
+ assert.match(game,/s'\+'rc="game\.js"/);
+ assert.doesNotMatch(game,/href="style\.css"|src="game\.js"/);
+});
