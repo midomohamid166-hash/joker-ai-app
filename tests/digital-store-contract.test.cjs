@@ -41,6 +41,12 @@ test("private package reads require owner or library ownership and deny anonymou
   assert.match(storagePolicyFix, /drop policy if exists "digital files published read"/);
 });
 
+test("digital product CRUD never accepts or changes inventory values", () => {
+  assert.doesNotMatch(bridge, /Number\(product\.stock\)/);
+  assert.match(bridge, /stock:\s*0/);
+  assert.doesNotMatch(page, /stock|مخزون|كمية/i);
+});
+
 test("new developer projects create a linked zero-price demo product", () => {
   assert.match(bridge, /price:\s*0/);
   assert.match(bridge, /product_id:\s*productRows\[0\]\.id/);
