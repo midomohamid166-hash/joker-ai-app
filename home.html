@@ -34,7 +34,7 @@ h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6
 .nav-btn[aria-current="page"]{border-color:#b18a4d;background:#33243b;color:var(--gold2)}
 .settings-panel{display:none;position:fixed;inset:0;z-index:60;background:#090611c9;align-items:center;justify-content:center;padding:20px}.settings-panel.open{display:flex}.settings-card{width:min(100%,360px);border:1px solid #a17b4b;border-radius:22px;background:#211630;padding:22px;box-shadow:0 20px 60px #0009}.settings-card h2{margin:0 0 16px;color:var(--gold2);font-size:20px}.settings-action{width:100%;min-height:48px;margin-top:10px;border:1px solid #765b8e;border-radius:13px;background:#342348;color:#fff;font-weight:700}.large-text .card strong,.large-text .nav-btn,.large-text h1{font-size:1.18em}.settings-close{background:linear-gradient(110deg,#f4d78f,#c58b3e);color:#29192c;border-color:#ffe5a0}
 #sectionView{display:none;position:fixed;inset:0 0 75px;background:#100d19;z-index:40}#sectionView.show{display:block}#sectionFrame{width:100%;height:100%;border:0;background:#100d19}
-#backHome{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:50;border:1px solid var(--gold);background:#251a36;color:white;border-radius:12px;padding:9px 14px;min-height:42px}
+
 @media(min-width:600px){.shell{padding-inline:28px}.mimo-stage{height:440px}.cards{gap:14px}.card{min-height:118px}.card strong{font-size:15px}}
 @media(max-width:360px){.shell{padding-inline:11px}.mimo-stage{height:315px}.cards{gap:8px}.card{min-height:96px}.card-icon{width:38px;height:38px;font-size:22px}.card strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -52,7 +52,7 @@ body:has(#sectionView.show) .bottom-nav{display:none!important}
 <style>.mimo-stage{width:min(100%,520px);height:clamp(220px,48vw,380px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;overflow:hidden}.hero-character{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;position:relative;z-index:1;display:block}.mimo-stage:before,.mimo-stage:after{pointer-events:none}@media(max-width:360px){.mimo-stage{height:220px}}@media(min-width:600px){.mimo-stage{height:380px}}</style>
 <link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script>  <link rel="stylesheet" href="./joker-page-designs.css">
   <script defer src="./joker-page-designs.js"></script>
-</head>
+<style>#ownerDataStatus[hidden]{display:none!important}</style></head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
 <main class="shell" id="home">
@@ -64,7 +64,7 @@ body:has(#sectionView.show) .bottom-nav{display:none!important}
 </section>
 <h2 class="section-title" id="sections">استكشف أقسامك</h2>
 <nav class="cards" aria-label="أقسام التطبيق">
-<a class="card" href="data-status.html" data-page="data-status.html"><span class="card-icon">📊</span><strong>بيانات النظام</strong></a>
+<a class="card" id="ownerDataStatus" href="data-status.html" data-page="data-status.html" hidden><span class="card-icon">📊</span><strong>بيانات النظام</strong></a>
 <a class="card" href="store.html" data-page="store.html"><span class="card-icon">🛍️</span><strong>المتجر</strong></a>
 <a class="card" href="design-gallery.html" data-page="design-gallery.html"><span class="card-icon">🎨</span><strong>معرض التصاميم</strong></a>
 <a class="card" href="game-studio.html" data-page="game-studio.html"><span class="card-icon">🎮</span><strong>صانع الألعاب</strong></a>
@@ -89,6 +89,8 @@ body:has(#sectionView.show) .bottom-nav{display:none!important}
 <script>
 (()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery|joker-tools|notifications|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
 document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openSection(a.dataset.page)}));
+(async()=>{try{let t=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v?.access_token){t=v.access_token;break;}}}if(!t)return;const r=await fetch("./api/status",{headers:{Authorization:"Bearer "+t},cache:"no-store"});const d=await r.json();if(r.ok&&d.owner)document.getElementById("ownerDataStatus").hidden=false;}catch{}})();
+
 $("startChat").addEventListener("click",()=>openSection("chat.html"));$("settingsBtn").addEventListener("click",()=>{$("settingsPanel").classList.add("open");$("settingsClose").focus();});$("settingsClose").addEventListener("click",()=>$("settingsPanel").classList.remove("open"));$("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").classList.remove("open");});$("textSizeToggle").addEventListener("click",()=>{document.body.classList.toggle("large-text");$("textSizeToggle").textContent=document.body.classList.contains("large-text")?"إلغاء تكبير النصوص":"تكبير النصوص";});$("backHome").addEventListener("click",closeSection);
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){openSection("joker-tools.html");return;}if(routes[key])openSection(routes[key]);}));
 

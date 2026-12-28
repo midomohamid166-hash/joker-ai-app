@@ -21,6 +21,6 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await page.locator("#startChat").click();
  await page.locator("#sectionView.show").waitFor();
  assert.match(await page.locator("#sectionFrame").getAttribute("src"),/chat\.html\?chat=1/);
- console.log("PASS Joker home: Arabic text, eight section links with owner-only system stats hidden by default, static Mimo, and chat navigation.");
+ console.log("PASS Joker home: Arabic text, seven real links, static Mimo, and chat navigation.");
  await browser.close();
 })().catch(error=>{console.error(error);process.exit(1);});

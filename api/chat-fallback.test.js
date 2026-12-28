@@ -235,15 +235,12 @@ test("all 32 configured key slots are tried in Groq, Gemini, OpenRouter order", 
   assert.equal(JSON.stringify(res.body).includes("test-only-"),false);
 });
 
-
 test("OpenRouter rotates its first key while preserving numeric order and skipping gaps", async (t) => {
-  const names=["GROQ_API_KEY","GEMINI_API_KEY_1","OPENROUTER_API_KEY_1","OPENROUTER_API_KEY_2","OPENROUTER_API_KEY_4"];
-  const saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));names.forEach(k=>delete process.env[k]);
-  process.env.GROQ_API_KEY="test-groq-rotate";process.env.GEMINI_API_KEY_1="test-gemini-rotate";
-  process.env.OPENROUTER_API_KEY_1="test-openrouter-1";process.env.OPENROUTER_API_KEY_2="test-openrouter-2";process.env.OPENROUTER_API_KEY_4="test-openrouter-4";
-  t.after(()=>names.forEach(k=>saved[k]===undefined?delete process.env[k]:process.env[k]=saved[k]));
-  const seen=[];t.mock.method(globalThis,"fetch",async(url,options={})=>{const u=String(url);seen.push({url:u,auth:options.headers?.Authorization||options.headers?.["x-goog-api-key"]||""});return new Response(JSON.stringify({error:{code:"invalid_api_key",message:"test failure"}}),{status:401});});
-  for(let i=0;i<2;i++){const res={code:0,body:null,setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};await handler({method:"POST",headers:{},body:{message:"Rotate keys"}},res);assert.equal(res.code,200);assert.equal(res.body.provider,"Joker Local");}
-  const open=seen.filter(x=>x.url.includes("openrouter.ai")).map(x=>x.auth);
-  assert.deepEqual(open,["Bearer test-openrouter-1","Bearer test-openrouter-2","Bearer test-openrouter-4","Bearer test-openrouter-2","Bearer test-openrouter-4","Bearer test-openrouter-1"]);
+ const names=["GROQ_API_KEY","GEMINI_API_KEY_1","OPENROUTER_API_KEY_1","OPENROUTER_API_KEY_2","OPENROUTER_API_KEY_4"],saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));names.forEach(k=>delete process.env[k]);
+ process.env.GROQ_API_KEY="test-groq-rotate";process.env.GEMINI_API_KEY_1="test-gemini-rotate";process.env.OPENROUTER_API_KEY_1="test-openrouter-1";process.env.OPENROUTER_API_KEY_2="test-openrouter-2";process.env.OPENROUTER_API_KEY_4="test-openrouter-4";
+ t.after(()=>names.forEach(k=>saved[k]===undefined?delete process.env[k]:process.env[k]=saved[k]));
+ const seen=[];t.mock.method(globalThis,"fetch",async(url,options={})=>{const u=String(url);seen.push({url:u,auth:options.headers?.Authorization||options.headers?.["x-goog-api-key"]||""});return new Response(JSON.stringify({error:{code:"invalid_api_key",message:"test failure"}}),{status:401});});
+ for(let i=0;i<2;i++){const res={code:0,body:null,setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};await handler({method:"POST",headers:{},body:{message:"Rotate keys"}},res);assert.equal(res.code,200);assert.equal(res.body.provider,"Joker Local");}
+ const open=seen.filter(x=>x.url.includes("openrouter.ai")).map(x=>x.auth);
+ assert.deepEqual(open,["Bearer test-openrouter-1","Bearer test-openrouter-2","Bearer test-openrouter-4","Bearer test-openrouter-2","Bearer test-openrouter-4","Bearer test-openrouter-1"]);
 });
