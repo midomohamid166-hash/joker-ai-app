@@ -48,3 +48,13 @@ test("project requests stay in chat until explicit approval after discussion",()
  assert.match(html,/الاتفاق والمحادثة السابقة/);
  assert.match(html,/موافقة نهائية: المستخدم وافق صراحة على بدء البناء/);
 });
+
+test("project dialogue offers illustrated choices and Arabic free writing before build",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"../chat.html"),"utf8");
+ assert.match(html,/function renderProjectDialogueChoices\(row\)/);
+ for(const title of ["تطبيق أو برنامج","لعبة","متجر رقمي","شات ومجتمع","موقع أو منصة","تعليم وإدارة"])assert.ok(html.includes(title), "missing illustrated choice: "+title);
+ assert.match(html,/اكتب فكرتك بالتفصيل بالعربي/);
+ assert.match(html,/أو اكتب وصفك بحرية بالعربي/);
+ assert.match(html,/promptMessage\.projectChoices=true/);
+ assert.match(html,/مش هيبدأ الإنشاء إلا بعد موافقتك الصريحة/);
+});
