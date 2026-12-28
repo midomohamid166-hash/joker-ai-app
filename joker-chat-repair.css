@@ -58,3 +58,9 @@ body,.bubble,.welcome,.top-title,.history-item,.nav-tool,.hint,.muted{font-famil
  .bubble{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+/* Use the exact still Mimo artwork already used by home.html. */
+.mimo-face img,.mimo-welcome img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:100%;object-fit:contain!important;position:relative!important;inset:auto!important;transform:none!important;animation:none!important;filter:none!important}
+.mimo-face:after,.mimo-welcome:after{content:none!important;display:none!important}
+.mimo-face,.mimo-welcome{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.mimo-motion{animation:none!important;transition:none!important;transform:none!important}
