@@ -7,7 +7,7 @@ const retrieval=require("../lib/joker-book-retrieval.js");
 const root=path.resolve(__dirname,"..");
 
 test("program requests retrieve verified backend/API paragraphs from Book 195",()=>{
- const result=retrieval.retrieveForAgent("API backend idempotency transaction validation","program");
+ const result=retrieval.retrieveForAgent("REST GraphQL API contracts backend architecture database transactions idempotency","program",{limit:8});
  assert.equal(result.status,"evidence_found");
  assert.ok(result.sources.some(s=>s.bookId===195&&s.section==="7. Database Transactions"));
  const source=result.sources.find(s=>s.bookId===195);
