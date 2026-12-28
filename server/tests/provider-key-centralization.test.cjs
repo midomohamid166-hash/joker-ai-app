@@ -6,7 +6,6 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
 const central = path.join(root, "server", "lib", "provider-keys.cjs");
-const credentialNames = ["GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"];
 const directRead = /process\.env\s*(?:\.\s*(?:GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY)\b|\[\s*["'](?:GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY)["']\s*\])/;
 
 function walk(directory) {
