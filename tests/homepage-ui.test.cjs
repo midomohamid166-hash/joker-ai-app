@@ -9,8 +9,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.match(await page.locator("body").innerText(),/المحادثة/);
  assert.equal(await page.locator(".cards .card").count(),8);
  assert.equal(await page.locator("#ownerDataStatus").isVisible(),false,"system stats link must stay hidden until owner verification");
- assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂
-الرئيسية");
+ assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\\nالرئيسية");
  const mimo=page.locator("img.mimo-art");
  await mimo.waitFor();
  assert.equal(await mimo.count(),1,"Mimo full-body artwork must render");
