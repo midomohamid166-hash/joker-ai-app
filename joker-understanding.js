@@ -53,7 +53,8 @@
   }
   function analyze(input){
     input=input||{};
-    const text=clean(input.text);
+    let text=clean(input.text);
+    for(const marker of ["\n\nملاحظات من ذاكرة جوكر المحلية، حفظها المستخدم صراحةً","\n\nتوجيه مهارة جوكر الحالية:","\n\nتعليمات أسلوب الحوار:"]){const at=text.indexOf(marker);if(at>=0)text=text.slice(0,at).trim();}
     const history=Array.isArray(input.history)?input.history.slice(-12):[];
     const normalized=normalize(text);
     const intent=detectIntent(text);
