@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+let chromium = null;
+try { ({ chromium } = require("playwright")); } catch {}
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -9,7 +10,7 @@ const root = path.resolve(__dirname, "../..");
 const assetPath = name => path.join(root, name);
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8" };
 
-test("real browser loads chat brain, falls back on Groq 429, and calculates both examples", async t => {
+test("real browser loads chat brain, falls back on Groq 429, and calculates both examples", { skip: !chromium && "Playwright is not installed" }, async t => {
   const server = http.createServer((req, res) => {
     if (req.url.startsWith("/api/chat")) {
       res.writeHead(429, { "content-type": "application/json", "retry-after": "0" });
