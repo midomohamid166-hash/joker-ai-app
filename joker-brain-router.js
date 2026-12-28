@@ -31,6 +31,12 @@
           const result=await cloud({...input,task:input.task||(image?"vision":"general")});
           if(!result||(!(typeof result.reply==="string"&&result.reply.trim())&&!(typeof result.text==="string"&&result.text.trim())))throw new Error("Cloud provider returned an empty response");
           if(result.fallback){
+            const cloudProvider=String(result.provider||"").trim().toLowerCase();
+            if(["groq","gemini","openrouter"].includes(cloudProvider)){
+              cloudBlockedUntil=0;
+              lastRoute={provider:result.provider,reason:"cloud_provider_fallback",at:now()};
+              return {provider:result.provider,model:result.model||null,result};
+            }
             const attempts=Array.isArray(result.diagnostics?.attempts)?result.diagnostics.attempts:[];
             const detail=attempts.map(item=>`${item.provider||"Provider"} ${item.status||"ERROR"}${item.error?.code?" ["+item.error.code+"]":""}${item.error?.message?" — "+item.error.message:""}`).join(" | ");
             const message=result.diagnostics?.notice||("تعذر الاتصال بسحابة Groq؛ تم إرجاع إجابة محلية."+(detail?" "+detail:""));
