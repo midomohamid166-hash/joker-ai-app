@@ -86,6 +86,6 @@ test("the chat page loads and invokes the central brain, then forwards its conte
 test("the chat API adds the central context as advisory system context",()=>{
   const api=fs.readFileSync(path.join(__dirname,"..","api","chat.js"),"utf8");
   assert.match(api,/body\.central_context/);
-  assert.match(api,/مخرجات العقل المركزي/);
-  assert.match(api,/الطلب الحالي هو المرجع/);
+  assert.match(api,/centralResult\.promptContext/);
+  assert.match(api,/persona \+ centralInstruction/);
 });
