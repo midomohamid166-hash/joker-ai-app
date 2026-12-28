@@ -36,6 +36,7 @@ test("digital purchase migration creates account library ownership through purch
 
 test("private package reads require owner or library ownership and deny anonymous file access", () => {
   assert.match(storagePolicyFix, /create policy "digital files owner or library read"/);
+  assert.match(storagePolicyFix, /archived_at is null/);
   assert.match(storagePolicyFix, /join public\.user_library ul/);
   assert.match(storagePolicyFix, /ul\.owner_id = auth\.uid\(\)/);
   assert.match(storagePolicyFix, /ul\.product_id = a\.product_id/);
