@@ -399,7 +399,7 @@
         const signed=await request("/storage/v1/object/sign/joker-digital-apps/"+storagePath,{method:"POST",body:JSON.stringify({expiresIn:120,download:String(item.file_name||"joker-app-package")})});
         if(!signed||!signed.signedURL) throw new Error("تعذر إنشاء رابط تنزيل آمن للملف.");
         const signedURL=String(signed.signedURL);
-        const downloadURL=/^https?:\\/\\//i.test(signedURL)?signedURL:base()+"/storage/v1"+(signedURL.startsWith("/")?signedURL:"/"+signedURL);
+        const downloadURL=(signedURL.startsWith("http://")||signedURL.startsWith("https://"))?signedURL:base()+"/storage/v1"+(signedURL.startsWith("/")?signedURL:"/"+signedURL);
         const a=document.createElement("a");
         a.href=downloadURL; a.download=String(item.file_name||"joker-app-package"); a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
         return {ok:true,fileName:item.file_name,sizeBytes:item.size_bytes};
