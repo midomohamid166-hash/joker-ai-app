@@ -2,6 +2,6 @@
 const el=id=>document.getElementById(id);
 async function refresh(){el("server").textContent="جارٍ التحميل";el("errors").textContent="لا توجد نتيجة بعد.";try{const r=await fetch("./api/health",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const h=await r.json();el("server").textContent="السيرفر متصل • "+(h.commitSha||"الإصدار غير معروف");el("keys").textContent="المفاتيح المضبوطة: "+(h.keyCounts?JSON.stringify(h.keyCounts):"غير متاح في هذا الإصدار");el("errors").textContent="لم يظهر خطأ في طلب الحالة؛ لا يشمل ذلك أخطاء المحادثة.";}catch(e){el("server").textContent="تعذر الاتصال بالسيرفر";el("keys").textContent="الحالة غير معروفة";el("errors").textContent=String(e.message);}
 try{const b=globalThis.JokerLearning?.books?.()||[];const last=b.reduce((a,x)=>Number(x.id)>Number(a?.id||0)?x:a,null);el("book").textContent=last?last.id+" — "+last.title:"غير متاح";}catch{el("book").textContent="غير متاح";}
-el("projects").textContent="المشاريع: افتح صفحة مشاريعي لعرضها.";el("store").textContent="المتجر: افتح المتجر لعرض البيانات.";
+const count=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v.length:"غير متاح";}catch{return "غير متاح";}};el("projects").textContent="على الجهاز: "+count("joker.studio.v2")+" برنامج، "+count("joker.game.projects.v2")+" لعبة.";el("store").textContent="عناصر السلة المحلية: "+count("joker.store.cart.v1")+" (لا تشمل بيانات السحابة).";
 el("refresh").onclick=refresh;refresh();
 </script></html>
