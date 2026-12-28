@@ -28,3 +28,8 @@ test("root URL opens the approved home and legacy chat query opens updated chat"
  assert.match(index,/location\.replace\("\.\/home\.html"/);
  assert.match(index,/location\.replace\("\.\/chat\.html"/);
 });
+
+test("agreement-first design studio is reachable from the home page",()=>{
+ assert.match(html,/href="design-studio\.html"/);
+ assert.match(html,/صانع التصميمات/);
+});

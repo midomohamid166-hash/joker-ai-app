@@ -6,6 +6,7 @@ const home = readFileSync(new URL("../../home.html", import.meta.url), "utf8");
 const admin = readFileSync(new URL("../../admin-dashboard.html", import.meta.url), "utf8");
 const projects = readFileSync(new URL("../../projects.html", import.meta.url), "utf8");
 const status = readFileSync(new URL("../../data-status.html", import.meta.url), "utf8");
+const design = readFileSync(new URL("../../design-studio.html", import.meta.url), "utf8");
 const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
 
 test("the deployed site root opens the home navigation shell", () => {
@@ -25,6 +26,14 @@ test("owner admin dashboard is hidden until the existing owner check succeeds", 
   assert.match(home, /if\(r\.ok&&d\.owner===true\)[\s\S]*admin\.hidden=false/);
   assert.match(admin, /getAdminDashboard/);
   assert.match(admin, /getAdminAudit/);
+});
+
+test("design studio is routed from home and requires explicit approval before generation", () => {
+  assert.match(home, /href="design-studio\.html"/);
+  assert.match(home, /design-studio\|joker-tools/);
+  assert.match(design, /id="approveDesign"/);
+  assert.match(design, /\$\("approveDesign"\)\.onclick=/);
+  assert.match(design, /async function create\(\)/);
 });
 
 test("system status page returns to the app entry point", () => {

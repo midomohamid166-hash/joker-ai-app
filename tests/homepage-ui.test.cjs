@@ -7,8 +7,8 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await page.getByRole("heading",{name:"مرحبًا بك في Joker AI"}).waitFor();
  assert.match(await page.locator("body").innerText(),/صانع البرامج/);
  assert.match(await page.locator("body").innerText(),/المحادثة/);
- assert.equal(await page.locator(".cards .card").count(),9,"seven public cards plus two owner-only cards");
- assert.equal(await page.locator(".cards .card:not([hidden])").count(),7,"only the seven public feature cards are visible before owner verification");
+ assert.equal(await page.locator(".cards .card").count(),12,"ten public cards plus two owner-only cards");
+ assert.equal(await page.locator(".cards .card:not([hidden])").count(),10,"only public feature cards are visible before owner verification");
  assert.equal(await page.locator("#ownerDataStatus").isVisible(),false,"system stats link must stay hidden until owner verification");
  assert.equal(await page.locator("#ownerAdminDashboard").isVisible(),false,"admin dashboard link must stay hidden until owner verification");
  assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");

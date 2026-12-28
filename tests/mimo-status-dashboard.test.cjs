@@ -13,3 +13,10 @@ test("owner link stays hidden until server verifies owner; only Mimo intercepts 
  assert.match(home,/if\(!t\)return/);
  assert.match(chat,/state\.settings\.identity==="mimo"&&\/\(حالة المفاتيح/);assert.match(chat,/fetch\("\.\/api\/mimo-status"/);
 });
+
+test("Mimo tracks local tasks and receives their current context in chat",()=>{
+ const tasks=fs.readFileSync(path.join(root,"mimo-tasks.js"),"utf8"),data=fs.readFileSync(path.join(root,"data-status.html"),"utf8"),chat=fs.readFileSync(path.join(root,"chat.html"),"utf8");
+ assert.match(tasks,/function add\(/);assert.match(tasks,/function update\(/);assert.match(tasks,/function context\(/);assert.match(tasks,/function handleCommand\(/);
+ assert.match(data,/id="mimoTaskForm"/);assert.match(data,/id="mimoTaskList"/);
+ assert.match(chat,/JokerMimoTasks\?\.handleCommand\(prompt\)/);assert.match(chat,/taskContext/);
+});
