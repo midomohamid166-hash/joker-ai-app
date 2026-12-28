@@ -52,12 +52,16 @@ jobs:
             page.setDefaultTimeout(20000);
             const errors=[];
             page.on('pageerror',e=>errors.push(page.url()+': '+e.message));
-            for(const path of ['home.html','index.html','chat.html','design-gallery.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
+            for(const path of ['home.html','index.html','chat.html','design-gallery.html','design-studio.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res || !res.ok()) { const code = res && (typeof res.status === 'function' ? res.status() : res.status); throw Error(path+' HTTP '+(code ?? 'NO_RESPONSE')); }
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
               const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
               if(overflow) throw Error(path+' horizontal overflow');
+              if(path==='design-studio.html'){
+                if(!await page.locator('#generateAiImage').isDisabled()) throw Error('AI image generation must wait for an approved design brief');
+                if(!await page.locator('#aiImageStatus').innerText().then(t=>t.includes('اعتمد مواصفات التصميم'))) throw Error('AI image generation readiness status missing');
+              }
               if(path==='program-studio.html'){
                 const royal=await page.evaluate(()=>[...document.styleSheets].some(s=>s.href&&s.href.endsWith('/joker-royal.css')));
                 if(!royal) throw Error('Program studio missing shared Joker Royal stylesheet');
