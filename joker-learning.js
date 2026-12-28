@@ -1,6 +1,7 @@
 (function(root){
   "use strict";
   if(typeof module!=="undefined"&&module.exports&&!root.JokerLegacyBookCatalog){try{require("./knowledge/books/catalog.js");}catch(_){}}
+  if(typeof module!=="undefined"&&module.exports&&!root.JokerKnowledgeIndex){try{require("./joker-knowledge.js");}catch(_){}}
   const CURRICULUM = [
     {id:"reasoning",name:"فهم المشكلة والتفكير المنظم",goal:"استخرج هدف المستخدم والقيود ومعايير النجاح قبل اقتراح الحل.",practice:"لخّص المطلوب، افصل الحقائق عن الافتراضات، وحدد السؤال الضروري الوحيد إن وجد."},
     {id:"engineering",name:"هندسة البرمجيات",goal:"ابنِ حلولًا قابلة للصيانة دون كسر الوظائف الموجودة.",practice:"افحص الملفات والعلاقات أولًا، نفّذ أصغر تغيير آمن، ثم اختبر المسار الأساسي والحالات الطرفية."},
@@ -158,6 +159,7 @@
     return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\nملخص الكتاب: "+(book.summaryPath||"غير متوفر")+"\nأقسام الكتاب: "+book.sections.join("، "):"")+"\n"+UNIVERSAL.join("\n");
   }
   function curriculum(){return CURRICULUM.map(({id,name,goal})=>({id,name,goal}));}
-  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,retrieve,version:3});
+  function knowledgeIndex(){return root.JokerKnowledgeIndex?.entries(books())||[];}
+  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,retrieve,knowledgeIndex,version:3});
   if(typeof module!=="undefined"&&module.exports) module.exports=root.JokerLearning;
 })(globalThis);
