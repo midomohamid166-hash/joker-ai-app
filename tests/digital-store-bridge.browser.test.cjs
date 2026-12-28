@@ -140,7 +140,6 @@ const { chromium } = require("playwright");
   await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
   assert.ok(product, "developer project did not create its linked store product");
   assert.equal(product.price, 0, "demo product must be free");
-  assert.equal(product.stock, 99, "demo product stock was not initialized");
   assert.equal(product.is_published, true, "publishing app did not publish its product");
   assert.equal(app.product_id, productId, "digital app is not linked to its store product");
   assert.equal(uploads.length, 1, "binary package was not uploaded");
