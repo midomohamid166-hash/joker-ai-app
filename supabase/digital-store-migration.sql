@@ -61,28 +61,6 @@ with check (
   bucket_id = 'joker-digital-apps'
   and (storage.foldername(name))[1] = auth.uid()::text
 );
-drop policy if exists "digital files owner update" on storage.objects;
-create policy "digital files owner update" on storage.objects for update to authenticated
-using (bucket_id = 'joker-digital-apps' and (storage.foldername(name))[1] = auth.uid()::text)
-with check (bucket_id = 'joker-digital-apps' and (storage.foldername(name))[1] = auth.uid()::text);
-drop policy if exists "digital files owner delete" on storage.objects;
-create policy "digital files owner delete" on storage.objects for delete to authenticated
-using (bucket_id = 'joker-digital-apps' and (storage.foldername(name))[1] = auth.uid()::text);
-drop policy if exists "digital files published read" on storage.objects;
-create policy "digital files published read" on storage.objects for select to anon, authenticated
-using (
-  bucket_id = 'joker-digital-apps'
-  and case
-    when split_part(name, '/', 2) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
-    then exists (
-      select 1 from public.digital_apps a
-      where a.id = split_part(name, '/', 2)::uuid and a.is_published = true
-    )
-    else false
-  end
-);
-),
-
 -- A user's library belongs to their Supabase identity, not the current browser.
 create table if not exists public.digital_library (
   owner_id uuid not null references auth.users(id) on delete cascade,
