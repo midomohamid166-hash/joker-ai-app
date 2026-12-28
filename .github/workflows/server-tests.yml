@@ -31,5 +31,7 @@ jobs:
         working-directory: .
       - run: node --test tests/status.test.js
         working-directory: .
+      - run: node --test tests/provider-key-centralization.test.cjs
+        working-directory: .
       - run: node --test tests/joker-brain-router.test.cjs
         working-directory: .
