@@ -141,7 +141,7 @@ test("Book 179 source retrieval answers an idempotency question from the actual 
   assert.match(chatPage, /ملخص المصدر/);
   assert.match(chatPage, /const mimoRequest=requestPersona==="mimo"\?mimoChat\.startRequest\(\):null/);
   assert.match(chatPage, /if\(mimoRequest\)mimoRequest\.reply/);
-  assert.match(chatPage, /body:JSON\.stringify\(\{persona,messages,learning_context\}\)/);
+  assert.match(chatPage, /body:JSON\.stringify\(\{persona,messages,learning_context,central_context:/);
 });
 
 test("Book 180 retrieves evidence for prediction and reconciliation from its own content", () => {
