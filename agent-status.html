@@ -22,7 +22,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
-const names={understanding:"الفهم",memory:"الذاكرة",planning:"التخطيط",program:"صناعة البرامج",game:"صناعة الألعاب",image:"الصور والتصميم",video:"الفيديو",research:"البحث",security:"الأمن",quality:"الاختبار والجودة",store:"المتجر والمشاريع",knowledge:"المعرفة والكتب"};
+const names={"joker-manager":"Joker المدير",understanding:"الفهم",memory:"الذاكرة",planning:"التخطيط",program:"صناعة البرامج",game:"صناعة الألعاب",image:"الصور والتصميم",video:"الفيديو",research:"البحث",security:"الأمن",quality:"الاختبار والجودة",store:"المتجر والمشاريع",knowledge:"المعرفة والكتب"};
 const labels={ready:"جاهز للتوجيه",partial:"جزئي",routing_only_tool_not_connected:"التوجيه جاهز — أداة التنفيذ غير موصلة",unavailable:"غير متاح"};
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function render(data){
