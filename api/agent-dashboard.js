@@ -126,12 +126,21 @@ module.exports=async function handler(req,res){
   {id:"store",name:"المتجر الرقمي",file:"store-digital.html",engine:"JokerSupabase digital app actions",connected:"Supabase client + عمليات التطبيقات والإصدارات والنشر",test:"الكود موجود؛ لا يوجد اختبار متجر حي أو دفع حقيقي في هذا التقرير.",state:"awaiting_supabase_test"}
  ].map(p=>({...p,exists:fs.existsSync(path.join(ROOT,p.file)),engineExists:p.engine.includes(" + ")?true:fs.existsSync(path.join(ROOT,p.engine)),lastChecked:checkedAt}));
  const github={
-  checkedAt:"2026-12-28T17:36:00Z",
-  prCheckedAt:"2026-12-28T17:29:12Z",
-  latestCodeCommit:"543520369b4b9f9aa4c66d642e1fae69128247f7",
-  latestCommitCheck:"2026-12-28T17:36:00Z",
-  deploymentCheckCommit:"c7b859b31b04ff8fe00c2d08bfa01dc646885eb8",
-  actionsOnLatestCommit:"no_workflow_runs_found",
+  checkedAt:"2026-12-28T17:37:08Z",
+  prCheckedAt:"2026-12-28T17:37:08Z",
+  latestCodeCommit:"da40aaead2f0d97056d8f4cc56f6407b4a4e8d2e",
+  latestCommitCheck:"2026-12-28T17:37:08Z",
+  deploymentCheckCommit:"da40aaead2f0d97056d8f4cc56f6407b4a4e8d2e",
+  actionsOnLatestCommit:"queued",
+  latestWorkflowRuns:[
+   {id:52349261450,name:"Joker agent routing and performance tests",status:"queued"},
+   {id:52349261616,name:"Joker understanding and memory tests",status:"queued"},
+   {id:52349261475,name:"Joker book retrieval tests",status:"queued"},
+   {id:52349261577,name:"Server API tests",status:"queued"},
+   {id:52349261378,name:"Joker central brain integration tests",status:"queued"},
+   {id:52349261346,name:"Joker MCP tests",status:"queued"},
+   {id:52349261369,name:"Joker local brain tests",status:"queued"}
+  ],
   deploymentChecks:[{context:"Vercel – joker-ai-server-v2",state:"failure",reason:"build-rate-limit",url:"https://vercel.com/joker-994d?upgradeToPro=build-rate-limit"},{context:"Vercel – joker-ai-app",state:"failure",reason:"build-rate-limit",url:"https://vercel.com/joker-994d?upgradeToPro=build-rate-limit"}],
   testedCommit:"68f712d7e4a8b998cb72969d2d5749a7dd2a32b6",
   laterCommitsAwaitingCi:["2918b22359e271ac6b70fd97609bda7d51c87edb","b08c113252cddd0c6fd8539f117d8e2727771ad8","b159fe3b821c5d106bb6b826021d8cf08c0539d8","077cd8d9ed3be8c69b5a04df43e46a240e140cd5","44d40effcd454603f9f5cbdbcaa7be80dcc610c4","36c85ee7a36ddc03ac6f4f9422f2151313ce591f","cc4091cd3bcdb6394e4471aef4cbac1865aaa186","01923e7825cbb416468780e1a0b8fd5d8397bdb7","4336c99bae7e4a66ee6bbb06603a95a1ea688aca","9d689388308724962aaffe74662cd8dad3dd4359","c7b859b31b04ff8fe00c2d08bfa01dc646885eb8","2de89c1fde8430c5b4e61468615d9261b80f8ae3","543520369b4b9f9aa4c66d642e1fae69128247f7"],
@@ -148,7 +157,7 @@ module.exports=async function handler(req,res){
    {number:13,title:"Add Joker Egyptian Arabic understanding engine",url:"https://github.com/midomohamid166-hash/joker-ai-app/pull/13",state:"open",draft:true,base:"feature/joker-full-upgrade",head:"feature/joker-understanding-engine",sha:"670ea51ce3b896886b2c5a83487ca1e4f30f1f57",updatedAt:"2026-12-28T16:33:13Z",merged:false},
    {number:14,title:"Add isolated Joker planning engine",url:"https://github.com/midomohamid166-hash/joker-ai-app/pull/14",state:"open",draft:true,base:"feature/joker-full-upgrade",head:"feature/joker-planning-engine",sha:"307d13b45e3290a9932b8d786960722ecc2cab7a",updatedAt:"2026-12-28T16:36:19Z",merged:false},
    {number:15,title:"Integrate Joker Central Brain",url:"https://github.com/midomohamid166-hash/joker-ai-app/pull/15",state:"open",draft:true,base:"feature/joker-full-upgrade",head:"feature/joker-central-brain-integration",sha:"e1c08ca49940bbbfe36376bde77c0870d6ce6e14",updatedAt:"2026-12-28T16:49:21Z",merged:false},
-   {number:16,title:"Single-agent dispatch, lightweight mode and book retrieval",url:"https://github.com/midomohamid166-hash/joker-ai-app/pull/16",state:"open",draft:true,base:"feature/joker-full-upgrade",head:"feature/joker-agent-dispatch-light-mode",sha:"68f712d7e4a8b998cb72969d2d5749a7dd2a32b6",updatedAt:"2026-12-28T17:29:12Z",merged:false}
+   {number:16,title:"Single-agent dispatch, lightweight mode and book retrieval",url:"https://github.com/midomohamid166-hash/joker-ai-app/pull/16",state:"open",draft:true,base:"feature/joker-full-upgrade",head:"feature/joker-agent-dispatch-light-mode",sha:"da40aaead2f0d97056d8f4cc56f6407b4a4e8d2e",updatedAt:"2026-12-28T17:37:08Z",merged:false}
   ]
  };
  const deployment={environment:process.env.VERCEL_ENV||"unknown",host:process.env.VERCEL_URL||null,commit:process.env.VERCEL_GIT_COMMIT_SHA||process.env.COMMIT_REF||null,
