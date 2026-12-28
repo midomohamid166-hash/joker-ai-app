@@ -146,7 +146,7 @@ function validate(body) {
     : "";
   const trustedContent = trustedBook ? "\n\nمحتوى الكتاب الأصلي المسترجع من ملف المشروع (" + trustedBook.path + "):\n" + (trustedBook.section ? JSON.stringify(trustedBook.section) + "\n" : "") + (trustedBook.content || "القسم المطلوب غير موجود في الملف المسترجع.") : "";
   const agentSelection = JokerAgentRouter.route(messages[messages.length - 1].content);
-  const bookEvidence = JokerBookRetrieval?.retrieveForAgent(messages[messages.length - 1].content, agentSelection.id, { limit: 3 }) || null;
+  const bookEvidence = JokerBookRetrieval?.retrieveForAgent(messages[messages.length - 1].content, agentSelection.id, { limit: 5 }) || null;
   const verifiedEvidenceContext = bookEvidence?.status === "evidence_found"
     ? "\n\nفقرات موثقة من ملفات كتب Joker الموجودة فعليًا. استخدمها عند صلتها بالمهمة، ولا تنسب أي معلومة أخرى لهذه الكتب:\n" + bookEvidence.sources.map(source =>
       "[الكتاب " + source.bookId + " — " + source.title + " | القسم: " + source.section + " | الملف: " + source.path + " | الأسطر: " + source.lineStart + "-" + source.lineEnd + " | درجة المطابقة: " + source.score + "]\n" + source.excerpt
