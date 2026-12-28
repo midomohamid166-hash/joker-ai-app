@@ -13,6 +13,16 @@ test("digital store schema validates semantic versions and caps package size", (
   assert.match(migration, /size_bytes bigint not null check \(size_bytes > 0 and size_bytes <= 104857600\)/);
 });
 
+test("digital library is account-scoped and protected by row-level security", () => {
+  assert.match(migration, /create table if not exists public\\.digital_library/);
+  assert.match(migration, /primary key \\(owner_id, app_id\\)/);
+  assert.match(migration, /alter table public\\.digital_library enable row level security/);
+  assert.match(migration, /digital library owner manage/);
+  assert.match(bridge, /case "digitalListLibrary"/);
+  assert.match(bridge, /case "digitalAddToLibrary"/);
+  assert.match(bridge, /case "digitalRemoveFromLibrary"/);
+});
+
 test("digital packages stay in a private bucket with owner-scoped file policies", () => {
   assert.match(migration, /values \('joker-digital-apps','joker-digital-apps',false,104857600,null\)/);
   assert.match(migration, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
