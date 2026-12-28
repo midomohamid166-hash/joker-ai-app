@@ -18,6 +18,7 @@ const { chromium } = require("playwright");
   let app = null;
   const versions = [];
   const uploads = [];
+  const signedRequests = [];
   const downloads = [];
   const deletedUploads = [];
   let failNextVersionInsert = false;
@@ -110,10 +111,17 @@ const { chromium } = require("playwright");
       }
     }
 
-    if (path.startsWith("/storage/v1/object/authenticated/joker-digital-apps/") && method === "GET") {
+    if (path.startsWith("/storage/v1/object/sign/joker-digital-apps/") && method === "POST") {
+      signedRequests.push({ path, body: request.postDataJSON() });
+      const objectPath = path.split("/").slice(6).join("/");
+      return json(route, { signedURL: "/object/sign/joker-digital-apps/" + objectPath + "?token=mock-token" });
+    }
+
+    if (path.startsWith("/storage/v1/object/sign/joker-digital-apps/") && method === "GET") {
       downloads.push(path);
       return route.fulfill({
         status: 200,
+        headers: { "content-disposition": 'attachment; filename="joker-app.zip"' },
         contentType: "application/zip",
         body: packageBytes
       });
@@ -153,7 +161,9 @@ const { chromium } = require("playwright");
   assert.equal(download.suggestedFilename(), "joker-app.zip");
   const downloadedPath = await download.path();
   assert.equal(fs.readFileSync(downloadedPath).toString(), "JOKER_TEST_PACKAGE");
-  assert.equal(downloads.length, 1, "authenticated storage download was not requested");
+  assert.equal(signedRequests.length, 1, "a signed download URL was not requested");
+  assert.equal(signedRequests[0].body.expiresIn, 120, "signed URL lifetime must be 120 seconds");
+  assert.equal(downloads.length, 1, "signed storage download was not requested");
 
   await page.locator('[data-tab="developer"]').click();
   await page.locator("#appVersion").fill("1.1.0");
