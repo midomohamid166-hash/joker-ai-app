@@ -151,44 +151,24 @@ test("Creator export preserves Unicode letters and digits in filenames", () => {
 
 const mimo3d = readFileSync(new URL("../../mimo-3d.html", import.meta.url), "utf8");
 
-test("Joker opens the dedicated interactive Mimo layered-rig experience", () => {
+test("Joker opens the fixed Mimo portrait experience", () => {
   assert.ok(html.includes('window.location.href="./mimo-3d.html"'));
-  assert.ok(mimo3d.includes('<canvas id="mimo"'));
-  assert.ok(mimo3d.includes("getContext('2d'"));
-  assert.ok(mimo3d.includes("requestAnimationFrame(frame)"));
-  assert.ok(mimo3d.includes("new Image()"));
+  assert.ok(mimo3d.includes('src="./mimo-original-transparent.webp"'));
+  assert.doesNotMatch(mimo3d, /<canvas|<script|requestAnimationFrame|data-state/);
 });
 
-test("Mimo exposes twelve distinct states and matching descriptions", () => {
-  const keys = ["idle", "think", "talk", "hello", "happy", "surprise", "sorry", "touch", "cry", "sit", "bow", "love"];
-  const labelsStart = mimo3d.indexOf("const labels={");
-  const descriptionsStart = mimo3d.indexOf("const descriptions={");
-  const labelsBlock = mimo3d.slice(labelsStart, mimo3d.indexOf("};", labelsStart));
-  const descriptionsBlock = mimo3d.slice(descriptionsStart, mimo3d.indexOf("};", descriptionsStart));
-  for (const key of keys) {
-    assert.ok(mimo3d.includes('data-state="' + key + '"'), "missing state button: " + key);
-    assert.ok(labelsBlock.includes(key + ":'"), "missing state label: " + key);
-    assert.ok(descriptionsBlock.includes(key + ":'"), "missing state description: " + key);
-  }
-  assert.ok(labelsStart >= 0);
-  assert.ok(descriptionsStart >= 0);
-  assert.equal((mimo3d.match(/<button[^>]*data-state="/g) || []).length, 12);
+test("Mimo has one fixed pose and no state switcher", () => {
+  assert.equal((mimo3d.match(/<img\\b/g) || []).length, 1);
+  assert.doesNotMatch(mimo3d, /<button|data-state|const labels=|const descriptions=/);
 });
 
-test("Mimo viewer embeds its WebP character layers without missing external asset paths", () => {
-  assert.ok(mimo3d.includes("const A={"));
-  const embeddedLayers = [...mimo3d.matchAll(new RegExp('"([a-z-]+)":"data:image/webp;base64,', "g"))].map(match => match[1]);
-  for (const layer of ["base", "left-upper", "left-lower", "right-upper", "right-lower"]) {
-    assert.ok(embeddedLayers.includes(layer), "missing embedded rig layer: " + layer);
-  }
-  assert.ok(embeddedLayers.length >= 10, "expected independently rendered character layers");
-  assert.ok(!mimo3d.includes("assets/mimo/2d/"));
+test("Mimo viewer uses the approved single WebP portrait", () => {
+  assert.match(mimo3d, /mimo-original-transparent\\.webp/);
+  assert.doesNotMatch(mimo3d, /const A=|data:image\\/webp;base64|assets\\/mimo\\/2d\\//);
 });
 
-test("Mimo 2D rig animates independent limbs, eyes, blinking, and emotional effects", () => {
-  for (const feature of ["function arm(", "function leg(", "function joint(", "ctx.drawImage(imgs[n]", "function drawEyes(", "function targets(", "nextBlink", "tear(", "requestAnimationFrame(frame)"]) {
-    assert.ok(mimo3d.includes(feature), "missing motion feature: " + feature);
-  }
+test("Mimo viewer contains no animation or motion code", () => {
+  assert.doesNotMatch(mimo3d, /requestAnimationFrame|setInterval|setTimeout|@keyframes|animation:|transition:/);
 });
 
 test("Media Studio inline JavaScript parses and exposes local image editing and AI SVG creation", () => {

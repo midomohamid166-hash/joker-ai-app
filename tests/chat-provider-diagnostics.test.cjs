@@ -54,7 +54,7 @@ test("Groq daily quota returns a clearly labeled local answer when local brain i
  process.env.GROQ_API_KEY="gsk_test_LOCAL_FALLBACK";
  globalThis.JokerLocalBrain.generate=async()=>({reply:"إجابة محلية للاختبار",provider:"Joker Local"});
  global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted; try again in 14m24s"}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.match(res.body.notice,/انتهت الحصة اليومية/);assert.equal(res.body.retryAfter,864);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.match(res.body.notice,/انتهت الحصة المتاحة حاليًا/);assert.equal(res.body.retryAfter,864);}
  finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
 
@@ -63,7 +63,7 @@ test("Groq daily quota returns a local answer with an Arabic retry-delay notice"
  process.env.GROQ_API_KEY="gsk_test_LOCAL_FALLBACK";
  globalThis.JokerLocalBrain.generate=async()=>({reply:"إجابة محلية للاختبار",provider:"Joker Local"});
  global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.match(res.body.notice,/انتهت الحصة اليومية لـ Groq/);assert.match(res.body.notice,/864 ثانية/);assert.equal(res.body.reply,"إجابة محلية للاختبار");}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.match(res.body.notice,/انتهت الحصة المتاحة حاليًا/);assert.match(res.body.notice,/864 ثانية/);assert.equal(res.body.reply,"إجابة محلية للاختبار");}
  finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
 
@@ -71,7 +71,7 @@ test("Groq daily quota returns a local reply with a clear Arabic notice and retr
  const oldFetch=global.fetch,oldGenerate=globalThis.JokerLocalBrain.generate,oldGroq=process.env.GROQ_API_KEY;
  process.env.GROQ_API_KEY="gsk_test_QUOTA";globalThis.JokerLocalBrain.generate=async()=>({reply:"هذه إجابة محلية للاختبار"});
  global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"هذه إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.match(res.body.notice,/انتهت الحصة اليومية لـ Groq/);assert.match(res.body.notice,/864 ثانية/);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"هذه إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.match(res.body.notice,/انتهت الحصة المتاحة حاليًا/);assert.match(res.body.notice,/864 ثانية/);}
  finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
 

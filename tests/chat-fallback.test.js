@@ -231,7 +231,7 @@ test("all 32 configured key slots are tried in Groq, Gemini, OpenRouter order", 
   assert.equal(new Set(calls.slice(0,13).map(x=>x.credential)).size,13);
   assert.equal(new Set(calls.slice(13,28).map(x=>x.credential)).size,15);
   assert.equal(new Set(calls.slice(28).map(x=>x.credential)).size,4);
-  assert.deepEqual(res.body.diagnostics.configured,{groq:13,gemini:15,openrouter:4});
+  assert.equal(res.body.diagnostics,undefined);
   assert.equal(JSON.stringify(res.body).includes("test-only-"),false);
 });
 
