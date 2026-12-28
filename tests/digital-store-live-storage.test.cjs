@@ -75,6 +75,9 @@ async function anonymousUser() {
     });
     assert.equal(privateSign.response.ok, false, "another account signed an unpublished private file");
 
+    const directPrivateRead = await call("/storage/v1/object/" + BUCKET + "/" + encodedPath, { token: reader.token });
+    assert.equal(directPrivateRead.response.ok, false, "another account directly read a private package without library ownership");
+
     const deniedDelete = await call("/storage/v1/object/" + BUCKET + "/" + encodedPath, { method: "DELETE", token: reader.token });
     assert.equal(deniedDelete.response.ok, false, "another account deleted the owner's package");
 
@@ -87,6 +90,9 @@ async function anonymousUser() {
       method: "POST", token: reader.token, body: JSON.stringify({ expiresIn: 120, download: fileName })
     });
     assert.equal(noLibrarySign.response.ok, false, "published file was downloadable before library ownership");
+
+    const publishedDirectRead = await call("/storage/v1/object/" + BUCKET + "/" + encodedPath, { token: reader.token });
+    assert.equal(publishedDirectRead.response.ok, false, "publishing an app exposed its package before purchase");
 
     const anonymousSign = await call("/storage/v1/object/sign/" + BUCKET + "/" + encodedPath, {
       method: "POST", token: KEY, body: JSON.stringify({ expiresIn: 120, download: fileName })
@@ -106,6 +112,10 @@ async function anonymousUser() {
     assert.equal(library.response.ok, true, "buyer library query failed: " + library.raw);
     assert.equal(library.data?.length, 1, "successful purchase did not create a library entry");
 
+    const ownedDirectRead = await call("/storage/v1/object/" + BUCKET + "/" + encodedPath, { token: reader.token });
+    assert.equal(ownedDirectRead.response.ok, true, "library owner could not read the private package");
+    assert.deepEqual(Buffer.from(ownedDirectRead.raw), bytes, "directly downloaded bytes differ from uploaded package");
+
     const publicRead = await call("/rest/v1/digital_app_versions?select=id&id=eq." + encodeURIComponent(versionId), { token: reader.token });
     assert.equal(publicRead.response.ok, true, "published metadata read failed: " + publicRead.raw);
     assert.equal(publicRead.data?.length, 1, "published version is not visible to a second account");
@@ -120,7 +130,7 @@ async function anonymousUser() {
     assert.equal(download.ok, true, "signed download failed: HTTP " + download.status);
     assert.deepEqual(Buffer.from(await download.arrayBuffer()), bytes, "downloaded bytes differ from uploaded package");
 
-    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "cross-account delete denial", "zero-inventory purchase", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
+    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "direct file read denial before purchase", "cross-account delete denial", "zero-inventory purchase", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
   } finally {
     console.log("TEST_CONTEXT " + JSON.stringify({ testUserIds: [owner?.id, reader?.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
     if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
