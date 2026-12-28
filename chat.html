@@ -255,6 +255,15 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 
 .module-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px;text-align:right}.module-launcher a,.module-launcher button{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid #49396e;border-radius:14px;background:linear-gradient(135deg,#21183e,#102238);color:#e9e3ff;text-decoration:none;text-align:right;font-weight:750}.module-launcher a small,.module-launcher button small{display:block;color:#a9a1c7;font-size:11px;font-weight:500;line-height:1.5}.module-launcher .module-icon{font-size:22px}.module-launcher a:hover,.module-launcher button:hover{border-color:#53ddff;transform:translateY(-1px)}@media(max-width:600px){.module-launcher{grid-template-columns:1fr}.module-launcher a,.module-launcher button{padding:10px}}
 .mimo-chip,.mimo-chip *{animation:none!important;transition:none!important;transform:none!important;}
+
+/* Low-resource mode: minimize paint/compositing work on entry-level phones. */
+html[data-lite="true"] body{background:var(--bg)!important}
+html[data-lite="true"] .sidebar,html[data-lite="true"] .main,html[data-lite="true"] .topbar,html[data-lite="true"] .welcome,html[data-lite="true"] .bubble,html[data-lite="true"] .composer,html[data-lite="true"] .mimo-chip,html[data-lite="true"] .modal,html[data-lite="true"] .creator-panel{background:var(--panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-lite="true"] .mimo-face,html[data-lite="true"] .typing i{animation:none!important;filter:none!important}
+html[data-lite="true"] button,html[data-lite="true"] .history-item,html[data-lite="true"] .creator-concept{transition:none!important;box-shadow:none!important}
+html[data-lite="true"] .feed{scroll-behavior:auto!important}
+html[data-lite="true"] .welcome:before,html[data-lite="true"] .topbar:after{display:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-lite="false"]) *{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
 <style>
 .mimo-face{overflow:hidden!important;background:#101727!important;border:1px solid #8066ad!important}
@@ -382,6 +391,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="field"><label for="accentSelect">لون التطبيق</label><select id="accentSelect"><option value="#00bdf2">أزرق سماوي</option><option value="#0ea5e9">أزرق متوسط</option><option value="#10b981">أخضر</option><option value="#f97316">برتقالي</option><option value="#ec4899">وردي</option></select></div>
   <div class="field"><label for="buttonShape">شكل الأزرار</label><select id="buttonShape"><option value="soft">مدوّر</option><option value="round">دائري</option><option value="square">مربع</option></select></div>
   <div class="field"><label for="fontSize">حجم الخط</label><input id="fontSize" type="range" min="14" max="21" value="16"></div>
+  <div class="field"><label for="liteModeSelect">وضع الأداء للموبايلات</label><select id="liteModeSelect"><option value="auto">تلقائي حسب إمكانيات الجهاز</option><option value="on">خفيف دائمًا</option><option value="off">التصميم الكامل</option></select><small class="muted">يقلل المؤثرات والحركات والطبقات البصرية، ولا يغيّر معالجة الذكاء الاصطناعي على السيرفر.</small></div>
   <div class="field"><label for="wallpaper">خلفية مخصصة من جهازك</label><input id="wallpaper" type="file" accept="image/*"></div>
  </div>
  <div class="field"><label>خلفيات جاهزة</label><div class="swatches"><button class="swatch" data-wall="none" style="background:#090d19" title="سادة"></button><button class="swatch" data-wall="linear-gradient(135deg,#101b3b,#24133e)" style="background:linear-gradient(135deg,#101b3b,#24133e)"></button><button class="swatch" data-wall="linear-gradient(135deg,#052e2b,#10243d)" style="background:linear-gradient(135deg,#052e2b,#10243d)"></button><button class="swatch" data-wall="linear-gradient(135deg,#321b35,#17213d)" style="background:linear-gradient(135deg,#321b35,#17213d)"></button></div></div>
@@ -428,6 +438,9 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./joker-offline-sync.js"></script>
 <script src="./mimo-tasks.js"></script>
 <script src="./joker-memory.js"></script>
+<script src="./joker-understanding.js"></script>
+<script src="./joker-planning.js"></script>
+<script src="./joker-central-brain.js"></script>
 <script src="./joker-evolution-engine.js"></script>
 <script src="./joker-evolution-cloud.js"></script>
 <script src="./joker-local-brain.js"></script>
@@ -444,12 +457,28 @@ const HEALTH="/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
 const $=id=>document.getElementById(id);
 let pendingImage=null;
-const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",identity:"joker",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""}};
+const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{theme:"dark",identity:"joker",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:"",liteMode:"auto"}};
 const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",mimo:"أنت ميمو، مديرة الخدمات الخارجية ومتابعة المهام في Joker AI. اختصاصك متابعة مزودي النماذج والخدمات الخارجية والمفاتيح والاتصالات والتكاملات ونتائج الفحص، وكذلك قائمة المهام المحلية التي تظهر في سياق المحادثة. عند سؤال المالك عن حالة المفاتيح أو الخدمات، استخدمي قناة التقرير الداخلية المحمية، وانقلي الأعداد والتصنيفات وأسماء المتغيرات الواقفة وأسبابها ووقت الفحص فقط، دون أي قيمة سرية. لا تخمني نتيجة ولا تعرضي أرقامًا قبل فحص حقيقي. تقدري تسجلي مهمة بصيغة «سجلي مهمة: ...»، وتعرضي المهام بقول «اعرضي مهامي»، وتبدئي مهمة أو تعلميها مكتملة من القائمة المحلية. لا تدّعي مزامنة سحابية للمهام؛ هي محفوظة على هذا الجهاز فقط. لو طلب المستخدم برنامجًا أو لعبة أو تصميمًا أو فيديو، وجّهيه لجوكر. تحدثي بالمصرية الطبيعية وباختصار.",expert:"أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",teacher:"أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",creative:"أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",concise:"أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
+const jokerCentralBrain=window.JokerCentralBrain?.create({understanding:window.JokerUnderstanding,memory:jokerMemory,planning:window.JokerPlanning});
 const jokerEvolution=window.JokerEvolutionEngine?.create({memory:jokerMemory});
 const jokerSkills=window.JokerSkills;
+const jokerBookCatalog=window.JokerLearning?.books?.()||[];
+const jokerBookIds=new Set(jokerBookCatalog.map(book=>Number(book.id)).filter(Number.isFinite));
+const jokerMissingBookIds=Array.from({length:210},(_,index)=>index+1).filter(id=>!jokerBookIds.has(id));
+const jokerIdRanges=ids=>{const ranges=[];for(const id of ids){const last=ranges[ranges.length-1];if(last&&id===last[1]+1)last[1]=id;else ranges.push([id,id]);}return ranges.map(([a,b])=>a===b?String(a):a+"–"+b).join("، ");};
+jokerMemory?.rememberProjectSnapshot({
+ project:"Joker AI هو مشروع تطبيق ذكاء اصطناعي متكامل بواجهة موبايل أولًا، ويضم المحادثة وصانع البرامج وصانع الألعاب والمتجر الرقمي واستوديوهات الصور والفيديو ومشاريعي ومحرك المعرفة والذاكرة.",
+ decisions:[
+  {key:"development-safety",text:"التطوير على feature/joker-full-upgrade والفروع المؤقتة وPull Requests المستهدفة لفرع التطوير فقط؛ ممنوع تعديل main أو Production أو النشر دون موافقة صريحة."},
+  {key:"ai-providers",text:"الأولوية لمزوّد Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل؛ لا تضف مفتاح OpenAI مدفوعًا أو خدمة مدفوعة دون شرح التكلفة وموافقة المستخدم."},
+  {key:"build-agreement",text:"صانع البرامج والألعاب يبني مشروعًا كاملًا وفق اتفاق واضح على الصفحات والوظائف والشكل؛ لا يبدأ الإنشاء قبل الموافقة النهائية، ولا يُعرض نموذج ناقص على أنه مكتمل."},
+  {key:"testing-proof",text:"اختبر كل محرك وميزة بصورة مستقلة، وبعد الإغلاق وإعادة الفتح عند اختبار الاستمرارية؛ لا تدّع النجاح دون نتيجة اختبار فعلية ودليل."},
+  {key:"store-direction",text:"المتجر متجر رقمي للألعاب والتطبيقات والبرامج؛ المرحلة التجريبية تستخدم بيانات وأسعارًا وهمية ولا تنفذ مدفوعات حقيقية."}
+ ],
+ books:"فهرس كتب JokerLearning المحمّل من ملفات المشروع يحتوي حاليًا على "+jokerBookCatalog.length+" كتابًا. المعرّفات الموجودة: "+jokerIdRanges([...jokerBookIds].sort((a,b)=>a-b))+". المعرّفات غير الموجودة ضمن 1–210: "+(jokerMissingBookIds.length?jokerIdRanges(jokerMissingBookIds):"لا يوجد")+". الكتاب 166 لم يُنشأ؛ لا تخترع عناوين أو محتويات للكتب الناقصة. تفاصيل كل كتاب تُسترجع مباشرة من JokerLearning عند السؤال عنه."
+});
 async function localGenerate({messages,persona,task}){
  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
   throw new Error("Joker Local Brain script is not loaded.");
@@ -459,7 +488,7 @@ window.localGenerate=localGenerate;
 window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
 const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
- cloud:async({messages,persona})=>{
+ cloud:async({messages,persona,centralContext})=>{
   let learning_context="";
   try{
    const latestUser=[...messages].reverse().find(item=>item&&item.role==="user");
@@ -485,7 +514,7 @@ const brainRouter=window.JokerBrainRouter?.create({
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),90000);
   let response;
-  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,learning_context}),signal:controller.signal});}
+  try{response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,learning_context,central_context:typeof centralContext==="string"?centralContext:""}),signal:controller.signal});}
   finally{clearTimeout(timer);}
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok===false){
@@ -494,6 +523,7 @@ const brainRouter=window.JokerBrainRouter?.create({
    error.retryAfter=data.retryAfter||0;
    throw error;
   }
+  data.active_agent=response.headers.get("X-Joker-Agent")||"joker-manager";data.execution_location=response.headers.get("X-Joker-Execution")||"server";
   return data;
  },
  local:localGenerate
@@ -501,7 +531,7 @@ const brainRouter=window.JokerBrainRouter?.create({
 function active(){return state.chats.find(c=>c.id===state.activeId)}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(state.settings));}catch(e){}}
-function applySettings(){const s=state.settings;if(!["joker","mimo"].includes(s.identity))s.identity="joker";if(!["helpful","expert","teacher","creative","concise"].includes(s.persona))s.persona="helpful";document.documentElement.dataset.theme=s.theme;document.documentElement.dataset.buttons=s.buttonShape;document.documentElement.style.setProperty("--accent",s.accent);document.documentElement.style.setProperty("--font",s.fontSize+"px");document.documentElement.style.setProperty("--wall",s.wallImage?'linear-gradient(#090d19aa,#090d19aa),url("'+s.wallImage+'")':s.wall);$("themeSelect").value=s.theme;$("assistantIdentity").value=s.identity==="mimo"?"mimo":"joker";$("identityDescription").textContent=s.identity==="mimo"?"ميمو: مديرة الخدمات الخارجية فقط؛ تتابع المزودين والمفاتيح والاتصالات والتقارير، وتحيل البناء إلى جوكر.":"جوكر: المساعد الرئيسي؛ يدير أدوار المساعدة والبحث والتحليل وصناعة البرامج والألعاب والمشاريع.";$("persona").disabled=s.identity==="mimo";$("persona").value=s.persona;$("accentSelect").value=s.accent;$("buttonShape").value=s.buttonShape;$("fontSize").value=s.fontSize;$("themeToggle").textContent=s.theme==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=s.theme==="dark"?"#090d19":"#f3f6fc";}
+function applySettings(){const s=state.settings;const liteChoice=["auto","on","off"].includes(s.liteMode)?s.liteMode:"auto";const lowResource=(Number(navigator.deviceMemory)>0&&Number(navigator.deviceMemory)<=3)||(Number(navigator.hardwareConcurrency)>0&&Number(navigator.hardwareConcurrency)<=4)||!!navigator.connection?.saveData;const liteEnabled=liteChoice==="on"||(liteChoice==="auto"&&lowResource);document.documentElement.dataset.lite=liteEnabled?"true":"false";const liteSelect=$("liteModeSelect");if(liteSelect)liteSelect.value=liteChoice;if(!["joker","mimo"].includes(s.identity))s.identity="joker";if(!["helpful","expert","teacher","creative","concise"].includes(s.persona))s.persona="helpful";document.documentElement.dataset.theme=s.theme;document.documentElement.dataset.buttons=s.buttonShape;document.documentElement.style.setProperty("--accent",s.accent);document.documentElement.style.setProperty("--font",s.fontSize+"px");document.documentElement.style.setProperty("--wall",s.wallImage?'linear-gradient(#090d19aa,#090d19aa),url("'+s.wallImage+'")':s.wall);$("themeSelect").value=s.theme;$("assistantIdentity").value=s.identity==="mimo"?"mimo":"joker";$("identityDescription").textContent=s.identity==="mimo"?"ميمو: مديرة الخدمات الخارجية فقط؛ تتابع المزودين والمفاتيح والاتصالات والتقارير، وتحيل البناء إلى جوكر.":"جوكر: المساعد الرئيسي؛ يدير أدوار المساعدة والبحث والتحليل وصناعة البرامج والألعاب والمشاريع.";$("persona").disabled=s.identity==="mimo";$("persona").value=s.persona;$("accentSelect").value=s.accent;$("buttonShape").value=s.buttonShape;$("fontSize").value=s.fontSize;$("themeToggle").textContent=s.theme==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=s.theme==="dark"?"#090d19":"#f3f6fc";}
 function load(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");if(Array.isArray(d.chats))state.chats=d.chats;state.activeId=d.activeId;}catch(e){}try{Object.assign(state.settings,JSON.parse(localStorage.getItem(SET_KEY)||"{}"));}catch(e){}if(!active()){newConversation(false);}applySettings();renderHistory();renderChat();}
 function setStatus(message,ok=null){$("statusText").textContent=message;$("statusDot").className="dot"+(ok===true?" ok":ok===false?" bad":"");}
 async function checkHealth(){
@@ -599,11 +629,11 @@ function buildChatPayload(history){
  }
  return out;
 }
-async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;const requestPersona=state.settings.identity==="mimo"?"mimo":state.settings.persona;const requestSpeaker=state.settings.identity==="mimo"?"Mimo":"Joker";if(requestPersona==="mimo"){const taskCommand=window.JokerMimoTasks?.handleCommand(prompt);if(taskCommand?.handled){addMessage("assistant",taskCommand.reply,c,null,"Mimo");setStatus("تم تحديث قائمة مهام ميمو المحلية.",true);return;}}state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing(requestSpeaker);const mimoRequest=requestPersona==="mimo"?mimoChat.startRequest():null;try{const messages=buildChatPayload(c.messages);if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){if(memoryContext&&(last.content.startsWith("اسأل ذاكرتي:")||last.content.startsWith("اسأل ذاكرتي：")))last.content=String(prompt||last.content);const relevantMemory=memoryContext||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";
+async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(state.busy)return;const c=active();if(!c)return;const requestPersona=state.settings.identity==="mimo"?"mimo":state.settings.persona;const requestSpeaker=state.settings.identity==="mimo"?"Mimo":"Joker";if(requestPersona==="mimo"){const taskCommand=window.JokerMimoTasks?.handleCommand(prompt);if(taskCommand?.handled){addMessage("assistant",taskCommand.reply,c,null,"Mimo");setStatus("تم تحديث قائمة مهام ميمو المحلية.",true);return;}}state.busy=true;$("sendBtn").disabled=true;$("voiceBtn").disabled=true;setStatus("جاري إرسال الرسالة...",null);typing(requestSpeaker);const mimoRequest=requestPersona==="mimo"?mimoChat.startRequest():null;try{const messages=buildChatPayload(c.messages);let centralResult=null;if(messages.length){const last=messages[messages.length-1];if(last?.role==="user"){if(memoryContext&&(last.content.startsWith("اسأل ذاكرتي:")||last.content.startsWith("اسأل ذاكرتي：")))last.content=String(prompt||last.content);centralResult=jokerCentralBrain?.process({messages,memoryContext:memoryContext||undefined});const relevantMemory=memoryContext||centralResult?.memory?.context||jokerMemory?.contextFor(prompt,3)||"";const skillContext=jokerSkills?.contextFor(prompt)||"";
 const evolutionContext=jokerEvolution?.listSkills().slice(0,2).map(skill=>{try{const applied=jokerEvolution.useSkill(skill.name,prompt);return applied.summary.classified?("مهارة تطورية محفوظة ومستخدمة: "+JSON.stringify(applied)):"";}catch(_){return "";}}).filter(Boolean).join("\n\n")||"";const conversationalGuidance="تعليمات أسلوب الحوار: افهم العامية المصرية والمقصود من سياق المحادثة، واربط الإجابة بالاتفاقات والتعديلات السابقة. لا تفترض تفاصيل لم يذكرها المستخدم. إذا كان الغموض مؤثرًا اسأل سؤالًا توضيحيًا واحدًا بدل التخمين. أجب مباشرة وبشكل محدد دون ردود عامة جاهزة. لا تدّع تذكر معلومات غير موجودة في السياق أو الذاكرة المتاحة.";
-const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||""):"";const context=[conversationalGuidance,relevantMemory,skillContext,evolutionContext,taskContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:requestPersona,messages});
+const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||""):"";const context=[conversationalGuidance,centralResult?"":relevantMemory,skillContext,evolutionContext,taskContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const routed=await brainRouter.generate({persona:requestPersona,messages,centralContext:centralResult?.promptContext||""});
 const data=routed.result;
-const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c,null,requestSpeaker);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);if(mimoRequest)mimoRequest.reply(reply.trim());if(routed.cloudError){setStatus("تم الرد محليًا؛ فشل مزود السحابة: "+routed.cloudError.message,false);}else{setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);}state.lastFailedPrompt="";}catch(e){if(mimoRequest)mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الاتصال بالمحادثة. تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
+const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c,null,requestSpeaker);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);if(mimoRequest)mimoRequest.reply(reply.trim());if(routed.cloudError){setStatus("تم الرد محليًا؛ فشل مزود السحابة: "+routed.cloudError.message,false);}else{setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker")+" · الوكيل: "+(data.active_agent||"Joker المدير"),true);}state.lastFailedPrompt="";}catch(e){if(mimoRequest)mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الاتصال بالمحادثة. تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
 function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
 function isProjectBuildApproval(text){
  const value=String(text||"").trim();
@@ -739,8 +769,8 @@ $("clearHistory").onclick=()=>{if(confirm("تمسح كل المحادثات ال
 $("themeToggle").onclick=()=>{state.settings.theme=state.settings.theme==="dark"?"light":"dark";applySettings();saveSettings();};
 ["openSettings","settingsTop","drawerSettings"].forEach(id=>$(id).onclick=()=>{closeDrawer();openSettings();});
 $("closeSettings").onclick=closeSettings;$("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeSettings();});
-$("saveSettings").onclick=()=>{state.settings.theme=$("themeSelect").value;state.settings.identity=$("assistantIdentity").value;state.settings.persona=$("persona").value;state.settings.accent=$("accentSelect").value;state.settings.buttonShape=$("buttonShape").value;state.settings.fontSize=Number($("fontSize").value);applySettings();saveSettings();closeSettings();};
-$("resetSettings").onclick=()=>{state.settings={theme:"dark",identity:"joker",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""};applySettings();saveSettings();};
+$("saveSettings").onclick=()=>{state.settings.theme=$("themeSelect").value;state.settings.identity=$("assistantIdentity").value;state.settings.persona=$("persona").value;state.settings.accent=$("accentSelect").value;state.settings.buttonShape=$("buttonShape").value;state.settings.fontSize=Number($("fontSize").value);state.settings.liteMode=$("liteModeSelect").value;applySettings();saveSettings();closeSettings();};
+$("resetSettings").onclick=()=>{state.settings={theme:"dark",identity:"joker",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:"",liteMode:"auto"};applySettings();saveSettings();};
 document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{state.settings.wall=b.dataset.wall;state.settings.wallImage="";applySettings();});
 $("wallpaper").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>1800000){alert("اختر صورة أصغر من 1.8 ميجابايت حتى لا تمتلئ مساحة التخزين.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{state.settings.wallImage=reader.result;state.settings.wall="none";applySettings();};reader.readAsDataURL(file);};
 $("voiceBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus("الإملاء الصوتي غير مدعوم في هذا المتصفح",false);return;}const rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.onresult=e=>{$("prompt").value=($("prompt").value+" "+e.results[0][0].transcript).trim();$("prompt").focus();};rec.onerror=e=>setStatus("تعذر استخدام الميكروفون: "+(e.error||"غير معروف"),false);try{rec.start();setStatus("اسمعك دلوقتي...",null);}catch(e){setStatus("تعذر تشغيل الميكروفون",false);}};

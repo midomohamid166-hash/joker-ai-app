@@ -16,10 +16,10 @@ jobs:
   local-brain:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch
+      - name: Checkout tested PR or push commit
         uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -52,3 +52,19 @@ jobs:
         run: node --test tests/evolution-cloud.test.cjs
       - name: Test browser evolution bridge syntax
         run: node --check joker-evolution-cloud.js
+
+  agent-router:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tested PR or push commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check server agent dispatch syntax
+        run: node --check api/chat.js
+      - name: Test one-agent dispatch and routing performance
+        run: node --test tests/joker-agent-router.test.cjs

@@ -1,0 +1,20 @@
+name: Joker agent routing and performance tests
+on:
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  agent-router:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check routing module
+        run: node --check lib/joker-agent-router.js
+      - name: Test one-agent dispatch and routing benchmark
+        run: node --test tests/joker-agent-router.test.cjs

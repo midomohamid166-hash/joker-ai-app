@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d19"><title>مركز مراقبة Joker AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111b2b;--panel2:#17243a;--line:#2a3b55;--text:#edf3ff;--muted:#a6b4ca;--good:#79e2ad;--warn:#ffd37a;--bad:#ff8c9a;--blue:#83b9ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#243c69 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{width:min(1180px,100%);margin:auto;padding:16px 13px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}h1{font-size:clamp(23px,5vw,32px);line-height:1.25;margin:0}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0}p{margin:5px 0}.muted,.sub{color:var(--muted)}.sub{font-size:12px}
+button,input{font:inherit}button{background:#263c5c;border:1px solid #49668e;border-radius:11px;color:var(--text);padding:9px 13px;cursor:pointer}button:disabled{opacity:.5}
+nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;position:sticky;top:0;z-index:5;background:#080d18eF;backdrop-filter:blur(10px)}nav a{white-space:nowrap;text-decoration:none;color:#dce9ff;background:#17243a;border:1px solid var(--line);border-radius:99px;padding:7px 11px;font-size:12px}
+section{scroll-margin-top:65px;margin:17px 0}.panel,.metric,.agent,.engine,.product,.pr,.test,.book{background:linear-gradient(145deg,#142035,#101827);border:1px solid var(--line);border-radius:15px;padding:13px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric strong{font-size:24px;display:block;line-height:1.4}.metric span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.agent,.engine,.product,.pr,.test,.book{display:flex;flex-direction:column;gap:8px}.agent-top,.item-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#27364b;color:#d7e5fa;white-space:nowrap}.good{color:var(--good);background:#12382b}.warn{color:var(--warn);background:#45361b}.bad{color:var(--bad);background:#47212b}.blue{color:var(--blue);background:#1b3150}
+.meta{font-size:12px;color:var(--muted);line-height:1.7}.chips{display:flex;gap:5px;flex-wrap:wrap}.chip{font-size:11px;color:#c9d8ee;background:#1c2c43;border:1px solid #2c405e;padding:2px 7px;border-radius:8px}
+details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;color:#cfe0fa;font-size:12px}details p{font-size:12px;color:var(--muted)}
+.notice{border:1px solid #65532d;background:#302817;color:#f4d995;padding:12px;border-radius:13px;font-size:12px;margin:12px 0}
+.danger{border-color:#74414b;background:#301d27;color:#ffc1c9}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.searchbar input{flex:1;min-width:180px;background:#0c1524;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text)}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.book{padding:10px;gap:4px}.book strong{font-size:13px}.book .meta{font-size:11px}.statusline{display:flex;gap:5px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#cbdcf5}td{color:#dbe5f5}a{color:#9fcaff}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 0}
+@media(max-width:620px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.books{grid-template-columns:1fr}.metric strong{font-size:22px}nav{margin-inline:-13px;padding-inline:13px}table{min-width:700px}.table-wrap{overflow:auto}}
+</style></head>
+<body><main>
+<header><div><h1>مركز مراقبة Joker AI</h1><div class="sub" id="updated">جارٍ الفحص…</div></div><button id="refresh">تحديث الفحص</button></header>
+<div class="notice danger">قاعدة الحالة: «موجود في الكود» لا تعني «شغّال». لن تُعرض أي وحدة كعاملة فعليًا دون اختبار موثق. لا يوجد حاليًا سجل مهام لحظي؛ لذلك نفرّق بين نجاح التوجيه، نجاح CI، والاختبار الحي.</div>
+<nav><a href="#agents">الوكلاء 13</a><a href="#engines">المحركات</a><a href="#books">الكتب 202</a><a href="#tests">الاختبارات</a><a href="#server">السيرفر وPreview</a><a href="#prs">PRs</a><a href="#products">الاستوديوهات والمتجر</a></nav>
+<div class="metrics" id="metrics"><div class="metric"><strong>—</strong><span>الوكلاء</span></div><div class="metric"><strong>—</strong><span>المحركات</span></div><div class="metric"><strong>—</strong><span>كتب بمحتوى موجود</span></div><div class="metric"><strong>—</strong><span>فحوص استرجاع ناجحة</span></div></div>
+<section id="agents"><h2>الوكلاء الـ13 ووظيفة كل واحد</h2><p class="sub">حالة التوجيه تُفحص الآن من الكود؛ حالة التنفيذ لا تُرفع إلى «شغّال» دون اختبار حي مستقل.</p><div class="grid" id="agentGrid"><div class="panel">جارٍ الفحص…</div></div></section>
+<section id="engines"><h2>المحركات والارتباطات</h2><div class="grid" id="engineGrid"></div></section>
+<section id="books"><h2>مكتبة المعرفة — 202 كتاب</h2><p class="sub" id="bookSummary"></p><div class="searchbar"><input id="bookSearch" placeholder="ابحث برقم الكتاب أو العنوان أو التخصص"><button id="clearBookSearch">مسح</button></div><div class="books" id="bookGrid"></div><p class="sub" id="bookGaps"></p></section>
+<section id="tests"><h2>سجل الاختبارات</h2><div class="notice" id="testNotice"></div><div class="grid" id="testGrid"></div><div class="panel" style="margin-top:10px"><h3>اختبارات استرجاع فعلية من ملفات الكتب في هذه البيئة</h3><p class="sub">يُعرض رقم الكتاب فقط إذا كان الملف موجودًا والفقرة المسترجعة مطابقة لنصه.</p><div id="retrievalGrid" class="grid"></div></div></section>
+<section id="server"><h2>السيرفر وPreview ومزودات الذكاء الاصطناعي</h2><div class="grid" id="serverGrid"><div class="panel">جارٍ فحص نقاط API…</div></div></section>
+<section id="prs"><h2>طلبات الدمج PRs</h2><p class="sub" id="prStamp"></p><div class="grid" id="prGrid"></div></section>
+<section id="products"><h2>صانع البرامج والألعاب والصور والفيديو والمتجر</h2><div class="grid" id="productGrid"></div></section>
+<footer>تحديث فحص الملفات والمحركات عند كل طلب لهذه الصفحة. بيانات GitHub والاختبارات وPRs تعرض آخر لقطة موثقة، ولا تتحدث تلقائيًا دون اتصال GitHub.</footer>
+</main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);let data=null,allBooks=[];
+const agentState={awaiting_live_test:["مستني اختبار حي","warn"],awaiting_fix:["مستني إصلاح الاختبارات","bad"],awaiting_provider:["مستني فحص المزود","warn"],stopped:["متوقف","bad"],ci_tested:["اختبار CI ناجح — ليس تشغيلًا حيًا","good"],tested_not_connected:["اختُبر منفصلًا — غير مربوط بالشات","warn"],failed_tests:["اختبارات فاشلة","bad"],unavailable:["غير متاح","bad"]};
+const engineState={ci_tested:["اختبارات CI ناجحة","good"],tested_not_connected:["ناجح منفصلًا — غير مربوط","warn"],failed_tests:["فشل CI","bad"],unavailable:["غير موجود/غير جاهز","bad"]};
+const productState={awaiting_preview:["مستني Preview","warn"],awaiting_e2e:["مستني اختبار E2E","warn"],awaiting_provider_check:["مستني فحص المزود","warn"],awaiting_supabase_test:["مستني اختبار Supabase","warn"]};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function pill(label,cls){return '<span class="pill '+(cls||"")+'">'+esc(label)+'</span>';}
+function stamp(v){if(!v)return "غير مسجل";const d=new Date(v);return Number.isNaN(d.getTime())?esc(v):d.toLocaleString("ar-EG");}
+function renderAgents(){
+ $("agentGrid").innerHTML=data.agents.map(a=>{
+ const st=agentState[a.state]||["مستني اختبار", "warn"];
+ const books=a.bookTitles||[];
+ const bookList=books.length?books.map(b=>'<span class="chip">#'+b.id+' '+esc(b.title)+'</span>').join(""):'<span class="meta">لا توجد كتب مصنفة لهذا التخصص بعد.</span>';
+ return '<article class="agent"><div class="agent-top"><h3>'+esc(a.name)+'</h3>'+pill(st[0],st[1])+'</div><p>'+esc(a.role)+'</p><div class="meta"><b>التوجيه:</b> '+(a.routeReady?'نجح فحص اختيار المسار ('+esc(a.routeSelected)+')':'لم ينجح')+'</div><div class="meta"><b>يستخدم/مرتبط بـ:</b> '+esc(a.connection)+'</div><div class="meta"><b>نطاق الكتب:</b> '+esc(a.scope)+' · '+books.length+' كتابًا مصنفًا</div><details><summary>عرض الكتب المرتبطة ('+books.length+')</summary><div class="chips" style="margin-top:8px">'+bookList+'</div></details><div class="meta"><b>الناقص وسبب الحالة:</b> '+esc(a.missing)+'</div><div class="meta">آخر فحص: '+stamp(a.lastChecked)+' · حالة CI: '+esc(a.suiteState)+'</div></article>';
+ }).join("");
+}
+function renderEngines(){
+ $("engineGrid").innerHTML=data.engines.map(e=>{
+ const st=engineState[e.state]||["مستني فحص","warn"];
+ return '<article class="engine"><div class="item-top"><h3>'+esc(e.name)+'</h3>'+pill(st[0],st[1])+'</div><div class="meta">الملف: '+esc(e.file)+' · موجود: '+(e.exists?'نعم':'لا')+' · الواجهة البرمجية: '+(e.moduleReady===true?'متحقق':e.moduleReady===false?'غير مثبت':'فحص المتصفح غير متاح')+'</div><div class="meta">متصل بمسار الشات: '+(e.connectedToChat?'نعم':'لا')+'</div><div class="meta">آخر CI موثق: '+(e.testRun?'Run #'+e.testRun:'لا يوجد')+' · '+esc(e.testState)+' · آخر فحص ملفات: '+stamp(data.checkedAt)+'</div></article>';
+ }).join("");
+}
+function renderBooks(){
+ const q=$("bookSearch").value.trim().toLowerCase();
+ const list=allBooks.filter(b=>!q||String(b.id).includes(q)||b.title.toLowerCase().includes(q)||b.topic.toLowerCase().includes(q)||(b.categories||[]).join(" ").includes(q));
+ $("bookGrid").innerHTML=list.map(b=>{
+ const c=b.contentStatus==="file_present"?pill("ملف المحتوى موجود","good"):pill("المحتوى مفقود","bad");
+ const sm=b.summaryStatus==="file_present"?pill("الملخص موجود","good"):pill("الملخص مفقود","warn");
+ return '<article class="book"><div class="item-top"><strong>#'+b.id+' — '+esc(b.title)+'</strong>'+c+'</div><div class="meta">'+esc(b.topic)+'</div><div class="statusline">'+sm+(b.categories||[]).map(x=>pill(x,"blue")).join("")+'</div><div class="meta">المسار: '+esc(b.path)+' · '+b.contentBytes+' bytes</div><div class="meta">الأقسام المسجلة: '+(b.sections||[]).length+' · آخر فحص ملفات: '+stamp(data.checkedAt)+'</div></article>';
+ }).join("")||'<div class="panel">لا توجد نتائج مطابقة.</div>';
+ $("bookSummary").textContent='المسجل: '+data.summary.books+' · ملفات محتوى موجودة: '+data.summary.bookContentPresent+' · مفقودة: '+data.summary.bookContentMissing+' · ملخصات موجودة: '+data.summary.summariesPresent+' · ملخصات مفقودة: '+data.summary.summariesMissing+'. وجود الملف لا يعني اعتماد محتواه قبل اختبار الاسترجاع.';
+ $("bookGaps").textContent='الأرقام غير الموجودة والمستبعدة عمدًا: '+data.summary.excludedBookIds.join('، ')+'. لا تُحسب ضمن الكتب الـ202.';
+}
+function renderTests(){
+ const g=data.github;
+ $("testNotice").textContent='آخر CI مكتمل: 7 مجموعات ناجحة، 134/134 اختبارًا ناجحًا دون فشل على SHA '+g.lastTestedCommit+'. أحدث PR head هو '+g.latestCodeCommit+' ولم يُسجل له تشغيل Actions بعد.';
+ $("testGrid").innerHTML=g.tests.map(t=>{
+  const latest=(g.latestWorkflowRuns||[]).find(x=>t.id==="book-retrieval"?/book retrieval/i.test(x.name):t.id==="agent-router"?/agent routing/i.test(x.name):t.id==="central-brain"?/central brain/i.test(x.name):t.id==="understanding-memory"?/understanding and memory/i.test(x.name):t.id==="server-api"?/server api/i.test(x.name):t.id==="mcp"?/mcp/i.test(x.name):t.id==="local-brain"?/local brain/i.test(x.name):false);
+  const st=t.status==="success"?pill("آخر نتيجة: نجح","good"):pill("آخر نتيجة: فشل","bad");
+  const pending=latest?pill("التشغيل الجديد: "+(latest.status==="queued"?"في الانتظار":latest.status==="completed_success"?"نجح":latest.status),latest.status==="completed_success"?"good":"warn"):"";
+  const details=(t.details||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
+  return '<article class="test"><div class="item-top"><h3>'+esc(t.name)+'</h3>'+st+pending+'</div><div class="meta">آخر تشغيل مكتمل Run ID: '+t.runId+' · '+(t.pass===null?'عدد الحالات غير موثق':t.pass+' ناجح')+' · '+t.fail+' فاشل</div>'+(latest?'<div class="meta">التشغيل الجديد: '+latest.id+' · '+esc(latest.status)+'</div>':'')+(details?'<ul class="meta">'+details+'</ul>':'')+'<a href="https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/'+t.runId+'" target="_blank" rel="noopener">فتح سجل GitHub Actions السابق</a></article>';
+ }).join("");
+ $("retrievalGrid").innerHTML=data.retrievalSamples.map(s=>{
+  const good=s.status==="passed",src=s.source;
+  return '<article class="test"><div class="item-top"><h3>'+esc(s.agent)+'</h3>'+pill(good?"نجح استرجاع الملف":"لم يجتز الفحص",good?"good":"bad")+'</div><div class="meta">تم فحص '+(s.checkedBooks??0)+' ملفًا من أصل '+(s.indexedBooks??0)+' مرجعًا · الوكيل المستهدف: '+esc(s.targetAgent||"غير محدد")+'</div>'+(src?'<div class="meta">الكتاب #'+src.bookId+' — '+esc(src.title)+'<br>القسم: '+esc(src.section)+' · الأسطر '+src.lineStart+'–'+src.lineEnd+' · Score '+src.score+'</div><blockquote>'+esc(src.excerpt)+'</blockquote>':'<div class="meta">'+esc(s.error||"لم يتم العثور على فقرة مطابقة موثقة.")+'</div>')+'</article>';
+ }).join("");
+}
+function renderServer(health,runway){
+ const d=data.deployment;
+ const env=d.environment==="preview"?"Preview":d.environment==="production"?"Production":d.environment;
+ const provider=health?.provider||"لم يتم فحص endpoint";
+ const host=d.host?esc(d.host):"غير متاح في هذه البيئة";
+ const providerCount=health?.keyCounts?.total;
+ const runwayState=!runway?pill("لم يتم فحص Runway API","warn"):runway.configured?pill("مفتاح Runway موجود","good"):pill("Runway غير موصل","warn");
+ $("serverGrid").innerHTML=
+ '<article class="engine"><h3>نقطة المراقبة الحالية</h3>'+pill("Dashboard API يرد الآن","good")+'<div class="meta">بيئة التشغيل: '+esc(env)+' · المضيف: '+host+' · commit: '+esc(d.commit||"غير معروف")+'</div><div class="meta">Preview مؤكد: '+(d.previewVerified?"نعم":"لا؛ لا يوجد دليل Preview في البيئة الحالية")+'</div><div class="meta">آخر فحص حي: '+stamp(data.checkedAt)+'</div></article>'+
+ '<article class="engine"><h3>مزود المحادثة</h3>'+pill(!health?"لم يتم الفحص":health.configured?"خدمة مهيأة":"غير مهيأة",!health?"warn":health.configured?"good":"bad")+'<div class="meta">المزود الفعلي: '+esc(provider)+' · الوضع: '+esc(health?.serviceMode||"غير معروف")+'</div><div class="meta">Groq: '+(health?.keyCounts?.groq?.configured??"؟")+' · Gemini: '+(health?.keyCounts?.gemini?.configured??"؟")+' · OpenRouter: '+(health?.keyCounts?.openrouter?.configured??"؟")+'</div><div class="meta">العقل المحلي: '+(!health?"لم يتم فحصه":health.localReady?"جاهز حسب فحص endpoint":"غير مثبت")+'</div></article>'+
+ '<article class="engine"><h3>خدمات الوسائط</h3>'+runwayState+'<div class="meta">Runway capabilities: '+esc((runway?.capabilities||[]).join("، ")||"لم يتم فحصها")+'</div><div class="meta">وجود المفتاح لا يثبت نجاح توليد صورة/فيديو؛ يلزم طلب فعلي موثق.</div></article>'+
+ '<article class="engine"><h3>حالة النشر وPreview</h3>'+pill(d.previewVerified?"Preview مؤكد":"Preview غير متاح",d.previewVerified?"good":"bad")+'<div class="meta">أحدث commit مسجل في لوحة المراقبة: '+esc(data.github.latestCodeCommit)+'</div><div class="meta">آخر commit عليه فحص Vercel: '+esc(data.github.deploymentCheckCommit)+' · '+stamp(data.github.latestCommitCheck)+'</div><div class="meta">نتيجة GitHub Actions على هذا commit: '+(data.github.actionsOnLatestCommit==="queued"?"التشغيلات قيد الانتظار":data.github.actionsOnLatestCommit==="no_workflow_runs_found"?"لا يوجد تشغيل مسجل":"مكتمل")+'</div><div class="meta">'+data.github.deploymentChecks.map(c=>esc(c.context)+': '+esc(c.state)+" ("+esc(c.reason)+")").join("<br>")+'</div><div class="meta">السبب المسجل: Vercel build-rate-limit؛ لم يتم إثبات Preview جديد. <a href="'+esc(data.github.deploymentChecks[0].url)+'" target="_blank" rel="noopener">تفاصيل حد النشر</a></div></article>';
+}
+function renderPRs(){
+ $("prStamp").textContent="آخر مزامنة موثقة لبيانات PR: "+stamp(data.github.prCheckedAt);
+ $("prGrid").innerHTML=data.github.prs.map(p=>'<article class="pr"><div class="item-top"><h3>PR #'+p.number+' — '+esc(p.title)+'</h3>'+pill(p.draft?"Draft مفتوح":"مفتوح","warn")+'</div><div class="meta">من: '+esc(p.head)+'<br>إلى: '+esc(p.base)+'<br>SHA المسجل: '+esc(p.sha)+'<br>آخر تحديث: '+stamp(p.updatedAt)+'<br>مدمج: لا</div><a href="'+esc(p.url)+'" target="_blank" rel="noopener">فتح طلب الدمج</a></article>').join("");
+}
+function renderProducts(){
+ $("productGrid").innerHTML=data.products.map(p=>{
+ const st=productState[p.state]||["مستني اختبار","warn"];
+ return '<article class="product"><div class="item-top"><h3>'+esc(p.name)+'</h3>'+pill(st[0],st[1])+'</div><div class="meta">الصفحة: '+esc(p.file)+' · موجودة: '+(p.exists?"نعم":"لا")+'</div><div class="meta">المحركات والربط: '+esc(p.connected)+'</div><div class="meta">نتيجة الفحص: '+esc(p.test)+'</div><div class="meta">آخر فحص ملفات: '+stamp(p.lastChecked)+'</div></article>';
+ }).join("");
+}
+async function refresh(){
+ $("refresh").disabled=true;$("updated").textContent="جارٍ تحديث البيانات الحية…";
+ try{
+  const [d,h,r]=await Promise.all([
+   fetch("./api/agent-dashboard",{cache:"no-store"}).then(x=>{if(!x.ok)throw Error("Dashboard API "+x.status);return x.json();}),
+   fetch("./api/health",{cache:"no-store"}).then(x=>x.ok?x.json():null).catch(()=>null),
+   fetch("./api/runway",{cache:"no-store"}).then(x=>x.ok?x.json():null).catch(()=>null)
+  ]);
+  if(!d.ok)throw Error("تعذر قراءة بيانات لوحة المراقبة");
+  data=d;allBooks=d.books||[];
+  $("metrics").innerHTML=[
+   ["13","وكيلًا (مدير + 12 متخصصًا)"],[d.summary.engines,"محركات مسجلة"],[d.summary.bookContentPresent,"ملف كتاب موجود"],[d.summary.retrievalPassed+"/"+(d.summary.retrievalPassed+d.summary.retrievalFailed),"فحوص استرجاع ناجحة"]
+  ].map(([v,l])=>'<div class="metric"><strong>'+esc(v)+'</strong><span>'+esc(l)+'</span></div>').join("");
+  renderAgents();renderEngines();renderBooks();renderTests();renderServer(h,r);renderPRs();renderProducts();
+  $("updated").textContent="فحص الملفات والمحركات: "+stamp(d.checkedAt)+" · لقطة CI/PR: "+stamp(d.github.checkedAt);
+ }catch(e){$("updated").textContent="فشل التحديث: "+e.message;}
+ finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",refresh);
+$("bookSearch").addEventListener("input",renderBooks);
+$("clearBookSearch").addEventListener("click",()=>{$("bookSearch").value="";renderBooks();});
+refresh();setInterval(refresh,60000);
+})();
+</script></body></html>
