@@ -105,7 +105,16 @@ $("programs").closest("section").hidden=kind==="game";$("games").closest("sectio
 status(query||kind!=="all"?"النتائج المطابقة: "+(shownPrograms.length+shownGames.length):"");}
 $("projectSort").addEventListener("change",render);$("projectSearch").addEventListener("input",render);$("projectKind").addEventListener("change",render);$("clearSearch").onclick=()=>{$("projectSearch").value="";$("projectKind").value="all";$("projectSort").value="default";status("");render();};
 const videoGroup=document.createElement("section");videoGroup.className="group";const videoTitle=document.createElement("h2");videoTitle.textContent="فيديوهات Runway";const videoList=document.createElement("div");videoList.className="list";videoGroup.append(videoTitle,videoList);$("games").closest("section").after(videoGroup);
-function renderVideos(){videoList.replaceChildren();const items=read("joker.video.projects.v1");if(!items.length){videoList.textContent="لا توجد روابط فيديو محفوظة.";return;}for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=="https:")continue;}catch{continue;}videoList.append(card(item.name||"فيديو","رابط المزود قد تنتهي صلاحيته؛ نزّل الملف للاحتفاظ به.",[{label:"فتح الفيديو",run:()=>window.open(url.href,"_blank","noopener,noreferrer")}]))}}
+async function openVideo(item){
+ let src=item.url,objectUrl="";
+ if(item.localFile){try{const blob=await new Promise((resolve,reject)=>{const q=indexedDB.open("joker.video.files.v1",1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction("files","readonly"),g=tx.objectStore("files").get(item.id);g.onsuccess=()=>resolve(g.result);g.onerror=()=>reject(g.error);tx.oncomplete=()=>db.close();};});if(blob){objectUrl=URL.createObjectURL(blob);src=objectUrl;}}catch{}}
+ const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:9999;background:#10091d;display:flex;flex-direction:column;padding:12px;gap:12px";
+ const close=document.createElement("button");close.textContent="إغلاق الفيديو";close.onclick=()=>{overlay.remove();if(objectUrl)URL.revokeObjectURL(objectUrl);};
+ const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=src;video.style.cssText="width:100%;max-height:80%;background:black";
+ const note=document.createElement("p");note.textContent=objectUrl?"تشغيل الملف المحفوظ على هذا الجهاز.":"تشغيل من رابط المزود؛ قد تنتهي صلاحيته.";
+ overlay.append(close,video,note);document.body.append(overlay);
+}
+function renderVideos(){videoList.replaceChildren();const items=read("joker.video.projects.v1");if(!items.length){videoList.textContent="لا توجد فيديوهات محفوظة.";return;}for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=="https:")continue;}catch{continue;}videoList.append(card(item.name||"فيديو",item.localFile?"ملف محلي + رابط المزود":"رابط المزود فقط؛ قد تنتهي صلاحيته.",[{label:"تشغيل الفيديو",run:()=>openVideo(item)}]))}}
 $("refresh").onclick=()=>{render();renderVideos();};renderVideos();$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";render();
 })();
 </script></body></html>
