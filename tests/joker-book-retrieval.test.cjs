@@ -9,6 +9,11 @@ const root=path.resolve(__dirname,"..");
 test("English book titles are classified by category when catalog IDs are unknown",()=>{
  assert.ok(retrieval.categories({id:300,title:"Multiplayer Game Server Architecture"}).includes("game"));
  assert.ok(retrieval.categories({id:301,title:"WebRTC Real-Time Video Communication"}).includes("video"));
+ assert.ok(retrieval.categories({id:302,title:"E-commerce Store Order Management"}).includes("store"));
+ assert.ok(retrieval.categories({id:303,title:"Application Security Engineering"}).includes("security"));
+ assert.ok(retrieval.categories({id:304,title:"Software Testing and Quality Assurance"}).includes("quality"));
+ assert.ok(retrieval.categories({id:305,title:"Graphic Design System"}).includes("image"));
+ assert.ok(retrieval.categories({id:306,title:"Backend API Database Architecture"}).includes("program"));
 });
 
 test("program requests retrieve verified backend/API paragraphs from Book 195",()=>{
