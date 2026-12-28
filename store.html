@@ -79,7 +79,7 @@ const PAGE_SIZE=24;
 function renderCatalog(){
  const box=$("products");box.replaceChildren();
  const q=$("catalogSearch").value.trim().toLocaleLowerCase(),sort=$("catalogSort").value;
- const signature=JSON.stringify([q,sort,showOnlyFavorites]);
+ const signature=JSON.stringify([q,sort,showOnlyFavorites]);$("showFavorites").textContent=showOnlyFavorites?"عرض كل المنتجات":"♡ المفضلة ("+favorites.size+")";
  if(signature!==catalogSignature){catalogPage=1;catalogSignature=signature;}
  let rows=catalogProducts.filter(p=>(!q||(String(p.name||"")+" "+String(p.description||"")).toLocaleLowerCase().includes(q))&&(!showOnlyFavorites||favorites.has(p.id)));
  if(sort==="price-up")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price-down")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
