@@ -23,7 +23,13 @@ begin
   ) then
     alter table public.digital_apps add constraint digital_apps_product_id_key unique (product_id);
   end if;
-end $$;
+end $;
+
+-- Digital apps are non-depleting. Keep the legacy shared stock column at zero for linked digital products.
+update public.products p set stock = 0
+from public.digital_apps a
+where a.product_id = p.id and p.stock <> 0;
+comment on column public.products.stock is 'Legacy inventory for non-digital catalog records; linked digital products must remain at zero and never decrement.';
 
 create table if not exists public.user_library (
   id uuid primary key default gen_random_uuid(),
