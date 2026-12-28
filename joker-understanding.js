@@ -36,7 +36,7 @@
   }
   function detectIntent(text){
     const value=clean(text);
-    if(/^(?:طيب\\s*)?(?:كمل|كمّل|استكمل|تابع|نكمل)(?:\\s|$)/u.test(value))return "continue";
+    if(/^(?:طيب\s*)?(?:كمل|كمّل|استكمل|تابع|نكمل)(?:\s|$)/u.test(value))return "continue";
     for(const rule of RULES)if(rule.re.test(value))return rule.id;
     if(/[؟?]$/.test(value)||/^(?:هل|هو|هي|ايه|إيه|ليه|ازاي|إزاي|امتى|فين|مين|كام|قد ايه|يعني)/u.test(value))return "question";
     if(/^(?:السلام عليكم|صباح الخير|مساء الخير|اهلا|أهلا|ازيك|إزيك|عامل ايه|عامل إيه)/u.test(value))return "greeting";
