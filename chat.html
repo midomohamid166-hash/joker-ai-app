@@ -476,7 +476,7 @@ const brainRouter=window.JokerBrainRouter?.create({
       }catch(_){}
      }
      const retrieved=window.JokerLearning?.retrieve(userText,documentText);
-     const evidence=retrieved?.evidence?.length?"\\n\\nمقاطع مسترجعة من المصدر: \\n"+retrieved.evidence.join("\\n\\n"):"";
+     const evidence=retrieved?.evidence?.length?"\\n\\nمقاطع مسترجعة من المصدر: \\n"+retrieved.evidence.join("\n\n"):"";
      learning_context=((window.JokerLearning?.contextFor(userText)||"")+"\\n\\nمصدر المعرفة: "+book.id+" — "+book.path+"\\nملخص المصدر: "+(book.summaryPath||"غير متوفر")+"\\n"+summaryText+"\\n"+documentText+evidence).slice(0,30000);
     }
    }
@@ -663,8 +663,8 @@ async function sendPrompt(text,image=pendingImage){
   if(hasDiscussion){
    addMessage("user",text,c);
    const original=prior[requestIndex].content;
-   const brief=prior.slice(requestIndex).map(m=>(m.role==="user"?"المستخدم":"جوكر")+": "+String(m.content||"").slice(0,9000)).join("\\n\\n");
-   $("creatorPrompt").value="الفكرة الأصلية: "+original+"\\n\\nالاتفاق والمحادثة السابقة:\\n"+brief+"\\n\\nالموافقة النهائية: المستخدم وافق صراحة على بدء البناء. نفّذ النطاق المتفق عليه دون إسقاط وظائف.";
+   const brief=prior.slice(requestIndex).map(m=>(m.role==="user"?"المستخدم":"جوكر")+": "+String(m.content||"").slice(0,9000)).join("\n\n");
+   $("creatorPrompt").value="الفكرة الأصلية: "+original+"\n\nالاتفاق والمحادثة السابقة:\n"+brief+"\n\nالموافقة النهائية: المستخدم وافق صراحة على بدء البناء. نفّذ النطاق المتفق عليه دون إسقاط وظائف.";
    prepareCreatorForIdea(original);
    $("creatorStatus").textContent="تم تسجيل موافقتك الصريحة. راجع ملخص الاتفاق قبل بدء البناء.";
    $("creatorModal").classList.add("show");$("creatorPrompt").focus();return;
