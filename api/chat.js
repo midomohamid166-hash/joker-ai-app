@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { requestedSection, sectionFromText } = require("./book-section.js");
+const { getProviderKeys } = require("../lib/provider-keys.js");
 let JokerLearning = null;
 try { JokerLearning = require("../joker-learning.js"); } catch (_) {}
 
@@ -80,13 +81,7 @@ const PERSONAS = {
 const MAX_MESSAGES = 24;
 const MAX_MESSAGE_CHARS = 30000;
 const MAX_TOTAL_CHARS = 100000;
-const providerKeys = (name, numberedCount, includeBase = false) => {
-  const names = [
-    ...(includeBase ? [name] : []),
-    ...Array.from({ length: numberedCount }, (_, i) => `${name}_${i + 1}`)
-  ];
-  return names.map(keyName => (process.env[keyName] || "").trim()).filter(Boolean);
-};
+
 
 // Round-robin the starting key per warm runtime; every configured key is still tried.
 let groqKeyCursor = 0;
@@ -195,7 +190,7 @@ function safeProviderError(upstream, credentials = []) {
 }
 
 async function openRouterFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(providerKeys("OPENROUTER_API_KEY", 4), "OpenRouter");
+  const keys = rotatingKeyBatch(getProviderKeys("OPENROUTER_API_KEY", 4), "OpenRouter");
   configured.openrouter = keys.length;
   if (!keys.length) return false;
   const model = process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free";
@@ -225,7 +220,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason) {
   return false;
 }
 async function geminiFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY", 15), "Gemini");
+  const keys = rotatingKeyBatch(getProviderKeys("GEMINI_API_KEY", 15), "Gemini");
   configured.gemini = keys.length;
   if (!keys.length) return false;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -307,7 +302,7 @@ module.exports = async function handler(req, res) {
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
-  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY", 12, true), "Groq");
+  const groqKeys = rotatingKeyBatch(getProviderKeys("GROQ_API_KEY", 12, true), "Groq");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
     

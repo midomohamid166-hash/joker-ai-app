@@ -1,11 +1,12 @@
 "use strict";
 const { verifyOwner } = require("../lib/owner-auth.js");
+const { getNamedProviderKeys } = require("../lib/provider-keys.js");
 const groups = {
  groq:{prefix:"GROQ_API_KEY",count:12,base:true,slots:13},
  gemini:{prefix:"GEMINI_API_KEY",count:15,base:false,slots:15},
  openrouter:{prefix:"OPENROUTER_API_KEY",count:4,base:false,slots:4}
 };
-function keysFor(g){const names=[...(g.base?[g.prefix]:[]),...Array.from({length:g.count},(_,i)=>g.prefix+"_"+(i+1))];return names.map(name=>({name,key:String(process.env[name]||"").trim()})).filter(x=>x.key);}
+function keysFor(g){return getNamedProviderKeys(g.prefix,g.count,g.base);}
 function lastBook(){try{const books=require("../joker-learning.js").books();const b=books.reduce((a,x)=>Number(x.id)>Number(a?.id||0)?x:a,null);return b?{id:Number(b.id),title:String(b.title||"")}:null;}catch{return null;}}
 function classify(status,error){const code=String(error?.code||error?.status||"").toLowerCase(),message=String(error?.message||"").toLowerCase(),invalid=/invalid_api_key|api_key_invalid|key_invalid|revoked_api_key|api key (?:is )?(?:invalid|revoked)|invalid api key/.test(code+" "+message);if(status>=200&&status<300)return{category:"responsive",reason:"HTTP_SUCCESS"};if(status===429)return{category:"temporary_limit",reason:"RATE_LIMIT_OR_QUOTA"};if(status===401||((status===403)&&invalid)||invalid)return{category:"invalid_or_revoked",reason:"INVALID_OR_REVOKED_CREDENTIAL"};return{category:"other_error",reason:status?"HTTP_"+status:"NETWORK_OR_TIMEOUT"};}
 async function probe(provider,item){let url,headers;if(provider==="groq"){url="https://api.groq.com/openai/v1/models";headers={Authorization:"Bearer "+item.key};}else if(provider==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(process.env.GEMINI_MODEL||"gemini-3.5-flash-lite");headers={"x-goog-api-key":item.key};}else{url="https://openrouter.ai/api/v1/key";headers={Authorization:"Bearer "+item.key};}try{const r=await fetch(url,{method:"GET",headers,signal:AbortSignal.timeout(5000)});let body={};try{body=await r.json();}catch{}return{envName:item.name,provider,...classify(r.status,body?.error||body),httpStatus:r.status};}catch{return{envName:item.name,provider,...classify(0,null),httpStatus:null};}}

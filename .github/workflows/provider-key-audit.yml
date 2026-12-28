@@ -2,8 +2,6 @@ name: Provider key audit from Vercel Production environment
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths:
-      - ".github/workflows/provider-key-audit.yml"
   workflow_dispatch:
 permissions:
   contents: read

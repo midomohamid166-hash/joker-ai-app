@@ -4,7 +4,8 @@ const MAX_TEXT=12000,APP_KEY="joker-evolution",RECORD_KEY="skills-v1";
 const clean=(v,n=MAX_TEXT)=>typeof v==="string"?v.trim().slice(0,n):"";
 function parseJson(s){const raw=String(s||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");const a=raw.indexOf("{"),b=raw.lastIndexOf("}");if(a<0||b<=a)throw Error("Model JSON missing");return JSON.parse(raw.slice(a,b+1));}
 function validateSkill(s){if(!s||!clean(s.name,100)||!clean(s.purpose,500)||!Array.isArray(s.algorithm)||s.algorithm.length<3||!Array.isArray(s.inputs)||!Array.isArray(s.outputs)||!Array.isArray(s.validation))throw Error("Invalid model skill schema");const list=(a,n)=>a.slice(0,n).map(x=>clean(x,500)).filter(Boolean);return {id:"skill-"+Date.now().toString(36),name:clean(s.name,100),purpose:clean(s.purpose,500),problemClass:clean(s.problemClass,300),algorithm:list(s.algorithm,12),inputs:list(s.inputs,8),outputs:list(s.outputs,8),validation:list(s.validation,8),createdAt:new Date().toISOString(),uses:0,generator:"model"};}
-function keys(n){return [...new Set([process.env[n],...Array.from({length:30},(_,i)=>process.env[n+"_"+(i+1)])].map(x=>(x||"").trim()).filter(Boolean))];}
+const { getProviderKeys } = require("../lib/provider-keys.js");
+function keys(n){return [...new Set(getProviderKeys(n,30,true))];}
 function redactProviderMessage(value, credentials) {
  let message=String(value||"").slice(0,1200);
  message=message.replace(/Bearer\s+[^\s"'<>]+/gi,"Bearer [REDACTED]").replace(/gsk_[A-Za-z0-9]+/g,"[REDACTED_KEY]").replace(/AIza[0-9A-Za-z_-]{20,}/g,"[REDACTED_KEY]");

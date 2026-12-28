@@ -1,0 +1,18 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const manager=require("../lib/provider-keys.js");
+const callers=["api/chat.js","api/status.js","api/dev-task.js","api/evolution.js","server/api/chat.js"];
+test("provider credentials are read only by the central server module",()=>{
+ const pattern=/process\.env\s*(?:\[\s*(?:["'`])?(?:GROQ|GEMINI|OPENROUTER)_API_KEY|\.\s*(?:GROQ|GEMINI|OPENROUTER)_API_KEY)/;
+ for(const file of callers){const s=fs.readFileSync(path.join(__dirname,"..",file),"utf8");assert.doesNotMatch(s,pattern,file+" direct read");assert.match(s,/provider-keys\.js/,file+" central module missing");}
+ assert.match(fs.readFileSync(path.join(__dirname,"..","lib/provider-keys.js"),"utf8"),/process\.env\[name\]/);
+});
+test("central module preserves base-first and numbered key order",()=>{
+ const names=["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENROUTER_API_KEY_1"],old=Object.fromEntries(names.map(n=>[n,process.env[n]]));
+ try{process.env.GROQ_API_KEY="base";process.env.GROQ_API_KEY_1="one";process.env.GROQ_API_KEY_2=" ";process.env.GEMINI_API_KEY_1="gem";process.env.OPENROUTER_API_KEY_1="or";
+ assert.deepEqual(manager.getProviderKeys("GROQ_API_KEY",2,true),["base","one"]);
+ assert.deepEqual(manager.getNamedProviderKeys("GROQ_API_KEY",2,true).map(x=>x.name),["GROQ_API_KEY","GROQ_API_KEY_1"]);
+ assert.deepEqual(manager.getProviderKeys("GEMINI_API_KEY",1),["gem"]);assert.deepEqual(manager.getProviderKeys("OPENROUTER_API_KEY",1),["or"]);
+ assert.throws(()=>manager.getProviderKeys("UNSUPPORTED_KEY",1),/Unsupported/);
+ }finally{for(const [n,v] of Object.entries(old)){if(v===undefined)delete process.env[n];else process.env[n]=v;}}
+});

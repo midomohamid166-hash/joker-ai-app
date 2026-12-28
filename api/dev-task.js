@@ -2,7 +2,8 @@ const MAX_FILES = 5;
 const MAX_FILE_CHARS = 30000;
 const MAX_TASK_CHARS = 4000;
 const MAX_TOTAL_CHARS = 90000;
-const providerKeys = name => [...new Set([process.env[name], ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])].map(value => (value || "").trim()).filter(Boolean))];
+const { getProviderKeys } = require("../lib/provider-keys.js");
+const providerKeys = name => [...new Set(getProviderKeys(name, 8, true))];
 const PROTECTED = /^(?:\.github\/workflows\/|api\/|server\/|\.env|vercel\.json$|package(?:-lock)?\.json$)/i;
 
 function cleanPath(value) {
