@@ -28,6 +28,7 @@ test("digital purchase migration creates account library ownership through purch
   assert.match(libraryMigration, /create trigger order_item_add_to_library/);
   assert.match(libraryMigration, /private\.add_purchased_item_to_library/);
   assert.match(libraryMigration, /purchase_digital_product/);
+  assert.doesNotMatch(libraryMigration, /v_product\.stock|stock\s*=\s*stock\s*-\s*1|نفد المخزون/);
   assert.match(libraryMigration, /for select to authenticated using \(owner_id = \(select auth\.uid\(\)\)\)/);
 });
 
@@ -42,7 +43,6 @@ test("private package reads require owner or library ownership and deny anonymou
 
 test("new developer projects create a linked zero-price demo product", () => {
   assert.match(bridge, /price:\s*0/);
-  assert.match(bridge, /stock:\s*99/);
   assert.match(bridge, /product_id:\s*productRows\[0\]\.id/);
   assert.match(bridge, /تعذر إنشاء منتج المتجر المرتبط بالمشروع/);
 });
