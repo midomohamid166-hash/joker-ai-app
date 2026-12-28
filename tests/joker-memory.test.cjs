@@ -139,7 +139,7 @@ test("Joker project decisions and actual book catalog survive closing and openin
 
 test("chat startup refreshes the project snapshot from the real JokerLearning catalog", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "chat.html"), "utf8");
-  assert.ok(html.indexOf('<script src="./joker-learning.js"></script>') < html.indexOf("jokerBookCatalog"));
+  assert.ok(html.indexOf('<script src="./joker-learning.js"></script>') < html.indexOf("JokerLearning?.books"), "JokerLearning must load before the project book catalog is read");
   assert.match(html, /jokerMemory\?\.rememberProjectSnapshot\(/);
   assert.match(html, /jokerMissingBookIds/);
   assert.match(html, /Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل/);
