@@ -26,8 +26,9 @@ test("uploads are owner checked, use the signed-in session, and roll back orphan
   assert.match(bridge, /Authorization:"Bearer "\+current\.access_token/);
   assert.match(bridge, /method:"DELETE"/);
   assert.match(bridge, /let insertedVersionId = null/);
-  assert.match(bridge, /digital_app_versions\\?id=eq\\."\\+encodeURIComponent\\(insertedVersionId\\)/);
-  assert.match(bridge, /if\\(insertedVersionId\\)\\s*\\{[\\s\\S]*?method:"DELETE"/);
+  assert.ok(bridge.includes('"/rest/v1/digital_app_versions?id=eq."+encodeURIComponent(insertedVersionId)'));
+  assert.ok(bridge.includes("if(insertedVersionId)"));
+  assert.ok(bridge.includes('{method:"DELETE"}).catch(()=>{});'));
   assert.match(bridge, /104857600/);
   assert.doesNotMatch(bridge, /service_role/i);
 });
