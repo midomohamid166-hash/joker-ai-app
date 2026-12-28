@@ -52,8 +52,9 @@ const assert = require("node:assert/strict");
     assert.equal(requests.length, beforeMemoryQuestion + 1);
     const memoryPayload = requests.at(-1).messages.at(-1).content;
     assert.ok(memoryPayload.startsWith("ما رمز اختبار الذاكرة؟"), "the request must send the actual memory question, not the command wrapper");
-    assert.ok(memoryPayload.includes(fact), "the second message must include the fact saved in the first message");
-    assert.ok(memoryPayload.includes("ذاكرة جوكر المحلية"), "memory context header must be sent with the second message");
+    const memoryContext = requests.at(-1).central_context || "";
+    assert.ok(memoryContext.includes(fact), "the central brain context must include the fact saved in the first message");
+    assert.ok(memoryContext.includes("ذاكرة جوكر المحلية"), "the central brain context must include the local-memory header");
     console.log("PASS memory across two messages: saved fact was injected into the second request");
 
     // 3) Select a real image file, verify browser-side conversion and upload payload.
