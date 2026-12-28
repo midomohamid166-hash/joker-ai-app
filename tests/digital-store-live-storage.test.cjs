@@ -29,7 +29,7 @@ async function anonymousUser() {
 }
 
 (async () => {
-  let owner, reader, productId, appId, objectPath, orderId;
+  let owner, reader, productId, appId, versionId, objectPath, orderId;
   try {
     owner = await anonymousUser();
     reader = await anonymousUser();
@@ -63,7 +63,7 @@ async function anonymousUser() {
       body: JSON.stringify({ app_id: appId, owner_id: owner.id, version: "1.0.0", storage_path: objectPath, file_name: fileName, content_type: "application/zip", size_bytes: bytes.length, notes: "CI live upload/download test" })
     });
     assert.equal(version.response.ok, true, "version metadata insert failed: " + version.raw);
-    const versionId = version.data?.[0]?.id;
+    versionId = version.data?.[0]?.id;
     assert.ok(versionId, "version id missing");
 
     const privateRead = await call("/rest/v1/digital_app_versions?select=id&id=eq." + encodeURIComponent(versionId), { token: reader.token });
@@ -134,11 +134,16 @@ async function anonymousUser() {
   } finally {
     console.log("TEST_CONTEXT " + JSON.stringify({ testUserIds: [owner?.id, reader?.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
     if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
+    if (reader && orderId) {
+      await call("/rest/v1/order_items?order_id=eq." + encodeURIComponent(orderId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
+      await call("/rest/v1/orders?id=eq." + encodeURIComponent(orderId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
+    }
     if (owner && objectPath) await call("/storage/v1/object/" + BUCKET + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), { method: "DELETE", token: owner.token }).catch(() => {});
-    if (owner && appId) await call("/rest/v1/digital_apps?id=eq." + encodeURIComponent(appId), { method: "DELETE", token: owner.token }).catch(() => {});
+    if (owner && versionId) await call("/rest/v1/digital_app_versions?id=eq." + encodeURIComponent(versionId), { method: "DELETE", token: owner.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
+    if (owner && appId) await call("/rest/v1/digital_apps?id=eq." + encodeURIComponent(appId), { method: "DELETE", token: owner.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
     if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "PATCH", token: owner.token, body: JSON.stringify({ is_published: false }) }).catch(() => {});
-    if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "DELETE", token: owner.token }).catch(() => {});
-    console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; SQL cleanup context printed above.");
+    if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "DELETE", token: owner.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
+    console.log("CLEANUP: temporary library, order items, order, Storage object, version metadata, app, and product deletion attempted; SQL cleanup context printed above.");
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
 
