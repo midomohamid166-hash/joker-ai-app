@@ -23,7 +23,7 @@ begin
   ) then
     alter table public.digital_apps add constraint digital_apps_product_id_key unique (product_id);
   end if;
-end $;
+end $$;
 
 -- Digital apps are non-depleting. Keep the legacy shared stock column at zero for linked digital products.
 update public.products p set stock = 0
