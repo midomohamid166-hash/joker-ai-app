@@ -91,7 +91,7 @@ module.exports=async function handler(req,res){
   const exists=fs.existsSync(path.join(ROOT,engine.file));
   const moduleReady=engine.id==="studio"||engine.id==="local-brain"?null:!!engine.module&&typeof engine.module[engine.api]==="function";
   return {id:engine.id,name:engine.name,file:engine.file,exists,moduleReady,connectedToChat:engine.connected,testState:engine.testState,testRun:engine.testRun,
-   state:!exists?"unavailable":engine.testState==="failure"?"failed_tests":engine.moduleReady===false?"unavailable":!engine.connected?"tested_not_connected":"ci_tested"};
+   state:!exists?"unavailable":engine.testState==="failure"?"failed_tests":moduleReady===false?"unavailable":!engine.connected?"tested_not_connected":"ci_tested"};
  });
  const scopes=Object.keys(router.AGENTS);
  const samples=[
