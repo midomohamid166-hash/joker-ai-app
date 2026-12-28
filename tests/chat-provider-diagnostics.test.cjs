@@ -145,7 +145,7 @@ for (const persona of ["helpful","mimo"]) {
    assert.equal(res.body.fallback,true);assert.equal(res.body.learning_reference.id,165);assert.match(res.body.reply,/الكتاب 165/);
    assert.equal(calls.length,4);assert.match(calls[0].url,/api.groq.com/);assert.match(calls[1].url,/generativelanguage.googleapis.com/);
    assert.match(calls[2].url,/openrouter.ai/);assert.match(calls[3].url,/openrouter.ai/);
-   assert.equal(calls[2].headers.Authorization,"Bearer or_test_key_1");assert.equal(calls[3].headers.Authorization,"Bearer or_test_key_2");
+   const firstKey=persona==="mimo"?2:1;const secondKey=firstKey%4+1;assert.equal(calls[2].headers.Authorization,"Bearer or_test_key_"+firstKey);assert.equal(calls[3].headers.Authorization,"Bearer or_test_key_"+secondKey);
    assert.ok(calls[3].body.messages[0].content.includes(persona==="mimo"?"أنت Mimo":"أنت Joker"));
    assert.ok(!JSON.stringify(res.body).includes("or_test_key_"));
   }finally{
