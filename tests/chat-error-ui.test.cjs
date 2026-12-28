@@ -44,7 +44,7 @@ test("project requests stay in chat until explicit approval after discussion",()
  const html=fs.readFileSync(path.join(__dirname,"../chat.html"),"utf8");
  assert.match(html,/function isProjectBuildApproval\(text\)/);
  assert.match(html,/state\.settings\.identity==="joker"&&isProjectBuildApproval\(text\)/);
- assert.match(html,/const hasDiscussion=requestIndex>=0&&prior\.slice\(requestIndex\+1\)\.some\(m=>m\.role==="assistant"\)/);
+ assert.match(html,/const hasDiscussion=requestIndex>=0&&prior\.slice\(requestIndex\+1\)\.some\(m=>m\.role==="assistant"&&!m\.projectChoices)/);
  assert.match(html,/الاتفاق والمحادثة السابقة/);
  assert.match(html,/موافقة نهائية: المستخدم وافق صراحة على بدء البناء/);
 });
