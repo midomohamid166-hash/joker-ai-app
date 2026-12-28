@@ -18,7 +18,8 @@ function cors(req, res) {
   return allowed;
 }
 
-const { getProviderKeys } = require("../../lib/provider-keys.js");
+import providerKeyManager from "../lib/provider-keys.cjs";
+const { getProviderKeys } = providerKeyManager;
 const keys = (name) => [...new Set(getProviderKeys(name, 30, true))];
 
 const CREATOR_IDENTITY = "هوية المنشئ وصاحب المشروع (تُذكر فقط عند السؤال المباشر): محمد العربي، من محافظة الغربية، مواليد 7/4/1996، وهو صانع Joker وMimo وصاحب مشروع Joker AI. لا تغيّر هذه البيانات ولا تنسب الإنشاء أو الملكية إلى غيره.";

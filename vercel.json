@@ -48,7 +48,7 @@
     "deploymentEnabled": {
       "*": false,
       "main": false,
-      "feature/joker-full-upgrade": true
+      "feature/joker-full-upgrade": false
     }
   }
 }

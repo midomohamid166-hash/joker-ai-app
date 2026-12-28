@@ -1,3 +1,10 @@
 {
-  "version": 2
+  "version": 2,
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "main": false,
+      "feature/joker-full-upgrade": false
+    }
+  }
 }

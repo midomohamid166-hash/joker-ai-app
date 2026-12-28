@@ -4,8 +4,8 @@ const manager=require("../lib/provider-keys.js");
 const callers=["api/chat.js","api/status.js","api/dev-task.js","api/evolution.js","server/api/chat.js"];
 test("provider credentials are read only by the central server module",()=>{
  const pattern=/process\.env\s*(?:\[\s*(?:["'`])?(?:GROQ|GEMINI|OPENROUTER)_API_KEY|\.\s*(?:GROQ|GEMINI|OPENROUTER)_API_KEY)/;
- for(const file of callers){const s=fs.readFileSync(path.join(__dirname,"..",file),"utf8");assert.doesNotMatch(s,pattern,file+" direct read");assert.match(s,/provider-keys\.js/,file+" central module missing");}
- assert.match(fs.readFileSync(path.join(__dirname,"..","lib/provider-keys.js"),"utf8"),/process\.env\[name\]/);
+ for(const file of callers){const s=fs.readFileSync(path.join(__dirname,"..",file),"utf8");assert.doesNotMatch(s,pattern,file+" direct read");assert.match(s,/provider-keys\.(?:js|cjs)/,file+" central module missing");}
+ assert.match(fs.readFileSync(path.join(__dirname,"..","server","lib","provider-keys.cjs"),"utf8"),/process\.env\[name\]/);
 });
 test("central module preserves base-first and numbered key order",()=>{
  const names=["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENROUTER_API_KEY_1"],old=Object.fromEntries(names.map(n=>[n,process.env[n]]));
