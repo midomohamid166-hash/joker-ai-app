@@ -33,13 +33,14 @@ async function anonymousUser() {
   try {
     owner = await anonymousUser();
     reader = await anonymousUser();
-    const product = await call("/rest/v1/products?select=id", {
+    const product = await call("/rest/v1/products?select=id,stock", {
       method: "POST", token: owner.token, headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ owner_id: owner.id, name: "CI Storage Product " + Date.now(), description: "Temporary integration test", price: 0, stock: 1, is_published: true })
+      body: JSON.stringify({ owner_id: owner.id, name: "CI Storage Product " + Date.now(), description: "Temporary integration test", price: 0, is_published: true })
     });
     assert.equal(product.response.ok, true, "test product insert failed: " + product.raw);
     productId = product.data?.[0]?.id;
     assert.ok(productId, "test product id missing");
+    assert.equal(product.data[0].stock, 0, "digital products must not require inventory");
 
     const created = await call("/rest/v1/digital_apps?select=id", {
       method: "POST", token: owner.token, headers: { Prefer: "return=representation" },
@@ -98,6 +99,8 @@ async function anonymousUser() {
     assert.equal(purchase.response.ok, true, "zero-price demo purchase failed: " + purchase.raw);
     orderId = purchase.data?.order?.id;
     assert.ok(orderId, "purchase order id missing");
+    const inventory = await call("/rest/v1/products?select=stock&id=eq." + encodeURIComponent(productId), { token: owner.token });
+    assert.equal(inventory.data?.[0]?.stock, 0, "digital purchase changed inventory");
 
     const library = await call("/rest/v1/user_library?select=id&owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { token: reader.token });
     assert.equal(library.response.ok, true, "buyer library query failed: " + library.raw);
@@ -117,13 +120,13 @@ async function anonymousUser() {
     assert.equal(download.ok, true, "signed download failed: HTTP " + download.status);
     assert.deepEqual(Buffer.from(await download.arrayBuffer()), bytes, "downloaded bytes differ from uploaded package");
 
-    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "cross-account delete denial", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
+    console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "cross-account delete denial", "zero-inventory purchase", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
   } finally {
     console.log("TEST_CONTEXT " + JSON.stringify({ testUserIds: [owner?.id, reader?.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
     if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
     if (owner && objectPath) await call("/storage/v1/object/" + BUCKET + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), { method: "DELETE", token: owner.token }).catch(() => {});
     if (owner && appId) await call("/rest/v1/digital_apps?id=eq." + encodeURIComponent(appId), { method: "DELETE", token: owner.token }).catch(() => {});
-    if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "PATCH", token: owner.token, body: JSON.stringify({ stock: 1, is_published: false }) }).catch(() => {});
+    if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "PATCH", token: owner.token, body: JSON.stringify({ is_published: false }) }).catch(() => {});
     if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "DELETE", token: owner.token }).catch(() => {});
     console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; SQL cleanup context printed above.");
   }
