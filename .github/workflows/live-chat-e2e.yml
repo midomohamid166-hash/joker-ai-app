@@ -14,7 +14,7 @@ on:
         required: false
 jobs:
   live-e2e:
-    if: github.event_name != 'deployment_status' || github.event.deployment.environment == 'Preview'
+    if: github.event_name != 'deployment_status' || (github.event.deployment.environment == 'Preview' && !contains(github.event.deployment.environment_url, 'server-v2'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
