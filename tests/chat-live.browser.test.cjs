@@ -67,8 +67,7 @@ async function readJson(response, label) {
     await ordinaryPromise;
     const ordinary = upstreamCalls.at(-1);
     if (ordinary.status === 500 && /No AI key worked/i.test(ordinary.error || "")) {
-      console.log("SKIP LIVE provider assertions: Preview API is healthy, but no AI provider key is configured in this environment.");
-      return;
+      throw new Error("The app Preview has no usable AI provider key; live chat cannot be accepted as passing.");
     }
     assert.equal(ordinary.status, 200);
     assert.ok(["Groq","Gemini","OpenRouter"].includes(ordinary.provider), "ordinary live chat must return from a cloud provider");
