@@ -679,6 +679,8 @@ async function smokeTestApp(html,type){
 $("creatorGenerate").onclick=async()=>{
  const idea=$("creatorPrompt").value.trim();
  if(!idea){$("creatorStatus").textContent="اكتب وصف اللعبة أو التطبيق الأول.";return;}
+ const selected=creatorProjectType==="game"?(creatorGenres.find(g=>g.id===creatorGenre)?.name||"لعبة"):(creatorAppTypes.find(x=>x.id===creatorProjectType)?.name||"تطبيق");
+ if(!window.confirm("المشروع المقترح: "+selected+"\n\nالطلب: "+idea+"\n\nسيتم إنشاء مشروع HTML يعمل محليًا. الحسابات والخدمات السحابية غير مضمونة دون ربط خادم. هل توافق على الإنشاء؟")){$("creatorStatus").textContent="تم إلغاء الإنشاء. تقدر تعدّل الطلب قبل الموافقة.";return;}
  const btn=$("creatorGenerate");btn.disabled=true;$("creatorStatus").textContent="جاري إنشاء اللعبة...";
  $("creatorPlaceholder").hidden=false;$("creatorPlaceholder").textContent="⏳ جوكر بيكتب كود اللعبة وبيتحقق منه...";$("creatorFrame").hidden=true;
  const rules=[
