@@ -61,10 +61,10 @@ a{color:#e9ca91!important}
 <section class="panel" id="resultPanel"><h2>معاينة التصميم</h2><div class="preview-wrap"><div class="empty" id="designEmpty">بعد موافقتك، هيظهر التصميم هنا.</div><img id="designPreview" class="hidden" alt="معاينة التصميم الناتج"></div><div class="actions" style="margin-top:12px"><button id="saveDesign" disabled>حفظ المشروع</button><button id="downloadSvg" disabled>تصدير SVG</button><button id="downloadPng" disabled>تصدير PNG</button><button id="loadDesign" type="button">فتح تصميم محفوظ</button><select id="savedDesigns" aria-label="التصميمات المحفوظة"><option value="">اختر تصميمًا محفوظًا</option></select></div><p class="status" id="resultStatus" role="status" aria-live="polite"></p>
 <section class="panel" id="aiImagePanel" aria-label="توليد صورة بالذكاء الاصطناعي">
 <h2>توليد صورة فعلية بالذكاء الاصطناعي</h2>
-<p class="muted">يستخدم مواصفات التصميم المعتمدة لإرسال طلب حقيقي إلى Runway. يتطلب تسجيل الدخول وربط الخدمة على الخادم، وقد يستهلك رصيد Runway؛ لن يبدأ التوليد إلا عند ضغطك على الزر، ولن تظهر صورة وهمية عند عدم توفر الخدمة.</p>
+<p class="muted">التوليد الحي متوقف حاليًا لتجنب أي خدمة مدفوعة أو استهلاك رصيد دون موافقتك. يمكنك استخدام أدوات التصميم والمعاينة والحفظ والتصدير المجانية.</p>
 <div class="actions"><button class="primary" id="generateAiImage" type="button" disabled>✦ توليد الصورة المعتمدة</button><a id="downloadAiImage" class="hidden" download="joker-ai-image.png">تنزيل الصورة</a></div>
 <p class="status" id="aiImageStatus" role="status" aria-live="polite">اعتمد مواصفات التصميم أولًا لتفعيل التوليد.</p>
-<div class="preview-wrap"><div class="empty" id="aiImageEmpty">ستظهر هنا الصورة الناتجة من مزود التوليد الفعلي.</div><img id="aiImageResult" class="hidden" alt="الصورة الناتجة من مولد الصور" style="max-width:100%;max-height:68vh;object-fit:contain"></div>
+<div class="preview-wrap"><div class="empty" id="aiImageEmpty">لا توجد نتيجة توليد حي؛ لم يتم استدعاء أي مزود مدفوع.</div><img id="aiImageResult" class="hidden" alt="الصورة الناتجة من مولد الصور" style="max-width:100%;max-height:68vh;object-fit:contain"></div>
 </section></section>
 </main>
 <script src="./supabase/client.js"></script>
@@ -84,18 +84,9 @@ a{color:#e9ca91!important}
  function status(message){$("designStatus").textContent=message;}
  function resultStatus(message){$("resultStatus").textContent=message;}
  async function checkRunwayStatus(){
-  try{
-   const response=await fetch("/api/runway",{cache:"no-store"});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok||!data.ok)throw Error("Runway status endpoint unavailable");
-   runwayConfigured=!!data.configured;
-   if(!runwayConfigured)$("aiImageStatus").textContent="مولد الصور غير مربوط حاليًا على الخادم. باقي أدوات التصميم والمعاينة والتصدير تظل متاحة.";
-   else $("aiImageStatus").textContent=candidate?"خدمة Runway متصلة. يمكنك توليد الصورة بعد اعتماد المواصفات.":"خدمة Runway متصلة. اعتمد المواصفات أولًا لتفعيل التوليد.";
-  }catch{
-   runwayConfigured=false;
-   $("aiImageStatus").textContent="تعذر التحقق من اتصال مولد الصور. لن يتم عرض نتيجة وهمية.";
-  }
-  $("generateAiImage").disabled=!(candidate&&runwayConfigured);
+  runwayConfigured=false;
+  $("aiImageStatus").textContent="التوليد الحي عبر مزود مدفوع متوقف حاليًا حسب إعدادات المشروع. لم يتم إرسال أي طلب أو استهلاك رصيد. أدوات التصميم والمعاينة والحفظ والتصدير المحلية متاحة.";
+  $("generateAiImage").disabled=true;
  }
  function step(n){for(const [i,id] of ["stepBrief","stepReview","stepCreate"].entries())$(id).classList.toggle("active",i+1===n);}
  function ask(prompt){return fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:"creative",messages:[{role:"user",content:prompt}]})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||!d.reply)throw Error(d.error||"تعذر الاتصال بعقل التصميم.");return d.reply;});}
