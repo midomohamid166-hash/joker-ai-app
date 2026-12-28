@@ -381,16 +381,54 @@
       case "digitalCreateApp": {
         if (!userId) throw new Error("أنشئ جلسة زائر أولًا.");
         const d = p.app || {}, name = String(d.name || "").trim(), kind = String(d.kind || "");
+        const description = String(d.description || "").slice(0, 2000);
         if (!name || name.length > 90 || !["لعبة","تطبيق","برنامج"].includes(kind)) throw new Error("اسم المشروع أو نوعه غير صحيح.");
-        const rows = await request("/rest/v1/digital_apps", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ owner_id:userId, name, kind, description:String(d.description||"").slice(0,2000), icon:String(d.icon||"📦").slice(0,8), is_published:false }) });
-        if (!Array.isArray(rows) || !rows[0]) throw new Error("تعذر إنشاء المشروع الرقمي.");
-        return rows[0];
+        const productRows = await request("/rest/v1/products", {
+          method: "POST",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ owner_id: userId, name, description, price: 0, stock: 99, is_published: false })
+        });
+        if (!Array.isArray(productRows) || !productRows[0] || !isUuid(productRows[0].id)) throw new Error("تعذر إنشاء منتج المتجر المرتبط بالمشروع.");
+        try {
+          const rows = await request("/rest/v1/digital_apps", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ owner_id: userId, product_id: productRows[0].id, name, kind, description, icon: String(d.icon || "📦").slice(0, 8), is_published: false })
+          });
+          if (!Array.isArray(rows) || !rows[0]) throw new Error("تعذر إنشاء المشروع الرقمي.");
+          return rows[0];
+        } catch (error) {
+          await request("/rest/v1/products?id=eq." + encodeURIComponent(productRows[0].id) + "&owner_id=eq." + encodeURIComponent(userId), { method: "DELETE" }).catch(() => {});
+          throw error;
+        }
       }
       case "digitalSetPublished": {
         if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو معرّف المشروع غير صحيح.");
-        const rows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId), { method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify({is_published:!!p.published,updated_at:new Date().toISOString()}) });
-        if (!Array.isArray(rows) || !rows[0]) throw new Error("لم يتم تحديث حالة النشر؛ تأكد من ملكية المشروع.");
-        return rows[0];
+        const currentRows = await request("/rest/v1/digital_apps?select=id,product_id,is_published&id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId));
+        if (!Array.isArray(currentRows) || !currentRows[0] || !isUuid(currentRows[0].product_id)) throw new Error("المشروع غير مرتبط بمنتج متجر صالح.");
+        const current = currentRows[0];
+        const nextPublished = !!p.published;
+        const productRows = await request("/rest/v1/products?id=eq." + encodeURIComponent(current.product_id) + "&owner_id=eq." + encodeURIComponent(userId), {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ is_published: nextPublished, updated_at: new Date().toISOString() })
+        });
+        if (!Array.isArray(productRows) || !productRows[0]) throw new Error("تعذر تحديث حالة منتج المتجر المرتبط.");
+        try {
+          const rows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId), {
+            method: "PATCH",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ is_published: nextPublished, updated_at: new Date().toISOString() })
+          });
+          if (!Array.isArray(rows) || !rows[0]) throw new Error("لم يتم تحديث حالة النشر؛ تأكد من ملكية المشروع.");
+          return rows[0];
+        } catch (error) {
+          await request("/rest/v1/products?id=eq." + encodeURIComponent(current.product_id) + "&owner_id=eq." + encodeURIComponent(userId), {
+            method: "PATCH",
+            body: JSON.stringify({ is_published: !!current.is_published, updated_at: new Date().toISOString() })
+          }).catch(() => {});
+          throw error;
+        }
       }
       case "digitalUploadVersion": {
         if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو المشروع غير صحيح.");
