@@ -131,8 +131,7 @@ test("Joker project decisions and actual book catalog survive closing and openin
   assert.match(afterReopen.contextFor("إعداد مزود الذكاء الاصطناعي"), /Groq أساسي وGemini Flash-Lite/);
   assert.match(afterReopen.contextFor("فهرس الكتب"), /202 كتابًا/);
   const actualBook = afterReopen.contextFor("كتاب 174");
-  assert.match(actualBook, new RegExp(books.find(book => book.id === 174).title.replace(/[.*+?^${}()|[\]\\]/g, "\\
-test("chat page loads the memory engine")));
+  assert.ok(actualBook.includes(books.find(book => book.id === 174).title));
   assert.match(actualBook, /docs\\/books\\/174-/);
 });
 
