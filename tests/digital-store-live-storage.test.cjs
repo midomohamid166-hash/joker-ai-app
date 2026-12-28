@@ -123,6 +123,7 @@ async function anonymousUser() {
     if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
     if (owner && objectPath) await call("/storage/v1/object/" + BUCKET + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), { method: "DELETE", token: owner.token }).catch(() => {});
     if (owner && appId) await call("/rest/v1/digital_apps?id=eq." + encodeURIComponent(appId), { method: "DELETE", token: owner.token }).catch(() => {});
+    if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "PATCH", token: owner.token, body: JSON.stringify({ stock: 1, is_published: false }) }).catch(() => {});
     if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "DELETE", token: owner.token }).catch(() => {});
     console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; SQL cleanup context printed above.");
   }
