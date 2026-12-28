@@ -124,7 +124,11 @@ const { chromium } = require("playwright");
   });
 
   await page.goto("http://127.0.0.1:8765/store-digital.html");
-  await page.waitForFunction(() => document.querySelector("#catalogStatus")?.textContent.includes("تعذر") || document.querySelector("#catalogGrid")?.innerText.includes("مفيش تطبيقات منشورة") || document.querySelector("#catalogGrid")?.children.length === 0);
+  await page.waitForFunction(async () => {
+    if (!window.JokerSupabase) return false;
+    const state = await window.JokerSupabase.execute("status");
+    return state.signedIn === true;
+  });
 
   await page.locator('[data-tab="plans"]').click();
   await page.locator('[data-plan="developer"]').click();
