@@ -52,7 +52,7 @@ const { chromium } = require("playwright");
   await page.locator('[data-tab="library"]').click();
   await page.locator("#libraryList").getByText("لعبة اختبار رقمية").waitFor();
   await page.screenshot({path:"test-results/digital-store-library-mobile.png",fullPage:true});
-  await page.locator("#libraryList").getByRole("button",{name:"تنزيل 1.0.0"}).click();
+  await page.locator("#libraryList").getByRole("button",{name:"تنزيل آخر إصدار"}).click();
   await page.waitForFunction(() => window.__calls?.some(c=>c.action==="digitalDownloadVersion"));
   await page.locator('[data-tab="developer"]').click();
   await page.locator("#appVersion").fill("1.1.0");
