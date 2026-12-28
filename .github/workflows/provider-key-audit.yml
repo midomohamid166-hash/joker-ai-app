@@ -1,0 +1,103 @@
+name: Provider key audit from Vercel Production environment
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - ".github/workflows/provider-key-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Stop safely when Vercel read access is unavailable
+        if: ${{ env.VERCEL_TOKEN == '' }}
+        run: |
+          echo "::notice::BLOCKED: GitHub Actions secret VERCEL_TOKEN is not configured. No Vercel environment variables or provider keys were read."
+          echo "Provider audit skipped; no secrets were accessed."
+      - uses: actions/checkout@v4
+        if: ${{ env.VERCEL_TOKEN != '' }}
+      - uses: actions/setup-node@v4
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        with:
+          node-version: 22
+      - name: Pull Vercel Production environment into ephemeral runner
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: |
+          npm install --global vercel@latest
+          mkdir -p .vercel
+          printf '%s' '{"projectId":"prj_LNlQpmV3LcXHWPXGTYokz41d7x7W","orgId":"team_Jacs9oE64jqflmmvCjGYDJZb"}' > .vercel/project.json
+          vercel env pull /tmp/joker-production.env --environment=production --token "$VERCEL_TOKEN" --yes
+      - name: Check all 32 provider credentials without printing values
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const raw = fs.readFileSync('/tmp/joker-production.env', 'utf8');
+          const env = {};
+          for (const line of raw.split(/\r?\n/)) {
+            const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+            if (!m) continue;
+            let value = m[2].trim();
+            if (value.startsWith('"')) { try { value = JSON.parse(value); } catch {} }
+            else if (value.startsWith("'") && value.endsWith("'")) value = value.slice(1,-1);
+            env[m[1]] = value;
+          }
+          const specs = [
+            ...['GROQ_API_KEY', ...Array.from({length:12},(_,i)=>'GROQ_API_KEY_'+(i+1))].map(name=>({name,provider:'Groq'})),
+            ...Array.from({length:15},(_,i)=>({name:'GEMINI_API_KEY_'+(i+1),provider:'Gemini'})),
+            ...Array.from({length:4},(_,i)=>({name:'OPENROUTER_API_KEY_'+(i+1),provider:'OpenRouter'}))
+          ];
+          function classify(status, body) {
+            const detail = JSON.stringify(body || {}).toLowerCase();
+            if (status >= 200 && status < 300) return ['working','HTTP_SUCCESS'];
+            if (status === 429) return ['usage_limit','RATE_LIMIT_OR_QUOTA'];
+            if (status === 401 || /invalid_api_key|api_key_invalid|key_invalid|revoked_api_key|api key.{0,20}(invalid|revoked)|invalid api key/.test(detail)) return ['invalid','INVALID_OR_REVOKED_CREDENTIAL'];
+            return ['other_error', status ? 'HTTP_'+status : 'NETWORK_OR_TIMEOUT'];
+          }
+          async function probe(item) {
+            const key = String(env[item.name] || '').trim();
+            if (!key) return {name:item.name,provider:item.provider,category:'missing',reason:'NOT_CONFIGURED'};
+            let url, headers;
+            if (item.provider === 'Groq') { url='https://api.groq.com/openai/v1/models'; headers={Authorization:'Bearer '+key}; }
+            else if (item.provider === 'Gemini') { url='https://generativelanguage.googleapis.com/v1beta/models'; headers={'x-goog-api-key':key}; }
+            else { url='https://openrouter.ai/api/v1/key'; headers={Authorization:'Bearer '+key}; }
+            try {
+              const response = await fetch(url,{method:'GET',headers,signal:AbortSignal.timeout(7000)});
+              let body={}; try { body=await response.json(); } catch {}
+              const [category,reason]=classify(response.status,body);
+              return {name:item.name,provider:item.provider,category,reason,httpStatus:response.status};
+            } catch {
+              return {name:item.name,provider:item.provider,category:'other_error',reason:'NETWORK_OR_TIMEOUT',httpStatus:null};
+            }
+          }
+          (async()=>{
+            const checkedAt = new Date().toISOString();
+            const results = await Promise.all(specs.map(probe));
+            const providers = {};
+            for (const provider of ['Groq','Gemini','OpenRouter']) {
+              const own=results.filter(x=>x.provider===provider);
+              providers[provider]={
+                slots:own.length,
+                working:own.filter(x=>x.category==='working').length,
+                invalid:own.filter(x=>x.category==='invalid').length,
+                usageLimit:own.filter(x=>x.category==='usage_limit').length,
+                otherError:own.filter(x=>x.category==='other_error').length,
+                missing:own.filter(x=>x.category==='missing').length,
+                failed:own.filter(x=>x.category!=='working').map(({name,category,reason,httpStatus})=>({name,category,reason,httpStatus}))
+              };
+            }
+            console.log('PROVIDER_AUDIT_RESULT '+JSON.stringify({
+              checkedAt,providers,
+              total:{slots:results.length,working:results.filter(x=>x.category==='working').length,failed:results.filter(x=>x.category!=='working').length},
+              scope:'Authentication and metadata endpoints only; no generation request was made. HTTP success does not guarantee remaining inference quota or model-generation access. No key values or raw provider error bodies are printed.'
+            }));
+          })().catch(()=>{console.log('PROVIDER_AUDIT_RESULT '+JSON.stringify({checkedAt:new Date().toISOString(),error:'AUDIT_EXECUTION_FAILED'}));process.exitCode=1;});
+          NODE
+      - name: Remove temporary environment file
+        if: always()
+        run: rm -f /tmp/joker-production.env .vercel/project.json
