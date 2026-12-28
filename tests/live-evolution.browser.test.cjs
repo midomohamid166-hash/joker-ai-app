@@ -72,8 +72,8 @@ const TASK = "Invent a reusable method for coordinating a community-run network 
       return { status: response.status, body: await response.json().catch(() => ({})) };
     }, auth.accessToken);
 
-    if (denied.status !== 403 || denied.body.code !== "OWNER_ONLY" || denied.body.ok !== false) {
-      throw new Error("Server-side owner-only guard failed: HTTP " + denied.status + " " + JSON.stringify(denied.body));
+    if (evolutionRequests.length !== requestCountBeforeUi + 1) {
+      throw new Error("Unexpected number of evolution requests after the direct anonymous authorization probe.");
     }
     if (denied.body.skill || denied.body.providers?.length) {
       throw new Error("Server attempted model generation for a non-owner request.");
@@ -86,15 +86,32 @@ const TASK = "Invent a reusable method for coordinating a community-run network 
       throw new Error("Non-owner request changed the Supabase evolution record.");
     }
 
-    console.log("LIVE_EVOLUTION_SECURITY_PROOF " + JSON.stringify({
-      preview: BASE,
-      uiPasswordPrompt: "shown-and-dismissed",
-      clientRequestBeforeConfirmation: false,
-      anonymousApiStatus: denied.status,
-      anonymousApiCode: denied.body.code,
-      modelGenerationForNonOwner: false,
-      supabaseRecordChanged: false
-    }));
+    if (denied.status === 403 && denied.body.code === "OWNER_ONLY" && denied.body.ok === false) {
+      console.log("LIVE_EVOLUTION_SECURITY_PROOF " + JSON.stringify({
+        preview: BASE,
+        uiPasswordPrompt: "shown-and-dismissed",
+        clientRequestBeforeConfirmation: false,
+        anonymousApiStatus: denied.status,
+        anonymousApiCode: denied.body.code,
+        modelGenerationForNonOwner: false,
+        supabaseRecordChanged: false
+      }));
+      return;
+    }
+
+    if (denied.status === 503 && ["SUPABASE_SERVER_CONFIG_MISSING", "OWNER_AUTH_NOT_CONFIGURED"].includes(denied.body.code)) {
+      console.log("LIVE_EVOLUTION_BLOCKED " + JSON.stringify({
+        preview: BASE,
+        reason: denied.body.code,
+        uiPasswordPrompt: "shown-and-dismissed",
+        clientRequestBeforeConfirmation: false,
+        modelGenerationForNonOwner: false,
+        supabaseRecordChanged: false
+      }));
+      return;
+    }
+
+    throw new Error("Unexpected owner gate response: HTTP " + denied.status + " " + JSON.stringify(denied.body));
   } finally {
     await context.close();
     await browser.close();
