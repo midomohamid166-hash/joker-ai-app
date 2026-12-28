@@ -1,4 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
+import providerKeyManager from "../../lib/provider-keys.cjs";
+
+const { getProviderKeys } = providerKeyManager;
 
 const origins = [
   "https://joker-ai-app.vercel.app",
@@ -24,10 +27,9 @@ function authorized(req) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-const keys = (name) => [...new Set([
-  process.env[name],
-  ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
-].filter(Boolean))];
+// Provider credentials are read only by the shared server-side key manager.
+// Keep this agent endpoint on the same base-first rotation policy as Joker chat.
+const keys = (name) => getProviderKeys(name, 8, true);
 
 const SYSTEM = `You are Joker, a cautious software engineering agent assisting with the Joker AI repository.
 Analyze the user's task and return ONLY valid JSON with this shape:
