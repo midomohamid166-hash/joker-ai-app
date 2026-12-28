@@ -220,7 +220,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason) {
   return false;
 }
 async function geminiFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY", 4), 5, "Gemini");
+  const keys = rotatingKeyBatch(Array.from({length:4}, (_,i) => (process.env[`GEMINI_API_KEY_${i+1}`] || (i === 0 ? process.env.GEMINI_API_KEY : "") || "").trim()).filter(Boolean), 4, "Gemini");
   configured.gemini = keys.length;
   if (!keys.length) return false;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -300,39 +300,13 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
-  // A forced OpenRouter probe is available only on Preview deployments and only
-  // when a separate Preview-only secret is configured. It never disables providers
-  // for ordinary requests and must not be configured in Production.
-  const previewProbeToken = (process.env.JOKER_PREVIEW_OPENROUTER_TEST_TOKEN || "").trim();
-  const suppliedProbeToken = typeof req.headers?.["x-joker-preview-openrouter-test"] === "string"
-    ? req.headers["x-joker-preview-openrouter-test"] : "";
-  const previewProbeEnabled = process.env.VERCEL_ENV === "preview" &&
-    previewProbeToken.length >= 32 && suppliedProbeToken.length === previewProbeToken.length &&
-    (() => {
-      let diff = 0;
-      for (let i = 0; i < previewProbeToken.length; i++) diff |= previewProbeToken.charCodeAt(i) ^ suppliedProbeToken.charCodeAt(i);
-      return diff === 0;
-    })();
-  if (previewProbeEnabled) {
-    const attempts = [];
-    const configured = { groq: 0, gemini: 0, openrouter: 0 };
-    if (await openRouterFallback(parsed, res, attempts, configured, "preview_forced_probe")) return;
-    return res.status(502).json({
-      ok: false,
-      error: "Preview OpenRouter probe failed; no other provider was attempted.",
-      code: "PREVIEW_OPENROUTER_PROBE_FAILED",
-      configured,
-      attempts
-    });
-  }
-
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
   const groqKeys = providerKeys("GROQ_API_KEY");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
-    if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(503).json({ ok: false, error: "Groq API key is not configured", code: "GROQ_KEY_MISSING" });
+    
     const attempts = [];
-    if (!parsed.hasImage && await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
+    if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (!parsed.hasImage && await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
     return res.status(503).json({ ok: false, error: "مفتاح Groq غير متاح ولم ينجح أي مزود سحابي أو محلي.", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
@@ -389,8 +363,7 @@ module.exports = async function handler(req, res) {
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-  if (process.env.JOKER_GROQ_ONLY_TEST === "1") return res.status(sawRateLimit ? 429 : 503).json({ ok: false, provider: "Groq", model: groqModel, code: "GROQ_TEST_FAILED", retryAfter, attempts: providerAttempts });
-  if (!parsed.hasImage && await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
+  if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (!parsed.hasImage && await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", {
     configured: providerKeyCounts, items: providerAttempts, retryAfter
