@@ -1,3 +1,2 @@
-# Root joker-ai-app deployment uses /api; server/api is deployed separately by the project rooted at /server.
-# Keep server/lib available because the root API imports the shared provider-key manager.
-server/api/
+# Intentionally no ignore rules.
+# The app deploys the top-level api/ directory; the separate Vercel project rooted at /server deploys server/api/.
