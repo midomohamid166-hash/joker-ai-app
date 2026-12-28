@@ -31,6 +31,7 @@ module.exports = function handler(req, res) {
     provider: groq ? "Groq" : (gemini ? "Gemini" : (openrouter ? "OpenRouter" : (openai ? "OpenAI" : "Joker Local"))),
     configured: cloudConfigured || localReady,
     localReady,
+    keyCounts: { gemini: { configured: Array.from({length:4}, (_,i) => !!String(process.env[`GEMINI_API_KEY_${i+1}`] || "").trim()).filter(Boolean).length, slots: 4 }, groq: { configured: Array.from({length:4}, (_,i) => !!String(process.env[`GROQ_API_KEY_${i+1}`] || "").trim()).filter(Boolean).length, slots: 4 } },
     providers: { groq, gemini, openrouter, openai, local: localReady },
     fallbackConfigured: localReady,
     serviceMode: cloudConfigured ? (groq && gemini ? "cloud_with_fallback" : "cloud_optional") : (localReady ? "local_primary" : "unavailable")
