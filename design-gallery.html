@@ -34,9 +34,9 @@ select{background:#160f23;color:white;border:1px solid var(--line);border-radius
 </style><link rel="stylesheet" href="./joker-media-design.css">
 <link rel="stylesheet" href="./joker-shared-theme.css">
 <script defer src="./joker-shared-theme.js"></script>
-</head>
+<link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script></head>
 <body><main>
-<header><div><h1>معرض التصاميم</h1><p>مساحة تجهيز واختيار التصاميم الأربعين. أضف ملفاتك عندما تصبح جاهزة، واختر تصميمًا مستقلًا لكل صفحة.</p></div><a class="btn" href="home.html">الرئيسية</a></header>
+<section class="panel"><h2>40 شكلًا للواجهة</h2><p>اختيار محلي لهذا الجهاز. لا يستبدل صور الصفحات.</p><div id="visualPresets" class="joker-preset-grid"></div></section><header><div><h1>معرض التصاميم</h1><p>مساحة تجهيز واختيار التصاميم الأربعين. أضف ملفاتك عندما تصبح جاهزة، واختر تصميمًا مستقلًا لكل صفحة.</p></div><a class="btn" href="home.html">الرئيسية</a></header>
 <section class="panel">
 <strong>إضافة التصاميم</strong>
 <p class="note">أضف الصور بالترتيب من الخانة 01 إلى 26: صور الصفحات أولًا ثم الأيقونات. مواصفات المقاس والخلفية ظاهرة داخل كل خانة. الخانات 27–40 احتياطية. الحفظ محلي على هذا الجهاز فقط.</p>
@@ -81,4 +81,7 @@ $("showChoice").addEventListener("click",()=>{const key=$("page").value,v=choice
 $("closeViewer").addEventListener("click",()=>$("viewer").classList.remove("open"));$("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))$("viewer").classList.remove("open");});
 (async()=>{try{choices=JSON.parse(localStorage.getItem(CHOICES)||"{}");items=await readItems();const legacy=localStorage.getItem("joker-design-gallery-v1");if(!items.length&&legacy){const parsed=JSON.parse(legacy);if(Array.isArray(parsed)&&parsed.length){items=parsed.slice(0,40);await writeItems();localStorage.removeItem("joker-design-gallery-v1");}}$("message").textContent="تم تحميل المعرض المحلي: "+items.length+"/40 تصميمًا."; }catch{$("message").textContent="تعذر فتح التخزين المحلي. تحقق من إعدادات المتصفح."; }render();})();
 })();
+</script><script>
+(()=>{const root=document.getElementById("visualPresets"),v=window.JokerVisual;if(!root||!v)return;
+function render(){root.replaceChildren();for(const p of v.presets){const b=document.createElement("button");b.type="button";b.className="joker-preset-tile";b.setAttribute("aria-pressed",String(v.get()===p.id));const icon=document.createElement("span");icon.className="joker-preset-icon";icon.dataset.shape=p.shape;icon.style.setProperty("--a",p.colors[0]);icon.style.setProperty("--b",p.colors[1]);icon.textContent=p.symbol;const label=document.createElement("span");label.textContent=String(p.id).padStart(2,"0");b.append(icon,label);b.onclick=()=>{if(v.save(p.id))render();};root.append(b);}}render();})();
 </script></body></html>
