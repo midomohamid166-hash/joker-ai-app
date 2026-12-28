@@ -1,5 +1,6 @@
 -- Restrict private package reads to the owner or an account with the app in its library.
 -- [live-storage-test] The CI verification exercises this policy against the development bucket.
+-- Apply after supabase/digital-purchases-library-migration.sql.
 -- Keep the bucket private; anonymous users may browse metadata but cannot sign or fetch package files.
 drop policy if exists "digital files published read" on storage.objects;
 drop policy if exists "digital files owner read" on storage.objects;
