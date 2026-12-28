@@ -93,11 +93,11 @@ $("sectionFrame").addEventListener("load",()=>{try{
  const frame=$("sectionFrame"),d=frame.contentDocument;if(!d||!$("sectionView").classList.contains("show"))return;
  const u=new URL(frame.contentWindow.location.href);
  if(u.origin!==location.origin)return;
- if(/\\/(?:home|index)\\.html$/.test(u.pathname)||u.pathname==="/"){closeSection();return;}
+ if(/\/(?:home|index)\.html$/.test(u.pathname)||u.pathname==="/"){closeSection();return;}
  const style=d.createElement("style");style.textContent=".bottom-nav, .joker-home-link, #backHome, #sectionView {display:none!important}";d.head.appendChild(style);
  d.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const link=new URL(a.href,u);if(link.origin!==location.origin)return;
- if(/\\/(?:home|index)\\.html$/.test(link.pathname)||link.pathname==="/"){e.preventDefault();e.stopPropagation();closeSection();return;}
- const page=link.pathname.split("/").pop();if(/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery|joker-tools|notifications)\\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
+ if(/\/(?:home|index)\.html$/.test(link.pathname)||link.pathname==="/"){e.preventDefault();e.stopPropagation();closeSection();return;}
+ const page=link.pathname.split("/").pop();if(/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery|joker-tools|notifications)\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
  },true);
 }catch{}});
 
