@@ -88,6 +88,18 @@ document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e
 $("startChat").addEventListener("click",()=>openSection("chat.html"));$("settingsBtn").addEventListener("click",()=>{$("settingsPanel").classList.add("open");$("settingsClose").focus();});$("settingsClose").addEventListener("click",()=>$("settingsPanel").classList.remove("open"));$("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").classList.remove("open");});$("textSizeToggle").addEventListener("click",()=>{document.body.classList.toggle("large-text");$("textSizeToggle").textContent=document.body.classList.contains("large-text")?"إلغاء تكبير النصوص":"تكبير النصوص";});$("backHome").addEventListener("click",closeSection);
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){openSection("joker-tools.html");return;}if(routes[key])openSection(routes[key]);}));
 
-$("sectionFrame").addEventListener("load",()=>{try{const d=$("sectionFrame").contentDocument;if(!d)return;d.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const u=new URL(a.href,$("sectionFrame").contentWindow.location.href);if(u.origin===location.origin&&/\/(?:home|index)\.html$/.test(u.pathname)){e.preventDefault();closeSection();}})}catch{}});
+// The shell owns navigation. Never allow a section to load another shell inside its frame.
+$("sectionFrame").addEventListener("load",()=>{try{
+ const frame=$("sectionFrame"),d=frame.contentDocument;if(!d||!$("sectionView").classList.contains("show"))return;
+ const u=new URL(frame.contentWindow.location.href);
+ if(u.origin!==location.origin)return;
+ if(/\\/(?:home|index)\\.html$/.test(u.pathname)||u.pathname==="/"){closeSection();return;}
+ const style=d.createElement("style");style.textContent=".bottom-nav, .joker-home-link, #backHome, #sectionView {display:none!important}";d.head.appendChild(style);
+ d.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const link=new URL(a.href,u);if(link.origin!==location.origin)return;
+ if(/\\/(?:home|index)\\.html$/.test(link.pathname)||link.pathname==="/"){e.preventDefault();e.stopPropagation();closeSection();return;}
+ const page=link.pathname.split("/").pop();if(/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery|joker-tools|notifications)\\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
+ },true);
+}catch{}});
+
 })();
 </script></body></html>
