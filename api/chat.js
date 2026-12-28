@@ -192,7 +192,7 @@ function safeProviderError(upstream, credentials = []) {
 }
 
 async function openRouterFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(getProviderKeys("OPENROUTER_API_KEY", 4), "OpenRouter");
+  const keys = rotatingKeyBatch(getProviderKeys("OPENROUTER_API_KEY", 4, true), "OpenRouter");
   configured.openrouter = keys.length;
   if (!keys.length) return false;
   const model = process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free";
@@ -222,7 +222,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason) {
   return false;
 }
 async function geminiFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(getProviderKeys("GEMINI_API_KEY", 15), "Gemini");
+  const keys = rotatingKeyBatch(getProviderKeys("GEMINI_API_KEY", 15, true), "Gemini");
   configured.gemini = keys.length;
   if (!keys.length) return false;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
