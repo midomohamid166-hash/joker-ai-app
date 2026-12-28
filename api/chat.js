@@ -407,3 +407,6 @@ module.exports = async function handler(req, res) {
   }
   return res.status(503).json({ ok: false, error: "تعذر الاتصال بالمساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "GROQ_UNAVAILABLE" });
 };
+
+// Expose the same request validation path for integration tests.
+module.exports.validateChatRequest = validate;
