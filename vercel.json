@@ -45,6 +45,10 @@
     }
   },
   "git": {
-    "deploymentEnabled": false
+    "deploymentEnabled": {
+      "*": false,
+      "main": false,
+      "feature/joker-full-upgrade": true
+    }
   }
 }
