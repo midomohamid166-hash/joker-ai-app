@@ -128,8 +128,8 @@ async function compilePhaser(raw){
  if(!/new\s+Phaser\.Game\s*\(/.test(f["game.js"]))throw Error("لم يتم إنشاء محرك Phaser فعلي.");
  if(!phaserSource){const res=await fetch("https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js");if(!res.ok)throw Error("تعذر تحميل Phaser؛ أعد المحاولة عند توفر الاتصال.");const source=await res.text();if(source.length<500000||!source.includes("Phaser"))throw Error("ملف Phaser غير صالح.");phaserSource=source;}
  let h=f["index.html"];if(!/<head[\s>]/i.test(h)||!/<\/html>/i.test(h))throw Error("صفحة المشروع غير مكتملة.");
- h=h.replace(/<script\b[^>]*\bsrc=["'](?:\.\/)?game\.js["'][^>]*>\s*<\/script>/gi,()=>"<script>"+phaserSource.replace(/<\/script/gi,"<\/script")+"<\/script><script>"+f["game.js"].replace(/<\/script/gi,"<\/script")+"<\/script>");
- h=h.replace(/<link\b[^>]*\bhref=["'](?:\.\/)?style\.css["'][^>]*>/gi,()=>"<style>"+f["style.css"].replace(/<\/style/gi,"<\/style")+"<\/style>");
+ h=h.replace(/<script\b[^>]*\bsrc=["'](?:\.\/)?game\.js["'][^>]*>\s*<\/script>/gi,()=>"<script>"+phaserSource.replace(/<\/script/gi,"<\\/script")+"<\/script><script>"+f["game.js"].replace(/<\/script/gi,"<\\/script")+"<\/script>");
+ h=h.replace(/<link\b[^>]*\bhref=["'](?:\.\/)?style\.css["'][^>]*>/gi,()=>"<style>"+f["style.css"].replace(/<\/style/gi,"<\\/style")+"<\/style>");
  if(/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=/i.test(h))throw Error("المشروع يحتوي على ملفات خارجية غير مدعومة.");
  return {html:safeHtml(h),files:{"index.html":f["index.html"],"game.js":f["game.js"],"style.css":f["style.css"]}};
 }
