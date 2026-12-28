@@ -113,3 +113,25 @@ test('server API and frontend regression suite passes', () => {
     'home links projects and system data from the main entry point'
   ]) assert.ok(result.stdout.includes(expected), 'missing server regression test: ' + expected);
 });
+
+
+test('unary minus has lower precedence than exponentiation: -2^2 = -4', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{ role: 'user', content: '-2^2' }]
+  });
+  assert.equal(result.reply, 'الناتج: -4');
+});
+
+test('negative exponents are supported: 2^-3 = 0.125', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{ role: 'user', content: '2^-3' }]
+  });
+  assert.equal(result.reply, 'الناتج: 0.125');
+});
+
+test('exponentiation remains right-associative: 2^3^2 = 512', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{ role: 'user', content: '2^3^2' }]
+  });
+  assert.equal(result.reply, 'الناتج: 512');
+});
