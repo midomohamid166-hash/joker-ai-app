@@ -18,15 +18,6 @@ create table if not exists public.products (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create table if not exists public.cart_items (
-  id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users(id) on delete cascade,
-  product_id uuid references public.products(id) on delete set null,
-  item_data jsonb not null default '{}'::jsonb,
-  quantity integer not null default 1 check (quantity > 0),
-  updated_at timestamptz not null default now(),
-  unique(owner_id, product_id)
-);
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
@@ -69,7 +60,6 @@ for each row execute procedure public.handle_new_user();
 
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
-alter table public.cart_items enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.app_records enable row level security;
@@ -78,8 +68,6 @@ drop policy if exists "profile owner access" on public.profiles;
 create policy "profile owner access" on public.profiles for all to authenticated using (id = auth.uid()) with check (id = auth.uid());
 drop policy if exists "products owner access" on public.products;
 create policy "products owner access" on public.products for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
-drop policy if exists "cart owner access" on public.cart_items;
-create policy "cart owner access" on public.cart_items for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 drop policy if exists "orders owner access" on public.orders;
 drop policy if exists "orders owner read" on public.orders;
 create policy "orders owner read" on public.orders for select to authenticated
@@ -101,74 +89,5 @@ drop policy if exists "public can view published products" on public.products;
 create policy "public can view published products" on public.products for select to anon, authenticated using (is_published = true);
 create index if not exists products_published_created_idx on public.products(is_published, created_at desc);
 
--- Atomic checkout: prices and stock are read from locked database rows, never trusted from the browser.
-create or replace function public.create_store_order(p_items jsonb, p_customer jsonb default '{}'::jsonb)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_user uuid := auth.uid();
-  v_order public.orders%rowtype;
-  v_product public.products%rowtype;
-  v_item jsonb;
-  v_product_id uuid;
-  v_quantity integer;
-  v_total numeric(12,2) := 0;
-  v_customer jsonb;
-begin
-  if v_user is null then raise exception 'يجب تسجيل الدخول لإتمام الطلب.'; end if;
-  if p_items is null then raise exception 'السلة فارغة.'; end if;
-  if jsonb_typeof(p_items) is distinct from 'array' then raise exception 'صيغة السلة غير صحيحة.'; end if;
-  if jsonb_array_length(p_items) = 0 then raise exception 'السلة فارغة.'; end if;
-
-  if jsonb_array_length(p_items) > 50 then raise exception 'عدد المنتجات في الطلب أكبر من المسموح.'; end if;
-  if jsonb_typeof(coalesce(p_customer, '{}'::jsonb)) is distinct from 'object' then raise exception 'بيانات العميل غير صحيحة.'; end if;
-  if jsonb_typeof(p_customer->'name') is distinct from 'string' or length(trim(p_customer->>'name')) not between 1 and 120 then raise exception 'اسم العميل غير صحيح.'; end if;
-  if jsonb_typeof(p_customer->'phone') is distinct from 'string' or length(trim(p_customer->>'phone')) not between 7 and 32 then raise exception 'رقم الهاتف غير صحيح.'; end if;
-  if jsonb_typeof(p_customer->'address') is distinct from 'string' or length(trim(p_customer->>'address')) not between 1 and 500 then raise exception 'عنوان التوصيل غير صحيح.'; end if;
-  v_customer := jsonb_build_object('name', trim(p_customer->>'name'), 'phone', trim(p_customer->>'phone'), 'address', trim(p_customer->>'address'));
-
-  insert into public.orders(owner_id, total, customer_data)
-  values (v_user, 0, v_customer)
-  returning * into v_order;
-
-  for v_item in select value from jsonb_array_elements(p_items) loop
-    if jsonb_typeof(v_item) is distinct from 'object' then raise exception 'عنصر السلة غير صحيح.'; end if;
-    if coalesce(v_item->>'product_id', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then raise exception 'معرّف المنتج غير صحيح.'; end if;
-    if coalesce(v_item->>'quantity', '') !~ '^[1-9][0-9]?$' then raise exception 'كمية المنتج غير صحيحة.'; end if;
-    v_product_id := (v_item->>'product_id')::uuid;
-    v_quantity := (v_item->>'quantity')::integer;
-
-    select * into v_product
-    from public.products
-    where id = v_product_id and is_published = true
-    for update;
-
-    if not found then raise exception 'أحد المنتجات لم يعد متاحًا.'; end if;
-    if v_product.stock < v_quantity then
-      raise exception 'الكمية المطلوبة غير متاحة للمنتج: %', v_product.name;
-    end if;
-
-    v_total := v_total + (v_product.price * v_quantity);
-    update public.products
-    set stock = stock - v_quantity, updated_at = now()
-    where id = v_product.id;
-
-    insert into public.order_items(order_id, product_id, item_data, quantity, unit_price)
-    values (
-      v_order.id,
-      v_product.id,
-      jsonb_build_object('name', v_product.name, 'description', v_product.description, 'image_url', v_product.image_url),
-      v_quantity,
-      v_product.price
-    );
-  end loop;
-
-  update public.orders set total = v_total where id = v_order.id returning * into v_order;
-  return to_jsonb(v_order);
-end;
-$$;
-revoke all on function public.create_store_order(jsonb, jsonb) from public, anon;
-grant execute on function public.create_store_order(jsonb, jsonb) to authenticated;
+-- Digital purchases are handled by the dedicated digital-store migration and
+-- purchase_digital_product(uuid) RPC. No physical-cart checkout API is defined here.
