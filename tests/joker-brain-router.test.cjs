@@ -43,6 +43,25 @@ test("simulates Groq outage and automatically switches to another cloud brain",a
   assert.equal(result.result.reply,"البديل السحابي رد");
 });
 
+test("treats a successful Gemini or OpenRouter fallback as cloud success, including vision",async()=>{
+  for(const provider of ["Gemini","OpenRouter","Groq"]){
+    let localCalls=0;
+    const router=Router.create({
+      isOnline:()=>true,
+      cloud:async({task})=>({reply:"تم تحليل الصورة بنجاح",provider,model:"free-fallback-model",fallback:true,task}),
+      local:async()=>{localCalls++;return {reply:"محلي",provider:"Local"};}
+    });
+    const result=await router.generate({messages:[{role:"user",content:"ما لون المربع؟",image:"data:image/png;base64,AA=="}]});
+    assert.equal(result.provider,provider);
+    assert.equal(result.result.reply,"تم تحليل الصورة بنجاح");
+    assert.equal(result.result.task,"vision");
+    assert.equal(result.cloudError,undefined);
+    assert.equal(localCalls,0);
+    assert.equal(router.status().cloudAvailable,true);
+    assert.equal(router.status().lastRoute.reason,"cloud_provider_fallback");
+  }
+});
+
 test("switches to the local brain when the internet is cut and preserves the same conversation",async()=>{
   let connected=true;
   const storage=new Map();
