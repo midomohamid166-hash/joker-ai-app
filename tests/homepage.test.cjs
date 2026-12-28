@@ -3,7 +3,7 @@ const html=fs.readFileSync(path.join(__dirname,"../home.html"),"utf8");
 test("approved home page uses the single purple-gold identity and static Mimo",()=>{
  assert.match(html,/<html lang="ar" dir="rtl">/);
  assert.match(html,/JOKER AI/);
- assert.match(html,/aria-label="ميمو، روبوت Joker AI الكامل"/);
+ assert.match(html,/aria-label="ميمو والترحيب"/);\n assert.match(html,/aria-label="ميمو والجوكر"/);
  assert.match(html,/<img class="mimo-art"/);
  assert.match(html,/class="platform"/);
  assert.doesNotMatch(html,/animation:\s*[^;]+|@keyframes/);

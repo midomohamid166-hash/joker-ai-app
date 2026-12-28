@@ -112,7 +112,7 @@ test("server keeps Joker and Mimo as separate provider personas and carries veri
   assert.equal(joker.body.learning_reference.path,"knowledge/books/165.md");assert.equal(mimo.body.learning_reference.path,"knowledge/books/165.md");
   assert.ok(requests[0].messages[0].content.includes("أنت Joker"));
   assert.ok(requests[1].messages[0].content.includes("أنت Mimo"));
-  assert.match(requests[1].messages[0].content,/شخصية محادثة مميزة وودودة/);
+  assert.match(requests[1].messages[0].content,/مديرة الخدمات الخارجية/);
   assert.match(chatPageSource,/value="mimo"/);
   assert.match(chatPageSource,/mimo-reply/);
   assert.match(chatPageSource,/textContent=speaker/);
