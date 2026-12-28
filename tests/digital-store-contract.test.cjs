@@ -26,6 +26,8 @@ test("digital library is account-scoped and protected by row-level security", ()
   assert.match(bridge, /case "digitalListLibrary"/);
   assert.match(bridge, /case "digitalAddToLibrary"/);
   assert.match(bridge, /case "digitalRemoveFromLibrary"/);
+  assert.match(page, /هذا التطبيق لم يعد منشورًا/);
+  assert.match(page, /digitalRemoveFromLibrary/);
 });
 
 test("digital packages stay in a private bucket with owner-scoped file policies", () => {
