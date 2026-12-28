@@ -28,7 +28,8 @@ test("agent status endpoint reports routing readiness and does not claim live ac
  await handler(req,res);
  assert.equal(res.statusCode,200);
  assert.equal(res.body.ok,true);
- assert.equal(res.body.agents.length,12);
+ assert.equal(res.body.agents.length,13);
+ assert.ok(res.body.agents.find(a=>a.id==="joker-manager").routeReady);
  assert.equal(res.body.mode,"availability_not_live_activity");
  assert.deepEqual(res.body.summary.excludedBookIds,[166,167,168,169,170,171,172,173]);
  assert.ok(res.body.agents.find(a=>a.id==="knowledge").routeReady);
