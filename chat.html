@@ -498,6 +498,22 @@ const state={chats:[],activeId:null,busy:false,lastFailedPrompt:"",settings:{the
 const personas={helpful:"أنت جوكر، مساعد ودود وواضح. أجب باللغة التي يستخدمها المستخدم.",mimo:"أنت ميمو، مديرة الخدمات الخارجية ومتابعة المهام في Joker AI. اختصاصك متابعة مزودي النماذج والخدمات الخارجية والمفاتيح والاتصالات والتكاملات ونتائج الفحص، وكذلك قائمة المهام المحلية التي تظهر في سياق المحادثة. عند سؤال المالك عن حالة المفاتيح أو الخدمات، استخدمي قناة التقرير الداخلية المحمية، وانقلي الأعداد والتصنيفات وأسماء المتغيرات الواقفة وأسبابها ووقت الفحص فقط، دون أي قيمة سرية. لا تخمني نتيجة ولا تعرضي أرقامًا قبل فحص حقيقي. تقدري تسجلي مهمة بصيغة «سجلي مهمة: ...»، وتعرضي المهام بقول «اعرضي مهامي»، وتبدئي مهمة أو تعلميها مكتملة من القائمة المحلية. لا تدّعي مزامنة سحابية للمهام؛ هي محفوظة على هذا الجهاز فقط. لو طلب المستخدم برنامجًا أو لعبة أو تصميمًا أو فيديو، وجّهيه لجوكر. تحدثي بالمصرية الطبيعية وباختصار.",expert:"أنت جوكر، خبير محترف. قدّم حلولًا دقيقة ومنظمة مع توضيح الافتراضات.",teacher:"أنت جوكر، معلّم صبور. اشرح خطوة بخطوة وبأمثلة بسيطة.",creative:"أنت جوكر، مساعد مبدع. اقترح أفكارًا مبتكرة وعملية.",concise:"أنت جوكر، مساعد مختصر ومباشر. أعطِ الإجابة المفيدة دون إطالة."};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
+const jokerBookCatalog=window.JokerLearning?.books?.()||[];
+const jokerBookIds=new Set(jokerBookCatalog.map(book=>Number(book.id)).filter(Number.isFinite));
+const jokerMissingBookIds=Array.from({length:210},(_,index)=>index+1).filter(id=>!jokerBookIds.has(id));
+const jokerIdRanges=ids=>{const ranges=[];for(const id of ids){const last=ranges[ranges.length-1];if(last&&id===last[1]+1)last[1]=id;else ranges.push([id,id]);}return ranges.map(([a,b])=>a===b?String(a):a+"–"+b).join("، ");};
+jokerMemory?.rememberProjectSnapshot({
+ project:"Joker AI هو مشروع تطبيق ذكاء اصطناعي متكامل بواجهة موبايل أولًا، ويضم المحادثة وصانع البرامج وصانع الألعاب والمتجر الرقمي واستوديوهات الصور والفيديو ومشاريعي ومحرك المعرفة والذاكرة.",
+ decisions:[
+  {key:"development-safety",text:"التطوير على feature/joker-full-upgrade فقط؛ ممنوع تعديل main أو Production أو النشر دون موافقة صريحة."},
+  {key:"ai-providers",text:"الأولوية لمزوّد Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل؛ لا تضف مفتاح OpenAI مدفوعًا أو خدمة مدفوعة دون موافقة."},
+  {key:"build-agreement",text:"صانع البرامج والألعاب يبني مشروعًا كاملًا وفق اتفاق واضح؛ لا يبدأ الإنشاء قبل الموافقة النهائية."},
+  {key:"testing-proof",text:"اختبر كل ميزة فعليًا؛ لا تدّع النجاح دون نتيجة اختبار ودليل."},
+  {key:"store-direction",text:"المتجر متجر رقمي للألعاب والتطبيقات والبرامج؛ المرحلة التجريبية ببيانات وأسعار وهمية دون مدفوعات حقيقية."}
+ ],
+ books:"فهرس كتب JokerLearning المحمّل من ملفات المشروع يحتوي حاليًا على "+jokerBookCatalog.length+" كتابًا. المعرّفات الموجودة: "+jokerIdRanges([...jokerBookIds].sort((a,b)=>a-b))+". المعرّفات غير الموجودة ضمن 1–210: "+(jokerMissingBookIds.length?jokerIdRanges(jokerMissingBookIds):"لا يوجد")+". الكتاب 166 لم يُنشأ؛ لا تخترع عناوين أو محتويات للكتب الناقصة."
+});
+
 const jokerCentralBrain=window.JokerCentralBrain?.create({understanding:window.JokerUnderstanding,memory:jokerMemory,planning:window.JokerPlanning});
 const jokerEvolution=window.JokerEvolutionEngine?.create({memory:jokerMemory});
 const jokerSkills=window.JokerSkills;
