@@ -360,6 +360,20 @@
       }
       case "digitalListApps":
         return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&is_published=eq.true&order=created_at.desc", {}, false);
+      case "digitalListUserLibrary": {
+        if (!userId) throw new Error("سجّل الدخول لعرض مكتبتك.");
+        return request("/rest/v1/user_library?select=*,digital_apps(*,digital_app_versions(*))&order=purchased_at.desc");
+      }
+      case "digitalPurchaseProduct": {
+        if (!userId || !isUuid(p.productId)) throw new Error("سجّل الدخول وحدد منتجًا صحيحًا.");
+        return request("/rest/v1/rpc/purchase_digital_product", {method:"POST",body:JSON.stringify({p_product_id:p.productId})});
+      }
+      case "digitalDeleteLibraryItem": {
+        if (!userId || !isUuid(p.libraryId)) throw new Error("عنصر المكتبة غير صحيح.");
+        const rows=await request("/rest/v1/user_library?id=eq."+encodeURIComponent(p.libraryId)+"&owner_id=eq."+encodeURIComponent(userId),{method:"DELETE",headers:{Prefer:"return=representation"}});
+        if(!Array.isArray(rows)||!rows.length) throw new Error("لم يتم حذف العنصر؛ تأكد من ملكية الحساب.");
+        return {ok:true};
+      }
       case "digitalListMyApps": {
         if (!userId) throw new Error("أنشئ جلسة زائر أو سجّل الدخول لإدارة مشروعاتك.");
         return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&owner_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc");
@@ -403,9 +417,13 @@
       }
       case "digitalDownloadVersion": {
         if (!userId || !isUuid(p.versionId)) throw new Error("سجّل الدخول أولًا وحدد إصدارًا صحيحًا.");
-        const rows = await request("/rest/v1/digital_app_versions?select=*&id=eq."+encodeURIComponent(p.versionId)+"&limit=1");
-        if (!Array.isArray(rows)||!rows[0]) throw new Error("الإصدار غير متاح أو ليس منشورًا.");
-        const item=rows[0], storagePath=String(item.storage_path).split("/").map(encodeURIComponent).join("/");
+        const rows = await request("/rest/v1/digital_app_versions?select=*,digital_apps!inner(id,owner_id,product_id)&id=eq."+encodeURIComponent(p.versionId)+"&limit=1");
+        if (!Array.isArray(rows)||!rows[0]) throw new Error("الإصدار غير متاح.");
+        const item=rows[0], app=item.digital_apps;
+        if (!app || (app.owner_id!==userId && !((await request("/rest/v1/user_library?select=id&product_id=eq."+encodeURIComponent(app.product_id)+"&owner_id=eq."+encodeURIComponent(userId)+"&limit=1")).length))) {
+          throw new Error("التنزيل متاح لمالك المشروع أو لمن اشترى المنتج وظهر في مكتبته فقط.");
+        }
+        const storagePath=String(item.storage_path).split("/").map(encodeURIComponent).join("/");
         const signed=await request("/storage/v1/object/sign/joker-digital-apps/"+storagePath,{method:"POST",body:JSON.stringify({expiresIn:120,download:String(item.file_name||"joker-app-package")})});
         if(!signed||!signed.signedURL) throw new Error("تعذر إنشاء رابط تنزيل آمن للملف.");
         const signedURL=String(signed.signedURL);
