@@ -11,8 +11,8 @@ const page = fs.readFileSync(path.join(root, "store-digital.html"), "utf8");
 test("digital store schema validates semantic versions and caps package size", () => {
   assert.match(migration, /version text not null check \(version ~ '\^\[0-9\]\+\[\.\]\[0-9\]\+\[\.\]\[0-9\]\+\$'\)/);
   assert.match(migration, /size_bytes bigint not null check \(size_bytes > 0 and size_bytes <= 104857600\)/);
-  assert.equal((migration.match(/create table if not exists public\\.digital_apps/g) || []).length, 1);
-  assert.doesNotMatch(migration, /\\n\\),\\n\\s+storage_path text not null unique/);
+  assert.equal((migration.match(/create table if not exists public\.digital_apps/g) || []).length, 1);
+  assert.doesNotMatch(migration, /\n\),\n\s+storage_path text not null unique/);
 });
 
 test("digital library is account-scoped and protected by row-level security", () => {
