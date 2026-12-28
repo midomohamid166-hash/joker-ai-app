@@ -386,7 +386,7 @@
         const productRows = await request("/rest/v1/products", {
           method: "POST",
           headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ owner_id: userId, name, description, price: 0, stock: 99, is_published: false })
+          body: JSON.stringify({ owner_id: userId, name, description, price: 0, is_published: false })
         });
         if (!Array.isArray(productRows) || !productRows[0] || !isUuid(productRows[0].id)) throw new Error("تعذر إنشاء منتج المتجر المرتبط بالمشروع.");
         try {
