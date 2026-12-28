@@ -96,7 +96,7 @@ jobs:
           set +e
           npm --prefix server test
           SERVER_TEST_EXIT=$?
-          node --test api/chat-fallback.test.js
+          node --test tests/chat-fallback.test.js
           CHAT_FALLBACK_EXIT=$?
           node --test tests/joker-brain-router.test.cjs
           BRAIN_ROUTER_EXIT=$?
