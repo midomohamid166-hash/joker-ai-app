@@ -17,8 +17,9 @@ test("Mimo request states are connected to the real chat lifecycle", () => {
   for (const call of ["mimoChat.startRequest()", "mimoRequest.reply(", "mimoRequest.error()"]) {
     assert.ok(html.includes(call), call + " should be wired");
   }
-  assert.ok(html.includes('chip.dataset.state=label'), "state label is reflected in the status chip");
-  assert.ok(html.includes('text.textContent="ميمو · "+label'), "visible Mimo state text is updated");
+  assert.ok(html.includes('chip.dataset.state="ساكت"'), "Mimo portrait stays in its single static pose");
+  assert.ok(html.includes('text.textContent="ميمو · "+label'), "visible status text follows the chat state");
+  assert.ok(html.includes('id="mimo-static-only"') && html.includes("animation:none!important"), "Mimo visual remains static");
   assert.ok((html.match(/mimoChat\.reset\(\)/g) || []).length >= 3,
     "reset must be wired for new chat, conversation switch, and restored history");
 });
