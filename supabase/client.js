@@ -245,6 +245,11 @@
         if (!base() || !key()) throw new Error("إعدادات Supabase غير مكتملة.");
         return { url: base(), anonKey: key(), accessToken: current.access_token };
       }
+      case "listRatings": return request("/rest/v1/product_ratings?select=product_id,user_id,stars", {}, true);
+      case "rateProduct": {
+        if (!userId || !isUuid(p.id) || !Number.isInteger(p.stars) || p.stars < 1 || p.stars > 5) throw new Error("تقييم غير صحيح أو الجلسة غير متاحة.");
+        return request("/rest/v1/product_ratings?on_conflict=product_id,user_id", { method:"POST", headers:{Prefer:"resolution=merge-duplicates,return=representation"}, body:JSON.stringify({product_id:p.id,user_id:userId,stars:p.stars,updated_at:new Date().toISOString()}) });
+      }
       case "listProducts": return request("/rest/v1/products?select=*&is_published=eq.true&order=created_at.desc", {}, false);
       case "listMyProducts": {
         if (!userId) throw new Error("سجّل الدخول لإدارة منتجاتك.");
