@@ -261,7 +261,7 @@
         const name = String(product.name || "").trim();
         const price = Number(product.price);
         if (!name || name.length > 90 || !Number.isFinite(price) || price < 0) throw new Error("بيانات المنتج غير صحيحة.");
-        const row = { owner_id: userId, name, description: String(product.description || "").slice(0, 2000), price, stock: 0, image_url: product.image_url ? String(product.image_url).slice(0, 2048) : null, is_published: !!product.is_published };
+        const row = { owner_id: userId, name, description: String(product.description || "").slice(0, 2000), price, digital_type: ["app","game","program"].includes(product.digital_type) ? product.digital_type : "app", digital_version: String(product.digital_version || "1.0").slice(0,40), stock: 0, image_url: product.image_url ? String(product.image_url).slice(0, 2048) : null, is_published: !!product.is_published };
         return request("/rest/v1/products", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
       }
       case "updateProduct": {
@@ -275,7 +275,7 @@
         const rows = await request("/rest/v1/products?id=eq." + encodeURIComponent(p.id) + "&owner_id=eq." + encodeURIComponent(userId), {
           method: "PATCH",
           headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ name, price, stock: 0, description: String(product.description || "").slice(0, 2000), image_url: image, is_published: !!product.is_published, updated_at: new Date().toISOString() })
+          body: JSON.stringify({ name, price, digital_type: ["app","game","program"].includes(product.digital_type) ? product.digital_type : "app", digital_version: String(product.digital_version || "1.0").slice(0,40), stock: 0, description: String(product.description || "").slice(0, 2000), image_url: image, is_published: !!product.is_published, updated_at: new Date().toISOString() })
         });
         if (!Array.isArray(rows) || !rows.length) throw new Error("لم يتم تعديل المنتج؛ تأكد أنك تملكه.");
         return rows[0];
