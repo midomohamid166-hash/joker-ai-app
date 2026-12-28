@@ -15,12 +15,12 @@ test("the deployed site root opens the home navigation shell", () => {
 test("home links projects and system data from the main entry point", () => {
   assert.match(home, /href="projects\.html"/);
   assert.match(home, /id="ownerDataStatus"[^>]*href="data-status\.html"[^>]*hidden/);
-  assert.match(home, /if\(r\.ok&&d\.owner\)[\s\S]*ownerDataStatus/);
+  assert.match(home, /if\(r\.ok&&d\.owner===true\)[\s\S]*ownerDataStatus/);
 });
 
 test("owner admin dashboard is hidden until the existing owner check succeeds", () => {
-  assert.match(home, /id="ownerAdminDashboard"[^>]*href="\.\/admin-dashboard\.html"[^>]*hidden/);
-  assert.match(home, /if\(r\.ok&&d\.owner\)[\s\S]*admin\.hidden=false/);
+  assert.match(home, /id="ownerAdminDashboard"[^>]*href="\.\/admin-dashboard\.html"[^>]*hidden/);\n  assert.match(home, /fetch\("\.\/api\/status",\{headers:\{Authorization:"Bearer "\+t\},cache:"no-store"\}\)/);\n  assert.match(home, /if\(!t\)return/);
+  assert.match(home, /if\(r\.ok&&d\.owner===true\)[\s\S]*admin\.hidden=false/);
   assert.match(admin, /getAdminDashboard/);
   assert.match(admin, /getAdminAudit/);
 });
