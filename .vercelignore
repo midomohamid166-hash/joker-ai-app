@@ -1,0 +1,3 @@
+# Root joker-ai-app deployment uses /api; server/api is deployed separately by the project rooted at /server.
+# Keep server/lib available because the root API imports the shared provider-key manager.
+server/api/
