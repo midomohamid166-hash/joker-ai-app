@@ -14,9 +14,9 @@ test("digital store schema validates semantic versions and caps package size", (
 });
 
 test("digital library is account-scoped and protected by row-level security", () => {
-  assert.match(migration, /create table if not exists public\\.digital_library/);
-  assert.match(migration, /primary key \\(owner_id, app_id\\)/);
-  assert.match(migration, /alter table public\\.digital_library enable row level security/);
+  assert.match(migration, /create table if not exists public\.digital_library/);
+  assert.match(migration, /primary key \(owner_id, app_id\)/);
+  assert.match(migration, /alter table public\.digital_library enable row level security/);
   assert.match(migration, /digital library owner manage/);
   assert.match(bridge, /case "digitalListLibrary"/);
   assert.match(bridge, /case "digitalAddToLibrary"/);
