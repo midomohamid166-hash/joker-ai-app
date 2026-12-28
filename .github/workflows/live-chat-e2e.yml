@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 8
     env:
       BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
-      EXPECTED_COMMIT_SHA: ${{ github.event.inputs.expected_commit_sha || github.sha }}
+      EXPECTED_COMMIT_SHA: 7b0b7bd21e5dbd580e646e7fa078d6246cdf06d6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
