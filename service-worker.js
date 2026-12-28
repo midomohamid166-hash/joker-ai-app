@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME="joker-shell-v3";
+const CACHE_NAME="joker-shell-v4";
 const CORE_FILES=[
   "/","/index.html","/chat.html","/joker-brain-router.js","/joker-local-brain.js",
   "/joker-memory.js","/joker-skills.js","/joker-learning.js",
