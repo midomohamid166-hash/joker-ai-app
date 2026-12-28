@@ -15,4 +15,4 @@ jobs:
       - name: Check retrieval, chat API, and status endpoint syntax
         run: node --check lib/joker-book-retrieval.js && node --check api/chat.js && node --check api/agent-status.js
       - name: Test real-book retrieval and API integration
-        run: node --test tests/joker-book-retrieval.test.cjs tests/joker-book-chat-integration.test.cjs tests/joker-agent-router.test.cjs
+        run: node --test tests/joker-book-retrieval.test.cjs tests/joker-book-chat-integration.test.cjs tests/joker-agent-router.test.cjs tests/joker-agent-dashboard.test.cjs
