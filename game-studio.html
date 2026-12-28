@@ -49,7 +49,7 @@ body{height:auto!important;overflow:visible!important;min-height:100dvh}
 "use strict";
 (()=>{
 
-const studioBrain=window.JokerBrainRouter.create({isOnline:()=>navigator.onLine!==false,cloud:async({messages,persona,task})=>{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:persona||"expert",messages,task})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.reply){const error=new Error(data.error||"خدمة السحابة غير متاحة");error.status=response.status;throw error;}return data;},local:({messages,persona,task})=>window.JokerLocalBrain.generate({messages,persona,task})});
+const studioBrain=window.JokerBrainRouter.create({isOnline:()=>navigator.onLine!==false,cloud:async({messages,persona,task})=>{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:persona||"expert",messages,task,max_tokens:task==="game-html"?10000:3000})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.reply){const error=new Error(data.error||"خدمة السحابة غير متاحة");error.status=response.status;throw error;}return data;},local:({messages,persona,task})=>window.JokerLocalBrain.generate({messages,persona,task})});
 const $=id=>document.getElementById(id);
 const dialogue=(()=>{try{const a=JSON.parse(localStorage.getItem("joker.game.dialogue.v1")||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(-100):[];}catch{return [];}})();let approved=false,awaiting=false,editing=false,busy=false,summary="",revision=0;
 function saveDialogue(){try{localStorage.setItem("joker.game.dialogue.v1",JSON.stringify(dialogue.slice(-100)));}catch{}}
