@@ -42,6 +42,7 @@ input,select{font:inherit;color:#fff8ef;background:#281c3b;border:1px solid #705
 </style>
 <link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script>  <link rel="stylesheet" href="./joker-page-designs.css">
   <script defer src="./joker-page-designs.js"></script>
+<script src="./studio-engine.js"></script>
 </head>
 <body>
 <header class="top"><strong>♛ JOKER AI · مشاريعي</strong><div class="actions"><a class="projects-return" href="./home.html">الرئيسية</a><button id="refresh" type="button">↻ تحديث</button></div></header>
@@ -68,12 +69,23 @@ const $=id=>document.getElementById(id),PROGRAM_KEY="joker.studio.v2",GAME_KEY="
 const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch{return[]}};
 function status(message){$("status").textContent=String(message||"");}
 function card(title,description,actions){const el=document.createElement("article");el.className="project";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=description;const row=document.createElement("div");row.className="actions";for(const action of actions){const b=document.createElement("button");b.type="button";b.textContent=action.label;if(action.danger)b.className="danger";b.addEventListener("click",action.run);row.append(b)}el.append(h,p,row);return el}
+function previewProject(item,kind){
+ const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:9999;background:#10091d;display:flex;flex-direction:column;padding:10px;gap:8px";
+ const bar=document.createElement("div");bar.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px";
+ const title=document.createElement("strong");title.textContent=kind==="program"?(item.spec?.name||"برنامج"):(item.name||"لعبة");
+ const close=document.createElement("button");close.textContent="إغلاق المعاينة";close.onclick=()=>overlay.remove();bar.append(title,close);
+ const frame=document.createElement("iframe");frame.title="معاينة المشروع";frame.setAttribute("sandbox","allow-scripts");frame.style.cssText="width:100%;flex:1;min-height:0;border:1px solid #70567e;border-radius:12px;background:white";
+ try{frame.srcdoc=kind==="program"?JokerStudio.render(JokerStudio.validate(item.spec)):item.html;}catch(e){status("تعذر فتح المعاينة: "+e.message);return;}
+ overlay.append(bar,frame);document.body.append(overlay);close.focus();
+}
 function renderList(target,items,kind){const box=$(target);box.replaceChildren();if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=($("projectSearch").value.trim()||$("projectKind").value!=="all")?"لا توجد نتائج مطابقة للفلاتر.":"لا توجد مشروعات محفوظة هنا حتى الآن.";box.append(e);return}
  for(const item of items){if(kind==="program"){const spec=item.spec||{},pages=Array.isArray(spec.pages)?spec.pages.length:0;box.append(card(spec.name||"مشروع بدون اسم",pages+" صفحات · محفوظ على هذا الجهاز",[
+  {label:"تشغيل المعاينة",run:()=>previewProject(item,"program")},
   {label:"تصدير بيانات المشروع",run:()=>downloadJSON(spec.name||"joker-program",item)},
   {label:"فتح استوديو البرامج",run:()=>location.href="./program-studio.html?project="+encodeURIComponent(item.id)},
   {label:"حذف",danger:true,run:()=>remove(PROGRAM_KEY,item.id)}
  ]));}else{const size=(new Blob([item.html||""]).size/1024).toFixed(1);box.append(card(item.name||"لعبة بدون اسم",size+" KB · محفوظة على هذا الجهاز",[
+  {label:"تشغيل المعاينة",run:()=>previewProject(item,"game")},
   {label:"فتح استوديو الألعاب",run:()=>location.href="./game-studio.html?project="+encodeURIComponent(item.id)+"#saved-projects"},
   {label:"تصدير HTML",run:()=>download(item.name||"joker-game",item.html||"")},
   {label:"حذف",danger:true,run:()=>remove(GAME_KEY,item.id)}
