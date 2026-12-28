@@ -120,6 +120,45 @@ body{background:radial-gradient(ellipse at 50% 16%,#4b2a6b66,transparent 38%),ra
 @media(min-width:900px){.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);grid-template-rows:auto auto;align-items:center;text-align:center;padding:25px 35px}.mimo-stage{grid-row:1/3;grid-column:1;height:370px!important;width:100%!important}.hero h1{grid-row:1;grid-column:2;margin:0 0 16px}.hero .start{grid-row:2;grid-column:2;margin:0 auto}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-height:145px}}
 @media(prefers-reduced-motion:reduce){.card,.icon-btn,.start{transition:none!important}}
 </style>
+
+<style id="joker-home-premium-refinement">
+:root{--gold:#f0ca79;--gold2:#ffe7ad}
+html,body{background:#090714}
+body{background:radial-gradient(ellipse at 50% 7%,#42236688,transparent 38%),radial-gradient(ellipse at 8% 55%,#142c5c66,transparent 32%),linear-gradient(145deg,#090714,#110d22 58%,#090714)}
+.shell{width:min(100%,1320px);padding-top:calc(18px + env(safe-area-inset-top));padding-inline:clamp(14px,3vw,36px)}
+.top{min-height:58px;padding:0 4px 14px;border-bottom:1px solid #594276}
+.brand{font-size:clamp(22px,3vw,29px);text-shadow:0 0 22px #a36cff55}
+.icon-btn{background:linear-gradient(145deg,#302044,#171329);border-color:#72558e;box-shadow:0 6px 20px #0005}
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);grid-template-rows:1fr auto;align-items:center;text-align:right;gap:0 20px;margin:22px 0 26px;padding:clamp(18px,3vw,34px);border:1px solid #6d4c91;border-radius:28px;background:linear-gradient(115deg,#211338ed,#15132beF 58%,#101c38ed);box-shadow:0 22px 60px #0006,inset 0 1px #ffffff12;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 25% 50%,#7547a855,transparent 46%),linear-gradient(90deg,transparent,#9b6bff12,transparent);pointer-events:none}
+.mimo-stage{grid-column:1;grid-row:1/3;width:100%!important;height:clamp(240px,32vw,390px)!important;min-height:220px!important;max-width:680px;margin:0 auto!important;gap:10px!important}
+.mimo-stage .hero-character{width:49%!important;max-width:49%!important;object-fit:contain!important;filter:drop-shadow(0 12px 24px #0007)!important}
+.hero h1{grid-column:2;grid-row:1;align-self:end;margin:0 0 18px;font-size:clamp(27px,4.2vw,48px);line-height:1.25;color:#fff4db;text-shadow:0 4px 22px #9d6cff55}
+.start{grid-column:2;grid-row:2;justify-self:start;width:min(100%,300px);margin:0 0 12px;border-radius:16px;box-shadow:0 8px 26px #d59e4944,0 0 0 4px #f2d58a13}
+.section-title{font-size:clamp(17px,2vw,22px);margin:22px 3px 14px;color:#f4d99e}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{position:relative;min-height:142px;border-radius:20px;padding:17px 10px;background:linear-gradient(145deg,#271a40ed,#141329f5);border-color:#594474;box-shadow:0 10px 26px #0005,inset 0 1px #ffffff0b;transition:border-color .16s,box-shadow .16s}
+.card:before{content:"";position:absolute;inset:0 14% auto;height:1px;background:linear-gradient(90deg,transparent,#c3a0ff88,transparent)}
+.card:hover{border-color:#b794ef;box-shadow:0 14px 34px #0006,0 0 22px #8c5bd522}
+.card-icon{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#493064,#29203f);border-color:#8064a1;box-shadow:0 5px 14px #0004}
+.card strong{font-size:15px;line-height:1.5}
+.bottom-nav{background:#100c20f2;border-top-color:#594276;box-shadow:0 -10px 34px #0004}
+.nav-btn{border-radius:13px;font-weight:700}
+.nav-btn[aria-current=page]{background:linear-gradient(145deg,#39294a,#21182f);border-color:#b28b50;box-shadow:inset 0 1px #ffffff12}
+@media(max-width:760px){
+ .shell{width:min(100%,680px);padding-inline:13px}
+ .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;text-align:center;gap:0;margin:15px 0 22px;padding:15px 13px 18px;border-radius:22px}
+ .mimo-stage{grid-column:1;grid-row:1;width:min(100%,580px)!important;height:clamp(205px,42vw,300px)!important;min-height:205px!important}
+ .hero h1{grid-column:1;grid-row:2;align-self:auto;margin:10px 0 14px;font-size:clamp(25px,6vw,34px)}
+ .start{grid-column:1;grid-row:3;justify-self:center;margin:0 auto 2px;min-height:52px}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .card{min-height:112px;padding:12px 6px;border-radius:16px}
+ .card-icon{width:43px;height:43px}
+ .card strong{font-size:13px}
+}
+@media(max-width:390px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:108px}.mimo-stage{height:215px!important}}
+@media(prefers-reduced-motion:reduce){.card,.start{transition:none!important}}
+</style>
 </head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
