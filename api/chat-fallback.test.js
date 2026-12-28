@@ -128,7 +128,7 @@ test("Groq answers directly before Gemini or OpenAI are contacted", async (t) =>
   const oldModel = process.env.GROQ_MODEL;
   for (const k of names) delete process.env[k];
   process.env.GROQ_API_KEY = "test-groq-success";
-  process.env.GEMINI_API_KEY = "test-gemini-must-not-run";
+  process.env.GEMINI_API_KEY_1 = "test-gemini-must-not-run";
   process.env.OPENAI_API_KEY = "test-openai-must-not-run";
   delete process.env.GROQ_MODEL;
   t.after(() => {
@@ -201,4 +201,34 @@ test("chat rejects invalid image MIME types and malformed data URLs", async () =
     assert.equal(res.code, 400);
     assert.equal(res.body.error, "Invalid messages");
   }
+});
+
+
+test("all 32 configured key slots are tried in Groq, Gemini, OpenRouter order", async (t) => {
+  const names = ["GROQ_API_KEY", ...Array.from({length:12},(_,i)=>"GROQ_API_KEY_"+(i+1)),
+    ...Array.from({length:15},(_,i)=>"GEMINI_API_KEY_"+(i+1)),
+    ...Array.from({length:4},(_,i)=>"OPENROUTER_API_KEY_"+(i+1))];
+  const saved = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  names.forEach(name => { process.env[name] = "test-only-" + name; });
+  t.after(() => names.forEach(name => { if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name]; }));
+  const calls=[];
+  t.mock.method(globalThis,"fetch",async(url,options={})=>{
+    const endpoint=String(url);
+    const provider=endpoint.includes("api.groq.com")?"Groq":endpoint.includes("generativelanguage.googleapis.com")?"Gemini":"OpenRouter";
+    calls.push({provider,credential:options.headers?.Authorization||options.headers?.["x-goog-api-key"]||""});
+    if(provider==="OpenRouter"&&calls.filter(x=>x.provider==="OpenRouter").length===4)
+      return new Response(JSON.stringify({choices:[{message:{content:"OpenRouter fallback success"}}]}),{status:200});
+    return new Response(JSON.stringify({error:{code:"invalid_api_key",message:"test failure"}}),{status:401});
+  });
+  const res={code:0,body:null,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};
+  await handler({method:"POST",headers:{},body:{message:"Test complete provider pool"}},res);
+  assert.equal(res.code,200);assert.equal(res.body.provider,"OpenRouter");assert.equal(calls.length,32);
+  assert.deepEqual(calls.slice(0,13).map(x=>x.provider),Array(13).fill("Groq"));
+  assert.deepEqual(calls.slice(13,28).map(x=>x.provider),Array(15).fill("Gemini"));
+  assert.deepEqual(calls.slice(28).map(x=>x.provider),Array(4).fill("OpenRouter"));
+  assert.equal(new Set(calls.slice(0,13).map(x=>x.credential)).size,13);
+  assert.equal(new Set(calls.slice(13,28).map(x=>x.credential)).size,15);
+  assert.equal(new Set(calls.slice(28).map(x=>x.credential)).size,4);
+  assert.deepEqual(res.body.diagnostics.configured,{groq:13,gemini:15,openrouter:4});
+  assert.equal(JSON.stringify(res.body).includes("test-only-"),false);
 });

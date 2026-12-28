@@ -80,18 +80,21 @@ const PERSONAS = {
 const MAX_MESSAGES = 24;
 const MAX_MESSAGE_CHARS = 30000;
 const MAX_TOTAL_CHARS = 100000;
-const providerKeys = (name, numberedCount = 30) => [...new Set([
-  process.env[name],
-  ...Array.from({ length: numberedCount }, (_, i) => process.env[`${name}_${i + 1}`])
-].map(value => (value || "").trim()).filter(Boolean))];
+const providerKeys = (name, numberedCount, includeBase = false) => {
+  const names = [
+    ...(includeBase ? [name] : []),
+    ...Array.from({ length: numberedCount }, (_, i) => `${name}_${i + 1}`)
+  ];
+  return names.map(keyName => (process.env[keyName] || "").trim()).filter(Boolean);
+};
 
-// Rotate a small bounded batch so every configured key gets a turn across requests.
+// Round-robin the starting key per warm runtime; every configured key is still tried.
 let groqKeyCursor = 0;
 let geminiKeyCursor = 0;
-function rotatingKeyBatch(keys, limit, provider) {
+function rotatingKeyBatch(keys, provider) {
   if (!keys.length) return [];
-  const start = provider === "Gemini" ? require("node:crypto").randomInt(keys.length) : groqKeyCursor;
-  const batch = Array.from({ length: Math.min(limit, keys.length) }, (_, i) => keys[(start + i) % keys.length]);
+  const start = provider === "Gemini" ? geminiKeyCursor : groqKeyCursor;
+  const batch = Array.from({ length: keys.length }, (_, i) => keys[(start + i) % keys.length]);
   if (provider === "Gemini") geminiKeyCursor = (start + 1) % keys.length;
   else groqKeyCursor = (start + 1) % keys.length;
   return batch;
@@ -220,7 +223,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason) {
   return false;
 }
 async function geminiFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(Array.from({length:4}, (_,i) => (process.env[`GEMINI_API_KEY_${i+1}`] || (i === 0 ? process.env.GEMINI_API_KEY : "") || "").trim()).filter(Boolean), 4, "Gemini");
+  const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY", 15), "Gemini");
   configured.gemini = keys.length;
   if (!keys.length) return false;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -232,7 +235,8 @@ async function geminiFallback(parsed, res, attempts, configured, reason) {
     }
     return { role: message.role === "assistant" ? "model" : "user", parts };
   });
-  for (const key of keys) {
+  for (let keyIndex = 0; keyIndex < keys.length; keyIndex++) {
+    const key = keys[keyIndex];
     try {
       const upstream = await providerFetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
@@ -245,7 +249,7 @@ async function geminiFallback(parsed, res, attempts, configured, reason) {
       }, Date.now() + 30000);
       const parts = upstream.data?.candidates?.[0]?.content?.parts || [];
       const reply = parts.map(part => typeof part.text === "string" ? part.text : "").join("").trim();
-      attempts.push({ provider: "Gemini", model, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, keys) }) });
+      attempts.push({ provider: "Gemini", model, keyIndex: keyIndex + 1, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, keys) }) });
       if (upstream.ok && reply) {
         res.setHeader("X-Joker-Brain", "gemini");
         res.setHeader("X-Joker-Fallback", reason || "groq_unavailable");
@@ -301,13 +305,13 @@ module.exports = async function handler(req, res) {
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
 
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
-  const groqKeys = providerKeys("GROQ_API_KEY");
+  const groqKeys = rotatingKeyBatch(providerKeys("GROQ_API_KEY", 12, true), "Groq");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
     
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
-    if (!parsed.hasImage && await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
+    if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
     return res.status(503).json({ ok: false, error: "مفتاح Groq غير متاح ولم ينجح أي مزود سحابي أو محلي.", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
   }
@@ -327,11 +331,13 @@ module.exports = async function handler(req, res) {
   ];
   let retryAfter = 0;
   let sawRateLimit = false;
+  let sawDailyQuota = false;
   let authFailureCount = 0;
   const providerAttempts = [];
   const groqModels = [groqModel];
   for (const model of groqModels) {
-  for (const key of groqKeys) {
+  for (let keyIndex = 0; keyIndex < groqKeys.length; keyIndex++) {
+    const key = groqKeys[keyIndex];
     try {
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -340,17 +346,17 @@ module.exports = async function handler(req, res) {
       }, Date.now() + 30000);
       const data = upstream.data;
       const reply = data?.choices?.[0]?.message?.content;
-      providerAttempts.push({ provider: "Groq", model, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
+      providerAttempts.push({ provider: "Groq", model, keyIndex: keyIndex + 1, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
         return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model, fallback: model !== groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference });
       }
       if (upstream.status === 401 || upstream.status === 403) authFailureCount += 1;
       if (upstream.status === 429) {
         sawRateLimit = true;
-        retryAfter = retrySeconds(upstream, data);
+        retryAfter = Math.max(retryAfter, retrySeconds(upstream, data));
         const rateMessage = data?.error?.message || "";
         const dailyQuota = data?.error?.code === "rate_limit_exceeded" && /requests per day|\bRPD\b/i.test(rateMessage);
-        if (dailyQuota) break; // Additional keys in this Groq organization share the exhausted daily quota.
+        if (dailyQuota) { sawDailyQuota = true; break; } // Daily quota is shared by keys in the same Groq organization.
       }
     } catch {
       providerAttempts.push({ provider: "Groq", model, status: "NETWORK_ERROR" });
@@ -358,13 +364,13 @@ module.exports = async function handler(req, res) {
   }
     // A rate limit applies to the request/quota, not just this model. Do not retry
     // the same request against a second Groq model after receiving HTTP 429.
-    if (sawRateLimit || authFailureCount === groqKeys.length) break;
+    if (sawDailyQuota || authFailureCount === groqKeys.length) break;
   }
   const quotaMessage = "انتهت الحصة اليومية المتاحة من Groq. " +
     (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
-  if (!parsed.hasImage && await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
+  if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
   if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", {
     configured: providerKeyCounts, items: providerAttempts, retryAfter
   })) return;

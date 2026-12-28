@@ -8,45 +8,45 @@ const handler=require("../api/chat.js");
 function response(){return{headers:{},statusCode:200,body:null,setHeader(k,v){this.headers[k]=v},status(n){this.statusCode=n;return this},json(v){this.body=v;return this}}}
 function request(){return{method:"POST",body:{messages:[{role:"user",content:"اختبار اتصال"}]}}}
 test("chat endpoint returns sanitized provider diagnostics without leaking configured keys",async()=>{
- const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;
- process.env.GROQ_API_KEY="gsk_test_SECRET_123456";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY_1,oldOpenAI=process.env.OPENAI_API_KEY;
+ process.env.GROQ_API_KEY="gsk_test_SECRET_123456";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>({ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"Invalid API key gsk_test_SECRET_123456"}})});
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.ok(res.body.details.some(x=>x.includes("HTTP 401")));assert.ok(res.body.details.some(x=>x.includes("invalid_api_key")));assert.ok(!JSON.stringify(res.body).includes("gsk_test_SECRET_123456"));assert.equal(res.body.configured.groq,1);assert.deepEqual(res.body.configured,{groq:1,gemini:0,openrouter:0});}
- finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+ finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 test("chat endpoint still returns a real provider reply on a successful provider response",async()=>{
- const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;
- process.env.GROQ_API_KEY="gsk_test_VALID";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY_1,oldOpenAI=process.env.OPENAI_API_KEY;
+ process.env.GROQ_API_KEY="gsk_test_VALID";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>({ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد تجريبي من Groq"}}]})});
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"رد تجريبي من Groq");assert.equal(res.body.provider,"Groq");}
- finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+ finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
 test("Groq organization daily quota stops numbered-key retries and preserves the retry delay",async()=>{
- const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GROQ_API_KEY_1,process.env.GROQ_API_KEY_2,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let calls=0;
- process.env.GROQ_API_KEY="gsk_test_A";process.env.GROQ_API_KEY_1="gsk_test_B";process.env.GROQ_API_KEY_2="gsk_test_C";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GROQ_API_KEY_1,process.env.GROQ_API_KEY_2,process.env.GEMINI_API_KEY_1,process.env.OPENAI_API_KEY];let calls=0;
+ process.env.GROQ_API_KEY="gsk_test_A";process.env.GROQ_API_KEY_1="gsk_test_B";process.env.GROQ_API_KEY_2="gsk_test_C";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>{calls++;return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})}};
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,1);assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details.length,1);}
- finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
+ finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });;
 
 test("chat endpoint injects bounded learning references into the system prompt",async()=>{
- const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY,oldOpenAI=process.env.OPENAI_API_KEY;let sent=null;
- process.env.GROQ_API_KEY="gsk_test_LEARNING";delete process.env.GEMINI_API_KEY;delete process.env.OPENAI_API_KEY;
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY_1,oldOpenAI=process.env.OPENAI_API_KEY;let sent=null;
+ process.env.GROQ_API_KEY="gsk_test_LEARNING";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async(_url,options)=>{sent=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"مرجع مقروء"}}]})}};
  try{const res=response();await handler({method:"POST",body:{messages:[{role:"user",content:"اشرح لوحة الإدارة"}],learning_context:"BOOK_REFERENCE_TEST"}},res);assert.equal(res.statusCode,200);assert.ok(sent.messages[0].content.includes("BOOK_REFERENCE_TEST"));assert.ok(sent.messages[0].content.includes("مرجع Joker Learning"));assert.ok(sent.messages[0].content.length<15000);}
- finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
+ finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
 ;
 
 test("provider chain remains Groq then Gemini then OpenRouter when no fallback keys are configured",async()=>{
- const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.OPENAI_API_KEY];let urls=[];
+ const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY_1,process.env.OPENAI_API_KEY];let urls=[];
  for(const k of Object.keys(process.env))if(k.startsWith("GEMINI_API_KEY_")||k.startsWith("OPENROUTER_API_KEY_"))delete process.env[k];
- process.env.GROQ_API_KEY="gsk_test_ONLY";delete process.env.GEMINI_API_KEY;delete process.env.OPENROUTER_API_KEY;process.env.OPENAI_API_KEY="sk_test_ignored";
+ process.env.GROQ_API_KEY="gsk_test_ONLY";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENROUTER_API_KEY;process.env.OPENAI_API_KEY="sk_test_ignored";
  global.fetch=async(url)=>{urls.push(String(url));return{ok:false,status:401,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"invalid_api_key",message:"test"}})}};
  try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.deepEqual(urls,["https://api.groq.com/openai/v1/chat/completions"]);assert.equal(res.body.configured.groq,1);assert.equal(res.body.configured.gemini,0);assert.equal(res.body.configured.openrouter,0);assert.ok(res.body.details.every(item=>item.startsWith("Groq "))); }
- finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
+ finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });
 
 test("Groq daily quota returns a clearly labeled local answer when local brain is available",async()=>{
@@ -78,8 +78,8 @@ test("Groq daily quota returns a local reply with a clear Arabic notice and retr
 
 
 test("Gemini Flash-Lite is used only after Groq daily quota is exhausted",async()=>{
- const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY,process.env.GEMINI_MODEL,process.env.OPENAI_API_KEY];const calls=[];
- process.env.GROQ_API_KEY="gsk_test_QUOTA_TO_GEMINI";process.env.GEMINI_API_KEY="AIza_test_GEMINI_FALLBACK";delete process.env.GEMINI_MODEL;delete process.env.OPENAI_API_KEY;
+ const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY_1,process.env.GEMINI_MODEL,process.env.OPENAI_API_KEY];const calls=[];
+ process.env.GROQ_API_KEY="gsk_test_QUOTA_TO_GEMINI";process.env.GEMINI_API_KEY_1="AIza_test_GEMINI_FALLBACK";delete process.env.GEMINI_MODEL;delete process.env.OPENAI_API_KEY;
  global.fetch=async(url,options)=>{
   calls.push({url:String(url),headers:options.headers,body:JSON.parse(options.body)});
   if(String(url).includes("api.groq.com"))return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD)."}})};
@@ -94,7 +94,7 @@ test("Gemini Flash-Lite is used only after Groq daily quota is exhausted",async(
   assert.ok(calls[1].body.systemInstruction.parts[0].text.includes("أنت Mimo"));
   assert.ok(!JSON.stringify(res.body).includes("AIza_test_GEMINI_FALLBACK"));
  }finally{
-  global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}
+  global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY_1","GEMINI_MODEL","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}
  }
 });
 
@@ -126,10 +126,10 @@ test("server keeps Joker and Mimo as separate provider personas and carries veri
 
 for (const persona of ["helpful","mimo"]) {
  test("OpenRouter is the third fallback after Groq and Gemini fail for "+persona+" and preserves book 165",async()=>{
-  const names=["GROQ_API_KEY","GEMINI_API_KEY","OPENROUTER_API_KEY_1","OPENROUTER_API_KEY_2","OPENROUTER_API_KEY_3","OPENROUTER_API_KEY_4"];
+  const names=["GROQ_API_KEY","GEMINI_API_KEY_1","OPENROUTER_API_KEY_1","OPENROUTER_API_KEY_2","OPENROUTER_API_KEY_3","OPENROUTER_API_KEY_4"];
   const old=names.map(k=>process.env[k]),oldFetch=global.fetch,calls=[];
   process.env.GROQ_API_KEY="gsk_test_chain";
-  process.env.GEMINI_API_KEY="AIza_test_chain";
+  process.env.GEMINI_API_KEY_1="AIza_test_chain";
   names.slice(2).forEach((k,i)=>process.env[k]="or_test_key_"+(i+1));
   global.fetch=async(url,options)=>{
    calls.push({url:String(url),headers:options.headers,body:JSON.parse(options.body)});
