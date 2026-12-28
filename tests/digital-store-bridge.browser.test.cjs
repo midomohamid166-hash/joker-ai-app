@@ -17,6 +17,7 @@ const { chromium } = require("playwright");
   const packageBytes = Buffer.from("JOKER_TEST_PACKAGE");
   let app = null;
   const versions = [];
+  const library = [];
   const uploads = [];
   const downloads = [];
   const signedRequests = [];
@@ -45,6 +46,21 @@ const { chromium } = require("playwright");
         expires_in: 3600,
         user: { id: userId, is_anonymous: true }
       });
+    }
+
+    if (path === "/rest/v1/digital_library") {
+      if (method === "GET") return json(route, library.map(app_id => ({ app_id, added_at: new Date().toISOString() })));
+      if (method === "POST") {
+        const data = request.postDataJSON();
+        if (!library.includes(data.app_id)) library.push(data.app_id);
+        return json(route, [{ owner_id: data.owner_id, app_id: data.app_id }]);
+      }
+      if (method === "DELETE") {
+        const app = url.searchParams.get("app_id")?.replace(/^eq\\./, "");
+        const before = library.length;
+        for (let i = library.length - 1; i >= 0; i--) if (library[i] === app) library.splice(i, 1);
+        return json(route, before !== library.length ? [{ app_id: app }] : []);
+      }
     }
 
     if (path === "/rest/v1/digital_apps") {
@@ -187,6 +203,18 @@ const { chromium } = require("playwright");
   assert.equal(uploads.length, 2, "updated package was not uploaded");
   assert.equal(versions.length, 2, "new version record was not created");
   assert.equal(versions[1].version, "1.1.0");
+  const libraryRoundTrip = await page.evaluate(async id => {
+    const added = await window.JokerSupabase.execute("digitalAddToLibrary", { appId: id });
+    const listed = await window.JokerSupabase.execute("digitalListLibrary");
+    const removed = await window.JokerSupabase.execute("digitalRemoveFromLibrary", { appId: id });
+    const after = await window.JokerSupabase.execute("digitalListLibrary");
+    return { added, listed, removed, after };
+  }, appId);
+  assert.equal(libraryRoundTrip.added.added, true, "account library add failed");
+  assert.equal(libraryRoundTrip.listed[0].app_id, appId, "account library list failed");
+  assert.equal(libraryRoundTrip.removed.removed, true, "account library removal failed");
+  assert.equal(libraryRoundTrip.after.length, 0, "removed item remained in account library");
+
   failNextAppTouch = true;
   const rollbackError = await page.evaluate(async id => {
     try {
