@@ -94,9 +94,11 @@ test("recovers safely from corrupted local storage", () => {
 
 
 test("Joker project decisions and actual book catalog survive closing and opening a new page context", () => {
-  const learningSource = fs.readFileSync(path.join(__dirname, "..", "joker-learning.js"), "utf8");
   const learningSandbox = { console, Math, Set, Map, Array, String, Number, Object, RegExp };
   learningSandbox.globalThis = learningSandbox;
+  const catalogSource = fs.readFileSync(path.join(__dirname, "..", "knowledge", "books", "catalog.js"), "utf8");
+  vm.runInNewContext(catalogSource, learningSandbox, { filename: "knowledge/books/catalog.js" });
+  const learningSource = fs.readFileSync(path.join(__dirname, "..", "joker-learning.js"), "utf8");
   vm.runInNewContext(learningSource, learningSandbox, { filename: "joker-learning.js" });
   const learning = learningSandbox.JokerLearning;
   assert.ok(learning, "real JokerLearning catalog must load");
@@ -140,7 +142,7 @@ test("chat startup refreshes the project snapshot from the real JokerLearning ca
   assert.ok(html.indexOf('<script src="./joker-learning.js"></script>') < html.indexOf("jokerBookCatalog"));
   assert.match(html, /jokerMemory\?\.rememberProjectSnapshot\(/);
   assert.match(html, /jokerMissingBookIds/);
-  assert.match(html, /Groq أساسي وGemini Flash-Lite بديل/);
+  assert.match(html, /Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل/);
   assert.match(html, /ممنوع تعديل main أو Production/);
 });
 
