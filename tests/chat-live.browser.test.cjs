@@ -73,7 +73,7 @@ async function readJson(response, label) {
     assert.ok(["Groq","Gemini","OpenRouter"].includes(ordinary.provider), "ordinary live chat must return from a cloud provider");
     assert.ok(ordinary.reply?.trim());
     assert.ok(ordinary.payload.messages.at(-1).content.startsWith("اكتب كلمة حاضر فقط."));
-    console.log("PASS LIVE ordinary message: Groq HTTP 200 and non-empty reply");
+    console.log("PASS LIVE ordinary message: " + ordinary.provider + " HTTP 200 and non-empty reply");
 
     // 2. Save a local fact, reload the page, then ask for it in a second message.
     const marker = "نسر-742";
@@ -94,13 +94,15 @@ async function readJson(response, label) {
     assert.equal(memory.status, 200);
     assert.ok(["Groq","Gemini","OpenRouter"].includes(memory.provider), "memory response must come from a cloud provider");
     assert.ok(memory.reply?.includes(marker), "live model should retrieve the saved marker from injected context");
-    console.log("PASS LIVE memory across reload and two messages: marker injected and recalled by Groq");
+    console.log("PASS LIVE memory across reload and two messages: marker injected and recalled by " + memory.provider);
 
     // 3. Attach a real browser-selected PNG; UI converts it to JPEG before sending.
+    await page.locator("#sendBtn:not([disabled])").waitFor({ state: "visible", timeout: 15000 });
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8l8AAAAASUVORK5CYII=", "base64");
     await page.locator("#imageInput").setInputFiles({ name: "pixel.png", mimeType: "image/png", buffer: png });
     await page.locator("#imagePreview").waitFor({ state: "visible", timeout: 10000 });
     await page.locator("#prompt").fill("صف الصورة المرفقة باختصار.");
+    await page.locator("#sendBtn:not([disabled])").waitFor({ state: "visible", timeout: 15000 });
     const imagePromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST");
     await page.locator("#sendBtn").click();
     await imagePromise;
@@ -110,7 +112,7 @@ async function readJson(response, label) {
     assert.ok(["Groq","Gemini","OpenRouter"].includes(image.provider), "image request must be handled by a cloud vision provider, never the text-only local brain");
     assert.ok(imageMessage.image.startsWith("data:image/jpeg;base64,"), "browser should convert the selected image to JPEG data URL");
     assert.ok(image.reply?.trim());
-    console.log("PASS LIVE image: browser file conversion + Groq vision HTTP 200 + reply");
+    console.log("PASS LIVE image: browser file conversion + " + image.provider + " vision HTTP 200 + reply");
 
     assert.deepEqual(pageErrors, [], "no uncaught browser page errors");
     console.log("PASS LIVE chat suite: ordinary + memory + image; 3 real upstream calls; no browser page errors");
