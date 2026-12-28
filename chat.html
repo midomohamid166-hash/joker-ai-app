@@ -393,7 +393,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./joker-knowledge.js"></script>
 <script src="./joker-learning.js"></script>
 <script>
-const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";if(chip){chip.dataset.state="ساكت";chip.setAttribute("aria-label","ميمو — "+visibleLabel);}if(text)text.textContent="ميمو · "+visibleLabel;}});
+const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";if(chip){chip.dataset.state="ساكت";chip.setAttribute("aria-label","ميمو — ساكت");}if(text)text.textContent="ميمو · ساكت";}});
 "use strict";
 const API="/api/chat";
 const HEALTH="/api/health";
@@ -445,8 +445,7 @@ const brainRouter=window.JokerBrainRouter?.create({
   finally{clearTimeout(timer);}
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok===false){
-   const details=Array.isArray(data.details)?data.details.join(" | "):"";
-   const error=new Error((data.error||data.message||("HTTP "+response.status))+(details?" — "+details:""));
+   const error=new Error(data.error||"تعذر إكمال الطلب حاليًا. حاول مرة أخرى بعد قليل.");
    error.status=response.status;
    error.retryAfter=data.retryAfter||0;
    throw error;

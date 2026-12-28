@@ -257,6 +257,15 @@ jobs:
             const source=await page.locator('html').evaluate(el=>el.innerHTML);
             if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
             await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
+            const mimoPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const mimoResponse=await mimoPage.goto('http://127.0.0.1:8765/mimo-3d.html');
+            if(!mimoResponse||!mimoResponse.ok()) throw Error('Static Mimo page HTTP failure');
+            if(await mimoPage.locator('canvas,button,[data-state]').count()) throw Error('Mimo page must not contain rig, motion controls, or state switching');
+            const portrait=mimoPage.locator('figure img');
+            if(await portrait.count()!==1) throw Error('Expected one fixed Mimo portrait');
+            if(!((await portrait.getAttribute('src'))||'').includes('mimo-original-transparent.webp')) throw Error('Mimo page is not using the approved fixed portrait');
+            if(await portrait.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo portrait must remain static');
+            await mimoPage.close();
             if(errors.length) throw Error(errors.join('; '));
             console.log('PASS Mimo home presentation: static full-body artwork container rendered; no rig or animation.');
             await browser.close();

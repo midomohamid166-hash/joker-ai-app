@@ -318,7 +318,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 </style>
 <link rel="stylesheet" href="./joker-royal.css">
 <style>.welcome .bot.mimo-welcome{width:min(230px,60vw)!important;height:clamp(180px,32vh,320px)!important;overflow:visible!important;background:transparent!important;border-radius:0!important}.mimo-portrait{width:100%;height:100%;object-fit:contain;display:block}.mimo-face img{object-fit:contain!important}</style>
-</head>
+<style id="mimo-static-only">.mimo-chip,.mimo-chip *,.mimo-welcome,.mimo-welcome *{animation:none!important;transition:none!important;transform:none!important}.mimo-face img{object-fit:contain!important}</style></head>
 <body>
 <script>if(!new URLSearchParams(location.search).has("chat")) location.replace("./home.html");</script>
 <div class="app">
@@ -333,7 +333,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <header class="topbar">
   <div class="top-left"><button class="icon mobile-only" id="menuBtn" aria-label="القائمة">☰</button><div><div class="top-title" id="chatTitle">محادثة جديدة</div><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">جاري فحص السيرفر...</span></div></div></div>
   <div class="top-left"><button class="icon" id="themeToggle" title="تغيير الوضع">☀</button><button class="icon" id="settingsTop" title="الإعدادات">⚙</button><button class="icon" id="newTop" title="محادثة جديدة">＋</button></div>
-  <button class="mimo-chip" id="mimoChip" type="button" data-state="ساكت" aria-label="تغيير حالة ميمو"><span class="mimo-face"><img src="./mimo-original-transparent.webp" alt="ميمو بالتاج الذهبي والدرع الفضي والرداء البنفسجي"></span><span class="mimo-chip-label"><strong>MÈ 👑 MØ</strong><small id="mimoState">ميمو · ساكت</small></span></button>
+  <button class="mimo-chip" id="mimoChip" type="button" data-state="ساكت" aria-label="عرض صورة ميمو الثابتة"><span class="mimo-face"><img src="./mimo-original-transparent.webp" alt="ميمو بالتاج الذهبي والدرع الفضي والرداء البنفسجي"></span><span class="mimo-chip-label"><strong>MÈ 👑 MØ</strong><small id="mimoState">ميمو · ساكت</small></span></button>
  </header>
  <section class="feed" id="feed" aria-live="polite"></section>
  <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><button type="button" class="icon" id="imageBtn" title="إرفاق صورة لفهمها مجانًا عبر Groq">🖼</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div id="imagePreview" class="muted" hidden></div><div class="hint">ارفق صورة PNG أو JPG أو WebP (حتى 3.5MB) ليساعدك جوكر في فهمها. الاستخدام يخضع لحدود Groq المجانية.</div><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div>
@@ -399,7 +399,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <script src="./joker-skills.js"></script>
 <script src="./joker-learning.js"></script>
 <script>
-const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip)chip.dataset.state=label;if(text)text.textContent="ميمو · "+label;}});
+const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");if(chip){chip.dataset.state="ساكت";chip.setAttribute("aria-label","ميمو — ساكت");}if(text)text.textContent="ميمو · ساكت";}});
 "use strict";
 const API="/api/chat";
 const HEALTH="/api/health";
@@ -426,8 +426,7 @@ const brainRouter=window.JokerBrainRouter?.create({
   finally{clearTimeout(timer);}
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.ok===false){
-   const details=Array.isArray(data.details)?data.details.join(" | "):"";
-   const error=new Error((data.error||data.message||("HTTP "+response.status))+(details?" — "+details:""));
+   const error=new Error(data.error||"تعذر إكمال الطلب حاليًا. حاول مرة أخرى بعد قليل.");
    error.status=response.status;
    error.retryAfter=data.retryAfter||0;
    throw error;
@@ -775,7 +774,7 @@ $("creatorGenerate").onclick=async()=>{
   $("creatorPlaceholder").textContent="تعذّر إنشاء اللعبة: "+msg;$("creatorStatus").textContent="فشل إنشاء المعاينة. لم يتم عرض شرح على أنه لعبة.";
  }finally{btn.disabled=false;}
 };
-const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","افتح معمل ميمو الكامل بحركاته وتعبيراته الاثني عشر");mimoChip.addEventListener("click",()=>{window.location.href="./mimo-3d.html";});}
+const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","اعرض صورة ميمو الثابتة");mimoChip.addEventListener("click",()=>{window.location.href="./mimo-3d.html";});}
 
 // Supabase account + opt-in cloud conversation sync.
 function cloudStatus(message,isError=false){const el=$("jokerAccountStatus");if(el){el.textContent=message;el.style.color=isError?"#ff8b8b":"";}}

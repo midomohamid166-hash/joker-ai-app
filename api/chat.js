@@ -217,7 +217,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason) {
         res.setHeader("X-Joker-Brain", "openrouter");
         res.setHeader("X-Joker-Fallback", reason || "groq_gemini_unavailable");
         res.setHeader("X-Joker-Provider", "OpenRouter");
-        res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenRouter", model, fallback: true, fallbackFrom: "Groq+Gemini", diagnostics: { configured, attempts, notice: "تم التحويل تلقائيًا إلى OpenRouter بعد تعذر Groq وGemini." }, learning_reference: parsed.learningReference });
+        res.status(200).json({ ok: true, reply: reply.trim(), provider: "OpenRouter", model, fallback: true, fallbackFrom: "Groq+Gemini", notice: "تم التحويل تلقائيًا إلى مزود احتياطي بعد تعذر الخدمة الأساسية.", learning_reference: parsed.learningReference });
         return true;
       }
     } catch { attempts.push({ provider: "OpenRouter", model, keyIndex: index + 1, status: "NETWORK_ERROR" }); }
@@ -258,7 +258,7 @@ async function geminiFallback(parsed, res, attempts, configured, reason) {
         res.setHeader("X-Joker-Provider", "Gemini");
         res.status(200).json({
           ok: true, reply, provider: "Gemini", model, fallback: true, fallbackFrom: "Groq",
-          diagnostics: { configured, attempts, notice: "تم التحويل تلقائيًا إلى Gemini بعد تعذر Groq." },
+          notice: "تم التحويل تلقائيًا إلى مزود احتياطي بعد تعذر الخدمة الأساسية.",
           learning_reference: parsed.learningReference
         });
         return true;
@@ -287,7 +287,7 @@ async function localFallback(parsed, res, reason, attempts = []) {
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostics: { configured: attempts.configured || { groq: 0 }, attempts: attempts.items || attempts, notice: reason === "groq_rate_limited" ? "انتهت الحصة اليومية لـ Groq؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.") : "تعذر الاتصال بسحابة Groq؛ هذه إجابة محلية." }, retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference });
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference });
     return true;
   } catch (_) { return false; }
 }
@@ -315,7 +315,7 @@ module.exports = async function handler(req, res) {
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key")) return;
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
-    return res.status(503).json({ ok: false, error: "مفتاح Groq غير متاح ولم ينجح أي مزود سحابي أو محلي.", code: "AI_PROVIDERS_UNAVAILABLE", configured: providerKeyCounts, details: attempts.map(item => "Gemini: " + item.status) });
+    return res.status(503).json({ ok: false, error: "تعذر تشغيل المساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "AI_PROVIDERS_UNAVAILABLE" });
   }
 
   const groqModel = parsed.hasImage
@@ -379,7 +379,7 @@ module.exports = async function handler(req, res) {
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ ok: false, error: quotaMessage, code: "GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter, configured: providerKeyCounts, details: providerAttempts.map(item => `Groq (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.code ? " [" + item.error.code + "]" : ""}${item.error?.message ? " — " + item.error.message : ""}`) });
+    return res.status(429).json({ ok: false, error: quotaMessage, code: "GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter });
   }
-  return res.status(503).json({ ok: false, error: "تعذر الاتصال بخدمة Groq السحابية حاليًا.", code: "GROQ_UNAVAILABLE", configured: providerKeyCounts, details: providerAttempts.map(item => `Groq (${item.model}): ${typeof item.status === "number" ? "HTTP " + item.status : item.status}${item.error?.code ? " [" + item.error.code + "]" : ""}${item.error?.message ? " — " + item.error.message : ""}`) });
+  return res.status(503).json({ ok: false, error: "تعذر الاتصال بالمساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "GROQ_UNAVAILABLE" });
 };
