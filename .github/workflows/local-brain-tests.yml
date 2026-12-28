@@ -16,10 +16,10 @@ jobs:
   local-brain:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch
+      - name: Checkout tested PR or push commit
         uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
