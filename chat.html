@@ -318,6 +318,38 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 .composer-wrap{flex-shrink:0}
 @media(max-width:700px){.app{padding:4px;gap:4px}.main{border-radius:14px}.feed{padding:12px 8px}.bubble-row{max-width:97%}.bubble{padding:10px 12px;font-size:1.05rem}.composer-wrap{padding:7px 6px max(8px,env(safe-area-inset-bottom))}.composer{gap:5px;padding:5px}.topbar{height:54px;flex-shrink:0}}
 </style>
+<style id="chat-layout-fixes">
+.main,.feed,.bubble-row,.bubble{min-width:0}
+.main{min-height:0;height:100%;overflow:hidden}
+.feed{min-height:0;overflow-y:auto;overflow-x:hidden}
+.bubble-row{width:fit-content;max-width:96%}
+.bubble{max-width:100%;overflow-wrap:anywhere}
+.bubble details{min-width:0;max-width:100%;white-space:normal}
+.bubble details pre{max-width:100%!important;max-height:42vh;overflow:auto!important;white-space:pre!important;overscroll-behavior:contain;padding:10px;background:var(--panel2);border-radius:10px}
+.bubble details summary{cursor:pointer;padding:6px 0}
+.topbar{flex-shrink:0;position:relative;gap:6px;min-width:0;flex-wrap:nowrap}
+.topbar>.top-left:first-child{min-width:0;flex:1}
+.topbar .top-actions,.topbar .mimo-chip{flex-shrink:0}
+.topbar .top-title{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.composer-wrap{flex:0 0 auto;min-height:0;max-height:45dvh;overflow-y:auto;position:relative}
+.composer{min-width:0;flex-wrap:nowrap}
+.composer textarea{min-width:0;flex:1 1 0}
+.chat-notes{font-size:12px;color:var(--muted);margin-top:5px;text-align:center}
+.chat-notes summary{cursor:pointer;padding:4px;position:static}
+.chat-notes .hint{font-size:12px;line-height:1.5}
+@media(max-width:760px){
+.app{height:100dvh;min-height:0}
+.main{height:100dvh;min-height:0}
+.topbar{height:auto;min-height:52px;padding:5px 7px;gap:4px}
+.topbar .mimo-chip-label{display:none}
+.topbar .mimo-chip{padding:3px}
+.topbar .top-actions{gap:4px}
+.topbar button.icon{width:34px;height:34px}
+.composer button.icon{width:32px;height:36px;flex:0 0 32px}
+.composer-wrap{padding:5px 6px max(5px,env(safe-area-inset-bottom))}
+.feed{padding:10px 7px}
+}
+</style>
 </head>
 <body>
 
@@ -336,8 +368,8 @@ html[data-theme="dark"] .hint{color:#92a8ba}
   <div class="mimo-chip" id="mimoChip" role="img" data-state="ساكت" aria-label="ميمو — ساكت"><span class="mimo-face"><img class="mimo-motion" alt="" src="./mimo-original-transparent.webp"></span><span class="mimo-chip-label"><strong>MÈ 👑 MØ</strong><small id="mimoState">ميمو · ساكت</small></span></div>
  </header>
  <section class="feed" id="feed" aria-live="polite"></section>
- <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><button type="button" class="icon" id="imageBtn" title="إرفاق صورة لفهمها مجانًا عبر Groq">🖼</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div id="imagePreview" class="muted" hidden></div><div class="hint">ارفق صورة PNG أو JPG أو WebP (حتى 3.5MB) ليساعدك جوكر في فهمها. الاستخدام يخضع لحدود Groq المجانية.</div><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div>
-<div class="hint">ذاكرة محلية: «احفظ في ذاكرة جوكر: ...» أو «اعرض ذاكرة جوكر» أو «اسأل ذاكرتي: ...». جوكر قد يرسل حتى 3 ملاحظات مطابقة مع سؤالك لمزود الذكاء الاصطناعي؛ لا تحفظ كلمات مرور أو مفاتيح API.</div></div>
+ <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><button type="button" class="icon" id="imageBtn" title="إرفاق صورة لفهمها مجانًا عبر Groq">🖼</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div id="imagePreview" class="muted" hidden></div><details class="chat-notes"><summary>ملاحظات الشات</summary><div class="hint">ارفق صورة PNG أو JPG أو WebP (حتى 3.5MB) ليساعدك جوكر في فهمها. الاستخدام يخضع لحدود Groq المجانية.</div><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div>
+<div class="hint">ذاكرة محلية: «احفظ في ذاكرة جوكر: ...» أو «اعرض ذاكرة جوكر» أو «اسأل ذاكرتي: ...». جوكر قد يرسل حتى 3 ملاحظات مطابقة مع سؤالك لمزود الذكاء الاصطناعي؛ لا تحفظ كلمات مرور أو مفاتيح API.</div></details></div>
 </main>
 </div>
 <div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><a class="joker-home-link" href="./home.html">⌂ الرئيسية</a><div class="brand"><div class="logo">✦</div>JOKER AI</div><button class="primary" id="drawerNew">＋ محادثة جديدة</button><button id="drawerCreatorBtn">🛠 صانع البرامج والتطبيقات</button><a class="nav-tool" href="./game-studio.html">🎮 استوديو الألعاب</a><a class="nav-tool" href="./store.html">🛍 المتجر</a><a class="nav-tool" href="./cyber-lab.html">🛡 مختبر الأمن السيبراني</a><a class="nav-tool" href="./media-studio.html">🖼️ استوديو الصور والفيديو AI</a><a class="nav-tool" href="./video-studio.html">🎬 محرر الفيديو</a><div class="history-title">المحادثات السابقة</div><div class="history" id="drawerHistory"></div><button id="drawerSettings">⚙ الإعدادات</button></aside>
