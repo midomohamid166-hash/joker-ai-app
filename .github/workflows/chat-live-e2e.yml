@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: Existing server Preview API URL (no deployment is created)
+        description: Existing same-origin app Preview API URL (no deployment is created)
         required: false
         default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
       frontend_origin:
-        description: Preview frontend origin allowed by server CORS
+        description: Same-origin app Preview origin
         required: false
         default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
 jobs:
