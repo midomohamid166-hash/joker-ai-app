@@ -20,14 +20,13 @@ function calculate(input){
  let i=0;
  function primary(){
   const t=tokens[i++];
-  if(t==="+")return primary();
-  if(t==="-")return -primary();
   if(t==="("){const v=add();if(tokens[i++]!==")")throw Error("parenthesis");return v;}
   if(t===undefined||!/^\d/.test(t)&&!/^\.\d/.test(t))throw Error("number");
   const n=Number(t);if(!Number.isFinite(n))throw Error("number");return n;
  }
- function power(){let v=primary();if(tokens[i]==="^"){i++;v=Math.pow(v,power());}return v;}
- function product(){let v=power();while(["*","/","%"].includes(tokens[i])){const op=tokens[i++],r=power();if((op==="/"||op==="%")&&r===0)throw Error("zero");v=op==="*"?v*r:op==="/"?v/r:v%r;}return v;}
+ function power(){let v=primary();if(tokens[i]==="^"){i++;v=Math.pow(v,unary());}return v;}
+ function unary(){if(tokens[i]==="+"){i++;return unary();}if(tokens[i]==="-"){i++;return -unary();}return power();}
+ function product(){let v=unary();while(["*","/","%"].includes(tokens[i])){const op=tokens[i++],r=unary();if((op==="/"||op==="%")&&r===0)throw Error("zero");v=op==="*"?v*r:op==="/"?v/r:v%r;}return v;}
  function add(){let v=product();while(tokens[i]==="+"||tokens[i]==="-"){const op=tokens[i++],r=product();v=op==="+"?v+r:v-r;}return v;}
  try{const value=add();if(i!==tokens.length||!Number.isFinite(value)||Math.abs(value)>1e15)return null;return Number(value.toPrecision(12));}catch(_){return null;}
 }
