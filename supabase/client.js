@@ -395,12 +395,13 @@
         if (!userId || !isUuid(p.versionId)) throw new Error("سجّل الدخول أولًا وحدد إصدارًا صحيحًا.");
         const rows = await request("/rest/v1/digital_app_versions?select=*&id=eq."+encodeURIComponent(p.versionId)+"&limit=1");
         if (!Array.isArray(rows)||!rows[0]) throw new Error("الإصدار غير متاح أو ليس منشورًا.");
-        const item=rows[0], current=session();
-        const url=base()+"/storage/v1/object/authenticated/joker-digital-apps/"+String(item.storage_path).split("/").map(encodeURIComponent).join("/");
-        const response=await fetch(url,{headers:{apikey:key(),Authorization:"Bearer "+current.access_token}});
-        if(!response.ok) throw new Error("فشل تنزيل الملف: HTTP "+response.status);
-        const blob=await response.blob(), objectUrl=URL.createObjectURL(blob), a=document.createElement("a");
-        a.href=objectUrl; a.download=String(item.file_name||"joker-app-package"); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+        const item=rows[0], storagePath=String(item.storage_path).split("/").map(encodeURIComponent).join("/");
+        const signed=await request("/storage/v1/object/sign/joker-digital-apps/"+storagePath,{method:"POST",body:JSON.stringify({expiresIn:120,download:String(item.file_name||"joker-app-package")})});
+        if(!signed||!signed.signedURL) throw new Error("تعذر إنشاء رابط تنزيل آمن للملف.");
+        const signedURL=String(signed.signedURL);
+        const downloadURL=/^https?:\\/\\//i.test(signedURL)?signedURL:base()+"/storage/v1"+(signedURL.startsWith("/")?signedURL:"/"+signedURL);
+        const a=document.createElement("a");
+        a.href=downloadURL; a.download=String(item.file_name||"joker-app-package"); a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
         return {ok:true,fileName:item.file_name,sizeBytes:item.size_bytes};
       }
       default: throw new Error("عملية غير مدعومة: " + action);
