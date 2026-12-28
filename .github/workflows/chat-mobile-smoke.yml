@@ -1,0 +1,65 @@
+name: Joker chat mobile smoke
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+permissions:
+  contents: read
+jobs:
+  mobile-chat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test chat and capture 390x844 mobile screenshot
+        run: |
+          mkdir -p test-results
+          python3 -m http.server 8766 >/tmp/joker-chat-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const errors=[];
+            let payload=null;
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.route('**/api/chat',async route=>{
+              payload=route.request().postDataJSON();
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'رد اختبار الشات المحلي وصل بنجاح.'})});
+            });
+            const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
+            assert.ok(response&&response.ok(),'chat page loads locally');
+            await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:20000});
+            await page.waitForFunction(()=>[...document.querySelectorAll('.chat-character-stage img')].length===2&&[...document.querySelectorAll('.chat-character-stage img')].every(x=>x.complete&&x.naturalWidth>0),null,{timeout:20000});
+            const dimensions=await page.locator('.chat-character-stage img').evaluateAll(items=>items.map(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return {name:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
+            assert.equal(dimensions.length,2);
+            for(const image of dimensions){assert.ok(image.width>=100&&image.height>=100,JSON.stringify(image));assert.notEqual(image.display,'none');assert.equal(image.animation,'none');assert.equal(image.transform,'none');}
+            await page.locator('#prompt').fill('اختبار الشات من شاشة موبايل');
+            await page.locator('#sendBtn').click();
+            await page.getByText('رد اختبار الشات المحلي وصل بنجاح.').waitFor({timeout:20000});
+            assert.ok(payload&&payload.messages?.length,'POST contains chat messages');
+            assert.ok(typeof payload.central_context==='string'&&payload.central_context.length>0,'POST contains central brain context');
+            assert.deepEqual(errors,[]);
+            await page.screenshot({path:'test-results/joker-chat-mobile.png',fullPage:true});
+            console.log('PASS: mobile chat 390x844, both original images loaded >=100px and static; local API fixture returned a reply with central brain context.');
+            console.log('IMAGE_DIMENSIONS='+JSON.stringify(dimensions));
+            await browser.close();
+          })().catch(error=>{console.error(error);process.exit(1)});
+          NODE
+      - name: Upload mobile chat screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-chat-mobile-screenshot
+          path: test-results/joker-chat-mobile.png
+          if-no-files-found: error
+          retention-days: 7
