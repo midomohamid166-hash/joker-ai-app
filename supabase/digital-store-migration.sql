@@ -39,6 +39,9 @@ drop policy if exists "digital apps owner manage" on public.digital_apps;
 drop policy if exists "digital apps public published read" on public.digital_apps;
 drop policy if exists "digital apps owner or published read" on public.digital_apps;
 drop policy if exists "digital apps anon published read" on public.digital_apps;
+drop policy if exists "digital apps owner insert" on public.digital_apps;
+drop policy if exists "digital apps owner update" on public.digital_apps;
+drop policy if exists "digital apps owner delete" on public.digital_apps;
 create policy "digital apps owner or published read" on public.digital_apps for select to authenticated
 using(owner_id=(select auth.uid()) or is_published=true);
 create policy "digital apps anon published read" on public.digital_apps for select to anon using(is_published=true);
@@ -53,6 +56,9 @@ drop policy if exists "digital versions owner manage" on public.digital_app_vers
 drop policy if exists "digital versions published read" on public.digital_app_versions;
 drop policy if exists "digital versions owner or published read" on public.digital_app_versions;
 drop policy if exists "digital versions anon published read" on public.digital_app_versions;
+drop policy if exists "digital versions owner insert" on public.digital_app_versions;
+drop policy if exists "digital versions owner update" on public.digital_app_versions;
+drop policy if exists "digital versions owner delete" on public.digital_app_versions;
 create policy "digital versions owner or published read" on public.digital_app_versions for select to authenticated
 using(owner_id=(select auth.uid()) or exists(select 1 from public.digital_apps a where a.id=app_id and a.is_published=true));
 create policy "digital versions anon published read" on public.digital_app_versions for select to anon
