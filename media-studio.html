@@ -157,7 +157,7 @@ async function runBriefInterview(kind,brief,requiresRunwayConsent=false){
 }
 function guardCreatorButton(id,kind,promptId,statusId,runwayConsent=false,extra=()=>({})){
  const button=$(id);if(!button||typeof button.onclick!=="function")return;const original=button.onclick;let active=false;
- button.onclick=async event=>{if(active)return;event?.preventDefault?.();active=true;button.disabled=true;try{const field=$(promptId),originalText=field.value.trim();if(!originalText){status(statusId,"اكتب وصف الفكرة أولًا.","warn");return;}const approved=await runBriefInterview(kind,{description:originalText,...extra()},runwayConsent);if(!approved)return;field.value=originalText+"\n\nالمواصفات التي راجعها المستخدم ووافق عليها:\n"+approved;await original.call(button,event);}catch(error){status(statusId,error.message||"تعذر استكمال فهم الفكرة.","warn");}finally{active=false;button.disabled=false;}};
+ button.onclick=async event=>{if(active)return;event?.preventDefault?.();active=true;button.disabled=true;try{const field=$(promptId),originalText=field.value.trim();if(!originalText){status(statusId,"اكتب وصف الفكرة أولًا.","warn");return;}const approved=await runBriefInterview(kind,{description:originalText,...extra()},runwayConsent);if(!approved)return;const submittedText=originalText+"\n\nالمواصفات التي راجعها المستخدم ووافق عليها:\n"+approved;field.value=submittedText;try{await original.call(button,event);}finally{if(field.value===submittedText)field.value=originalText;}}catch(error){status(statusId,error.message||"تعذر استكمال فهم الفكرة.","warn");}finally{active=false;button.disabled=false;}};
 }
 
 guardCreatorButton("generateVector","vector","vectorPrompt","vectorStatus",false,()=>({style:$("vectorStyle").value,canvas:"1024x1024"}));
