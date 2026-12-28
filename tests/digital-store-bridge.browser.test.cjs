@@ -56,7 +56,7 @@ const { chromium } = require("playwright");
         return json(route, [{ owner_id: data.owner_id, app_id: data.app_id }]);
       }
       if (method === "DELETE") {
-        const app = url.searchParams.get("app_id")?.replace(/^eq\\./, "");
+        const app = url.searchParams.get("app_id")?.replace(/^eq\./, "");
         const before = library.length;
         for (let i = library.length - 1; i >= 0; i--) if (library[i] === app) library.splice(i, 1);
         return json(route, before !== library.length ? [{ app_id: app }] : []);
