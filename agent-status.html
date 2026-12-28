@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d19"><title>حالة الوكلاء — Joker AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090d19;--panel:#111827;--panel2:#172235;--text:#eef3ff;--muted:#9aa9c1;--line:#26354c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1c2e54 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
+main{width:min(100%,1050px);margin:auto;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}h1{font-size:clamp(22px,5vw,30px);margin:0}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font:inherit}
+.muted{color:var(--muted);line-height:1.7;font-size:13px}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}.metric,.agent{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}.metric strong{display:block;font-size:23px}.metric span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agent{display:grid;gap:8px;min-width:0}.agent-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.agent h2{font-size:15px;margin:0}.pill{border-radius:99px;padding:4px 9px;font-size:11px;white-space:nowrap;background:#26354c;color:#cbd5e1}.pill.ready{background:#123b2e;color:#86efac}.pill.partial{background:#473719;color:#fcd34d}.pill.offline{background:#4b2028;color:#fda4af}.detail{font-size:12px;color:var(--muted);line-height:1.6}.meta{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.notice{padding:12px;border:1px solid #755d2b;background:#332914;border-radius:14px;color:#f7df9a;font-size:12px;line-height:1.7;margin:14px 0}.error{color:#fda4af}.loading{color:var(--muted);padding:18px;text-align:center}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}}
+</style></head>
+<body><main>
+<header><div><h1>حالة وكلاء Joker</h1><div class="muted" id="updated">جارٍ فحص الوحدات…</div></div><button id="refresh" type="button">تحديث الحالة</button></header>
+<div class="summary" id="summary"><div class="metric"><strong>—</strong><span>إجمالي الوكلاء</span></div><div class="metric"><strong>—</strong><span>جاهز</span></div><div class="metric"><strong>—</strong><span>جزئي / أداة ناقصة</span></div><div class="metric"><strong>—</strong><span>غير متاح</span></div></div>
+<div class="notice">هذه الصفحة تعرض جاهزية التوجيه والوحدات، وليس نشاطًا لحظيًا. لا يوجد حاليًا سجل دائم يثبت أي وكيل ينفذ مهمة الآن. حالة «جاهز» لا تعني أن مزود الذكاء الاصطناعي متصل أو أن المهمة نجحت.</div>
+<section class="grid" id="agents"><div class="loading">جارٍ فحص الوكلاء…</div></section>
+<p class="muted" id="bookInfo"></p><p class="muted" id="error" role="status"></p>
+</main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const names={understanding:"الفهم",memory:"الذاكرة",planning:"التخطيط",program:"صناعة البرامج",game:"صناعة الألعاب",image:"الصور والتصميم",video:"الفيديو",research:"البحث",security:"الأمن",quality:"الاختبار والجودة",store:"المتجر والمشاريع",knowledge:"المعرفة والكتب"};
+const labels={ready:"جاهز للتوجيه",partial:"جزئي",routing_only_tool_not_connected:"التوجيه جاهز — أداة التنفيذ غير موصلة",unavailable:"غير متاح"};
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(data){
+ const s=data.summary||{};
+ $("summary").innerHTML=[["إجمالي الوكلاء",s.total],["جاهز",s.ready],["جزئي / أداة ناقصة",s.partial],["غير متاح",s.unavailable]].map(([l,v])=>'<div class="metric"><strong>'+Number(v||0)+'</strong><span>'+l+'</span></div>').join("");
+ $("agents").innerHTML=(data.agents||[]).map(a=>{
+  const label=labels[a.status]||labels.partial;
+  const cls=a.status==="ready"?"ready":a.status==="unavailable"?"offline":"partial";
+  return '<article class="agent"><div class="agent-head"><h2>'+escapeHtml(names[a.id]||a.name)+'</h2><span class="pill '+cls+'">'+label+'</span></div><div class="detail">'+escapeHtml(a.note||"")+'</div><div class="meta">التوجيه: '+(a.routeReady?"متاح":"غير متاح")+' · فحص الوحدة: '+(a.knowledgeReady?"متاح":"غير متاح")+'</div></article>';
+ }).join("");
+ $("updated").textContent="آخر فحص: "+new Date(data.checkedAt).toLocaleString("ar-EG");
+ $("bookInfo").textContent="فهرس الكتب المسجل: "+(s.registeredBooks||0)+" · الأرقام المستبعدة: 166–173.";
+}
+async function refresh(){
+ $("error").textContent="";$("refresh").disabled=true;
+ try{const r=await fetch("./api/agent-status",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"تعذر قراءة الحالة");render(d);}
+ catch(e){$("error").textContent="تعذر تحديث الحالة: "+e.message;$("error").className="muted error";}
+ finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",refresh);refresh();setInterval(refresh,30000);
+})();
+</script></body></html>
