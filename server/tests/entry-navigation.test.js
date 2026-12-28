@@ -30,7 +30,7 @@ test("owner admin dashboard is hidden until the existing owner check succeeds", 
 
 test("design studio is routed from home and requires explicit approval before generation", () => {
   assert.match(home, /href="design-studio\.html"/);
-  assert.match(home, /design-studio\|joker-tools/);
+  assert.match(home, /design-studio\|design-gallery\|joker-tools/);
   assert.match(design, /id="approveDesign"/);
   assert.match(design, /\$\("approveDesign"\)\.onclick=/);
   assert.match(design, /async function create\(\)/);
