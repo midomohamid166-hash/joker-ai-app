@@ -102,6 +102,16 @@ test("digital store loads the shared authenticated bridge without an extra SDK d
 });
 
 
+test("live storage rehearsal requires two real confirmed email accounts, never anonymous sign-in", () => {
+  assert.match(liveStorageTest, /JOKER_TEST_OWNER_EMAIL/);
+  assert.match(liveStorageTest, /JOKER_TEST_OWNER_PASSWORD/);
+  assert.match(liveStorageTest, /JOKER_TEST_READER_EMAIL/);
+  assert.match(liveStorageTest, /JOKER_TEST_READER_PASSWORD/);
+  assert.match(liveStorageTest, /auth\/v1\/token\?grant_type=password/);
+  assert.match(liveStorageTest, /email_confirmed_at/);
+  assert.doesNotMatch(liveStorageTest, /auth\/v1\/signup/);
+  assert.doesNotMatch(liveStorageTest, /anonymousUser/);
+});
 test("live storage rehearsal cleans every temporary purchase and package record", () => {
   assert.match(liveStorageTest, /user_library\?owner_id=eq\./);
   assert.match(liveStorageTest, /order_items\?order_id=eq\./);
