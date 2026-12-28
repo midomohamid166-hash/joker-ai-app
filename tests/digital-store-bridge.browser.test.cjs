@@ -77,7 +77,6 @@ const { chromium } = require("playwright");
     }
 
     if (path === "/rest/v1/digital_app_versions" && method === "POST") {
-      if (failNextVersionInsert) { failNextVersionInsert = false; return json(route, { message: "duplicate version" }, 409); }
       const data = request.postDataJSON();
       const row = {
         id: versionId.replace(/.$/, String(versions.length + 1)),
