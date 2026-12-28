@@ -40,10 +40,11 @@ h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style><style>.mimo-stage .mimo-art{object-fit:contain;object-position:center bottom;position:relative;z-index:1}.mimo-stage .platform{display:none}</style>
 <style>
-#sectionView.show{display:flex;flex-direction:column;top:0;bottom:75px;overflow:hidden}
+#sectionView.show{display:flex;flex-direction:column;top:0;bottom:0;overflow:hidden}
+body:has(#sectionView.show) .bottom-nav{display:none!important}
 #backHome{position:static;align-self:flex-start;flex:none;margin:6px 10px;min-height:42px}
 #sectionFrame{display:block;flex:1;min-height:0;height:auto;width:100%}
-@media(max-width:600px){#sectionView.show{bottom:calc(73px + env(safe-area-inset-bottom))}}
+
 </style><link rel="stylesheet" href="./joker-design-group1.css">
 <link rel="stylesheet" href="./joker-shared-theme.css">
 <script defer src="./joker-shared-theme.js"></script>
