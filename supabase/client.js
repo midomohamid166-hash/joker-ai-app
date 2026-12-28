@@ -437,19 +437,34 @@
         if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) throw new Error("صيغة الإصدار المطلوبة مثل 1.0.0.");
         const appRows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId) + "&select=id");
         if (!Array.isArray(appRows) || !appRows.length) throw new Error("المشروع غير موجود في حسابك.");
-        const safeName = String(file.name || "package.bin").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120) || "package.bin";
+        const safeName = String(file.name || "package.bin").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "package.bin";
         const storagePath = userId + "/" + p.appId + "/" + version + "/" + Date.now() + "-" + safeName;
         const current = session();
         const uploadUrl = base() + "/storage/v1/object/joker-digital-apps/" + storagePath.split("/").map(encodeURIComponent).join("/");
-        const upload = await fetch(uploadUrl,{method:"POST",headers:{apikey:key(),Authorization:"Bearer "+current.access_token,"Content-Type":file.type||"application/octet-stream","x-upsert":"false"},body:file});
-        if (!upload.ok) { const msg=await upload.text(); throw new Error("فشل رفع الملف: HTTP "+upload.status+" "+msg.slice(0,220)); }
+        const upload = await fetch(uploadUrl, { method: "POST", headers: { apikey: key(), Authorization: "Bearer " + current.access_token, "Content-Type": file.type || "application/octet-stream", "x-upsert": "false" }, body: file });
+        if (!upload.ok) { const msg = await upload.text(); throw new Error("فشل رفع الملف: HTTP " + upload.status + " " + msg.slice(0, 220)); }
+        let insertedVersionId = null;
         try {
-          const rows = await request("/rest/v1/digital_app_versions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({app_id:p.appId,owner_id:userId,version,storage_path:storagePath,file_name:safeName,content_type:file.type||"application/octet-stream",size_bytes:file.size,notes:String(p.notes||"").slice(0,1000)})});
-          await request("/rest/v1/digital_apps?id=eq."+encodeURIComponent(p.appId)+"&owner_id=eq."+encodeURIComponent(userId),{method:"PATCH",body:JSON.stringify({updated_at:new Date().toISOString()})});
-          if(!Array.isArray(rows)||!rows[0]) throw new Error("لم يتم حفظ سجل الإصدار.");
+          const rows = await request("/rest/v1/digital_app_versions", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ app_id: p.appId, owner_id: userId, version, storage_path: storagePath, file_name: safeName, content_type: file.type || "application/octet-stream", size_bytes: file.size, notes: String(p.notes || "").slice(0, 1000) })
+          });
+          if (!Array.isArray(rows) || !rows[0] || !isUuid(rows[0].id)) throw new Error("لم يتم حفظ سجل الإصدار.");
+          insertedVersionId = rows[0].id;
+          await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId), {
+            method: "PATCH",
+            body: JSON.stringify({ updated_at: new Date().toISOString() })
+          });
           return rows[0];
-        } catch(error) {
-          await fetch(base()+"/storage/v1/object/joker-digital-apps/"+storagePath.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:key(),Authorization:"Bearer "+current.access_token}}).catch(()=>{});
+        } catch (error) {
+          if (insertedVersionId) {
+            await request("/rest/v1/digital_app_versions?id=eq." + encodeURIComponent(insertedVersionId) + "&owner_id=eq." + encodeURIComponent(userId), { method: "DELETE" }).catch(() => {});
+          }
+          await fetch(base() + "/storage/v1/object/joker-digital-apps/" + storagePath.split("/").map(encodeURIComponent).join("/"), {
+            method: "DELETE",
+            headers: { apikey: key(), Authorization: "Bearer " + current.access_token }
+          }).catch(() => {});
           throw error;
         }
       }
