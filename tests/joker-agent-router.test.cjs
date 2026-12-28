@@ -5,7 +5,7 @@ const router=require("../lib/joker-agent-router.js");
 test("routes each specialist domain to exactly one AI agent",()=>{
  const cases=[
   ["حلل معنى الطلب","understanding"],["استرجع الذاكرة","memory"],["اعمل خطة تنفيذ","planning"],
-  ["ابني تطبيق إدارة","program"],["صمم لعبة مراحل","game"],["صمم صورة جديدة","image"],
+  ["ابني تطبيق إدارة","program"],["API backend idempotency transaction","program"],["صمم لعبة مراحل","game"],["صمم صورة جديدة","image"],
   ["اعمل فيديو قصير","video"],["ابحث عن مصادر","research"],["اختبر أمان المشروع","security"],
   ["اختبر الأداء والسرعة","quality"],["طور المتجر والسلة","store"],["راجع الكتب والمراجع","knowledge"]
  ];
