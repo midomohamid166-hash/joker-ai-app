@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: 22
       - name: Test read-only MCP endpoint
-        run: node --test api/mcp.test.js
+        run: node --test tests/mcp.test.js

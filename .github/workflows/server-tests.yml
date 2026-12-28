@@ -21,13 +21,15 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - run: node --test api/chat-fallback.test.js
+      - run: node --test tests/chat-fallback.test.js
         working-directory: .
-      - run: node --test api/_mimo-joker-bridge.test.js
+      - run: node --test tests/mimo-joker-bridge.test.js
         if: always()
         working-directory: .
-      - run: node --test api/persona-role.test.cjs
+      - run: node --test tests/persona-role.test.cjs
         if: always()
+        working-directory: .
+      - run: node --test tests/status.test.js
         working-directory: .
       - run: node --test tests/joker-brain-router.test.cjs
         working-directory: .

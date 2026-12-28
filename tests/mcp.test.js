@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const handler = require("./mcp.js");
+const handler = require("../api/mcp.js");
 
 function response() {
   return {
