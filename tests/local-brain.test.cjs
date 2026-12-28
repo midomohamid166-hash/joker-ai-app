@@ -78,7 +78,7 @@ test('offline fallback ignores the injected local-memory context when classifyin
 test('server API and frontend regression suite passes', () => {
   const { spawnSync } = require('node:child_process');
   const path = require('node:path');
-  const result = spawnSync(process.execPath, ['--test'], {
+  const result = spawnSync('npm', ['test'], {
     cwd: path.resolve(__dirname, '../server'),
     encoding: 'utf8',
     timeout: 120000
