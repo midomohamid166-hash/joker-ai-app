@@ -116,7 +116,8 @@ async function loadOrders(){
  if(o.created_at){const date=new Date(o.created_at);if(!Number.isNaN(date.getTime())){const d=document.createElement("p");d.className="muted";d.textContent=date.toLocaleString("ar-EG");card.append(d);}}
  const items=Array.isArray(o.order_items)?o.order_items:[];
  items.forEach(item=>{const line=document.createElement("div");line.className="cart-row";const name=document.createElement("span");name.textContent=(item.item_data?.name||"منتج")+" × "+Number(item.quantity||0)+" · "+(states[item.fulfillment_status]||"قيد المراجعة");line.append(name);if(item.unit_price!=null){const price=document.createElement("strong");price.textContent=money(Number(item.unit_price)*Number(item.quantity||0))+" جنيه";line.append(price);}card.append(line);});
- const total=document.createElement("p");total.className="price";total.textContent="إجمالي الطلب: "+money(o.total)+" جنيه";card.append(total);box.append(card);
+ const total=document.createElement("p");total.className="price";total.textContent="إجمالي الطلب: "+money(o.total)+" جنيه";card.append(total);
+ const receipt=document.createElement("button");receipt.type="button";receipt.textContent="حفظ ملخص الطلب";receipt.onclick=()=>{const lines=["Joker Store — ملخص الطلب #"+String(o.id||""),"الحالة: "+(states[o.status]||"قيد المراجعة"),...items.map(item=>(item.item_data?.name||"منتج")+" × "+Number(item.quantity||0)+" — "+money(Number(item.unit_price||0)*Number(item.quantity||0))+" جنيه"),"الإجمالي: "+money(o.total)+" جنيه","هذا ملخص طلب وليس إيصال دفع إلكتروني."];const url=URL.createObjectURL(new Blob([lines.join("\\n")],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="joker-order-"+String(o.id||"").slice(0,8)+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};card.append(receipt);box.append(card);
  });
  }catch(e){box.textContent="تعذر تحميل المشتريات. حاول مرة أخرى.";message("sellerStatus",e.message,true);}
 }
