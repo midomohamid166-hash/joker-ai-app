@@ -92,10 +92,7 @@
       case "status": return { configured: !!(base() && key()), signedIn: !!userId, userId: userId || null, email: s?.user?.email || null, isAnonymous: !!s?.user?.is_anonymous };
       case "signInAnonymously": {
         if (s && s.access_token && userId) return { user: s.user, alreadySignedIn: true, isAnonymous: !!s.user.is_anonymous };
-        const d = await request("/auth/v1/signup", { method: "POST", body: JSON.stringify({}) }, false);
-        if (!d || !d.access_token || !d.user || !d.user.id) throw new Error("Supabase لم يُرجع جلسة زائر صالحة. تحقق من تفعيل Anonymous Sign-Ins.");
-        saveSession(d);
-        return { user: d.user, isAnonymous: !!d.user.is_anonymous };
+        throw new Error("إنشاء حسابات زائر جديدة متوقف. سجّل الدخول بحساب موجود أو أنشئ حسابًا بالبريد.");
       }
       case "signUp": {
         // Convert the active anonymous user in place: link email first, then
