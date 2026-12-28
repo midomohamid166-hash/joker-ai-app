@@ -653,14 +653,12 @@ async function sendPrompt(text,image=pendingImage){
  if(memoryCommand){addMessage("user",text,active());if(handleJokerMemoryCommand(memoryCommand))return;if(memoryCommand.type==="ask"){const memoryContext=jokerMemory.contextFor(memoryCommand.query,5);if(!memoryContext){addMessage("assistant","ملقيتش معلومات مرتبطة بالسؤال في ذاكرتي المحلية. تقدر تحفظ معلومة أولًا باستخدام: احفظ في ذاكرة جوكر: المعلومة",active());return;}await requestReply(memoryCommand.query,false,memoryContext);return;}}
  if(!image&&state.settings.identity==="mimo"&&isProjectCreationRequest(text)){
   state.settings.identity="joker";saveSettings();applySettings();
-  addMessage("user",text,active());
-  addMessage("assistant","ده من اختصاص جوكر. حوّلتك له؛ خلينا نحدد الصفحات والوظائف والشكل قبل بدء البناء.",active(),null,"Joker");
-  return;
  }
  if(!image&&state.settings.identity==="joker"&&isProjectBuildApproval(text)){
   const c=active();
   const prior=[...(c?.messages||[])];
-  const requestIndex=prior.findLastIndex(m=>m.role==="user"&&isProjectCreationRequest(m.content));
+  let requestIndex=-1;
+  for(let i=prior.length-1;i>=0;i--){if(prior[i].role==="user"&&isProjectCreationRequest(prior[i].content)){requestIndex=i;break;}}
   const hasDiscussion=requestIndex>=0&&prior.slice(requestIndex+1).some(m=>m.role==="assistant");
   if(hasDiscussion){
    addMessage("user",text,c);
