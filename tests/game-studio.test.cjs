@@ -97,3 +97,8 @@ test("game builder requires at least three progressive stages and pauses when hi
   assert.match(source, /game\.loop\.sleep\(\)/);
   assert.match(source, /game\.loop\.wake\(\)/);
 });
+
+
+test("legacy standalone game revisions do not dereference a missing bundle", () => {
+  assert.match(source, /currentHtml=next;currentFiles=bundle\?bundle\.files:null;/);
+});
