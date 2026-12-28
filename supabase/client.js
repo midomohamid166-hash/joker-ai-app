@@ -92,7 +92,15 @@
       case "status": return { configured: !!(base() && key()), signedIn: !!userId, userId: userId || null, email: s?.user?.email || null, isAnonymous: !!s?.user?.is_anonymous };
       case "signInAnonymously": {
         if (s && s.access_token && userId) return { user: s.user, alreadySignedIn: true, isAnonymous: !!s.user.is_anonymous };
-        throw new Error("إنشاء حسابات زائر جديدة متوقف. سجّل الدخول أو أنشئ حسابًا بالبريد. مشاريع الجلسات الحالية لم تُحذف.");
+        const data = await request("/auth/v1/signup", {
+          method: "POST",
+          body: JSON.stringify({ data: {} })
+        }, false);
+        if (!data || !data.access_token || !data.refresh_token || !data.user || !data.user.id || data.user.is_anonymous !== true) {
+          throw new Error("تعذر إنشاء جلسة زائر آمنة من Supabase.");
+        }
+        saveSession(data);
+        return { user: data.user, alreadySignedIn: false, isAnonymous: true };
       }
       case "signUp": {
         // Convert the active anonymous user in place: link email first, then
