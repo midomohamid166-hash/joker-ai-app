@@ -13,7 +13,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,6 +43,7 @@ jobs:
             if(!chosen){console.log('No suitable lightweight model available');process.exitCode=1;return;}
             process.env.GROQ_MODEL=chosen; console.log('Selected model:',chosen);
             for (const [persona, message] of questions) {
+              if (persona === 'mimo') await new Promise(resolve => setTimeout(resolve, 65000));
               let status, data;
               const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
               for(let attempt=0;attempt<3;attempt++) {
