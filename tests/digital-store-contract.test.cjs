@@ -1,0 +1,45 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const migration = fs.readFileSync(path.join(root, "supabase/digital-store-migration.sql"), "utf8");
+const bridge = fs.readFileSync(path.join(root, "supabase/client.js"), "utf8");
+const page = fs.readFileSync(path.join(root, "store-digital.html"), "utf8");
+
+test("digital store schema validates semantic versions and caps package size", () => {
+  assert.match(migration, /version text not null check \(version ~ '\^\[0-9\]\+\[\.\]\[0-9\]\+\[\.\]\[0-9\]\+\$'\)/);
+  assert.match(migration, /size_bytes bigint not null check \(size_bytes > 0 and size_bytes <= 104857600\)/);
+});
+
+test("digital packages stay in a private bucket with owner-scoped file policies", () => {
+  assert.match(migration, /values \('joker-digital-apps','joker-digital-apps',false,104857600,null\)/);
+  assert.match(migration, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+  assert.match(migration, /alter table public\.digital_apps enable row level security/);
+  assert.match(migration, /alter table public\.digital_app_versions enable row level security/);
+});
+
+test("uploads are owner checked, use the signed-in session, and roll back orphaned files", () => {
+  assert.match(bridge, /digital_apps\?id=eq\." \+ encodeURIComponent\(p\.appId\) \+ "&owner_id=eq\." \+ encodeURIComponent\(userId\)/);
+  assert.match(bridge, /storage\/v1\/object\/joker-digital-apps/);
+  assert.match(bridge, /Authorization:"Bearer "\+current\.access_token/);
+  assert.match(bridge, /method:"DELETE"/);
+  assert.match(bridge, /104857600/);
+  assert.doesNotMatch(bridge, /service_role/i);
+});
+
+test("downloads use authenticated storage and create a real browser file download", () => {
+  assert.match(bridge, /storage\/v1\/object\/authenticated\/joker-digital-apps/);
+  assert.match(bridge, /response\.blob\(\)/);
+  assert.match(bridge, /a\.download=String\(item\.file_name/);
+});
+
+test("digital store loads Supabase SDK before its authenticated bridge", () => {
+  const sdk = page.indexOf("supabase-js@2");
+  const client = page.indexOf("./supabase/client.js");
+  assert.ok(sdk >= 0 && client > sdk);
+  assert.match(page, /digitalUploadVersion/);
+  assert.match(page, /digitalDownloadVersion/);
+  assert.match(page, /uploadUpdate/);
+});
