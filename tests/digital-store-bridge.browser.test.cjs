@@ -29,7 +29,7 @@ const { chromium } = require("playwright");
     body: JSON.stringify(data)
   });
 
-  await page.route("https://ctwwrjpgijqtlcukhkde.supabase.co/**", async route => {
+  await page.route("https://rkhyfpbmqjtoplomsmgt.supabase.co/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
