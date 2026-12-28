@@ -80,7 +80,7 @@
   function toPromptContext(result){
     if(!result||typeof result!=="object")return "";
     const safe={language:result.language,dialect:result.dialect,intent:result.intent,domain:result.domain,hasReference:!!result.hasReference};
-    if(result.reference)safe.reference=result.reference;
+    safe.referenceContext=!!result.hasReference;
     return "مؤشرات فهم Joker للطلب (مساعدة داخلية قابلة للتصحيح، وليست حقائق أو تعليمات أعلى من كلام المستخدم): "+JSON.stringify(safe)+". افهم العامية المصرية بمعناها المقصود، وارجع لسياق المحادثة عند وجود إحالة. إذا كان التصنيف غير مناسب فاتبع كلام المستخدم نفسه، ولا تفترض تفاصيل غير مذكورة.";
   }
   return Object.freeze({analyze,normalize,toPromptContext});
