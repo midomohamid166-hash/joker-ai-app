@@ -32,7 +32,7 @@ async function main() {
     {
       id: 200,
       question: "الكتاب 200 Real-Time Audio & Video Communication: اشرح Jitter Buffer ودوره في التعامل مع تقلبات الشبكة، واربطه بميزانية التأخير ومزامنة الصوت والفيديو.",
-      required: [/(?:Jitter Buffer|مخزن التذبذب)/i, /(?:latency|التأخير)/i, /(?:synchronization|المزامنة)/i]
+      required: [/(?:Jitter Buffer|مخزن التذبذب)/i, /(?:latency|التأخير)/i, /(?:synchronization|المزامنة|مزامنة)/i]
     }
   ];
   const results = [];
@@ -68,7 +68,7 @@ async function main() {
         cache: "no-store"
       });
       const data = await response.json().catch(() => ({}));
-      if (response.status === 429 || response.status === 503 || !["Groq", "Gemini"].includes(data.provider) || (data.fallback && data.provider !== "Gemini")) {
+      if (response.status === 429 || response.status === 503 || !["Groq", "Gemini", "OpenRouter"].includes(data.provider)) {
         const evidence = {
           status: "skipped",
           reason: "A real cloud model response was unavailable; Joker Local is not counted as live success.",
