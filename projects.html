@@ -67,6 +67,7 @@ const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"[]");ret
 function card(title,description,actions){const el=document.createElement("article");el.className="project";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=description;const row=document.createElement("div");row.className="actions";for(const action of actions){const b=document.createElement("button");b.type="button";b.textContent=action.label;if(action.danger)b.className="danger";b.addEventListener("click",action.run);row.append(b)}el.append(h,p,row);return el}
 function renderList(target,items,kind){const box=$(target);box.replaceChildren();if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=($("projectSearch").value.trim()||$("projectKind").value!=="all")?"لا توجد نتائج مطابقة للفلاتر.":"لا توجد مشروعات محفوظة هنا حتى الآن.";box.append(e);return}
  for(const item of items){if(kind==="program"){const spec=item.spec||{},pages=Array.isArray(spec.pages)?spec.pages.length:0;box.append(card(spec.name||"مشروع بدون اسم",pages+" صفحات · محفوظ على هذا الجهاز",[
+  {label:"تصدير بيانات المشروع",run:()=>downloadJSON(spec.name||"joker-program",item)},
   {label:"فتح استوديو البرامج",run:()=>location.href="./program-studio.html?project="+encodeURIComponent(item.id)},
   {label:"حذف",danger:true,run:()=>remove(PROGRAM_KEY,item.id)}
  ]));}else{const size=(new Blob([item.html||""]).size/1024).toFixed(1);box.append(card(item.name||"لعبة بدون اسم",size+" KB · محفوظة على هذا الجهاز",[
@@ -75,6 +76,7 @@ function renderList(target,items,kind){const box=$(target);box.replaceChildren()
   {label:"حذف",danger:true,run:()=>remove(GAME_KEY,item.id)}
  ]));}}
 }
+function downloadJSON(name,item){const blob=new Blob([JSON.stringify(item,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=String(name).replace(/[^\p{L}\p{N}_-]+/gu,"-")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("بدأ تصدير بيانات المشروع.");}
 function download(name,html){if(!html){status("لا يوجد ملف HTML صالح للتصدير.");return}const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name.replace(/[^\p{L}\p{N}_-]+/gu,"-")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("بدأ تصدير نسخة HTML.");}
 function remove(key,id){if(!id)return;const label=key===PROGRAM_KEY?"البرنامج":"اللعبة";if(!confirm("حذف "+label+" من التخزين المحلي؟"))return;const items=read(key).filter(x=>x.id!==id);localStorage.setItem(key,JSON.stringify(items));render();status("تم حذف المشروع من هذا الجهاز.");}
 function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x.id==="string"),games=read(GAME_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.html==="string");$("programCount").textContent=programs.length;$("gameCount").textContent=games.length;const query=$("projectSearch").value.trim().toLocaleLowerCase("ar"),kind=$("projectKind").value;
