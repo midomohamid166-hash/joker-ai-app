@@ -1,0 +1,15 @@
+/* Shared mobile typography and visual preset surfaces */
+:root{--joker-accent:#8b7aff;--joker-accent2:#28bfff;--joker-radius:12px}
+body,button,input,select,textarea{font-family:system-ui,"Segoe UI",Arial,sans-serif!important}
+h1,h2,h3,strong,.brand,.section-title,button,.btn,.nav-btn{font-weight:750!important}
+button,.btn,.nav-btn{border-radius:var(--joker-radius)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--joker-accent2);outline-offset:2px}
+.joker-preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.joker-preset-tile{min-height:68px;display:grid;place-items:center;gap:3px;padding:6px;border:2px solid transparent;color:white;background:#182039}
+.joker-preset-tile[aria-pressed=true]{border-color:var(--joker-accent2)}
+.joker-preset-icon{display:grid;place-items:center;width:34px;height:34px;color:#fff;font-size:20px;background:linear-gradient(135deg,var(--a),var(--b))}
+.joker-preset-icon[data-shape=circle]{border-radius:50%}
+.joker-preset-icon[data-shape=square]{border-radius:3px}
+.joker-preset-icon[data-shape=diamond]{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.joker-preset-icon[data-shape=hexagon]{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.joker-preset-icon[data-shape=pill]{border-radius:999px}
