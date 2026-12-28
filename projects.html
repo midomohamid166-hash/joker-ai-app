@@ -73,7 +73,7 @@ function previewProject(item,kind){
  const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:9999;background:#10091d;display:flex;flex-direction:column;padding:10px;gap:8px";
  const bar=document.createElement("div");bar.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px";
  const title=document.createElement("strong");title.textContent=kind==="program"?(item.spec?.name||"برنامج"):(item.name||"لعبة");
- const close=document.createElement("button");close.textContent="إغلاق المعاينة";close.onclick=()=>overlay.remove();bar.append(title,close);
+ const previousFocus=document.activeElement;overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","معاينة المشروع");const close=document.createElement("button");close.textContent="إغلاق المعاينة";const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",onKey);if(previousFocus instanceof HTMLElement)previousFocus.focus();};const onKey=e=>{if(e.key==="Escape"){e.preventDefault();dismiss();}};close.onclick=dismiss;document.addEventListener("keydown",onKey);bar.append(title,close);
  const frame=document.createElement("iframe");frame.title="معاينة المشروع";frame.setAttribute("sandbox","allow-scripts");frame.style.cssText="width:100%;flex:1;min-height:0;border:1px solid #70567e;border-radius:12px;background:white";
  try{frame.srcdoc=kind==="program"?JokerStudio.render(JokerStudio.validate(item.spec)):item.html;}catch(e){status("تعذر فتح المعاينة: "+e.message);return;}
  overlay.append(bar,frame);document.body.append(overlay);close.focus();
