@@ -220,8 +220,8 @@ const { chromium } = require("playwright");
     try {
       await window.JokerSupabase.execute("digitalUploadVersion", {
         appId: id,
-        version: "1.1.0",
-        file: new File(["duplicate"], "duplicate-version.zip", { type: "application/zip" })
+        version: "1.2.0",
+        file: new File(["rollback"], "rollback-version.zip", { type: "application/zip" })
       });
       return "";
     } catch (error) { return error.message; }
