@@ -79,13 +79,13 @@ module.exports=async function handler(req,res){
  const summariesPresent=books.filter(b=>b.summaryStatus==="file_present").length;
  const chatSource=(()=>{try{return fs.readFileSync(path.join(ROOT,"api/chat.js"),"utf8");}catch(_){return "";}})();
  const modules=[
-  {id:"understanding",name:"محرك الفهم",file:"joker-understanding.js",api:"analyze",module:safeRequire("joker-understanding.js"),testRun:52347844882,testState:"success",connected:chatSource.includes("JokerUnderstanding")},
-  {id:"memory",name:"محرك الذاكرة",file:"joker-memory.js",api:"create",module:(()=>{safeRequire("joker-memory.js");return globalThis.JokerMemory;})(),testRun:52347844882,testState:"success",connected:/JokerMemory|JokerCentralBrain/.test(chatSource)},
-  {id:"planning",name:"محرك التخطيط",file:"joker-planning.js",api:"plan",module:safeRequire("joker-planning.js"),testRun:52347844779,testState:"success",connected:/JokerPlanning|JokerCentralBrain/.test(chatSource)},
-  {id:"central",name:"Joker Central Brain",file:"joker-central-brain.js",api:"create",module:safeRequire("joker-central-brain.js"),testRun:52347844779,testState:"success",connected:chatSource.includes("JokerCentralBrain")},
-  {id:"agent-router",name:"محرك توزيع الوكلاء",file:"lib/joker-agent-router.js",api:"route",module:router,testRun:52347844829,testState:"success",connected:chatSource.includes("JokerAgentRouter")},
+  {id:"understanding",name:"محرك الفهم",file:"joker-understanding.js",api:"analyze",module:safeRequire("joker-understanding.js"),testRun:52349524202,testState:"success",connected:chatSource.includes("JokerUnderstanding")},
+  {id:"memory",name:"محرك الذاكرة",file:"joker-memory.js",api:"create",module:(()=>{safeRequire("joker-memory.js");return globalThis.JokerMemory;})(),testRun:52349524202,testState:"success",connected:/JokerMemory|JokerCentralBrain/.test(chatSource)},
+  {id:"planning",name:"محرك التخطيط",file:"joker-planning.js",api:"plan",module:safeRequire("joker-planning.js"),testRun:52349524299,testState:"success",connected:/JokerPlanning|JokerCentralBrain/.test(chatSource)},
+  {id:"central",name:"Joker Central Brain",file:"joker-central-brain.js",api:"create",module:safeRequire("joker-central-brain.js"),testRun:52349524299,testState:"success",connected:chatSource.includes("JokerCentralBrain")},
+  {id:"agent-router",name:"محرك توزيع الوكلاء",file:"lib/joker-agent-router.js",api:"route",module:router,testRun:52349524224,testState:"success",connected:chatSource.includes("JokerAgentRouter")},
   {id:"book-retrieval",name:"محرك استرجاع الكتب",file:"lib/joker-book-retrieval.js",api:"retrieveForAgent",module:retrieval,testRun:52349524243,testState:"success",connected:chatSource.includes("JokerBookRetrieval")},
-  {id:"studio",name:"محرك إنشاء البرامج",file:"studio-engine.js",api:"JokerStudio",module:null,testRun:52347844717,testState:"success",connected:false},
+  {id:"studio",name:"محرك إنشاء البرامج",file:"studio-engine.js",api:"JokerStudio",module:null,testRun:52349524242,testState:"success",connected:false},
   {id:"local-brain",name:"العقل المحلي",file:"joker-local-brain.js",api:"generate",module:null,testRun:52347844717,testState:"success",connected:false}
  ].map(engine=>{
   const exists=fs.existsSync(path.join(ROOT,engine.file));
