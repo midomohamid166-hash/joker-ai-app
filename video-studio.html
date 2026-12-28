@@ -103,11 +103,11 @@ a{color:#e9ca91!important}
   </div>
   <label class="row" style="gap:8px"><input id="aiAudio" type="checkbox" checked> إنشاء صوت مع الفيديو (إذا دعمه النموذج)</label>
   <button id="aiGenerate" class="primary" type="button">✦ إنشاء فيديو بالذكاء الاصطناعي</button>
-  <div id="aiStatus" class="status" role="status" aria-live="polite">يتطلب إنشاء الفيديو اتصال Runway وإعداد مفتاح الخدمة على الخادم.</div>
+  <div id="aiStatus" class="status" role="status" aria-live="polite">التوليد الحي متوقف؛ لا يتم الاتصال بـRunway أو أي مزود مدفوع.</div>
   <div class="progress"><i id="aiProgress"></i></div>
   <video id="aiResult" class="hidden" controls playsinline style="width:100%;max-height:420px;border-radius:14px;background:#02040a"></video>
   <a id="aiDownload" class="hidden" style="color:#8fe8ff" download="joker-ai-video.mp4">فتح / تنزيل الفيديو الناتج</a>
-  <p class="muted">تُرسل المطالبة فقط إلى مزود التوليد. لا ترفع فيديوهاتك المحلية من أداة القص. إذا لم يكن Runway متصلًا، سيظهر تنبيه واضح ولن يتم إنشاء نتيجة وهمية.</p>
+  <p class="muted">التوليد الحي متوقف حاليًا. أدوات القص وإضافة العناوين والتصدير المحلي لا تحتاج إلى مزود مدفوع.</p>
  </section>
  <a id="download" class="hidden" style="color:#8fe8ff" download="joker-video.webm">تنزيل الفيديو الناتج</a>
 </aside>
@@ -269,19 +269,8 @@ async function collectApprovedVideoBrief(initial){
  throw Error("وصلنا للحد الآمن من أسئلة التوضيح؛ لم يبدأ إنشاء الفيديو.");
 }
 
-aiButton.onclick=async()=>{
- const prompt=$("aiPrompt").value.trim();
- if(!prompt||prompt.length>1000){aiStatus("اكتب وصفًا للفيديو من 1 إلى 1000 حرف.",true);return;}
- aiButton.disabled=true;
- try{
-  const approved=await collectApprovedVideoBrief({description:prompt,duration:$("aiDuration").value,ratio:$("aiRatio").value,audio:$("aiAudio").checked});
-  if(!approved)return;
-  const approvedPrompt=prompt+"\\n\\nالمواصفات التي راجعها المستخدم ووافق عليها:\\n"+approved;
-  $("aiPrompt").value=approvedPrompt;
-  try{await startApprovedVideoGeneration(approvedPrompt);}finally{if($("aiPrompt").value===approvedPrompt)$("aiPrompt").value=prompt;}
- }catch(error){aiStatus(error.message||"تعذر استكمال فهم الفيديو.",true);}
- finally{aiButton.disabled=false;}
-};
+aiButton.disabled=true;
+aiStatus("التوليد الحي عبر مزود مدفوع متوقف حسب إعدادات المشروع. لم يتم إرسال أي طلب أو استهلاك رصيد. أدوات المونتاج والتصدير المحلية متاحة.");
 async function startApprovedVideoGeneration(prompt){
  aiButton.disabled=true;$("aiResult").classList.add("hidden");$("aiDownload").classList.add("hidden");$("aiProgress").style.width="3%";
  try{
