@@ -110,7 +110,8 @@ a{color:#e9ca91!important}
  $("cancelDesignQuestion").onclick=()=>{$("questionPanel").classList.add("hidden");brief=[];status("أُلغي الحوار؛ التصميم الحالي لم يتغير.");};
 
  async function generateAiImage(){
-  if(!candidate)return $("aiImageStatus").textContent="اعتمد المواصفات أولًا.";\n  if(!runwayConfigured)return $("aiImageStatus").textContent="مولد الصور غير مربوط على الخادم حاليًا.";
+  if(!candidate)return $("aiImageStatus").textContent="اعتمد المواصفات أولًا.";
+  if(!runwayConfigured)return $("aiImageStatus").textContent="مولد الصور غير مربوط على الخادم حاليًا.";
   const button=$("generateAiImage"),status=$("aiImageStatus");
   button.disabled=true;$("downloadAiImage").classList.add("hidden");$("aiImageResult").classList.add("hidden");$("aiImageEmpty").classList.remove("hidden");
   try{
