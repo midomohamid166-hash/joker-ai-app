@@ -17,3 +17,8 @@ test("design canvas dimensions are bounded and custom sizes reload into the edit
  assert.match(html,/savedSize=item\.brief\.width\+"x"\+item\.brief\.height/);
  assert.match(html,/new Option\(savedSize,savedSize\)/);
 });
+
+test("selected export format takes precedence over model-suggested dimensions",()=>{
+ assert.match(html,/Math\.round\(dimensions\[0\]\|\|1024\)/);
+ assert.match(html,/Math\.round\(dimensions\[1\]\|\|1024\)/);
+});
