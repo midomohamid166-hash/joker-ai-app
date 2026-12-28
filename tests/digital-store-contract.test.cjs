@@ -19,7 +19,10 @@ test("digital library is account-scoped and protected by row-level security", ()
   assert.match(migration, /create table if not exists public\.digital_library/);
   assert.match(migration, /primary key \(owner_id, app_id\)/);
   assert.match(migration, /alter table public\.digital_library enable row level security/);
-  assert.match(migration, /digital library owner manage/);
+  assert.doesNotMatch(migration, /create policy "digital library owner manage"/);
+  assert.match(migration, /create policy "digital library owner read" on public\.digital_library for select/);
+  assert.match(migration, /create policy "digital library published insert" on public\.digital_library for insert/);
+  assert.match(migration, /create policy "digital library owner delete" on public\.digital_library for delete to authenticated\s+using \(owner_id = auth\.uid\(\)\)/);
   assert.match(bridge, /case "digitalListLibrary"/);
   assert.match(bridge, /case "digitalAddToLibrary"/);
   assert.match(bridge, /case "digitalRemoveFromLibrary"/);
