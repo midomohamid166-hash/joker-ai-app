@@ -24,9 +24,10 @@ function authorized(req) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-import providerKeyManager from "../lib/provider-keys.cjs";
-const { getProviderKeys } = providerKeyManager;
-const keys = name => [...new Set(getProviderKeys(name, 8, true))];
+const keys = (name) => [...new Set([
+  process.env[name],
+  ...Array.from({ length: 8 }, (_, i) => process.env[`${name}_${i + 1}`])
+].filter(Boolean))];
 
 const SYSTEM = `You are Joker, a cautious software engineering agent assisting with the Joker AI repository.
 Analyze the user's task and return ONLY valid JSON with this shape:
