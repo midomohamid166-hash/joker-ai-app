@@ -47,8 +47,9 @@ jobs:
               const res={setHeader(){},status(n){status=n;return this;},json(v){data=v;return this;}};
               for(let attempt=0;attempt<3;attempt++) {
                 await handler({method:'POST',headers:{},body:{persona,message,max_tokens:1800}},res);
-                if(status!==429 || attempt===2) break;
-                await new Promise(resolve=>setTimeout(resolve,65000));
+                if(attempt===2 || (status!==429 && !(data && data.fallback && data.provider==='Joker Local'))) break;
+                const waitSeconds=Math.max(1,Math.min(65,Number(data && data.retryAfter)||65));
+                await new Promise(resolve=>setTimeout(resolve,(waitSeconds+1)*1000));
               }
               const out={persona,status,...data};
               const secret=process.env.GROQ_API_KEY;
