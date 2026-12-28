@@ -539,6 +539,33 @@ if(m.role==="assistant"){
 }else bubble.textContent=content;
 row.append(bubble);
 if(m.projectChoices)renderProjectDialogueChoices(row);
+if(m.projectChoices){
+ const concept=document.createElement("button");concept.type="button";concept.textContent="توليد تصور بصري للفكرة";concept.className="concept-generate";
+ concept.onclick=async()=>{
+  const chat=active();if(!chat)return;
+  const prior=chat.messages.slice(0,chat.messages.indexOf(m)).filter(x=>x.role==="user"||x.role==="assistant").slice(-8);
+  const description=prior.map(x=>(x.role==="user"?"المستخدم: ":"جوكر: ")+x.content).join("\\n").slice(-6500);
+  if(!confirm("توليد صورة أصلية للفكرة عبر Runway؟ قد يستهلك رصيدًا من حسابك. لن يتم شراء أي رصيد."))return;
+  concept.disabled=true;concept.textContent="جاري توليد التصور…";
+  try{
+   const api=window.JokerSupabase;if(!api)throw Error("اتصال الحساب غير متاح.");
+   const auth=await api.execute("getAuthContext");
+   const request=async body=>{const res=await fetch("./api/runway",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,auth})});const d=await res.json();if(!res.ok||!d.ok)throw Error(d.error||"تعذر الاتصال بمحرك الصور.");return d;};
+   const health=await fetch("./api/runway").then(r=>r.json());if(!health.configured)throw Error("مفتاح Runway غير متصل بالسيرفر.");
+   const result=await request({action:"image",ratio:"1920:1080",prompt:("Create an original polished product concept mockup for the following app or game idea. Show a clear realistic interface, distinct screens where appropriate, coherent visual design. No stock photos. User requirements: "+description).slice(0,1000)});
+   let output=null;
+   for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,5000));const d=await request({action:"status",taskId:result.taskId});if(d.status==="SUCCEEDED"&&d.output?.length){output=d.output[0];break;}if(["FAILED","CANCELLED"].includes(d.status))throw Error("فشل توليد الصورة لدى المزود.");}
+   if(!output)throw Error("انتهت مهلة انتظار الصورة.");
+   const msg=addMessage("assistant","التصور البصري المولّد للفكرة. راجعه قبل الموافقة على البناء.",chat,null,"Joker");msg.conceptUrl=output;save();if(active()===chat)renderChat();
+  }catch(e){concept.textContent="تعذر التوليد: "+(e.message||String(e));concept.disabled=false;}
+ };
+ row.append(concept);
+}
+if(m.conceptUrl&&/^https:\\/\\//.test(m.conceptUrl)){
+ const img=document.createElement("img");img.src=m.conceptUrl;img.alt="تصور بصري مولّد للفكرة";img.style.cssText="display:block;max-width:100%;max-height:480px;object-fit:contain;border-radius:12px;cursor:zoom-in";
+ img.onclick=()=>window.open(m.conceptUrl,"_blank","noopener,noreferrer");row.append(img);
+}
+
 if(m.image){const img=document.createElement("img");img.src=m.image;img.alt="الصورة المرفقة";img.loading="lazy";img.style.cssText="display:block;max-width:min(280px,70vw);max-height:240px;object-fit:contain;border-radius:12px;margin-top:8px";row.append(img);}if(m.role==="assistant"){const tools=document.createElement("div");tools.className="msg-tools";const copy=document.createElement("button");copy.textContent="نسخ";copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.content);copy.textContent="تم النسخ ✓";setTimeout(()=>copy.textContent="نسخ",1300);}catch(e){fallbackCopy(m.content);copy.textContent="تم النسخ ✓";}};tools.append(copy);if(index===active().messages.length-1){
  if(state.settings.identity==="joker"&&state.settings.persona==="gpt"){
   const delegate=document.createElement("button");
