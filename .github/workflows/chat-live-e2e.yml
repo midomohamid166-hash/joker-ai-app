@@ -2,6 +2,7 @@ name: Chat conversation live E2E (no deployment)
 on:
   push:
     branches: [feature/joker-full-upgrade]
+  deployment_status:
   workflow_dispatch:
     inputs:
       api_base_url:
@@ -14,6 +15,7 @@ on:
         default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
 jobs:
   chat-live:
+    if: github.event_name != 'deployment_status' || github.event.deployment.environment == 'Preview'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
