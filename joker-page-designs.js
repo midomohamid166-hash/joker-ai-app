@@ -64,7 +64,7 @@ function boot(){
   req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains("gallery")){db.close();return;}
    const tx=db.transaction("gallery","readonly"),get=tx.objectStore("gallery").get("all");
    get.onsuccess=()=>{const item=get.result?.items?.[index];if(!item||item.kind!=="page"||!/^data:image\/(png|jpeg|webp);base64,/i.test(item.data||""))return;
-    const img=document.createElement("img");img.src=item.data;img.alt="";img.setAttribute("aria-hidden","true");img.style.cssText="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.13;pointer-events:none;z-index:-1";document.body.prepend(img);};
+    document.body.style.backgroundImage='linear-gradient(rgba(16,9,29,.76),rgba(16,9,29,.76)),url("'+item.data+'")';document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";};
    tx.oncomplete=()=>db.close();};
  }catch(_){} 
 }
