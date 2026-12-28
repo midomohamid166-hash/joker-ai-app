@@ -1,6 +1,8 @@
 name: Mobile browser smoke and demo video
 on:
   push:
+    branches: [feature/joker-full-upgrade, work/digital-store-signed-url-pr]
+  pull_request:
     branches: [feature/joker-full-upgrade]
   workflow_dispatch:
 jobs:
@@ -17,7 +19,7 @@ jobs:
         run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/provider-key-centralization.test.cjs tests/chat-identity-ui.test.cjs tests/mimo-status-dashboard.test.cjs tests/data-status-provider-pools.test.cjs tests/game-studio.test.cjs
       - name: Check studio pages and record mobile navigation
         run: |
-          mkdir -p test-results/videos
+          mkdir -p test-results/videos test-results/sections
           python3 -m http.server 8765 &
           node tests/project-library-navigation.browser.test.cjs
           node tests/chat-conversation.browser.test.cjs
@@ -47,6 +49,7 @@ jobs:
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res || !res.ok()) { const code = res && (typeof res.status === 'function' ? res.status() : res.status); throw Error(path+' HTTP '+(code ?? 'NO_RESPONSE')); }
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
+              await page.screenshot({path:'test-results/sections/'+path.replace(/[^a-z0-9.-]/gi,'_')+'.png',fullPage:true});
               const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
               if(overflow) throw Error(path+' horizontal overflow');
               if(path==='program-studio.html'){
@@ -70,6 +73,7 @@ jobs:
               const res=await page.goto('http://127.0.0.1:8765/'+target);
               if(!res||!res.ok()) throw Error('Section failed to load: '+target);
               if(!await page.locator('body').innerText()) throw Error('Section is empty: '+target);
+              await page.screenshot({path:'test-results/sections/'+target.replace(/[^a-z0-9.-]/gi,'_')+'.png',fullPage:true});
               await page.goto('http://127.0.0.1:8765/home.html');
             }
             const navLabels=await page.locator('.bottom-nav').innerText();
@@ -289,6 +293,7 @@ jobs:
           name: joker-admin-dashboard-evidence-and-mobile-walkthrough
           path: |
             test-results/videos/*.webm
+            test-results/sections/*.png
             test-results/mimo-preview.png
             test-results/admin-manager-mobile.png
             test-results/admin-manager-desktop.png

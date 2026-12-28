@@ -15,11 +15,14 @@ const { chromium } = require("playwright");
     contentType: "application/javascript",
     body: `
       (() => {
-        let app = null, version = null;
+        let app = null, version = null, library = [];
         window.JokerSupabase = { async execute(action, p={}) {
           window.__calls = window.__calls || [];
           window.__calls.push({action, hasFile: !!p.file, version: p.version});
           if (action === "digitalEnsureSession") return {userId:"demo-user",isAnonymous:true};
+          if (action === "digitalListLibrary") return library.map(app_id=>({app_id}));
+          if (action === "digitalAddToLibrary") { if(!library.includes(p.appId)) library.push(p.appId); return {appId:p.appId,added:true}; }
+          if (action === "digitalRemoveFromLibrary") { library=library.filter(id=>id!==p.appId); return {appId:p.appId,removed:true}; }
           if (action === "digitalListApps") return app && app.is_published ? [{...app,digital_app_versions:version?[version]:[]}] : [];
           if (action === "digitalListMyApps") return app ? [{...app,digital_app_versions:version?[version]:[]}] : [];
           if (action === "digitalCreateApp") { app={id:"${appId}",owner_id:"demo-user",name:p.app.name,kind:p.app.kind,description:p.app.description,icon:p.app.icon,is_published:false}; return app; }
@@ -51,8 +54,13 @@ const { chromium } = require("playwright");
   await page.locator('[data-tab="library"]').click();
   await page.locator("#libraryList").getByText("لعبة اختبار رقمية").waitFor();
   await page.screenshot({path:"test-results/digital-store-library-mobile.png",fullPage:true});
+  assert.ok((await page.evaluate(()=>window.__calls)).some(c=>c.action==="digitalAddToLibrary"),"library add was not saved to the account bridge");
+  assert.ok((await page.evaluate(()=>window.__calls)).some(c=>c.action==="digitalListLibrary"),"account library was not loaded");
   await page.locator("#libraryList").getByRole("button",{name:"تنزيل آخر إصدار"}).click();
   await page.waitForFunction(() => window.__calls?.some(c=>c.action==="digitalDownloadVersion"));
+  await page.locator("#libraryList").getByRole("button",{name:"إزالة من مكتبتي"}).click();
+  await page.waitForFunction(() => document.querySelector("#libraryList")?.innerText.includes("مكتبتك فاضية"));
+  assert.ok((await page.evaluate(()=>window.__calls)).some(c=>c.action==="digitalRemoveFromLibrary"),"library removal was not saved to the account bridge");
   await page.locator('[data-tab="developer"]').click();
   await page.locator("#appVersion").fill("1.1.0");
   await page.locator("#appFile").setInputFiles({name:"game-update.zip",mimeType:"application/zip",buffer:Buffer.from("updated package")});

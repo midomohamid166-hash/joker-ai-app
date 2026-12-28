@@ -348,6 +348,27 @@
         const result = await execute("signInAnonymously");
         return { userId: result.user.id, isAnonymous: true };
       }
+      case "digitalListLibrary": {
+        if (!userId) throw new Error("سجّل الدخول لعرض مكتبتك.");
+        return request("/rest/v1/digital_library?select=app_id,added_at&order=added_at.desc");
+      }
+      case "digitalAddToLibrary": {
+        if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو معرّف التطبيق غير صحيح.");
+        const rows = await request("/rest/v1/digital_library?on_conflict=owner_id,app_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+          body: JSON.stringify({ owner_id: userId, app_id: p.appId })
+        });
+        return { appId: p.appId, added: Array.isArray(rows) && rows.length > 0 };
+      }
+      case "digitalRemoveFromLibrary": {
+        if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو معرّف التطبيق غير صحيح.");
+        const rows = await request("/rest/v1/digital_library?owner_id=eq." + encodeURIComponent(userId) + "&app_id=eq." + encodeURIComponent(p.appId), {
+          method: "DELETE",
+          headers: { Prefer: "return=representation" }
+        });
+        return { appId: p.appId, removed: Array.isArray(rows) && rows.length > 0 };
+      }
       case "digitalListApps":
         return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&is_published=eq.true&order=created_at.desc", {}, false);
       case "digitalListMyApps": {
@@ -372,7 +393,7 @@
         if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو المشروع غير صحيح.");
         const file = p.file, version = String(p.version || "").trim();
         if (!file || typeof file.size !== "number" || file.size < 1 || file.size > 104857600) throw new Error("اختر ملفًا حجمه من 1 بايت حتى 100 ميجابايت.");
-        if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) throw new Error("صيغة الإصدار المطلوبة مثل 1.0.0.");
+        if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("صيغة الإصدار المطلوبة مثل 1.0.0.");
         const appRows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId) + "&select=id");
         if (!Array.isArray(appRows) || !appRows.length) throw new Error("المشروع غير موجود في حسابك.");
         const safeName = String(file.name || "package.bin").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120) || "package.bin";
@@ -381,12 +402,17 @@
         const uploadUrl = base() + "/storage/v1/object/joker-digital-apps/" + storagePath.split("/").map(encodeURIComponent).join("/");
         const upload = await fetch(uploadUrl,{method:"POST",headers:{apikey:key(),Authorization:"Bearer "+current.access_token,"Content-Type":file.type||"application/octet-stream","x-upsert":"false"},body:file});
         if (!upload.ok) { const msg=await upload.text(); throw new Error("فشل رفع الملف: HTTP "+upload.status+" "+msg.slice(0,220)); }
+        let insertedVersionId = null;
         try {
           const rows = await request("/rest/v1/digital_app_versions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({app_id:p.appId,owner_id:userId,version,storage_path:storagePath,file_name:safeName,content_type:file.type||"application/octet-stream",size_bytes:file.size,notes:String(p.notes||"").slice(0,1000)})});
+          if(!Array.isArray(rows)||!rows[0]||!isUuid(rows[0].id)) throw new Error("لم يتم حفظ سجل الإصدار.");
+          insertedVersionId = rows[0].id;
           await request("/rest/v1/digital_apps?id=eq."+encodeURIComponent(p.appId)+"&owner_id=eq."+encodeURIComponent(userId),{method:"PATCH",body:JSON.stringify({updated_at:new Date().toISOString()})});
-          if(!Array.isArray(rows)||!rows[0]) throw new Error("لم يتم حفظ سجل الإصدار.");
           return rows[0];
         } catch(error) {
+          if(insertedVersionId) {
+            await request("/rest/v1/digital_app_versions?id=eq."+encodeURIComponent(insertedVersionId)+"&owner_id=eq."+encodeURIComponent(userId),{method:"DELETE"}).catch(()=>{});
+          }
           await fetch(base()+"/storage/v1/object/joker-digital-apps/"+storagePath.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:key(),Authorization:"Bearer "+current.access_token}}).catch(()=>{});
           throw error;
         }

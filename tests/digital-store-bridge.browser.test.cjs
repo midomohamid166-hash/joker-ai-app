@@ -17,10 +17,13 @@ const { chromium } = require("playwright");
   const packageBytes = Buffer.from("JOKER_TEST_PACKAGE");
   let app = null;
   const versions = [];
+  const library = [];
   const uploads = [];
   const downloads = [];
+  const signedRequests = [];
   const deletedUploads = [];
-  let failNextVersionInsert = false;
+  const deletedVersions = [];
+  let failNextAppTouch = false;
   page.on("pageerror", error => errors.push(error.message));
 
   const json = (route, data, status = 200) => route.fulfill({
@@ -45,6 +48,21 @@ const { chromium } = require("playwright");
       });
     }
 
+    if (path === "/rest/v1/digital_library") {
+      if (method === "GET") return json(route, library.map(app_id => ({ app_id, added_at: new Date().toISOString() })));
+      if (method === "POST") {
+        const data = request.postDataJSON();
+        if (!library.includes(data.app_id)) library.push(data.app_id);
+        return json(route, [{ owner_id: data.owner_id, app_id: data.app_id }]);
+      }
+      if (method === "DELETE") {
+        const app = url.searchParams.get("app_id")?.replace(/^eq\./, "");
+        const before = library.length;
+        for (let i = library.length - 1; i >= 0; i--) if (library[i] === app) library.splice(i, 1);
+        return json(route, before !== library.length ? [{ app_id: app }] : []);
+      }
+    }
+
     if (path === "/rest/v1/digital_apps") {
       if (method === "POST") {
         const data = request.postDataJSON();
@@ -63,6 +81,7 @@ const { chromium } = require("playwright");
       }
       if (method === "PATCH") {
         const data = request.postDataJSON();
+        if (data.updated_at && failNextAppTouch) { failNextAppTouch = false; return json(route, { message: "app metadata update failed" }, 500); }
         if (data.is_published !== undefined) app.is_published = data.is_published;
         return json(route, [app]);
       }
@@ -74,7 +93,6 @@ const { chromium } = require("playwright");
     }
 
     if (path === "/rest/v1/digital_app_versions" && method === "POST") {
-      if (failNextVersionInsert) { failNextVersionInsert = false; return json(route, { message: "duplicate version" }, 409); }
       const data = request.postDataJSON();
       const row = {
         id: versionId.replace(/.$/, String(versions.length + 1)),
@@ -90,6 +108,13 @@ const { chromium } = require("playwright");
       };
       versions.push(row);
       return json(route, [row]);
+    }
+
+    if (path === "/rest/v1/digital_app_versions" && method === "DELETE") {
+      const id = url.searchParams.get("id")?.replace(/^eq\./, "");
+      const index = versions.findIndex(v => v.id === id);
+      if (index >= 0) { deletedVersions.push(id); versions.splice(index, 1); }
+      return json(route, []);
     }
 
     if (path === "/rest/v1/digital_app_versions" && method === "GET") {
@@ -110,11 +135,20 @@ const { chromium } = require("playwright");
       }
     }
 
-    if (path.startsWith("/storage/v1/object/authenticated/joker-digital-apps/") && method === "GET") {
+    if (path.startsWith("/storage/v1/object/sign/joker-digital-apps/") && method === "POST") {
+      signedRequests.push({ path, body: request.postDataJSON() });
+      const objectPath = path.split("/").slice(6).join("/");
+      return json(route, {
+        signedURL: "/object/sign/joker-digital-apps/" + objectPath + "?token=mock&download=joker-app.zip"
+      });
+    }
+
+    if (path.startsWith("/storage/v1/object/sign/joker-digital-apps/") && method === "GET") {
       downloads.push(path);
       return route.fulfill({
         status: 200,
         contentType: "application/zip",
+        headers: { "content-disposition": 'attachment; filename="joker-app.zip"' },
         body: packageBytes
       });
     }
@@ -153,7 +187,9 @@ const { chromium } = require("playwright");
   assert.equal(download.suggestedFilename(), "joker-app.zip");
   const downloadedPath = await download.path();
   assert.equal(fs.readFileSync(downloadedPath).toString(), "JOKER_TEST_PACKAGE");
-  assert.equal(downloads.length, 1, "authenticated storage download was not requested");
+  assert.equal(signedRequests.length, 1, "signed storage URL was not requested");
+  assert.equal(signedRequests[0].body.expiresIn, 120, "signed URL must expire after 120 seconds");
+  assert.equal(downloads.length, 1, "signed storage download was not requested");
 
   await page.locator('[data-tab="developer"]').click();
   await page.locator("#appVersion").fill("1.1.0");
@@ -167,25 +203,38 @@ const { chromium } = require("playwright");
   assert.equal(uploads.length, 2, "updated package was not uploaded");
   assert.equal(versions.length, 2, "new version record was not created");
   assert.equal(versions[1].version, "1.1.0");
-  failNextVersionInsert = true;
+  const libraryRoundTrip = await page.evaluate(async id => {
+    const added = await window.JokerSupabase.execute("digitalAddToLibrary", { appId: id });
+    const listed = await window.JokerSupabase.execute("digitalListLibrary");
+    const removed = await window.JokerSupabase.execute("digitalRemoveFromLibrary", { appId: id });
+    const after = await window.JokerSupabase.execute("digitalListLibrary");
+    return { added, listed, removed, after };
+  }, appId);
+  assert.equal(libraryRoundTrip.added.added, true, "account library add failed");
+  assert.equal(libraryRoundTrip.listed[0].app_id, appId, "account library list failed");
+  assert.equal(libraryRoundTrip.removed.removed, true, "account library removal failed");
+  assert.equal(libraryRoundTrip.after.length, 0, "removed item remained in account library");
+
+  failNextAppTouch = true;
   const rollbackError = await page.evaluate(async id => {
     try {
       await window.JokerSupabase.execute("digitalUploadVersion", {
         appId: id,
-        version: "1.1.0",
-        file: new File(["duplicate"], "duplicate-version.zip", { type: "application/zip" })
+        version: "1.2.0",
+        file: new File(["rollback"], "rollback-version.zip", { type: "application/zip" })
       });
       return "";
     } catch (error) { return error.message; }
   }, appId);
-  assert.ok(rollbackError.includes("duplicate version"), "duplicate version should fail cleanly");
-  assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after version insert failure");
-  assert.equal(versions.length, 2, "failed duplicate version should not create a database record");
+  assert.ok(rollbackError.includes("app metadata update failed"), "metadata finalization failure should surface cleanly");
+  assert.equal(deletedVersions.length, 1, "inserted version metadata was not removed after finalization failure");
+  assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after finalization failure");
+  assert.equal(versions.length, 2, "failed finalization should not leave an orphaned database version");
   assert.equal(errors.length, 0, errors.join("; "));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
   assert.equal(overflow, false, "digital store mobile layout overflowed");
 
-  console.log("PASS digital store live bridge: anonymous session, binary upload, published package, authenticated file download, version update, and mobile layout.");
+  console.log("PASS digital store live bridge: anonymous session, binary upload, published package, short-lived signed file download, version update, and mobile layout.");
   await browser.close();
 })().catch(error => {
   console.error(error);
