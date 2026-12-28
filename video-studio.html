@@ -220,7 +220,53 @@ async function pollAiTask(taskId){
  }
  throw new Error("استغرق التوليد وقتًا أطول من المتوقع. أعد المحاولة لاحقًا.");
 }
+
+async function collectApprovedVideoBrief(initial){
+ const history=[{role:"user",content:"أنت محلل متطلبات فيديو تتحدث بالمصرية. لا تنفذ شيئًا. حلل الوصف والإعدادات التالية، وأرجع JSON فقط: {\\"ready\\":false,\\"question\\":\\"سؤال واحد قصير أو فارغ\\",\\"summary\\":\\"ملخص كامل\\ "}. افهم الهدف والجمهور، الفكرة والمشاهد وتسلسل الحركة، الشخصيات/العناصر والمكان، أسلوب التصوير وحركة الكاميرا، الألوان والإضاءة، المدة والأبعاد، والصوت. اسأل سؤالًا واحدًا فقط عن أهم معلومة ناقصة ولا تكرر إجابة سابقة. إذا الوصف كافٍ اجعل ready=true واكتب ملخصًا قابلًا للتعديل دون أسئلة شكلية. لا تبدأ التوليد. وصف المستخدم: "+JSON.stringify(initial)}];
+ const parse=raw=>{const clean=String(raw||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");const a=clean.indexOf("{"),b=clean.lastIndexOf("}");if(a<0||b<=a)throw Error("تعذر فهم وصف الفيديو.");return JSON.parse(clean.slice(a,b+1));};
+ for(let n=0;n<12;n++){
+  const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:"creative",messages:[{role:"user",content:"أخرج JSON فقط، مع الالتزام بسؤال واحد في كل مرة.\n"+history.map(x=>(x.role==="user"?"المستخدم: ":"جوكر: ")+x.content).join("\n")}]})});
+  const data=await res.json().catch(()=>({}));if(!res.ok||typeof data.reply!=="string")throw Error(data.error||"خدمة فهم المتطلبات غير متاحة.");
+  const obj=parse(data.reply);
+  const dialog=document.createElement("div");dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.style.cssText="position:fixed;inset:0;z-index:99999;background:#05040def;display:grid;place-items:center;padding:14px;overflow:auto";
+  const panel=document.createElement("section");panel.style.cssText="width:min(650px,100%);max-height:92vh;overflow:auto;background:#15122a;border:1px solid #68528e;border-radius:20px;padding:18px;color:#fff";
+  const heading=document.createElement("h2");heading.textContent="نفهم فيديوك الأول";
+  const question=document.createElement("p");question.style.cssText="line-height:1.8;color:#bceeff";question.textContent=obj.ready?"راجع الملخص وعدّله قبل الموافقة:":String(obj.question||"");
+  const field=document.createElement("textarea");field.rows=obj.ready?8:3;field.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;background:#090e20;color:#fff;border:1px solid #51417d;font:inherit";field.value=obj.ready?String(obj.summary||""): "";
+  const consentLabel=document.createElement("label");consentLabel.style.cssText="display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-size:13px;line-height:1.7";const consent=document.createElement("input");consent.type="checkbox";consentLabel.append(consent,document.createTextNode("أوافق على إرسال طلب التوليد إلى Runway، وقد يستهلك رصيدًا من حساب Runway المتصل. لا أوافق على شراء رصيد أو دفع أموال."));
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:14px";const send=document.createElement("button");send.textContent=obj.ready?"اعتماد الملخص والبدء":"إرسال الإجابة";send.className="primary";const cancel=document.createElement("button");cancel.textContent="إلغاء";actions.append(send,cancel);panel.append(heading,question,field);if(obj.ready)panel.append(consentLabel);panel.append(actions);dialog.append(panel);document.body.append(dialog);
+  const value=await new Promise(resolve=>{send.onclick=()=>resolve(field.value.trim());cancel.onclick=()=>resolve(null);});
+  dialog.remove();if(value===null)return null;if(!value)continue;
+  if(obj.ready){if(!consent.checked){aiStatus("لم يتم الإرسال إلى Runway: الموافقة على احتمال استهلاك الرصيد مطلوبة.",true);return null;}return value;}
+  history.push({role:"assistant",content:obj.question},{role:"user",content:value});
+ }
+ throw Error("وصلنا للحد الآمن من أسئلة التوضيح؛ لم يبدأ إنشاء الفيديو.");
+}
+
 aiButton.onclick=async()=>{
+ const prompt=$("aiPrompt").value.trim();
+ if(!prompt||prompt.length>1000){aiStatus("اكتب وصفًا للفيديو من 1 إلى 1000 حرف.",true);return;}
+ aiButton.disabled=true;
+ try{
+  const approved=await collectApprovedVideoBrief({description:prompt,duration:$("aiDuration").value,ratio:$("aiRatio").value,audio:$("aiAudio").checked});
+  if(!approved)return;
+  const approvedPrompt=prompt+"\\n\\nالمواصفات التي راجعها المستخدم ووافق عليها:\\n"+approved;
+  $("aiPrompt").value=approvedPrompt;
+  await startApprovedVideoGeneration(approvedPrompt);
+ }catch(error){aiStatus(error.message||"تعذر استكمال فهم الفيديو.",true);}
+ finally{aiButton.disabled=false;}
+};
+async function startApprovedVideoGeneration(prompt){
+ aiButton.disabled=true;$("aiResult").classList.add("hidden");$("aiDownload").classList.add("hidden");$("aiProgress").style.width="3%";
+ try{
+  aiStatus("جارٍ التحقق من اتصال الحساب وخدمة Runway…");
+  const task=await aiRequest("video",{prompt,duration:Number($("aiDuration").value),ratio:$("aiRatio").value,audio:$("aiAudio").checked});
+  aiStatus("تم إرسال طلب التوليد. رقم المهمة: "+task.taskId);
+  await pollAiTask(task.taskId);
+ }catch(error){aiStatus(error.message||"تعذر إنشاء الفيديو.",true);}
+ finally{aiButton.disabled=false;if(aiPollTimer)clearTimeout(aiPollTimer);aiPollTimer=null;}
+}
+
  const prompt=$("aiPrompt").value.trim();
  if(!prompt||prompt.length>1000){aiStatus("اكتب وصفًا للفيديو من 1 إلى 1000 حرف.",true);return;}
  aiButton.disabled=true;$("aiResult").classList.add("hidden");$("aiDownload").classList.add("hidden");$("aiProgress").style.width="3%";
