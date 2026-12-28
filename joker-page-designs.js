@@ -57,6 +57,16 @@ function boot(){
  const key="joker.page.design."+page.id;let chosen=page.preset;
  try{const n=Number(localStorage.getItem(key));if(n>=1&&n<=40)chosen=n}catch(_){}
  apply(chosen);addPageMark();addPicker();
+ try {
+  const choices=JSON.parse(localStorage.getItem("joker-design-page-choices-v1")||"{}");
+  const index=choices[page.id];if(!Number.isInteger(index))return;
+  const req=indexedDB.open("joker-design-gallery-db",1);
+  req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains("gallery")){db.close();return;}
+   const tx=db.transaction("gallery","readonly"),get=tx.objectStore("gallery").get("all");
+   get.onsuccess=()=>{const item=get.result?.items?.[index];if(!item||item.kind!=="page"||!/^data:image\/(png|jpeg|webp);base64,/i.test(item.data||""))return;
+    const img=document.createElement("img");img.src=item.data;img.alt="";img.setAttribute("aria-hidden","true");img.style.cssText="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.13;pointer-events:none;z-index:-1";document.body.prepend(img);};
+   tx.oncomplete=()=>db.close();};
+ }catch(_){} 
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
