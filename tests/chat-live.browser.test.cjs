@@ -27,6 +27,7 @@ async function readJson(response, label) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const upstreamCalls = [];
+  const requestStarts = [];
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -37,12 +38,23 @@ async function readJson(response, label) {
   await page.route("**/api/chat", async route => {
     const request = route.request();
     const payload = request.postDataJSON();
-    const upstream = await fetch(API_BASE + "/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json", Origin: ALLOWED_ORIGIN },
-      body: JSON.stringify(payload)
-    });
-    const body = await upstream.text();
+    const hasImage = !!payload.messages?.some(message => !!message.image);
+    requestStarts.push({ hasImage, imageChars: payload.messages?.findLast?.(message => !!message.image)?.image?.length || 0 });
+    console.log("LIVE_CHAT_REQUEST " + JSON.stringify(requestStarts.at(-1)));
+    let upstream, body;
+    try {
+      upstream = await fetch(API_BASE + "/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", Origin: ALLOWED_ORIGIN },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(90000)
+      });
+      body = await upstream.text();
+    } catch (error) {
+      console.log("LIVE_CHAT_UPSTREAM_ERROR " + JSON.stringify({ hasImage, name: error.name, message: error.message }));
+      await route.fulfill({ status: 504, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: false, error: "Live API request timed out." }) });
+      return;
+    }
     let data = {};
     try { data = JSON.parse(body); } catch {}
     upstreamCalls.push({ status: upstream.status, provider: data.provider || null, model: data.model || null, reply: data.reply || null, error: data.error || null, payload });
@@ -108,7 +120,7 @@ async function readJson(response, label) {
     const imagePromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST", { timeout: 95000 });
     await page.locator("#sendBtn").click();
     try { await imagePromise; } catch (error) {
-      console.log("LIVE_IMAGE_TIMEOUT " + JSON.stringify({ upstreamCalls: upstreamCalls.length, lastCall: upstreamCalls.at(-1) ? { status: upstreamCalls.at(-1).status, provider: upstreamCalls.at(-1).provider, error: upstreamCalls.at(-1).error, imageAttached: !!upstreamCalls.at(-1).payload.messages?.some(message => !!message.image) } : null, pageErrors }));
+      console.log("LIVE_IMAGE_TIMEOUT " + JSON.stringify({ upstreamCalls: upstreamCalls.length, requestStarts, lastCall: upstreamCalls.at(-1) ? { status: upstreamCalls.at(-1).status, provider: upstreamCalls.at(-1).provider, error: upstreamCalls.at(-1).error, imageAttached: !!upstreamCalls.at(-1).payload.messages?.some(message => !!message.image) } : null, pageErrors }));
       throw error;
     }
     const image = upstreamCalls.at(-1);
