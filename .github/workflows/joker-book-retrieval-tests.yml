@@ -1,7 +1,7 @@
 name: Joker book retrieval tests
 on:
   push:
-    branches: [feature/joker-agent-dispatch-light-mode]
+    branches: [feature/joker-agent-dispatch-light-mode, feature/joker-chat-brain-static]
   pull_request:
     branches: [feature/joker-full-upgrade]
 jobs:
