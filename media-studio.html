@@ -97,6 +97,73 @@ for(const kind of ["image","video"]){const btn=$(kind==="image"?"resumeImage":"r
 refreshResume();
 $("runwayGenerateImage").onclick=async()=>{const btn=$("runwayGenerateImage"),prompt=$("runwayImagePrompt").value.trim();if(pendingTasks().image){status("runwayImageStatus","فيه مهمة صورة سابقة؛ تابعها قبل بدء مهمة جديدة.","warn");return;}if(!prompt){status("runwayImageStatus","اكتب وصف الصورة أولًا.","warn");return;}btn.disabled=true;status("runwayImageStatus","جاري إرسال طلب الصورة إلى Runway…");try{const referenceImage=await readMediaFile($("runwayImageReference").files?.[0]);const task=await runwayRequest({action:"image",prompt,ratio:$("runwayImageRatio").value,...(referenceImage?{referenceImage}:{})});status("runwayImageStatus","بدأت مهمة الصورة ("+task.taskId+"). جاري التوليد…");saveTask("image",task.taskId);await waitRunway(task.taskId,"image");}catch(e){status("runwayImageStatus",e.message||"تعذر توليد الصورة.","warn");}finally{btn.disabled=false;}};
 $("runwayGenerateVideo").onclick=async()=>{const btn=$("runwayGenerateVideo"),prompt=$("runwayVideoPrompt").value.trim();if(pendingTasks().video){status("runwayVideoStatus","فيه مهمة فيديو سابقة؛ تابعها قبل بدء مهمة جديدة.","warn");return;}if(!prompt){status("runwayVideoStatus","اكتب وصف الفيديو أولًا.","warn");return;}btn.disabled=true;status("runwayVideoStatus","جاري إرسال طلب الفيديو إلى Runway…");try{const startFrame=await readMediaFile($("runwayVideoFrame").files?.[0]);const task=await runwayRequest({action:"video",prompt,ratio:$("runwayVideoRatio").value,duration:Number($("runwayVideoDuration").value),audio:$("runwayVideoAudio").checked,...(startFrame?{startFrame}:{})});status("runwayVideoStatus","بدأت مهمة الفيديو ("+task.taskId+"). جاري التوليد…");saveTask("video",task.taskId);await waitRunway(task.taskId,"video");}catch(e){status("runwayVideoStatus",e.message||"تعذر توليد الفيديو.","warn");}finally{btn.disabled=false;}};
+
+/* Guided brief: one short missing-detail question at a time, then explicit approval. */
+async function runBriefInterview(kind,brief,requiresRunwayConsent=false){
+ const overlay=document.createElement("div");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","briefTitle");
+ overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#05040def;display:grid;place-items:center;padding:14px;overflow:auto";
+ const panel=document.createElement("section");panel.style.cssText="width:min(720px,100%);max-height:92vh;overflow:auto;background:#15122a;border:1px solid #68528e;border-radius:20px;padding:18px;color:#fff;box-shadow:0 24px 80px #000b";
+ const title=document.createElement("h2");title.id="briefTitle";title.textContent="خلّينا نفهم فكرتك الأول";
+ const intro=document.createElement("p");intro.textContent="جوكر هيسألك سؤالًا واحدًا قصيرًا كل مرة عن التفاصيل الناقصة، وبعدها يعرض الملخص للموافقة قبل أي إنشاء.";
+ const question=document.createElement("p");question.style.cssText="line-height:1.8;color:#bceeff";
+ const answer=document.createElement("textarea");answer.rows=3;answer.placeholder="اكتب إجابتك هنا";answer.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;background:#090e20;color:#fff;border:1px solid #51417d;font:inherit";
+ const summary=document.createElement("textarea");summary.rows=9;summary.style.cssText=answer.style.cssText;summary.hidden=true;
+ const note=document.createElement("p");note.style.cssText="color:#ffd98b;font-size:13px;line-height:1.7";
+ const consentLabel=document.createElement("label");consentLabel.style.cssText="display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-size:13px;line-height:1.7";const consent=document.createElement("input");consent.type="checkbox";consentLabel.append(consent,document.createTextNode("أوافق على إرسال طلب التوليد إلى Runway، وقد يستهلك رصيدًا من حساب Runway المتصل. هذا ليس إذنًا بشراء رصيد أو دفع أموال."));
+ const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px";
+ const primary=document.createElement("button");primary.type="button";primary.textContent="إرسال الإجابة";primary.style.cssText="background:linear-gradient(110deg,#a855f7,#19bde5);border:0;color:#fff;font-weight:800";
+ const cancel=document.createElement("button");cancel.type="button";cancel.textContent="إلغاء";
+ const revise=document.createElement("button");revise.type="button";revise.textContent="تعديل الملخص";revise.hidden=true;
+ const state=document.createElement("p");state.setAttribute("role","status");state.style.cssText="min-height:24px;color:#9eeaff";
+ actions.append(primary,revise,cancel);panel.append(title,intro,question,answer,summary,note,consentLabel,state,actions);overlay.append(panel);document.body.append(overlay);
+ const cfg={
+  vector:{label:"الرسم المتجهي",fields:"نوع الرسمة والغرض منها، العنصر الرئيسي، التكوين، الأسلوب، الألوان، الخلفية، النصوص داخل الرسم."},
+  storyboard:{label:"سيناريو الفيديو",fields:"هدف الفيديو والجمهور، الفكرة/الرسالة، المشاهد، المدة، الأبعاد، الأسلوب البصري، التعليق الصوتي والصوت."},
+  image:{label:"الصورة",fields:"موضوع الصورة والغرض منها، العناصر والشخصيات، المكان والخلفية، الأسلوب، التكوين وزاوية الرؤية، الألوان والإضاءة، النص داخل الصورة إن وجد."},
+  video:{label:"الفيديو",fields:"موضوع الفيديو والهدف والجمهور، تسلسل الأحداث والحركة، المكان، حركة الكاميرا، الأسلوب والإضاءة، المدة والأبعاد، الصوت، صورة البداية إن وجدت."}
+ }[kind];
+ const history=[];let cancelled=false;
+ const parse=raw=>{const clean=String(raw||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");const a=clean.indexOf("{"),b=clean.lastIndexOf("}");if(a<0||b<=a)throw Error("رد غير صالح أثناء فهم الفكرة.");return JSON.parse(clean.slice(a,b+1));};
+ const prompt="أنت محلل متطلبات ومصمم إبداعي تتحدث بالمصرية. مهمتك فهم طلب المستخدم فقط قبل التنفيذ. أرجع JSON صالحًا فقط: {\"ready\":false,\"question\":\"سؤال واحد قصير فقط أو فارغ\",\"summary\":\"ملخص واضح قابل للتعديل\"}. المجال: "+cfg.label+". افهم هذه الجوانب عند الحاجة: "+cfg.fields+". اسأل سؤالًا واحدًا فقط في كل رد، عن أهم معلومة ناقصة، ولا تكرر سؤالًا أُجيب عنه. لا تخترع تفاصيل. إذا كان وصف المستخدم مكتملًا بما يكفي، اجعل ready=true وquestion فارغًا وقدّم ملخصًا متكاملًا؛ لا تسأل أسئلة شكلية. لا تنفذ ولا تولد المحتوى ولا تكتب كودًا. الوصف والإعدادات الحالية: "+JSON.stringify(brief);
+ history.push({role:"user",content:prompt});
+ const wait=(mode)=>new Promise(resolve=>{
+  answer.hidden=mode!=="question";summary.hidden=mode!=="summary";consentLabel.hidden=!requiresRunwayConsent||mode!=="summary";revise.hidden=mode!=="summary";
+  primary.textContent=mode==="question"?"إرسال الإجابة":"اعتماد الملخص والبدء";primary.disabled=false;
+  if(mode==="question"){answer.value="";answer.focus();}else summary.focus();
+  const done=value=>{primary.onclick=cancel.onclick=revise.onclick=null;resolve(value);};
+  primary.onclick=()=>done(mode==="question"?answer.value.trim():summary.value.trim());
+  cancel.onclick=()=>{cancelled=true;done(null);};
+  revise.onclick=()=>{note.textContent="عدّل الملخص في المربع، ثم اضغط اعتماد الملخص والبدء.";summary.focus();};
+ });
+ try{
+  for(let turns=0;turns<14;turns++){
+   state.textContent="جوكر بيراجع التفاصيل…";
+   const obj=parse(await askAI("أخرج JSON فقط وفق التعليمات. الحوار حتى الآن:\n"+history.map(m=>(m.role==="user"?"المستخدم: ":"جوكر: ")+m.content).join("\n")));
+   if(obj.ready===true&&typeof obj.summary==="string"&&obj.summary.trim()){
+    question.textContent="راجع الملخص وعدّله لو محتاج:";
+    summary.value=obj.summary.trim();note.textContent=requiresRunwayConsent?"طلب Runway قد يستهلك رصيدًا. لن نشتري رصيدًا أو ندفع أموالًا.":"لن يبدأ الإنشاء إلا بعد موافقتك على الملخص.";
+    const accepted=await wait("summary");if(cancelled||accepted===null)return null;
+    if(requiresRunwayConsent&&!consent.checked){state.textContent="لازم توافق على احتمال استهلاك رصيد Runway قبل إرسال الطلب.";return null;}
+    return accepted.trim();
+   }
+   if(typeof obj.question!=="string"||!obj.question.trim())throw Error("لم يحدد جوكر سؤالًا واحدًا واضحًا عن التفاصيل الناقصة.");
+   question.textContent=obj.question.trim();note.textContent="سؤال واحد فقط — جاوب ثم نكمل.";
+   const value=await wait("question");if(cancelled||value===null)return null;
+   if(!value){state.textContent="اكتب إجابة أو اضغط إلغاء.";continue;}
+   history.push({role:"assistant",content:obj.question.trim()},{role:"user",content:value});
+  }
+  throw Error("وصل الحوار للحد الآمن من الأسئلة؛ لم يبدأ الإنشاء.");
+ }finally{overlay.remove();}
+}
+function guardCreatorButton(id,kind,promptId,statusId,runwayConsent=false,extra=()=>({})){
+ const button=$(id);if(!button||typeof button.onclick!=="function")return;const original=button.onclick;let active=false;
+ button.onclick=async event=>{if(active)return;event?.preventDefault?.();active=true;button.disabled=true;try{const field=$(promptId),originalText=field.value.trim();if(!originalText){status(statusId,"اكتب وصف الفكرة أولًا.","warn");return;}const approved=await runBriefInterview(kind,{description:originalText,...extra()},runwayConsent);if(!approved)return;field.value=originalText+"\n\nالمواصفات التي راجعها المستخدم ووافق عليها:\n"+approved;await original.call(button,event);}catch(error){status(statusId,error.message||"تعذر استكمال فهم الفكرة.","warn");}finally{active=false;button.disabled=false;}};
+}
+
+guardCreatorButton("generateVector","vector","vectorPrompt","vectorStatus",false,()=>({style:$("vectorStyle").value,canvas:"1024x1024"}));
+guardCreatorButton("makeStoryboard","storyboard","videoIdea","storyStatus",false,()=>({duration:$("videoDuration").value,ratio:$("videoRatio").value}));
+guardCreatorButton("runwayGenerateImage","image","runwayImagePrompt","runwayImageStatus",true,()=>({ratio:$("runwayImageRatio").value,hasReference:!!$("runwayImageReference").files?.[0]}));
+guardCreatorButton("runwayGenerateVideo","video","runwayVideoPrompt","runwayVideoStatus",true,()=>({ratio:$("runwayVideoRatio").value,duration:$("runwayVideoDuration").value,audio:$("runwayVideoAudio").checked,hasStartFrame:!!$("runwayVideoFrame").files?.[0]}));
 checkRunway();
 })();
 </script></body></html>
