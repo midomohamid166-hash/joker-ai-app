@@ -127,12 +127,13 @@ module.exports=async function handler(req,res){
  ].map(p=>({...p,exists:fs.existsSync(path.join(ROOT,p.file)),engineExists:p.engine.includes(" + ")?true:fs.existsSync(path.join(ROOT,p.engine)),lastChecked:checkedAt}));
  const github={
   checkedAt:"2026-12-28T17:36:00Z",
-  latestCodeCommit:"c7b859b31b04ff8fe00c2d08bfa01dc646885eb8",
+  latestCodeCommit:"543520369b4b9f9aa4c66d642e1fae69128247f7",
   latestCommitCheck:"2026-12-28T17:36:00Z",
+  deploymentCheckCommit:"c7b859b31b04ff8fe00c2d08bfa01dc646885eb8",
   actionsOnLatestCommit:"no_workflow_runs_found",
   deploymentChecks:[{context:"Vercel – joker-ai-server-v2",state:"failure",reason:"build-rate-limit",url:"https://vercel.com/joker-994d?upgradeToPro=build-rate-limit"},{context:"Vercel – joker-ai-app",state:"failure",reason:"build-rate-limit",url:"https://vercel.com/joker-994d?upgradeToPro=build-rate-limit"}],
   testedCommit:"68f712d7e4a8b998cb72969d2d5749a7dd2a32b6",
-  laterCommitsAwaitingCi:["2918b22359e271ac6b70fd97609bda7d51c87edb","b08c113252cddd0c6fd8539f117d8e2727771ad8","b159fe3b821c5d106bb6b826021d8cf08c0539d8","077cd8d9ed3be8c69b5a04df43e46a240e140cd5","44d40effcd454603f9f5cbdbcaa7be80dcc610c4","36c85ee7a36ddc03ac6f4f9422f2151313ce591f","cc4091cd3bcdb6394e4471aef4cbac1865aaa186","01923e7825cbb416468780e1a0b8fd5d8397bdb7","4336c99bae7e4a66ee6bbb06603a95a1ea688aca","9d689388308724962aaffe74662cd8dad3dd4359","c7b859b31b04ff8fe00c2d08bfa01dc646885eb8"],
+  laterCommitsAwaitingCi:["2918b22359e271ac6b70fd97609bda7d51c87edb","b08c113252cddd0c6fd8539f117d8e2727771ad8","b159fe3b821c5d106bb6b826021d8cf08c0539d8","077cd8d9ed3be8c69b5a04df43e46a240e140cd5","44d40effcd454603f9f5cbdbcaa7be80dcc610c4","36c85ee7a36ddc03ac6f4f9422f2151313ce591f","cc4091cd3bcdb6394e4471aef4cbac1865aaa186","01923e7825cbb416468780e1a0b8fd5d8397bdb7","4336c99bae7e4a66ee6bbb06603a95a1ea688aca","9d689388308724962aaffe74662cd8dad3dd4359","c7b859b31b04ff8fe00c2d08bfa01dc646885eb8","2de89c1fde8430c5b4e61468615d9261b80f8ae3","543520369b4b9f9aa4c66d642e1fae69128247f7"],
   tests:[
    {id:"book-retrieval",name:"استرجاع الكتب + تكامل الشات",runId:52347844832,status:"failure",pass:11,fail:3,details:["فشل تحقق Book 195 ضمن أفضل النتائج/القسم المتوقع.","فشل اختبار حقن مصدر Book 195 داخل رسالة الشات؛ ظهر مصدر آخر في أفضل النتائج.","تسرب كتاب ألعاب إلى نطاق الصور بسبب تصنيف تخصصات واسع."]},
    {id:"agent-router",name:"توجيه الوكلاء والأداء",runId:52347844829,status:"success",pass:null,fail:0,details:[]},
