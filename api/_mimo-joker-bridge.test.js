@@ -3,7 +3,7 @@ const nodeTest=require("node:test"),assert=require("node:assert/strict");
 const handler=require("./mimo-status.js");
 const keyNames=["GROQ_API_KEY",...Array.from({length:12},(_,i)=>"GROQ_API_KEY_"+(i+1)),...Array.from({length:15},(_,i)=>"GEMINI_API_KEY_"+(i+1)),...Array.from({length:4},(_,i)=>"OPENROUTER_API_KEY_"+(i+1))];
 const envNames=[...keyNames,"SUPABASE_URL","SUPABASE_ANON_KEY","JOKER_OWNER_USER_ID"];
-function prepare(t,ownerId="owner-uuid"){
+function prepare(t,ownerId="owner-uuid",sessionUserId=ownerId){
  const previous=Object.fromEntries(envNames.map(k=>[k,process.env[k]]));
  envNames.forEach(k=>delete process.env[k]);
  process.env.SUPABASE_URL="https://joker-integration-test.supabase.co";
@@ -15,7 +15,7 @@ function prepare(t,ownerId="owner-uuid"){
  t.mock.method(globalThis,"fetch",async(url,options={})=>{
   if(String(url).endsWith("/auth/v1/user")){
    calls.auth++;
-   return {ok:true,status:200,json:async()=>({id:ownerId,email:"owner@example.test",email_confirmed_at:"2026-01-01T00:00:00Z"})};
+   return {ok:true,status:200,json:async()=>({id:sessionUserId,email:"owner@example.test",email_confirmed_at:"2026-01-01T00:00:00Z"})};
   }
   calls.providers++;
   const headers=options.headers||{};
@@ -42,8 +42,7 @@ nodeTest.test("owner Mimo-to-Joker API bridge performs a real scan of all 32 con
  const serialized=JSON.stringify(res.body);assert.equal(serialized.includes("simulated-secret-"),false);assert.equal(serialized.includes("owner-session-token"),false);assert.equal(serialized.includes("simulated provider response"),false);
 });
 nodeTest.test("Mimo-to-Joker API bridge denies a non-owner session before probing any provider",async t=>{
- const calls=prepare(t,"expected-owner");
- t.mock.method(globalThis,"fetch",async url=>{calls.auth++;return{ok:true,status:200,json:async()=>({id:"different-user",email:"guest@example.test",email_confirmed_at:"2026-01-01T00:00:00Z"})};});
+ const calls=prepare(t,"expected-owner","different-user");
  const res=response();await handler({method:"POST",headers:{authorization:"Bearer guest-session-token"}},res);
  assert.equal(res.statusCode,403);assert.equal(res.body.code,"OWNER_ONLY");assert.equal(calls.providers,0);
 });
