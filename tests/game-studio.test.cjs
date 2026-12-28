@@ -81,3 +81,10 @@ test("saved project names are inserted as text, not HTML", () => {
   assert.match(source, /new Option\(p\.name\.slice\(0,80\),p\.id\)/);
   assert.doesNotMatch(source, /\$\("saved"\)\.innerHTML/);
 });
+test("game generation stays locked until explicit approval and revisions reset approval", () => {
+  assert.match(source, /let approved=false,awaiting=false/);
+  assert.match(source, /function lock\(\)\{approved=false;awaiting=false;\$\("build"\)\.disabled=true/);
+  assert.match(source, /\$\("approveIdea"\)\.onclick=\(\)=>\{if\(!awaiting\|\|busy\)return;approved=true;awaiting=false;\$\("build"\)\.disabled=false/);
+  assert.match(source, /async function build\(\)\{if\(!approved\)\{/);
+  assert.match(source, /const wasAwaiting=awaiting\|\|approved;lock\(\);revision\+\+/);
+});
