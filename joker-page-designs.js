@@ -51,7 +51,7 @@ function addPicker(){
   const b=document.createElement("button");b.type="button";b.className="joker-design-option";b.dataset.jokerPresetChoice=String(i);b.setAttribute("aria-label","التصميم "+i);b.innerHTML='<span class="joker-option-symbol" style="--a:'+colors[i-1][0]+';--b:'+colors[i-1][1]+'">'+svg("M12 2 22 12 12 22 2 12z","joker-option-svg")+'</span><small>'+String(i).padStart(2,"0")+'</small>';
   b.addEventListener("click",()=>apply(i));grid.appendChild(b);
  }
- panel.appendChild(grid);wrap.append(summary,panel);document.body.appendChild(wrap);
+ panel.appendChild(grid);wrap.append(summary,panel);if(page.id==='home' && document.querySelector('.top')){document.querySelector('.top').appendChild(wrap);}else{document.body.appendChild(wrap);}
 }
 function boot(){
  const key="joker.page.design."+page.id;let chosen=page.preset;
