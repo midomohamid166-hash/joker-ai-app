@@ -291,5 +291,6 @@ jobs:
             test-results/admin-manager-mobile.png
             test-results/admin-manager-desktop.png
             test-results/admin-employee-mobile.png
+            test-results/digital-store-*-mobile.png
           if-no-files-found: warn
           retention-days: 7
