@@ -132,7 +132,7 @@ test("Joker project decisions and actual book catalog survive closing and openin
   assert.match(afterReopen.contextFor("فهرس الكتب"), /202 كتابًا/);
   const actualBook = afterReopen.contextFor("كتاب 174");
   assert.ok(actualBook.includes(books.find(book => book.id === 174).title));
-  assert.match(actualBook, /docs\\/books\\/174-/);
+  assert.ok(actualBook.includes("docs/books/174-"));
 });
 
 test("chat startup refreshes the project snapshot from the real JokerLearning catalog", () => {
