@@ -1,0 +1,60 @@
+/* Chat repair layer: mobile-safe layout, readable Arabic, stable Mimo fallback. */
+:root{--font:16px}
+html,body{max-width:100%;overflow-x:hidden}
+body,.bubble,.welcome,.top-title,.history-item,.nav-tool,.hint,.muted{font-family:system-ui,"Noto Sans Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-weight:600}
+.bubble{font-weight:600;color:#f2f6ff!important;text-shadow:none!important;line-height:1.9;overflow-wrap:anywhere}
+.assistant .bubble{background:#172638!important;color:#f4f8ff!important;border-color:#36506b!important}
+.user .bubble{background:#253d68!important;color:#fff!important;border-color:#496b9d!important}
+.bubble strong,.bubble b{font-weight:800;color:#fff!important}
+.bubble a{color:#83ddff!important}
+.empty,.empty-state{color:#c2cee0!important}
+.feed>*{min-width:0;max-width:100%}
+.bubble-row{min-width:0}
+.module-launcher>*:empty,.feed>.bubble-row:empty,.msg-tools:empty{display:none!important}
+.module-launcher{align-items:stretch}
+.module-launcher>a,.module-launcher>button{min-width:0;min-height:64px;white-space:normal;line-height:1.55}
+.module-launcher .module-icon{font-family:inherit;font-size:0!important}
+.module-launcher .module-icon:before{content:"";display:block;width:22px;height:22px;border:2px solid currentColor;border-radius:7px;opacity:.9}
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:64px;height:auto;padding:8px 12px}
+.topbar>.mimo-chip{grid-column:1/-1;grid-row:2;justify-self:start;max-width:100%}
+.top-left{min-width:0;flex-wrap:wrap}
+.top-left:last-of-type{justify-self:end}
+.top-title{max-width:52vw;white-space:normal;line-height:1.4}
+.composer-wrap{position:relative;z-index:2;flex-shrink:0}
+.composer{min-width:0}
+.composer textarea{min-width:0;font-weight:600;color:var(--text)}
+.composer button{flex:0 0 auto}
+.mimo-chip,.mimo-chip *,.mimo-welcome,.mimo-welcome *{animation:none!important;transition:none!important;transform:none!important}
+.mimo-face,.mimo-welcome{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,#254b68,#090f1c 72%)!important;border:1px solid #73dfff!important;color:#eafaff}
+.mimo-face{width:42px;height:42px;flex:0 0 42px;border-radius:12px}
+.mimo-face img,.mimo-welcome img{display:none!important}
+.mimo-face:after{content:"MÈ";font-size:13px;font-weight:900;letter-spacing:-1px;color:#eafaff;text-shadow:0 0 12px #49dfff}
+.mimo-welcome{width:106px!important;height:106px!important;border-radius:26px!important;margin:0 auto 16px!important}
+.mimo-welcome:after{content:"MÈ";font-size:32px;font-weight:950;letter-spacing:-2px;color:#eafaff;text-shadow:0 0 18px #49dfff}
+.mimo-chip-label strong{font-weight:900;color:#fff}
+.mimo-chip-label small{font-weight:700;color:#bdefff}
+@media(max-width:760px){
+ .app{display:block!important;padding:0!important;height:100dvh;min-height:0}
+ .main{height:100dvh;min-height:0;border:0;border-radius:0;display:flex;flex-direction:column}
+ .topbar{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:7px 9px}
+ .topbar>.mimo-chip{grid-column:1/-1;grid-row:2;width:auto;min-height:42px}
+ .topbar .top-left:last-of-type{gap:4px}
+ .topbar .icon{width:36px;height:36px}
+ .feed{min-height:0;flex:1;padding:12px 10px 16px;gap:12px;overflow-y:auto}
+ .bubble-row{max-width:96%;gap:4px}
+ .bubble{padding:11px 12px;font-size:15px;line-height:1.85}
+ .welcome{width:100%;max-width:100%;padding:18px 13px;margin:auto}
+ .module-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .module-launcher>a,.module-launcher>button{min-height:66px;padding:8px;font-size:12px}
+ .module-launcher a small,.module-launcher button small{font-size:10px}
+ .composer-wrap{padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+ .hint{font-size:10px;line-height:1.5;margin-top:5px}
+ .drawer{max-width:88vw;overflow-y:auto}
+}
+@media(max-width:360px){
+ .top-title{max-width:42vw;font-size:12px}
+ .topbar .icon{width:33px;height:33px}
+ .module-launcher{grid-template-columns:1fr}
+ .bubble{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
