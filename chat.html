@@ -582,6 +582,10 @@ const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||"")
 const data=routed.result;
 const reply=data.reply||data.text||data.message;if(typeof reply!=="string"||!reply.trim())throw Error("السيرفر لم يرجع نص إجابة.");if(active()===c)removeTyping();addMessage("assistant",reply.trim(),c,null,requestSpeaker);if(window.parent!==window)window.parent.postMessage({type:"joker-assistant-speaking",text:reply.trim()},location.origin);if(mimoRequest)mimoRequest.reply(reply.trim());if(routed.cloudError){setStatus("تم الرد محليًا؛ فشل مزود السحابة: "+routed.cloudError.message,false);}else{setStatus("متصل · العقل: "+(routed.provider||data.provider||"Joker"),true);}state.lastFailedPrompt="";}catch(e){if(mimoRequest)mimoRequest.error();if(active()===c)removeTyping();const msg=e.name==="AbortError"?"انتهت مهلة الانتظار بعد 90 ثانية.":e instanceof TypeError?"تعذر الاتصال بالمحادثة. تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة.":(e.message||"تعذر الاتصال");state.lastFailedPrompt=prompt||c.messages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";setStatus("فشل الطلب: "+msg,false);if(active()===c)showChatRetry(msg);}finally{state.busy=false;$("sendBtn").disabled=false;$("voiceBtn").disabled=false;$("prompt").focus();}}
 function showChatRetry(message){const row=document.createElement("div");row.className="bubble-row assistant";row.id="chatRetry";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent="تعذر الحصول على رد: "+message;const tools=document.createElement("div");tools.className="msg-tools";const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>{row.remove();const last=active()?.messages.filter(m=>m.role==="user").slice(-1)[0];if(last)requestReply(last.content,true);};tools.append(retry);row.append(bubble,tools);$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
+function isProjectBuildApproval(text){
+ const value=String(text||"").trim();
+ return /^(?:أوافق|موافق|موافقة|تمام\s*(?:ابدأ|ابدأوا|نفّذ|نفذ)|ابدأ\s*(?:البناء|التنفيذ|الإنشاء)|نفّذ\s*(?:الاتفاق|المشروع|الإنشاء)|نفذ\s*(?:الاتفاق|المشروع|الإنشاء)|اصنع\s*(?:الآن|دلوقتي)|ابنِ\s*(?:الآن|دلوقتي)|يلا\s*(?:ابدأ|نفّذ)|go\s*ahead|i\s*approve|start\s*building|build\s*it\s*now)$/i.test(value);
+}
 function isProjectCreationRequest(text){
  const t=String(text||"");
  if(/(?:ما\s*هو|ما\s*هي|ايه\s*(?:هو|هي)|رشح|اقترح|اشرح|شرح|كيف|ازاي|\bwhat\s+is\b|\brecommend\b|\bbest\b)/i.test(t))return false;
@@ -647,14 +651,26 @@ async function sendPrompt(text,image=pendingImage){
  $("prompt").value="";$("prompt").style.height="auto";
  const memoryCommand=!image&&jokerMemory?jokerMemory.parseCommand(text):null;
  if(memoryCommand){addMessage("user",text,active());if(handleJokerMemoryCommand(memoryCommand))return;if(memoryCommand.type==="ask"){const memoryContext=jokerMemory.contextFor(memoryCommand.query,5);if(!memoryContext){addMessage("assistant","ملقيتش معلومات مرتبطة بالسؤال في ذاكرتي المحلية. تقدر تحفظ معلومة أولًا باستخدام: احفظ في ذاكرة جوكر: المعلومة",active());return;}await requestReply(memoryCommand.query,false,memoryContext);return;}}
- if(!image&&state.settings.identity==="mimo"&&isProjectCreationRequest(text)){addMessage("user",text,active());state.settings.identity="joker";saveSettings();applySettings();addMessage("assistant","ده من اختصاص جوكر، حوّلتك له. خلينا نفهم فكرتك ونحدد تفاصيلها قبل ما نبدأ البناء.",active(),null,"Joker");$("creatorPrompt").value=text;prepareCreatorForIdea(text);$("creatorModal").classList.add("show");$("creatorPrompt").focus();return;}
- if(!image&&isProjectCreationRequest(text)){
+ if(!image&&state.settings.identity==="mimo"&&isProjectCreationRequest(text)){
+  state.settings.identity="joker";saveSettings();applySettings();
   addMessage("user",text,active());
-  $("creatorPrompt").value=text;
-  prepareCreatorForIdea(text);
-  $("creatorModal").classList.add("show");
-  $("creatorPrompt").focus();
+  addMessage("assistant","ده من اختصاص جوكر. حوّلتك له؛ خلينا نحدد الصفحات والوظائف والشكل قبل بدء البناء.",active(),null,"Joker");
   return;
+ }
+ if(!image&&state.settings.identity==="joker"&&isProjectBuildApproval(text)){
+  const c=active();
+  const prior=[...(c?.messages||[])];
+  const requestIndex=prior.findLastIndex(m=>m.role==="user"&&isProjectCreationRequest(m.content));
+  const hasDiscussion=requestIndex>=0&&prior.slice(requestIndex+1).some(m=>m.role==="assistant");
+  if(hasDiscussion){
+   addMessage("user",text,c);
+   const original=prior[requestIndex].content;
+   const brief=prior.slice(requestIndex).map(m=>(m.role==="user"?"المستخدم":"جوكر")+": "+String(m.content||"").slice(0,9000)).join("\\n\\n");
+   $("creatorPrompt").value="الفكرة الأصلية: "+original+"\\n\\nالاتفاق والمحادثة السابقة:\\n"+brief+"\\n\\nالموافقة النهائية: المستخدم وافق صراحة على بدء البناء. نفّذ النطاق المتفق عليه دون إسقاط وظائف.";
+   prepareCreatorForIdea(original);
+   $("creatorStatus").textContent="تم تسجيل موافقتك الصريحة. راجع ملخص الاتفاق قبل بدء البناء.";
+   $("creatorModal").classList.add("show");$("creatorPrompt").focus();return;
+  }
  }
  addMessage("user",text,active(),image||null);pendingImage=null;$("imageInput").value="";$("imagePreview").hidden=true;$("imagePreview").replaceChildren();await requestReply(text);
 }
