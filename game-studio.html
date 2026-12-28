@@ -122,9 +122,10 @@ function platformBundle(raw){
  return JSON.stringify({files:{"index.html":'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" h'+'ref="style.css"></head><body><div id="status">اللعبة</div><div id="instructions">تحرك يمينًا ويسارًا بأزرار اللمس واضغط قفز للوصول إلى بوابة نهاية المرحلة. يمكنك الضغط على الاتجاه والقفز معًا.</div><div id="game"></div><div id="controls"><button id="left" aria-label="يسار">◀</button><button id="right" aria-label="يمين">▶</button><button id="jump">قفز</button></div><button id="next" hidden>التالي</button><script s'+'rc="game.js"><\/script></body></html>',"style.css":'html,body{margin:0;background:#101526;color:white;font:16px system-ui;height:100%;overflow:hidden}body{display:flex;flex-direction:column;align-items:center}#status{padding:6px}#instructions{font-size:12px;text-align:center;padding:4px 8px}#game{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#controls{display:flex;direction:ltr;gap:12px;padding:8px;touch-action:none}button{min-width:64px;min-height:54px;border:1px solid #86b7ff;border-radius:12px;background:#233963;color:white;font-size:22px;touch-action:none;user-select:none}#jump{margin-left:20px}#next{position:absolute;top:40%;z-index:2} [hidden]{display:none!important}',"game.js":"/*FixedPlatformEngine*/("+engine.toString()+")("+config+");/*STAGE_DATA*/"+config}});
 }
 
-async function compilePhaser(bundle){
- const f=bundle&&bundle.files;
- if(!f||typeof bundle.html!=="string"||!["index.html","game.js","style.css"].every(k=>typeof f[k]==="string"&&f[k].length>20)||Object.keys(f).length!==3)throw Error("ملفات مشروع اللعبة الثابتة غير مكتملة.");
+async function compilePhaser(raw){
+ const obj=JSON.parse(String(raw).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,""));
+ const f=obj.files;
+ if(!f||!["index.html","game.js","style.css"].every(k=>typeof f[k]==="string"&&f[k].length>20)||Object.keys(f).length!==3)throw Error("ملفات مشروع Phaser غير مكتملة.");
  if(!/new\s+Phaser\.Game\s*\(/.test(f["game.js"]))throw Error("لم يتم إنشاء محرك Phaser فعلي.");
  if(!phaserSource){
   const res=await fetch("https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js");
@@ -133,7 +134,7 @@ async function compilePhaser(bundle){
   if(source.length<500000||!source.includes("Phaser"))throw Error("ملف Phaser غير صالح.");
   phaserSource=source;
  }
- let h=bundle.html;
+ let h=f["index.html"];
  if(!/<head[\s>]/i.test(h)||!/<\/html>/i.test(h))throw Error("صفحة المشروع غير مكتملة.");
  h=h.replace(/<script\b[^>]*\bsrc=["'](?:\.\/)?game\.js["'][^>]*>\s*<\/script>/gi,()=>"<script>"+phaserSource.replace(/<\/script/gi,"<\\/script")+"</script><script>"+f["game.js"].replace(/<\/script/gi,"<\\/script")+"</script>");
  h=h.replace(/<link\b[^>]*\bhref=["'](?:\.\/)?style\.css["'][^>]*>/gi,()=>"<style>"+f["style.css"].replace(/<\/style/gi,"<\\/style")+"</style>");
