@@ -415,7 +415,7 @@
         if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو المشروع غير صحيح.");
         const file = p.file, version = String(p.version || "").trim();
         if (!file || typeof file.size !== "number" || file.size < 1 || file.size > 104857600) throw new Error("اختر ملفًا حجمه من 1 بايت حتى 100 ميجابايت.");
-        if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) throw new Error("صيغة الإصدار المطلوبة مثل 1.0.0.");
+        if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("صيغة الإصدار المطلوبة مثل 1.0.0.");
         const appRows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId) + "&select=id");
         if (!Array.isArray(appRows) || !appRows.length) throw new Error("المشروع غير موجود في حسابك.");
         const safeName = String(file.name || "package.bin").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "package.bin";
