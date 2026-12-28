@@ -30,7 +30,9 @@ test("design requests retrieve real UI design paragraphs from Book 19",()=>{
 
 test("knowledge agent searches the full available corpus then identifies the game target",()=>{
  const result=retrieval.retrieveForAgent("وكيل المعرفة ابحث في الكتب عن لعبة جماعية server authoritative netcode","knowledge");
- assert.equal(result.scope,"game");
+ assert.equal(result.scope,"all");
+ assert.equal(result.targetAgent,"game");
+ assert.ok(result.indexedBooks>=200);
  assert.ok(result.indexedBooks>0);
  assert.ok(result.sources.some(s=>s.bookId===179||s.bookId===180));
 });
