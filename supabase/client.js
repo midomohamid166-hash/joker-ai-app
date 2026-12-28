@@ -92,7 +92,7 @@
       case "status": return { configured: !!(base() && key()), signedIn: !!userId, userId: userId || null, email: s?.user?.email || null, isAnonymous: !!s?.user?.is_anonymous };
       case "signInAnonymously": {
         if (s && s.access_token && userId) return { user: s.user, alreadySignedIn: true, isAnonymous: !!s.user.is_anonymous };
-        throw new Error("إنشاء حسابات زائر جديدة متوقف. سجّل الدخول بحساب موجود أو أنشئ حسابًا بالبريد.");
+        throw new Error("إنشاء حسابات زائر جديدة متوقف. سجّل الدخول أو أنشئ حسابًا بالبريد. مشاريع الجلسات الحالية لم تُحذف.");
       }
       case "signUp": {
         // Convert the active anonymous user in place: link email first, then
