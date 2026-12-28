@@ -125,7 +125,7 @@ function platformBundle(raw){
 async async function compilePhaser(bundle){
  const f=bundle&&bundle.files;
  if(!f||typeof bundle.html!=="string"||!["index.html","game.js","style.css"].every(k=>typeof f[k]==="string"&&f[k].length>20)||Object.keys(f).length!==3)throw Error("ملفات مشروع اللعبة الثابتة غير مكتملة.");
- if(!/new\\s+Phaser\\.Game\\s*\\(/.test(f["game.js"]))throw Error("لم يتم إنشاء محرك Phaser فعلي.");
+ if(!/new\s+Phaser\.Game\s*\(/.test(f["game.js"]))throw Error("لم يتم إنشاء محرك Phaser فعلي.");
  if(!phaserSource){
   const res=await fetch("https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js");
   if(!res.ok)throw Error("تعذر تحميل Phaser؛ أعد المحاولة عند توفر الاتصال.");
@@ -134,10 +134,10 @@ async async function compilePhaser(bundle){
   phaserSource=source;
  }
  let h=bundle.html;
- if(!/<head[\\s>]/i.test(h)||!/<\\/html>/i.test(h))throw Error("صفحة المشروع غير مكتملة.");
- h=h.replace(/<script\\b[^>]*\\bsrc=["'](?:\\.\\/)?game\\.js["'][^>]*>\\s*<\\/script>/gi,()=>"<script>"+phaserSource.replace(/<\\/script/gi,"<\\\\/script")+"</script><script>"+f["game.js"].replace(/<\\/script/gi,"<\\\\/script")+"</script>");
- h=h.replace(/<link\\b[^>]*\\bhref=["'](?:\\.\\/)?style\\.css["'][^>]*>/gi,()=>"<style>"+f["style.css"].replace(/<\\/style/gi,"<\\\\/style")+"</style>");
- if(/<script\\b[^>]*\\bsrc\\s*=|<link\\b[^>]*\\bhref\\s*=/i.test(h))throw Error("المشروع يحتوي على ملفات خارجية غير مدعومة.");
+ if(!/<head[\s>]/i.test(h)||!/<\/html>/i.test(h))throw Error("صفحة المشروع غير مكتملة.");
+ h=h.replace(/<script\b[^>]*\bsrc=["'](?:\.\/)?game\.js["'][^>]*>\s*<\/script>/gi,()=>"<script>"+phaserSource.replace(/<\/script/gi,"<\\/script")+"</script><script>"+f["game.js"].replace(/<\/script/gi,"<\\/script")+"</script>");
+ h=h.replace(/<link\b[^>]*\bhref=["'](?:\.\/)?style\.css["'][^>]*>/gi,()=>"<style>"+f["style.css"].replace(/<\/style/gi,"<\\/style")+"</style>");
+ if(/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=/i.test(h))throw Error("المشروع يحتوي على ملفات خارجية غير مدعومة.");
  return {html:safeHtml(h),files:f};
 }
 function smoke(html){return new Promise(resolve=>{const checkId=Date.now().toString(36)+Math.random().toString(36).slice(2);const frame=document.createElement("iframe");frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("aria-hidden","true");frame.style.cssText="position:fixed;left:-10000px;top:0;width:360px;height:640px;pointer-events:none";document.body.appendChild(frame);let done=false;const finish=x=>{if(done)return;done=true;clearTimeout(timer);removeEventListener("message",listener);frame.remove();resolve(x)};const listener=e=>{if(e.source!==frame.contentWindow||e.data?.type!=="joker-game-check"||e.data.checkId!==checkId)return;finish(e.data)};addEventListener("message",listener);const timer=setTimeout(()=>finish({ok:false,reason:"انتهت مهلة اختبار التشغيل."}),10000);const probe='<script>(()=>{let errors=[];addEventListener("error",e=>errors.push(e.message||"JS error"));addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));addEventListener("load",()=>setTimeout(()=>{const canvas=document.querySelector("canvas"),buttons=[...document.querySelectorAll("button")],visible=!!(canvas&&canvas.width>0&&canvas.height>0)||[...document.querySelectorAll("main,[role=application],.game,.stage")].some(e=>{const r=e.getBoundingClientRect();return r.width>100&&r.height>100}),interactive=buttons.some(b=>!b.disabled)||!!document.querySelector("input,textarea,select");parent.postMessage({type:"joker-game-check",checkId:"'+checkId+'",ok:errors.length===0&&visible&&interactive,errors,canvas:visible,interactive,reason:errors.join(" | ")||(!visible?"لم تظهر لوحة لعب مرئية.":!interactive?"لا توجد عناصر تحكم تفاعلية.":"")}, "*")},1200),{once:true})})();<\/script>';frame.srcdoc=html.replace(/<head([^>]*)>/i,match=>match+probe);});}
