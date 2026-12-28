@@ -146,3 +146,16 @@ test('local calculator ignores injected conversation-style instructions after th
   });
   assert.equal(result.reply, 'الناتج: 25');
 });
+
+test('offline builder refuses fake small apps and games instead of presenting them as complete projects', async () => {
+  for (const task of ['creator', 'game-html']) {
+   const result = await globalThis.JokerLocalBrain.generate({
+    task,
+    messages: [{ role: 'user', content: 'أنشئ لعبة كبيرة كاملة أو تطبيقًا كاملًا' }]
+   });
+   assert.equal(result.model, 'offline-builder-unavailable');
+   assert.match(result.reply, /لن أنشئ نموذجًا صغيرًا بديلًا/);
+   assert.doesNotMatch(result.reply, /<!doctype html/i);
+  }
+  assert.throws(() => globalThis.JokerLocalBrain.buildProject('لعبة'), /لن أستبدل طلبك بنموذج صغير/);
+});
