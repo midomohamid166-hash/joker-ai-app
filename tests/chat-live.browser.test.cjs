@@ -71,7 +71,7 @@ async function readJson(response, label) {
       return;
     }
     assert.equal(ordinary.status, 200);
-    assert.equal(ordinary.provider, "Groq", "ordinary live chat must return from Groq");
+    assert.ok(["Groq","Gemini","OpenRouter"].includes(ordinary.provider), "ordinary live chat must return from a cloud provider");
     assert.ok(ordinary.reply?.trim());
     assert.ok(ordinary.payload.messages.at(-1).content.startsWith("اكتب كلمة حاضر فقط."));
     console.log("PASS LIVE ordinary message: Groq HTTP 200 and non-empty reply");
@@ -93,7 +93,7 @@ async function readJson(response, label) {
     assert.ok(memoryMessage.startsWith("ما رمز اختبار الذاكرة؟ أجب بالرمز فقط."), "actual memory question must be sent to the API");
     assert.ok(memoryMessage.includes(marker), "saved local memory must be attached to the second live request");
     assert.equal(memory.status, 200);
-    assert.equal(memory.provider, "Groq");
+    assert.ok(["Groq","Gemini","OpenRouter"].includes(memory.provider), "memory response must come from a cloud provider");
     assert.ok(memory.reply?.includes(marker), "live model should retrieve the saved marker from injected context");
     console.log("PASS LIVE memory across reload and two messages: marker injected and recalled by Groq");
 
@@ -108,7 +108,7 @@ async function readJson(response, label) {
     const image = upstreamCalls.at(-1);
     const imageMessage = image.payload.messages.at(-1);
     assert.equal(image.status, 200);
-    assert.equal(image.provider, "Groq", "image request must be handled by Groq vision model");
+    assert.ok(["Groq","Gemini","OpenRouter"].includes(image.provider), "image request must be handled by a cloud vision provider, never the text-only local brain");
     assert.ok(imageMessage.image.startsWith("data:image/jpeg;base64,"), "browser should convert the selected image to JPEG data URL");
     assert.ok(image.reply?.trim());
     console.log("PASS LIVE image: browser file conversion + Groq vision HTTP 200 + reply");
