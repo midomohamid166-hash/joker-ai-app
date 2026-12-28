@@ -10,8 +10,8 @@ module.exports = function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ ok: false, error: "Method not allowed" }); }
   const groqKeys = keyPool("GROQ_API_KEY", 12, true);
-  const geminiKeys = keyPool("GEMINI_API_KEY", 15);
-  const openrouterKeys = keyPool("OPENROUTER_API_KEY", 4);
+  const geminiKeys = keyPool("GEMINI_API_KEY", 15, true);
+  const openrouterKeys = keyPool("OPENROUTER_API_KEY", 4, true);
   const localReady = localBrainReady();
   const groq = groqKeys.length > 0, gemini = geminiKeys.length > 0, openrouter = openrouterKeys.length > 0;
   const cloudConfigured = groq || gemini || openrouter;
@@ -22,9 +22,9 @@ module.exports = function handler(req, res) {
     configured: cloudConfigured || localReady, localReady,
     keyCounts: {
       groq: { configured: groqKeys.length, slots: 13 },
-      gemini: { configured: geminiKeys.length, slots: 15 },
-      openrouter: { configured: openrouterKeys.length, slots: 4 },
-      total: { configured: totalConfigured, slots: 32 }
+      gemini: { configured: geminiKeys.length, slots: 16 },
+      openrouter: { configured: openrouterKeys.length, slots: 5 },
+      total: { configured: totalConfigured, slots: 34 }
     },
     providers: { groq, gemini, openrouter, local: localReady },
     fallbackConfigured: localReady,
