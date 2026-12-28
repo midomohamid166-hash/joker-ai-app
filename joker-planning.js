@@ -46,6 +46,7 @@
     return "";
   }
   function classify(text,understanding){
+    if(/(?:متجر|منتجات|سلة|طلبات|شراء|بيع|store|cart)/iu.test(text))return "store";
     for(const [domain,re] of DOMAIN_RULES)if(re.test(text))return domain;
     const hinted=understanding&&typeof understanding.domain==="string"?understanding.domain:"";
     return ["program","game","code","books","store","image","video","brain"].includes(hinted)?hinted:"general";
