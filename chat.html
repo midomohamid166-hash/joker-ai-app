@@ -509,8 +509,8 @@ async function checkHealth(){
   const r=await fetch(HEALTH,{method:"GET",cache:"no-store"});
   const d=await r.json();
   if(!r.ok||!d.ok)throw Error(d.error||"لا يوجد مزود متاح");
-  const groq=!!d.providers?.groq,gemini=!!d.providers?.gemini;
-  const detail=groq&&gemini?"Groq وGemini مهيّآن":groq?"Groq مهيّأ":gemini?"Gemini مهيّأ كبديل":"لا يوجد مزود مهيّأ";
+  const groq=!!d.providers?.groq,gemini=!!d.providers?.gemini,openrouter=!!d.providers?.openrouter;
+  const detail=groq?"Groq مهيّأ"+(gemini||openrouter?"؛ البدائل: "+[gemini?"Gemini":null,openrouter?"OpenRouter":null].filter(Boolean).join(" و "):""):gemini?"Gemini مهيّأ كبديل":openrouter?"OpenRouter مهيّأ كبديل":"لا يوجد مزود مهيّأ";
   if(hint)hint.textContent=detail+"؛ لم يتم اختبار إرسال رسالة بعد.";
   setStatus("السيرفر متصل · "+detail,true);
  }catch(e){

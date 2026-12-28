@@ -33,3 +33,9 @@ test("chat reads the selected Joker Learning book file before sending a provider
  assert.match(html,/fetch\("\.\/"\+book\.path/);
  assert.match(html,/learning_context/);
 });
+
+test("chat health status includes OpenRouter when it is the configured fallback",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"../chat.html"),"utf8");
+ assert.match(html,/openrouter=!!d\.providers\?\.openrouter/);
+ assert.match(html,/OpenRouter مهيّأ كبديل/);
+});
