@@ -1,0 +1,229 @@
+# جرد الكتب والمراجع الفعلية في مستودع Joker AI
+
+**الفرع المفحوص:** `feature/joker-full-upgrade`  
+**المصدر:** ملفات GitHub الفعلية في commit `b4895b6af9da804d624cb8a070616edf593fe84f`  
+**الغرض:** جرد قبل ربط الكتب بالوكلاء. هذا الجرد لا يثبت أن كل كتاب تم اختباره أو استخدامه في استجابة AI.
+
+## النتيجة
+- إجمالي ملفات الكتب الكاملة الموجودة: **202**.
+- `knowledge/books/001.md` إلى `knowledge/books/165.md`: **165 كتابًا**، ومسجلة في `knowledge/books/catalog.js`.
+- `docs/books/174-*.md` إلى `docs/books/210-*.md`: **37 كتابًا**، ومسجلة في `joker-learning.js`.
+- ملفات الملخصات الموجودة: **202**، ملخص واحد مطابق لكل كتاب كامل بحسب مسارات الفهرسة.
+- الكتب **166–173 غير موجودة كملفات كاملة** في شجرة المستودع المفحوصة. لذلك 166 غائب، و167–173 لا تُعامل كمراجع معتمدة أو قابلة للربط.
+- لا تُحتسب ملفات الملخصات كتبًا إضافية، ولا تُضاف أي مراجع خارج الملفات المثبتة أدناه.
+
+## الكتب 001–165
+- 001 — Kotlin Programming Guide — `knowledge/books/001.md`
+- 002 — Java Programming Guide — `knowledge/books/002.md`
+- 003 — Python Programming Guide — `knowledge/books/003.md`
+- 004 — JavaScript Guide — `knowledge/books/004.md`
+- 005 — TypeScript Guide — `knowledge/books/005.md`
+- 006 — HTML and CSS Guide — `knowledge/books/006.md`
+- 007 — Dart and Flutter Guide — `knowledge/books/007.md`
+- 008 — C Sharp Programming Guide — `knowledge/books/008.md`
+- 009 — SQL Guide — `knowledge/books/009.md`
+- 010 — Git and GitHub Guide — `knowledge/books/010.md`
+- 011 — Data Structures Guide — `knowledge/books/011.md`
+- 012 — Algorithms Guide — `knowledge/books/012.md`
+- 013 — Object Oriented Programming Guide — `knowledge/books/013.md`
+- 014 — Clean Code Guide — `knowledge/books/014.md`
+- 015 — Debugging Guide — `knowledge/books/015.md`
+- 016 — Android Developer Guide — `knowledge/books/016.md`
+- 017 — Android Studio Guide — `knowledge/books/017.md`
+- 018 — Jetpack Compose Guide — `knowledge/books/018.md`
+- 019 — Android UI Design Guide — `knowledge/books/019.md`
+- 020 — Material Design Guide — `knowledge/books/020.md`
+- 021 — Android Navigation Guide — `knowledge/books/021.md`
+- 022 — Android Storage Guide — `knowledge/books/022.md`
+- 023 — Room Database Guide — `knowledge/books/023.md`
+- 024 — Android Networking Guide — `knowledge/books/024.md`
+- 025 — Retrofit Guide — `knowledge/books/025.md`
+- 026 — Android Notifications Guide — `knowledge/books/026.md`
+- 027 — Android Permissions Guide — `knowledge/books/027.md`
+- 028 — Android Camera Guide — `knowledge/books/028.md`
+- 029 — Android Media Guide — `knowledge/books/029.md`
+- 030 — Google Play Publishing Guide — `knowledge/books/030.md`
+- 031 — Unity Game Development Guide — `knowledge/books/031.md`
+- 032 — Godot Game Development Guide — `knowledge/books/032.md`
+- 033 — Game Design Guide — `knowledge/books/033.md`
+- 034 — Level Design Guide — `knowledge/books/034.md`
+- 035 — Character Design Guide — `knowledge/books/035.md`
+- 036 — Game Physics Guide — `knowledge/books/036.md`
+- 037 — 2D Game Guide — `knowledge/books/037.md`
+- 038 — 3D Game Guide — `knowledge/books/038.md`
+- 039 — Mobile Game Guide — `knowledge/books/039.md`
+- 040 — Multiplayer Game Guide — `knowledge/books/040.md`
+- 041 — Game AI Guide — `knowledge/books/041.md`
+- 042 — Game Monetization Guide — `knowledge/books/042.md`
+- 043 — Game Testing Guide — `knowledge/books/043.md`
+- 044 — Pixel Art Guide — `knowledge/books/044.md`
+- 045 — Sprite Animation Guide — `knowledge/books/045.md`
+- 046 — Drawing and Art Guide — `knowledge/books/046.md`
+- 047 — Digital Painting Guide — `knowledge/books/047.md`
+- 048 — Blender 3D Guide — `knowledge/books/048.md`
+- 049 — Animation Guide — `knowledge/books/049.md`
+- 050 — Story Writing Guide — `knowledge/books/050.md`
+- 051 — Screenwriting Guide — `knowledge/books/051.md`
+- 052 — Film Making Guide — `knowledge/books/052.md`
+- 053 — Video Editing Guide — `knowledge/books/053.md`
+- 054 — Sound Design Guide — `knowledge/books/054.md`
+- 055 — Music Production Guide — `knowledge/books/055.md`
+- 056 — Voice Acting Guide — `knowledge/books/056.md`
+- 057 — Logo and Branding Guide — `knowledge/books/057.md`
+- 058 — Photoshop and Image Editing Guide — `knowledge/books/058.md`
+- 059 — UI UX Design Guide — `knowledge/books/059.md`
+- 060 — Color Theory Guide — `knowledge/books/060.md`
+- 061 — TikTok Content Guide — `knowledge/books/061.md`
+- 062 — Short Video Guide — `knowledge/books/062.md`
+- 063 — Live Streaming Guide — `knowledge/books/063.md`
+- 064 — Live Gifts Guide — `knowledge/books/064.md`
+- 065 — Social Media Marketing Guide — `knowledge/books/065.md`
+- 066 — YouTube Guide — `knowledge/books/066.md`
+- 067 — Video Streaming Guide — `knowledge/books/067.md`
+- 068 — Chat and Messaging Guide — `knowledge/books/068.md`
+- 069 — Comments and Community Guide — `knowledge/books/069.md`
+- 070 — Recommendation System Guide — `knowledge/books/070.md`
+- 071 — Content Moderation Guide — `knowledge/books/071.md`
+- 072 — User Profile Guide — `knowledge/books/072.md`
+- 073 — Follow and Friends Guide — `knowledge/books/073.md`
+- 074 — Search Guide — `knowledge/books/074.md`
+- 075 — Trending Guide — `knowledge/books/075.md`
+- 076 — Backend Development Guide — `knowledge/books/076.md`
+- 077 — Node.js Guide — `knowledge/books/077.md`
+- 078 — Firebase Guide — `knowledge/books/078.md`
+- 079 — REST API Guide — `knowledge/books/079.md`
+- 080 — Database Design Guide — `knowledge/books/080.md`
+- 081 — Cloud Computing Guide — `knowledge/books/081.md`
+- 082 — Server Management Guide — `knowledge/books/082.md`
+- 083 — Docker Guide — `knowledge/books/083.md`
+- 084 — Linux Guide — `knowledge/books/084.md`
+- 085 — WebSocket Guide — `knowledge/books/085.md`
+- 086 — Authentication Guide — `knowledge/books/086.md`
+- 087 — File Upload Guide — `knowledge/books/087.md`
+- 088 — Caching Guide — `knowledge/books/088.md`
+- 089 — Performance Optimization Guide — `knowledge/books/089.md`
+- 090 — Backup and Recovery Guide — `knowledge/books/090.md`
+- 091 — Artificial Intelligence Guide — `knowledge/books/091.md`
+- 092 — Machine Learning Guide — `knowledge/books/092.md`
+- 093 — Chatbot Guide — `knowledge/books/093.md`
+- 094 — Prompt Engineering Guide — `knowledge/books/094.md`
+- 095 — Computer Vision Guide — `knowledge/books/095.md`
+- 096 — Natural Language Guide — `knowledge/books/096.md`
+- 097 — TensorFlow Guide — `knowledge/books/097.md`
+- 098 — PyTorch Guide — `knowledge/books/098.md`
+- 099 — Data Analysis Guide — `knowledge/books/099.md`
+- 100 — Statistics Guide — `knowledge/books/100.md`
+- 101 — Cybersecurity Guide — `knowledge/books/101.md`
+- 102 — Android Security Guide — `knowledge/books/102.md`
+- 103 — Encryption Guide — `knowledge/books/103.md`
+- 104 — Ethical Hacking Guide — `knowledge/books/104.md`
+- 105 — Privacy Guide — `knowledge/books/105.md`
+- 106 — Anti Cheat Guide — `knowledge/books/106.md`
+- 107 — Fraud Prevention Guide — `knowledge/books/107.md`
+- 108 — Account Security Guide — `knowledge/books/108.md`
+- 109 — Network Security Guide — `knowledge/books/109.md`
+- 110 — Secure Coding Guide — `knowledge/books/110.md`
+- 111 — Marketing Guide — `knowledge/books/111.md`
+- 112 — Advertising Guide — `knowledge/books/112.md`
+- 113 — Google Ads Guide — `knowledge/books/113.md`
+- 114 — AdMob Guide — `knowledge/books/114.md`
+- 115 — Business Guide — `knowledge/books/115.md`
+- 116 — Startup Guide — `knowledge/books/116.md`
+- 117 — Money and Finance Guide — `knowledge/books/117.md`
+- 118 — Pricing Guide — `knowledge/books/118.md`
+- 119 — Project Management Guide — `knowledge/books/119.md`
+- 120 — Teamwork Guide — `knowledge/books/120.md`
+- 121 — Mathematics Guide — `knowledge/books/121.md`
+- 122 — Physics Guide — `knowledge/books/122.md`
+- 123 — English Language Guide — `knowledge/books/123.md`
+- 124 — Arabic Writing Guide — `knowledge/books/124.md`
+- 125 — Storytelling for Games Guide — `knowledge/books/125.md`
+- 126 — World Building Guide — `knowledge/books/126.md`
+- 127 — Comedy Writing Guide — `knowledge/books/127.md`
+- 128 — Kids Content Guide — `knowledge/books/128.md`
+- 129 — Education Guide — `knowledge/books/129.md`
+- 130 — Accessibility Guide — `knowledge/books/130.md`
+- 131 — Testing and QA Guide — `knowledge/books/131.md`
+- 132 — Documentation Guide — `knowledge/books/132.md`
+- 133 — Version Control Guide — `knowledge/books/133.md`
+- 134 — Open Source Guide — `knowledge/books/134.md`
+- 135 — Joker Project Guide — `knowledge/books/135.md`
+- 136 — Google Pay Android Guide — `knowledge/books/136.md`
+- 137 — Maps SDK for Android — `knowledge/books/137.md`
+- 138 — Health Connect Guide — `knowledge/books/138.md`
+- 139 — ML Kit Translation Guide — `knowledge/books/139.md`
+- 140 — Android Speech Guide — `knowledge/books/140.md`
+- 141 — ML Kit Face Detection Guide — `knowledge/books/141.md`
+- 142 — Android XR / VR Guide — `knowledge/books/142.md`
+- 143 — Matter Smart Home Guide — `knowledge/books/143.md`
+- 144 — Robotics with Android Guide — `knowledge/books/144.md`
+- 145 — Learning C++ by Building Games — `knowledge/books/145.md`
+- 146 — The Rust Programming Language — `knowledge/books/146.md`
+- 147 — Unreal Engine Documentation — `knowledge/books/147.md`
+- 148 — Generative AI Guide — `knowledge/books/148.md`
+- 149 — Customer Support Guide — `knowledge/books/149.md`
+- 150 — Software Quality Guide — `knowledge/books/150.md`
+- 151 — World History OpenStax — `knowledge/books/151.md`
+- 152 — Introduction to Human Geography — `knowledge/books/152.md`
+- 153 — Astronomy OpenStax — `knowledge/books/153.md`
+- 154 — Concepts of Biology OpenStax — `knowledge/books/154.md`
+- 155 — Chemistry OpenStax — `knowledge/books/155.md`
+- 156 — Football Coaching Guide — `knowledge/books/156.md`
+- 157 — Vehicle Design Guide — `knowledge/books/157.md`
+- 158 — Wikibooks Cookbook — `knowledge/books/158.md`
+- 159 — Psychology OpenStax — `knowledge/books/159.md`
+- 160 — Chess Wikibook — `knowledge/books/160.md`
+- 161 — Card Games Wikibook — `knowledge/books/161.md`
+- 162 — Business Law Guide — `knowledge/books/162.md`
+- 163 — Dive into Deep Learning — `knowledge/books/163.md`
+- 164 — Mathematics for Machine Learning — `knowledge/books/164.md`
+- 165 — Advanced Cybersecurity Guide — `knowledge/books/165.md`
+
+## الكتب 174–210
+- 174 — E-Commerce Store & Order Management Systems — `docs/books/174-e-commerce-store-order-management.md`
+- 175 — Admin Dashboards, RBAC & Business Workflow Systems — `docs/books/175-admin-dashboards-rbac-business-workflows.md`
+- 176 — Offline-First Apps & Cloud Data Synchronization — `docs/books/176-offline-first-cloud-sync.md`
+- 177 — Push Notifications & Event Delivery Systems — `docs/books/177-push-notifications-event-delivery.md`
+- 178 — Application Deployment, CI/CD & Production Operations — `docs/books/178-application-deployment-cicd-production-operations.md`
+- 179 — Multiplayer Game Server Architecture — `docs/books/179-multiplayer-game-server-architecture.md`
+- 180 — Game Networking & Netcode Engineering — `docs/books/180-game-networking-netcode-engineering.md`
+- 181 — Computer Networking & Internet Protocols — `docs/books/181-computer-networking-internet-protocols.md`
+- 182 — Matchmaking, Lobbies & Multiplayer Sessions — `docs/books/182-matchmaking-lobbies-multiplayer-sessions.md`
+- 183 — Backend Engineering for Online Games — `docs/books/183-backend-engineering-for-online-games.md`
+- 184 — Game Server Scaling & Cloud Infrastructure — `docs/books/184-game-server-scaling-cloud-infrastructure.md`
+- 185 — Multiplayer Game Security & Anti-Cheat — `docs/books/185-multiplayer-game-security-anti-cheat.md`
+- 186 — Network Monitoring, Performance & Reliability — `docs/books/186-network-monitoring-performance-reliability.md`
+- 187 — Distributed Systems & Real-Time Data Synchronization — `docs/books/187-distributed-systems-real-time-data-synchronization.md`
+- 188 — Multiplayer Game Hosting & Server Operations — `docs/books/188-multiplayer-game-hosting-server-operations.md`
+- 189 — Real-Time Voice, Chat & Social Systems — `docs/books/189-real-time-voice-chat-social-systems.md`
+- 190 — Game Network Testing & Simulation — `docs/books/190-game-network-testing-simulation.md`
+- 191 — Advanced Mobile App Development — `docs/books/191-advanced-mobile-app-development.md`
+- 192 — Large-Scale Application Architecture — `docs/books/192-large-scale-application-architecture.md`
+- 193 — Enterprise Software Engineering — `docs/books/193-enterprise-software-engineering.md`
+- 194 — Advanced Frontend Engineering & UI Systems — `docs/books/194-advanced-frontend-engineering-ui-systems.md`
+- 195 — Advanced Backend Development & API Engineering — `docs/books/195-advanced-backend-development-api-engineering.md`
+- 196 — Database Architecture & High-Performance Data Systems — `docs/books/196-database-architecture-high-performance-data-systems.md`
+- 197 — Cross-Platform Development & Native Integration — `docs/books/197-cross-platform-development-native-integration.md`
+- 198 — Software Testing, Quality Assurance & Automation — `docs/books/198-software-testing-quality-assurance-automation.md`
+- 199 — Live Streaming Systems Architecture — `docs/books/199-live-streaming-systems-architecture.md`
+- 200 — Real-Time Audio & Video Communication — `docs/books/200-real-time-audio-video-communication.md`
+- 201 — Video Encoding, Transcoding & Media Processing — `docs/books/201-video-encoding-transcoding-media-processing.md`
+- 202 — WebRTC & Real-Time Communication Engineering — `docs/books/202-webrtc-real-time-communication-engineering.md`
+- 203 — Video Delivery, CDN & Adaptive Bitrate Streaming — `docs/books/203-video-delivery-cdn-adaptive-bitrate-streaming.md`
+- 204 — Live Broadcasting, Recording & Video Playback — `docs/books/204-live-broadcasting-recording-video-playback.md`
+- 205 — High-Availability & Fault-Tolerant Systems — `docs/books/205-high-availability-fault-tolerant-systems.md`
+- 206 — Microservices & Distributed Application Architecture — `docs/books/206-microservices-distributed-application-architecture.md`
+- 207 — Event-Driven Architecture & Message Streaming — `docs/books/207-event-driven-architecture-message-streaming.md`
+- 208 — Cloud-Native Applications & Container Orchestration — `docs/books/208-cloud-native-applications-container-orchestration.md`
+- 209 — Large-Scale Data Processing & Caching Systems — `docs/books/209-large-scale-data-processing-caching-systems.md`
+- 210 — Production Observability, SRE & Incident Management — `docs/books/210-production-observability-sre-incident-management.md`
+
+## فحص البنية الحالية للوكلاء
+- `joker-skills.js` يحتوي على **5 قواعد توجيه مهارية** (أمان، برمجة، ألعاب، تصميم، بحث)، وليس 13 وكيلًا مستقلًا.
+- `joker-learning.js` يحتوي على **7 مجالات منهجية** في `CURRICULUM`، وليس 13 وكيلًا مستقلًا.
+- `joker-brain-router.js` يوجّه الطلب إلى مزود سحابي أو العقل المحلي؛ لا ينفذ توزيعًا إلى 13 وكيلًا متخصصًا.
+- لم يظهر في شجرة الملفات المفحوصة مجلد/ملف مستقل يثبت وجود 13 وكيلًا منفذًا. لذلك حالة مطلب 13 وكيلًا: **غير منفذ/غير مثبت**.
+- `joker-learning.js` يسجل كتب 174–210، بينما فهرس `knowledge/books/catalog.js` يسجل 001–165. وجود الفهرس لا يثبت أن كل كتاب يُسترجع تلقائيًا أو يستخدمه وكيل بعينه.
+
+## قرار الربط
+لا تُربط الكتب تلقائيًا بالوكلاء الآن. الخطوة التالية المطلوبة هي اعتماد خريطة تخصصات الوكلاء الـ13، ثم ربط كل وكيل بمراجع موجودة من القائمة أعلاه، ثم اختبار الاسترجاع من الملف الأصلي وقياس استخدامه في مهمة عملية. لا تُنشأ ملفات للكتب 166–173 ولا تُخترع عناوين لها.
