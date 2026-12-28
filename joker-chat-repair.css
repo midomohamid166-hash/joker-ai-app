@@ -27,10 +27,7 @@ body,.bubble,.welcome,.top-title,.history-item,.nav-tool,.hint,.muted{font-famil
 .mimo-chip,.mimo-chip *,.mimo-welcome,.mimo-welcome *{animation:none!important;transition:none!important;transform:none!important}
 .mimo-face,.mimo-welcome{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,#254b68,#090f1c 72%)!important;border:1px solid #73dfff!important;color:#eafaff}
 .mimo-face{width:42px;height:42px;flex:0 0 42px;border-radius:12px}
-.mimo-face img,.mimo-welcome img{display:none!important}
-.mimo-face:after{content:"MÈ";font-size:13px;font-weight:900;letter-spacing:-1px;color:#eafaff;text-shadow:0 0 12px #49dfff}
 .mimo-welcome{width:106px!important;height:106px!important;border-radius:26px!important;margin:0 auto 16px!important}
-.mimo-welcome:after{content:"MÈ";font-size:32px;font-weight:950;letter-spacing:-2px;color:#eafaff;text-shadow:0 0 18px #49dfff}
 .mimo-chip-label strong{font-weight:900;color:#fff}
 .mimo-chip-label small{font-weight:700;color:#bdefff}
 @media(max-width:760px){
@@ -59,7 +56,7 @@ body,.bubble,.welcome,.top-title,.history-item,.nav-tool,.hint,.muted{font-famil
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 
-/* Use the exact still Mimo artwork already used by home.html. */
+/* Mimo uses the same single still image as home.html; no animated states or text placeholder. */
 .mimo-face img,.mimo-welcome img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:100%;object-fit:contain!important;position:relative!important;inset:auto!important;transform:none!important;animation:none!important;filter:none!important}
 .mimo-face:after,.mimo-welcome:after{content:none!important;display:none!important}
 .mimo-face,.mimo-welcome{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
