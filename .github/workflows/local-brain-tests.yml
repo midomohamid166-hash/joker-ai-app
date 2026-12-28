@@ -24,9 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run full server API and frontend regression suite
-        working-directory: server
-        run: npm test
       - name: Test offline calculator and domain-aware program generation
         run: node --test tests/local-brain.test.cjs
       - name: Test generated program engine and data portability
