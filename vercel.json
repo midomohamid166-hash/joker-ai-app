@@ -56,5 +56,6 @@
       "source": "/",
       "destination": "/home.html"
     }
-  ]
+  ],
+  "ignoreCommand": "exit 1"
 }
