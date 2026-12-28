@@ -11,7 +11,7 @@ test("approved home page uses the single purple-gold identity and static Mimo",(
  assert.match(html,/ابدأ المحادثة/);
 });
 test("all seven approved public feature cards are present and route to real module pages",()=>{
- for(const [label,pathName] of [["المتجر","store.html"],["معرض التصاميم","design-gallery.html"],["صانع الألعاب","game-studio.html"],["صانع البرامج","program-studio.html"],["مشاريعي","projects.html"],["صانع الفيديو","video-studio.html"],["الأمان والاختبار","cyber-lab.html"]]){
+ for(const [label,pathName] of [["المتجر","store-digital.html"],["معرض التصاميم","design-gallery.html"],["صانع الألعاب","game-studio.html"],["صانع البرامج","program-studio.html"],["مشاريعي","projects.html"],["صانع الفيديو","video-studio.html"],["الأمان والاختبار","cyber-lab.html"]]){
   assert.ok(html.includes(label),"missing "+label);
   assert.ok(html.includes(pathName),"missing route "+pathName);
  }
