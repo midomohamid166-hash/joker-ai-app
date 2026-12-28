@@ -275,7 +275,7 @@ async function geminiFallback(parsed, res, attempts, configured, reason, deadlin
         res.status(200).json({
           ok: true, reply, provider: "Gemini", model, fallback: true, fallbackFrom: "Groq",
           notice: "تم التحويل تلقائيًا إلى مزود احتياطي بعد تعذر الخدمة الأساسية.",
-          learning_reference: parsed.learningReference
+          learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence
         });
         return true;
       }
@@ -303,7 +303,7 @@ async function localFallback(parsed, res, reason, attempts = []) {
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference });
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
     return true;
   } catch (_) { return false; }
 }
@@ -370,7 +370,7 @@ module.exports = async function handler(req, res) {
       const reply = data?.choices?.[0]?.message?.content;
       providerAttempts.push({ provider: "Groq", model, keyIndex: keyIndex + 1, status: upstream.status, ...(upstream.ok ? {} : { error: safeProviderError(upstream, groqKeys) }) });
       if (upstream.ok && typeof reply === "string" && reply.trim()) {
-        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model, fallback: model !== groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference });
+        return res.status(200).json({ ok: true, reply: reply.trim(), provider: "Groq", model, fallback: model !== groqModel, finish_reason: data?.choices?.[0]?.finish_reason, learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
       }
       if (upstream.status === 401 || upstream.status === 403) authFailureCount += 1;
       if (upstream.status === 429) {
