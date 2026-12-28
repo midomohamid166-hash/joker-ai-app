@@ -1,6 +1,7 @@
 -- Digital purchase ownership and cross-device library.
 -- Apply after schema.sql, digital-store-migration.sql, and the products/orders/order_items tables.
 -- This phase uses zero-price demo products only; it does not integrate real payments.
+-- Digital products are non-depleting: purchase never checks or decrements products.stock.
 
 alter table public.digital_apps add column if not exists product_id uuid;
 
@@ -110,15 +111,10 @@ begin
   for update;
 
   if not found then raise exception 'المنتج غير متاح.'; end if;
-  if v_product.stock < 1 then raise exception 'نفد المخزون التجريبي.'; end if;
 
   insert into public.orders(owner_id, total, customer_data)
   values(v_user, v_product.price, jsonb_build_object('type', 'digital', 'demo', true))
   returning * into v_order;
-
-  update public.products
-  set stock = stock - 1, updated_at = now()
-  where id = v_product.id;
 
   insert into public.order_items(order_id, product_id, item_data, quantity, unit_price)
   values(
