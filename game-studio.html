@@ -51,8 +51,9 @@ body{height:auto!important;overflow:visible!important;min-height:100dvh}
 
 const studioBrain=window.JokerBrainRouter.create({isOnline:()=>navigator.onLine!==false,cloud:async({messages,persona,task})=>{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona:persona||"expert",messages,task})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.reply){const error=new Error(data.error||"خدمة السحابة غير متاحة");error.status=response.status;throw error;}return data;},local:({messages,persona,task})=>window.JokerLocalBrain.generate({messages,persona,task})});
 const $=id=>document.getElementById(id);
-const dialogue=[];let approved=false,awaiting=false,editing=false,busy=false,summary="",revision=0;
-function say(who,msg){const p=document.createElement("p");p.style.cssText="padding:10px;border:1px solid #40356a;border-radius:12px;white-space:pre-wrap;margin:0";p.textContent=who+": "+msg;$("gameDialogue").append(p);$("gameDialogue").scrollTop=$("gameDialogue").scrollHeight;}
+const dialogue=(()=>{try{const a=JSON.parse(localStorage.getItem("joker.game.dialogue.v1")||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(-100):[];}catch{return [];}})();let approved=false,awaiting=false,editing=false,busy=false,summary="",revision=0;
+function saveDialogue(){try{localStorage.setItem("joker.game.dialogue.v1",JSON.stringify(dialogue.slice(-100)));}catch{}}
+function say(who,msg){saveDialogue();const p=document.createElement("p");p.style.cssText="padding:10px;border:1px solid #40356a;border-radius:12px;white-space:pre-wrap;margin:0";p.textContent=who+": "+msg;$("gameDialogue").append(p);$("gameDialogue").scrollTop=$("gameDialogue").scrollHeight;}
 function lock(){approved=false;awaiting=false;$("build").disabled=true;$("approveIdea").hidden=true;$("gameSummary").hidden=true;}
 async function advance(){
  const version=revision;
@@ -72,7 +73,8 @@ $("sendIdea").onclick=async()=>{const v=$("idea").value.trim();if(!v||busy)retur
  if(editing){dialogue.push("تعديل مطلوب: "+v);editing=false;}else dialogue.push(v);
  busy=true;$("sendIdea").disabled=true;try{await advance();}catch(e){say("جوكر","تعذر تحليل الفكرة من السحابة: "+e.message+"؛ أعد المحاولة. لم يُفتح الإنشاء.");}finally{busy=false;$("sendIdea").disabled=false;}};
 $("approveIdea").onclick=()=>{if(!awaiting||busy)return;approved=true;awaiting=false;$("build").disabled=false;$("approveIdea").hidden=true;$("idea").value=summary;say("جوكر","تمام، وافقت على الملخص. اضغط إنشاء اللعبة للتنفيذ.");};
-$("resetDialogue").onclick=()=>{if(busy)return;revision++;dialogue.length=0;editing=false;summary="";lock();$("gameDialogue").replaceChildren();$("idea").value="";};
+$("resetDialogue").onclick=()=>{if(busy)return;revision++;dialogue.length=0;saveDialogue();editing=false;summary="";lock();$("gameDialogue").replaceChildren();$("idea").value="";};
+if(dialogue.length){for(const line of dialogue){say("الحوار السابق",line);}say("جوكر","رجعنا للحوار المحفوظ. راجع الفكرة وأرسل أي تعديل قبل الاعتماد.");}
 const KEY="joker.game.projects.v2";let currentHtml="",currentName="",currentId="",currentFiles=null;
 function setStatus(t,kind=""){const e=$("status");e.textContent=t;e.className="status "+kind;}
 function projects(){try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(x))return[];return x.filter(p=>p&&typeof p==="object"&&typeof p.id==="string"&&/^[a-z0-9-]{1,80}$/i.test(p.id)&&typeof p.name==="string"&&typeof p.html==="string"&&p.html.length>=1200&&p.html.length<=2_000_000).slice(0,8);}catch{return[]}}
