@@ -95,7 +95,7 @@ const { chromium } = require("playwright");
     }
 
     if (path === "/rest/v1/digital_app_versions" && method === "DELETE") {
-      const id = url.searchParams.get("id")?.replace(/^eq\\./, "");
+      const id = url.searchParams.get("id")?.replace(/^eq\./, "");
       const index = versions.findIndex(v => v.id === id);
       if (index >= 0) { deletedVersions.push(id); versions.splice(index, 1); }
       return json(route, []);
