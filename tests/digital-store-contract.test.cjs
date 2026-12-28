@@ -35,10 +35,10 @@ test("downloads use authenticated storage and create a real browser file downloa
   assert.match(bridge, /a\.download=String\(item\.file_name/);
 });
 
-test("digital store loads Supabase SDK before its authenticated bridge", () => {
-  const sdk = page.indexOf("supabase-js@2");
+test("digital store loads the shared authenticated bridge without an extra SDK dependency", () => {
   const client = page.indexOf("./supabase/client.js");
-  assert.ok(sdk >= 0 && client > sdk);
+  assert.ok(client >= 0);
+  assert.doesNotMatch(page, /supabase-js@2/);
   assert.match(page, /digitalUploadVersion/);
   assert.match(page, /digitalDownloadVersion/);
   assert.match(page, /uploadUpdate/);
