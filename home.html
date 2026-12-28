@@ -104,7 +104,20 @@ html,body{max-width:100%;overflow-x:hidden}
 <script>
 (()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|program-studio|game-studio|store|projects|cyber-lab|video-studio|design-gallery|joker-tools|notifications|media-studio|offline-sync-lab|library|admin-dashboard|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
 document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openSection(a.dataset.page)}));
-(async()=>{try{let t=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v?.access_token){t=v.access_token;break;}}}if(!t)return;const r=await fetch("./api/status",{headers:{Authorization:"Bearer "+t},cache:"no-store"});const d=await r.json();if(r.ok&&d.owner){const link=document.getElementById("ownerDataStatus");link.hidden=false;link.setAttribute("aria-label","بيانات النظام — فحص الخدمات للمالك");const admin=document.getElementById("ownerAdminDashboard");if(admin)admin.hidden=false;}}catch{}})();
+let ownerViewRequest=0;
+async function refreshOwnerLinks(){
+ const seq=++ownerViewRequest,link=$("ownerDataStatus"),admin=$("ownerAdminDashboard");
+ if(link)link.hidden=true;if(admin)admin.hidden=true;
+ try{let t=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v?.access_token){t=v.access_token;break;}}}
+ if(!t)return;const r=await fetch("./api/status",{headers:{Authorization:"Bearer "+t},cache:"no-store"});const d=await r.json();
+ if(seq!==ownerViewRequest)return;
+ if(r.ok&&d.owner===true){if(link){link.hidden=false;link.setAttribute("aria-label","بيانات النظام — فحص الخدمات للمالك");}if(admin)admin.hidden=false;}
+ }catch(_){}
+}
+refreshOwnerLinks();
+window.addEventListener("storage",refreshOwnerLinks);
+window.addEventListener("pageshow",refreshOwnerLinks);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){++ownerViewRequest;const a=$("ownerDataStatus"),b=$("ownerAdminDashboard");if(a)a.hidden=true;if(b)b.hidden=true;}else refreshOwnerLinks();});
 
 $("startChat").addEventListener("click",()=>openSection("chat.html"));$("settingsBtn").addEventListener("click",()=>{$("settingsPanel").classList.add("open");$("settingsClose").focus();});$("settingsClose").addEventListener("click",()=>$("settingsPanel").classList.remove("open"));$("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").classList.remove("open");});$("textSizeToggle").addEventListener("click",()=>{document.body.classList.toggle("large-text");$("textSizeToggle").textContent=document.body.classList.contains("large-text")?"إلغاء تكبير النصوص":"تكبير النصوص";});$("backHome").addEventListener("click",closeSection);
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){openSection("joker-tools.html");return;}if(routes[key])openSection(routes[key]);}));
