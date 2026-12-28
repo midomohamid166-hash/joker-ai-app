@@ -308,6 +308,16 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 <style id="mimo-static-only">.mimo-chip,.mimo-chip *, .mimo-welcome,.mimo-welcome *{animation:none!important;transition:none!important;transform:none!important}.mimo-face .mimo-motion{object-fit:contain;display:block;width:100%;height:100%}</style>
 <link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script><link rel="stylesheet" href="./joker-chat-repair.css?v=1">  <link rel="stylesheet" href="./joker-page-designs.css">
   <script defer src="./joker-page-designs.js"></script>
+<style id="joker-readable-chat">
+:root{--font:18px}
+.main{min-width:0}
+.feed{min-height:0;scroll-padding-block:16px}
+.bubble-row{max-width:min(1000px,94%);min-width:0}
+.bubble{font-size:1.08rem;line-height:1.9;max-width:100%;overflow-wrap:anywhere}
+.composer textarea{min-width:0;font-size:1.08rem;min-height:52px;max-height:min(220px,32dvh)}
+.composer-wrap{flex-shrink:0}
+@media(max-width:700px){.app{padding:4px;gap:4px}.main{border-radius:14px}.feed{padding:12px 8px}.bubble-row{max-width:97%}.bubble{padding:10px 12px;font-size:1.05rem}.composer-wrap{padding:7px 6px max(8px,env(safe-area-inset-bottom))}.composer{gap:5px;padding:5px}.topbar{height:54px;flex-shrink:0}}
+</style>
 </head>
 <body>
 
