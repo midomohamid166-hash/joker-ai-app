@@ -158,6 +158,6 @@
     };
     return "خطة Joker المقترحة (للتنظيم فقط ولا تمنح إذنًا بالتنفيذ): "+JSON.stringify(safe)+". لا تبدأ أي إجراء محمي قبل الموافقة الصريحة.";
   }
-  function create(){return Object.freeze({plan,toPromptContext,version:VERSION});}
+  function create(){return Object.freeze({plan,toPromptContext,normalize,version:VERSION});}
   return Object.freeze({create,plan,toPromptContext,normalize,version:VERSION});
 });
