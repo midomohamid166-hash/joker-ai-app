@@ -11,12 +11,15 @@ function createMemory() {
     setItem(key, value) { values.set(key, String(value)); },
     removeItem(key) { values.delete(key); }
   };
-  const sandbox = { localStorage: storage, console, Date, Math, Set, JSON, String, Error };
-  sandbox.globalThis = sandbox;
   const source = fs.readFileSync(path.join(__dirname, "..", "joker-memory.js"), "utf8");
-  vm.runInNewContext(source, sandbox, { filename: "joker-memory.js" });
   let clock = 1000;
-  return { memory: sandbox.JokerMemory.create({ storage, now: () => ++clock }), storage, reopen: () => sandbox.JokerMemory.create({ storage, now: () => ++clock }) };
+  function openFreshPage() {
+    const sandbox = { localStorage: storage, console, Date, Math, Set, JSON, String, Error };
+    sandbox.globalThis = sandbox;
+    vm.runInNewContext(source, sandbox, { filename: "joker-memory.js" });
+    return sandbox.JokerMemory.create({ storage, now: () => ++clock });
+  }
+  return { memory: openFreshPage(), storage, reopen: openFreshPage };
 }
 
 test("remembers and lists Arabic notes", () => {
@@ -62,12 +65,13 @@ test("parses explicit memory commands", () => {
 });
 
 
-test("keeps explicitly saved notes available after reopening the memory module", () => {
+test("keeps explicitly saved notes after closing and reopening a fresh page context", () => {
   const { memory, reopen } = createMemory();
   memory.remember("رمز المشروع التجريبي هو نسر-742");
   const afterReload = reopen();
   assert.equal(afterReload.search("رمز المشروع التجريبي").length, 1);
   assert.match(afterReload.contextFor("ما رمز المشروع؟"), /نسر-742/);
+  assert.equal(afterReload.list()[0].text, "رمز المشروع التجريبي هو نسر-742");
 });
 
 test("does not inject unrelated notes into a memory question", () => {
@@ -85,4 +89,13 @@ test("recovers safely from corrupted local storage", () => {
   assert.equal(Array.from(memory.list()).length, 0);
   assert.equal(Array.from(memory.search("أي شيء")).length, 0);
   assert.equal(memory.remember("معلومة بعد تلف التخزين").text, "معلومة بعد تلف التخزين");
+});
+
+
+test("chat page loads the memory engine and injects relevant saved context", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "chat.html"), "utf8");
+  assert.match(html, /<script src="\.\/joker-memory\.js"><\/script>/);
+  assert.match(html, /window\.JokerMemory\?\.create\(\)/);
+  assert.match(html, /jokerMemory\?\.contextFor\(prompt,3\)/);
+  assert.match(html, /حفظت المعلومة في ذاكرة جوكر المحلية على هذا الجهاز/);
 });
