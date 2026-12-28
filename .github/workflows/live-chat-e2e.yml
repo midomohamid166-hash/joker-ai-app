@@ -2,6 +2,7 @@ name: Live chat and cloud-memory E2E
 on:
   push:
     branches: [feature/joker-full-upgrade]
+  deployment_status:
   workflow_dispatch:
     inputs:
       base_url:
@@ -13,11 +14,12 @@ on:
         required: false
 jobs:
   live-e2e:
+    if: github.event_name != 'deployment_status' || github.event.deployment.environment == 'Preview'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
       BASE_URL: ${{ github.event.inputs.base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
-      EXPECTED_COMMIT_SHA: ${{ github.event_name == 'push' && github.sha || github.event.inputs.expected_commit_sha }}
+      EXPECTED_COMMIT_SHA: ${{ github.event.inputs.expected_commit_sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
