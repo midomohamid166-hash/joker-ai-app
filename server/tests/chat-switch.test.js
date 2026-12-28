@@ -29,10 +29,12 @@ test("assistant replies are appended to the conversation captured when the reque
 });
 
 test("requestReply captures its original chat and scopes retry UI to that chat", () => {
-  const requestLine = lines.find(line => line.startsWith("async function requestReply("));
-  assert.ok(requestLine, "requestReply implementation should exist");
-  assert.match(requestLine, /const c=active\(\)/);
-  assert.match(requestLine, /addMessage\("assistant",reply\.trim\(\),c\)/);
-  assert.match(requestLine, /if\(active\(\)===c\)showChatRetry\(msg\)/);
-  assert.match(requestLine, /if\(active\(\)===c\)removeTyping\(\)/);
+  const start = html.indexOf("async function requestReply(");
+  const end = html.indexOf("function showChatRetry(", start);
+  assert.ok(start >= 0 && end > start, "requestReply implementation should exist");
+  const requestSource = html.slice(start, end);
+  assert.match(requestSource, /const c=active\(\)/);
+  assert.match(requestSource, /addMessage\("assistant",reply\.trim\(\),c\)/);
+  assert.match(requestSource, /if\(active\(\)===c\)showChatRetry\(msg\)/);
+  assert.match(requestSource, /if\(active\(\)===c\)removeTyping\(\)/);
 });
