@@ -348,6 +348,27 @@
         const result = await execute("signInAnonymously");
         return { userId: result.user.id, isAnonymous: true };
       }
+      case "digitalListLibrary": {
+        if (!userId) throw new Error("سجّل الدخول لعرض مكتبتك.");
+        return request("/rest/v1/digital_library?select=app_id,added_at&order=added_at.desc");
+      }
+      case "digitalAddToLibrary": {
+        if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو معرّف التطبيق غير صحيح.");
+        const rows = await request("/rest/v1/digital_library?on_conflict=owner_id,app_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+          body: JSON.stringify({ owner_id: userId, app_id: p.appId })
+        });
+        return { appId: p.appId, added: Array.isArray(rows) && rows.length > 0 };
+      }
+      case "digitalRemoveFromLibrary": {
+        if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو معرّف التطبيق غير صحيح.");
+        const rows = await request("/rest/v1/digital_library?owner_id=eq." + encodeURIComponent(userId) + "&app_id=eq." + encodeURIComponent(p.appId), {
+          method: "DELETE",
+          headers: { Prefer: "return=representation" }
+        });
+        return { appId: p.appId, removed: Array.isArray(rows) && rows.length > 0 };
+      }
       case "digitalListApps":
         return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&is_published=eq.true&order=created_at.desc", {}, false);
       case "digitalListMyApps": {
