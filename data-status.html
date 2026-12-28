@@ -7,10 +7,14 @@
 <section id="ownerPanel" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>حالة مفاتيح الخدمات — فحص تلقائي</h2><button id="ownerLogout" type="button">خروج من حساب المالك</button></div><p id="status" role="status" aria-live="polite">لم يُفحص بعد</p><p>آخر فحص: <b id="checkedAt">لم يُفحص بعد</b></p>
 <div class="stats"><div class="stat">الخانات: <b id="total">—</b></div><div class="stat good">مستجيب: <b id="responsive">—</b></div><div class="stat bad">باطل/ملغي: <b id="invalid">—</b></div><div class="stat">حد مؤقت: <b id="limited">—</b></div><div class="stat">أخطاء أخرى: <b id="other">—</b></div><div class="stat">غير مسجل: <b id="missing">—</b></div></div>
 <div id="providers"></div><h3>المفاتيح غير المستجيبة</h3><ul id="failed"></ul>
-<p class="muted" id="scope">لن تظهر أعداد قبل نجاح فحص فعلي. فحص بيانات Gemini لا يثبت نجاح التوليد أو صلاحية النموذج له أو الرصيد المتبقي.</p></section>
+<p class="muted" id="scope">لن تظهر أعداد قبل نجاح فحص فعلي. فحص بيانات Gemini لا يثبت نجاح التوليد أو صلاحية النموذج له أو الرصيد المتبقي.</p>
+<section id="mimoTaskBoard"><h3>مهام ميمو</h3><p class="muted">قائمة مهام محلية على هذا الجهاز. ميمو تقدر تسجل المهام وتعرضها وتحدّث حالتها من المحادثة.</p>
+<form id="mimoTaskForm"><label for="mimoTaskTitle">المهمة الجديدة</label><input id="mimoTaskTitle" maxlength="180" required placeholder="اكتب المهمة"><label for="mimoTaskDue">موعد اختياري</label><input id="mimoTaskDue" type="date"><button type="submit">إضافة المهمة</button></form>
+<div id="mimoTaskList" aria-live="polite"></div><p id="mimoTaskStatus" role="status" aria-live="polite"></p></section>
+</section>
 <section id="publicPanel"><h2>دخول مالك التطبيق</h2><p class="muted">الدخول للحساب الموجود بالفعل فقط. لا يوجد إنشاء حساب من هذه الصفحة.</p><form id="ownerLoginForm" autocomplete="off"><label for="ownerEmail">البريد الإلكتروني</label><input id="ownerEmail" name="email" type="email" inputmode="email" autocomplete="off" required style="display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:12px;border-radius:10px;border:1px solid #52617a;background:#111b2b;color:#fff"><label for="ownerPassword">كلمة المرور</label><input id="ownerPassword" name="password" type="password" autocomplete="off" required style="display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:12px;border-radius:10px;border:1px solid #52617a;background:#111b2b;color:#fff"><button id="ownerLoginButton" type="submit">دخول المالك</button></form><p id="loginStatus" role="status" aria-live="polite"></p></section>
 <section><h2>المشاريع والمتجر على الجهاز</h2><p id="projects">غير متاح</p><p id="store">غير متاح</p></section>
-</main><script src="./supabase/client.js"></script>
+</main><script src="./mimo-tasks.js"></script><script src="./supabase/client.js"></script>
 <script>
 const el=id=>document.getElementById(id);
 const SESSION_KEY="joker.supabase.session.v1";
@@ -25,4 +29,19 @@ async function verifyOwnerAndScan(t){const r=await fetch("./api/status",{headers
 el("ownerLoginForm").addEventListener("submit",async event=>{event.preventDefault();const button=el("ownerLoginButton"),email=el("ownerEmail").value.trim(),password=el("ownerPassword").value;button.disabled=true;el("loginStatus").textContent="جارٍ تسجيل الدخول والتحقق من صفة المالك…";try{if(!window.JokerSupabase)throw Error("تعذر تحميل وحدة تسجيل الدخول.");await window.JokerSupabase.execute("signIn",{email,password});el("ownerPassword").value="";const t=token();if(!t)throw Error("لم تُنشأ جلسة دخول صالحة.");await verifyOwnerAndScan(t);}catch(e){el("ownerPassword").value="";clearLocalSession();showLogin("تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور وأن الحساب مؤكد، ثم حاول مرة أخرى.",true);}finally{button.disabled=false;}});
 el("ownerLogout").addEventListener("click",async()=>{const t=token();try{const cfg=window.JokerSupabase&&window.JokerSupabase.getConfig();if(t&&cfg?.url&&cfg?.anonKey)await fetch(cfg.url.replace(/\/$/,"")+"/auth/v1/logout",{method:"POST",headers:{apikey:cfg.anonKey,Authorization:"Bearer "+t}}).catch(()=>{});}finally{clearLocalSession();el("ownerEmail").value="";el("ownerPassword").value="";clearReport();showLogin("تم تسجيل الخروج من حساب المالك.");}});
 (async()=>{try{const r=await fetch("./api/status",{cache:"no-store"}),d=await r.json();el("server").textContent=d.server==="responding"?"السيرفر يستجيب":"غير متاح";el("book").textContent=d.lastBook?"آخر كتاب: "+d.lastBook.id+" — "+d.lastBook.title:"آخر كتاب: غير متاح";}catch{el("server").textContent="غير متاح";}const t=token();if(t)await verifyOwnerAndScan(t);else showLogin("سجّل الدخول بحساب المالك المعتمد لبدء فحص المفاتيح.");})();
+
+function renderMimoTasks(){
+ const host=el("mimoTaskList");if(!host||!window.JokerMimoTasks)return;host.replaceChildren();
+ const labels={open:"مفتوحة",in_progress:"قيد التنفيذ",done:"مكتملة"},items=window.JokerMimoTasks.list();
+ if(!items.length){host.textContent="لا توجد مهام مسجلة حتى الآن.";return;}
+ for(const item of items){
+  const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #39465d";
+  const text=document.createElement("span");text.textContent=item.title+(item.dueDate?" · "+item.dueDate:"")+" · "+labels[item.status];text.style.cssText="flex:1;min-width:160px";
+  const select=document.createElement("select");for(const [value,label] of Object.entries(labels))select.add(new Option(label,value));select.value=item.status;select.setAttribute("aria-label","حالة المهمة: "+item.title);select.addEventListener("change",()=>{window.JokerMimoTasks.update(item.id,select.value);renderMimoTasks();});
+  const remove=document.createElement("button");remove.type="button";remove.textContent="حذف";remove.addEventListener("click",()=>{window.JokerMimoTasks.remove(item.id);renderMimoTasks();});
+  row.append(text,select,remove);host.append(row);
+ }
+}
+el("mimoTaskForm")?.addEventListener("submit",event=>{event.preventDefault();try{window.JokerMimoTasks.add(el("mimoTaskTitle").value,el("mimoTaskDue").value);el("mimoTaskTitle").value="";el("mimoTaskDue").value="";el("mimoTaskStatus").textContent="تم تسجيل المهمة على هذا الجهاز.";renderMimoTasks();}catch(e){el("mimoTaskStatus").textContent=e.message;}});
+renderMimoTasks();
 </script></body></html>
