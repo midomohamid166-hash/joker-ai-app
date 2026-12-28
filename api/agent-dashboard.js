@@ -148,7 +148,7 @@ module.exports=async function handler(req,res){
   ],
   testedCommit:"d048c80fd74ab7d93e7dcd8b74a3ce8f187e97ef",
   tests:[
-   {id:"book-retrieval",name:"استرجاع الكتب + تكامل الشات",runId:52349524243,status:"success",pass:17,fail:0,details:["محاولة سابقة فشلت 16/17 في Run 52349261475 بسبب قبول تطابق غير حقيقي؛ تم إصلاحها ثم نجحت إعادة الاختبار 17/17."]},
+   {id:"book-retrieval",name:"استرجاع الكتب + تكامل الشات",runId:52349524243,status:"success",pass:17,fail:0,details:["فشل أقدم: 11/14 في Run 52347844832 (3 إخفاقات في اختيار المصدر والتصنيف).","فشل تالٍ: 16/17 في Run 52349261475 بسبب قبول تطابق غير حقيقي دون كلمات من نص الفقرة.","بعد إصلاح التصنيف والتحقق من نص الفقرة نجح الاختبار 17/17 في Run 52349524243."]},
    {id:"agent-router",name:"توجيه الوكلاء والأداء",runId:52349524224,status:"success",pass:4,fail:0,details:[]},
    {id:"central-brain",name:"تكامل الفهم والذاكرة والتخطيط",runId:52349524299,status:"success",pass:43,fail:0,details:[]},
    {id:"understanding-memory",name:"الفهم والذاكرة",runId:52349524202,status:"success",pass:11,fail:0,details:[]},
