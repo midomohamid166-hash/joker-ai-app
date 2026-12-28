@@ -24,6 +24,7 @@ jobs:
       - run: node --test api/chat-fallback.test.js
         working-directory: .
       - run: node --test api/_mimo-joker-bridge.test.js
+        if: always()
         working-directory: .
       - run: node --test tests/joker-brain-router.test.cjs
         working-directory: .
