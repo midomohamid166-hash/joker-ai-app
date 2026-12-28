@@ -16,9 +16,11 @@ test("central module preserves base-first and numbered key order",()=>{
  assert.throws(()=>manager.getProviderKeys("UNSUPPORTED_KEY",1),/Unsupported/);
  }finally{for(const [n,v] of Object.entries(old)){if(v===undefined)delete process.env[n];else process.env[n]=v;}}
 });
-test("root Vercel app excludes only nested server routes and keeps the shared key manager",()=>{
+test("Vercel project roots keep the app and standalone server API directories intact",()=>{
  const ignore=fs.readFileSync(path.join(__dirname,"..",".vercelignore"),"utf8");
- assert.match(ignore,/^server\/api\/$/m);
- assert.doesNotMatch(ignore,/^server\/$/m);
+ const activeRules=ignore.split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith("#"));
+ assert.deepEqual(activeRules,[]);
+ assert.ok(fs.existsSync(path.join(__dirname,"..","api","chat.js")));
+ assert.ok(fs.existsSync(path.join(__dirname,"..","server","api","chat.js")));
  assert.ok(fs.existsSync(path.join(__dirname,"..","server","lib","provider-keys.cjs")));
 });
