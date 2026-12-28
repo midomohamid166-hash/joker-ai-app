@@ -50,5 +50,11 @@
       "main": false,
       "feature/joker-full-upgrade": false
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/home.html"
+    }
+  ]
 }
