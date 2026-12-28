@@ -88,7 +88,7 @@ test('server API and frontend regression suite passes', () => {
   const summary = String(result.stdout || '').match(/# tests (\d+)/);
   const passed = String(result.stdout || '').match(/# pass (\d+)/);
   const failed = String(result.stdout || '').match(/# fail (\d+)/);
-  assert.ok(summary && Number(summary[1]) >= 10, 'server test discovery did not execute the regression suite');
+  assert.ok(summary && Number(summary[1]) >= 10, 'server test discovery did not execute the regression suite: ' + (result.stdout || '') + (result.stderr || ''));
   assert.ok(passed && failed, 'server test summary was not reported');
   assert.equal(Number(failed[1]), 0, result.stdout);
   console.log('SERVER_REGRESSION_SUMMARY ' + JSON.stringify({ tests: Number(summary[1]), passed: Number(passed[1]), failed: Number(failed[1]) }));
