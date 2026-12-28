@@ -7,6 +7,7 @@ grant select,insert,update,delete on public.digital_apps,public.digital_app_vers
 grant select on public.products,public.digital_apps,public.digital_app_versions to anon;
 
 revoke all on function public.handle_new_user() from public,anon,authenticated;
+alter function public.handle_new_user() set search_path = '';
 
 create schema if not exists private;
 revoke all on schema private from public,anon;
