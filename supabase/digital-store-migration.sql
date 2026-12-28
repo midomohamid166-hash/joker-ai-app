@@ -94,8 +94,12 @@ create index if not exists digital_library_owner_added_idx
 
 alter table public.digital_library enable row level security;
 drop policy if exists "digital library owner manage" on public.digital_library;
-create policy "digital library owner manage" on public.digital_library for all to authenticated
-using (owner_id = auth.uid())
+drop policy if exists "digital library owner read" on public.digital_library;
+drop policy if exists "digital library published insert" on public.digital_library;
+drop policy if exists "digital library owner delete" on public.digital_library;
+create policy "digital library owner read" on public.digital_library for select to authenticated
+using (owner_id = auth.uid());
+create policy "digital library published insert" on public.digital_library for insert to authenticated
 with check (
   owner_id = auth.uid()
   and exists (
@@ -103,4 +107,6 @@ with check (
     where a.id = app_id and a.is_published = true
   )
 );
+create policy "digital library owner delete" on public.digital_library for delete to authenticated
+using (owner_id = auth.uid());
 grant select, insert, delete on public.digital_library to authenticated;
