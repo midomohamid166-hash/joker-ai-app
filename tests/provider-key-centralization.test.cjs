@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const manager=require("../lib/provider-keys.js");
-const callers=["api/chat.js","api/status.js","api/dev-task.js","api/evolution.js","server/api/chat.js"];
+const callers=["api/chat.js","api/status.js","api/dev-task.js","api/evolution.js","server/api/chat.js","server/api/agent/task.js"];
 test("provider credentials are read only by the central server module",()=>{
  const pattern=/process\.env\s*(?:\[\s*(?:["'`])?(?:GROQ|GEMINI|OPENROUTER)_API_KEY|\.\s*(?:GROQ|GEMINI|OPENROUTER)_API_KEY)/;
  for(const file of callers){const s=fs.readFileSync(path.join(__dirname,"..",file),"utf8");assert.doesNotMatch(s,pattern,file+" direct read");assert.match(s,/provider-keys\.(?:js|cjs)/,file+" central module missing");}
