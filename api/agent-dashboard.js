@@ -38,7 +38,7 @@ const MISSING={
  security:"تشغيل فحص دفاعي محدد النطاق مع تقرير نتائج فعلي.",
  quality:"تشغيل خطة E2E فعلية على Preview مع توثيق الجهاز والمتصفح.",
  store:"اختبار Supabase حقيقي لعزل الحسابات والنشر والتنزيل؛ لا دفع حقيقي.",
- knowledge:"إصلاح 3 إخفاقات CI ثم إعادة تشغيل الاختبارات على آخر SHA."
+ knowledge:"نجح استرجاع الكتب 17/17 على commit d048؛ يلزم إعادة فحص آخر PR head واختبار Preview حي."
 };
 function safeFile(relative){
  if(typeof relative!=="string")return null;
@@ -84,7 +84,7 @@ module.exports=async function handler(req,res){
   {id:"planning",name:"محرك التخطيط",file:"joker-planning.js",api:"plan",module:safeRequire("joker-planning.js"),testRun:52347844779,testState:"success",connected:/JokerPlanning|JokerCentralBrain/.test(chatSource)},
   {id:"central",name:"Joker Central Brain",file:"joker-central-brain.js",api:"create",module:safeRequire("joker-central-brain.js"),testRun:52347844779,testState:"success",connected:chatSource.includes("JokerCentralBrain")},
   {id:"agent-router",name:"محرك توزيع الوكلاء",file:"lib/joker-agent-router.js",api:"route",module:router,testRun:52347844829,testState:"success",connected:chatSource.includes("JokerAgentRouter")},
-  {id:"book-retrieval",name:"محرك استرجاع الكتب",file:"lib/joker-book-retrieval.js",api:"retrieveForAgent",module:retrieval,testRun:52347844832,testState:"failure",connected:chatSource.includes("JokerBookRetrieval")},
+  {id:"book-retrieval",name:"محرك استرجاع الكتب",file:"lib/joker-book-retrieval.js",api:"retrieveForAgent",module:retrieval,testRun:52349524243,testState:"success",connected:chatSource.includes("JokerBookRetrieval")},
   {id:"studio",name:"محرك إنشاء البرامج",file:"studio-engine.js",api:"JokerStudio",module:null,testRun:52347844717,testState:"success",connected:false},
   {id:"local-brain",name:"العقل المحلي",file:"joker-local-brain.js",api:"generate",module:null,testRun:52347844717,testState:"success",connected:false}
  ].map(engine=>{
@@ -110,10 +110,10 @@ module.exports=async function handler(req,res){
   const selected=router.route(routeSample);
   const routeReady=agent.id==="joker-manager"?selected.id==="joker-manager":selected.id===agent.id;
   const assigned=agent.scope==="all"?books:books.filter(book=>book.categories.includes(agent.scope));
-  const suite=agent.id==="knowledge"?"failure":agent.id==="understanding"||agent.id==="memory"?"success":agent.id==="planning"?"success":agent.id==="joker-manager"||agent.id==="program"||agent.id==="game"||agent.id==="image"||agent.id==="video"||agent.id==="research"||agent.id==="security"||agent.id==="quality"||agent.id==="store"?"routing_only":"not_run";
+  const suite=agent.id==="knowledge"?"success":agent.id==="understanding"||agent.id==="memory"?"success":agent.id==="planning"?"success":agent.id==="joker-manager"||agent.id==="program"||agent.id==="game"||agent.id==="image"||agent.id==="video"||agent.id==="research"||agent.id==="security"||agent.id==="quality"||agent.id==="store"?"routing_only":"not_run";
   let state="awaiting_live_test",reason=MISSING[agent.id]||"لا يوجد إثبات تنفيذ حي لهذا الوكيل.";
   if(!routeReady){state="stopped";reason="اختبار التوجيه الداخلي لم يحدد هذا الوكيل بالعينة الحالية.";}
-  else if(agent.id==="knowledge"){state="awaiting_fix";reason="اختبار استرجاع الكتب فشل 3 من 14؛ لا يعتمد كمحرك ناجح حتى إعادة CI.";}
+  else if(agent.id==="knowledge"){state="awaiting_live_test";reason="اختبار الاسترجاع وتكامل الشات نجح 17/17 على commit d048؛ يلزم فحص آخر PR head وPreview حي.";}
   else if(agent.id==="image"||agent.id==="video"){state="awaiting_provider";reason="مسار التوجيه موجود؛ تشغيل أداة التوليد الفعلية يحتاج فحص إعداد المزود والمصادقة.";}
   return {id:agent.id,name:agent.name,role:agent.role,scope:agent.scope,bookCount:assigned.length,bookIds:assigned.map(b=>b.id),bookTitles:assigned.map(b=>({id:b.id,title:b.title})),
    routeReady,routeSelected:selected.id,connection:CONNECTIONS[agent.id]||"",missing:reason,state,suiteState:suite,lastChecked:checkedAt};
