@@ -118,6 +118,7 @@ const videoGroup=document.createElement("section");videoGroup.className="group";
 async function openVideo(item){
  let src=item.url,objectUrl="";
  if(item.localFile){try{const blob=await new Promise((resolve,reject)=>{const q=indexedDB.open("joker.video.files.v1",1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction("files","readonly"),g=tx.objectStore("files").get(item.id);g.onsuccess=()=>resolve(g.result);g.onerror=()=>reject(g.error);tx.oncomplete=()=>db.close();};});if(blob){objectUrl=URL.createObjectURL(blob);src=objectUrl;}}catch{}}
+ if(!objectUrl){try{const u=new URL(src);if(u.protocol!=="https:")throw Error();}catch{status("ملف الفيديو المحلي غير متاح ولا يوجد رابط صالح.");return;}}
  const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:9999;background:#10091d;display:flex;flex-direction:column;padding:12px;gap:12px";
  const close=document.createElement("button");close.textContent="إغلاق الفيديو";close.onclick=()=>{overlay.remove();if(objectUrl)URL.revokeObjectURL(objectUrl);};
  const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=src;video.style.cssText="width:100%;max-height:80%;background:black";
