@@ -1,6 +1,6 @@
 // Read-only status. Provider probes require an authenticated project owner.
 const { verifyOwner } = require("./_owner-auth.js");
-const slots = () => Array.from({length:4}, (_,i) => (process.env["GEMINI_API_KEY_"+(i+1)] || "").trim());
+const slots = () => Array.from({length:4}, (_,i) => (process.env["GEMINI_API_KEY_"+(i+1)] || (i===0 ? process.env.GEMINI_API_KEY : "") || "").trim());
 function lastBook() {
   try {
     const books = require("../joker-learning.js").books();
