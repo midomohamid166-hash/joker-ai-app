@@ -178,7 +178,7 @@ const { chromium } = require("playwright");
       return "";
     } catch (error) { return error.message; }
   }, appId);
-  assert.ok(rollbackError.includes("409"), "duplicate version should fail cleanly");
+  assert.ok(rollbackError.includes("duplicate version"), "duplicate version should fail cleanly");
   assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after version insert failure");
   assert.equal(versions.length, 2, "failed duplicate version should not create a database record");
   assert.equal(errors.length, 0, errors.join("; "));
