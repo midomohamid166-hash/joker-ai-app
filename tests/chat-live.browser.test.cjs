@@ -98,10 +98,10 @@ async function readJson(response, label) {
 
     // 3. Attach a real browser-selected PNG; UI converts it to JPEG before sending.
     await page.locator("#sendBtn:not([disabled])").waitFor({ state: "visible", timeout: 15000 });
-    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8l8AAAAASUVORK5CYII=", "base64");
-    await page.locator("#imageInput").setInputFiles({ name: "pixel.png", mimeType: "image/png", buffer: png });
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAWUlEQVR42u3ZsQ0AMAgDQSZh/92o02eKIIjO+gWudpzlCwAAAAAAAAAAAACANkBlPg0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAYB7AQwMAAAAAAAAAAADwDeACn2QSShnu35EAAAAASUVORK5CYII=", "base64");
+    await page.locator("#imageInput").setInputFiles({ name: "red-square.png", mimeType: "image/png", buffer: png });
     await page.locator("#imagePreview").waitFor({ state: "visible", timeout: 10000 });
-    await page.locator("#prompt").fill("صف الصورة المرفقة باختصار.");
+    await page.locator("#prompt").fill("ما لون المربع في منتصف الصورة؟ أجب بكلمة واحدة.");
     await page.locator("#sendBtn:not([disabled])").waitFor({ state: "visible", timeout: 15000 });
     const imageInputState = await page.locator("#imageInput").evaluate(el => ({ fileCount: el.files?.length || 0, size: el.files?.[0]?.size || 0 }));
     console.log("LIVE_IMAGE_PREPARED " + JSON.stringify({ sendEnabled: await page.locator("#sendBtn").isEnabled(), previewVisible: await page.locator("#imagePreview").isVisible(), imageInputState }));
@@ -117,6 +117,7 @@ async function readJson(response, label) {
     assert.ok(["Groq","Gemini","OpenRouter"].includes(image.provider), "image request must be handled by a cloud vision provider, never the text-only local brain");
     assert.ok(imageMessage.image.startsWith("data:image/jpeg;base64,"), "browser should convert the selected image to JPEG data URL");
     assert.ok(image.reply?.trim());
+    assert.match(image.reply, /(أحمر|red)/i, "vision model must identify the red square in the uploaded image");
     console.log("PASS LIVE image: browser file conversion + " + image.provider + " vision HTTP 200 + reply");
 
     assert.deepEqual(pageErrors, [], "no uncaught browser page errors");
