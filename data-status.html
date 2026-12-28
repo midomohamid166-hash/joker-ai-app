@@ -19,7 +19,7 @@ function count(k){try{const raw=localStorage.getItem(k);if(raw===null)return "غ
 el("projects").textContent="برامج: "+count("joker.studio.v2")+"، ألعاب: "+count("joker.game.projects.v2");
 el("store").textContent="السلة المحلية: "+count("joker.store.cart.v1");
 el("refresh").onclick=refresh;
-el("probe").onclick=async()=>{let token=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){const s=JSON.parse(localStorage.getItem(k));if(s?.access_token){token=s.access_token;break;}}}}catch{}
+el("probe").onclick=async()=>{let token=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const s=JSON.parse(localStorage.getItem(k));if(s?.access_token){token=s.access_token;break;}}}}catch{}
 if(!token){el("check").textContent="يلزم تسجيل دخول المالك أولًا؛ لا توجد جلسة متاحة هنا.";return;}
 el("probe").disabled=true;el("check").textContent="جارٍ الفحص";
 try{const r=await fetch("./api/status",{method:"POST",headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!r.ok){el("check").textContent="الفحص غير متاح أو الجلسة غير مخولة.";return;}show(await r.json());}catch{el("check").textContent="تعذر الفحص";}finally{el("probe").disabled=false;}};
