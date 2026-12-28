@@ -10,6 +10,7 @@ const storagePolicyFix = fs.readFileSync(path.join(root, "supabase/fix-digital-s
 const disableLegacyCheckout = fs.readFileSync(path.join(root, "supabase/disable-legacy-physical-checkout.sql"), "utf8");
 const bridge = fs.readFileSync(path.join(root, "supabase/client.js"), "utf8");
 const page = fs.readFileSync(path.join(root, "store-digital.html"), "utf8");
+const liveStorageTest = fs.readFileSync(path.join(root, "tests/digital-store-live-storage.test.cjs"), "utf8");
 
 test("digital store schema validates semantic versions and caps package size", () => {
   assert.match(migration, /version text not null check\s*\(version ~ '\^\[0-9\]\+\[\.\]\[0-9\]\+\[\.\]\[0-9\]\+\$'\)/);
@@ -98,4 +99,15 @@ test("digital store loads the shared authenticated bridge without an extra SDK d
   assert.match(page, /digitalDownloadVersion/);
   assert.match(page, /uploadUpdate/);
   assert.match(page, /digitalListUserLibrary/);
+});
+
+
+test("live storage rehearsal cleans every temporary purchase and package record", () => {
+  assert.match(liveStorageTest, /user_library\?owner_id=eq\./);
+  assert.match(liveStorageTest, /order_items\?order_id=eq\./);
+  assert.match(liveStorageTest, /orders\?id=eq\./);
+  assert.match(liveStorageTest, /digital_app_versions\?id=eq\./);
+  assert.match(liveStorageTest, /storage\/v1\/object\//);
+  assert.match(liveStorageTest, /digital_apps\?id=eq\./);
+  assert.match(liveStorageTest, /products\?id=eq\./);
 });
