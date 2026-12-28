@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,viewport-fit=cover">
 <meta name="theme-color" content="#080713"><title>Joker Admin Dashboard</title>
 
 <style>
 :root{color-scheme:dark;--bg:#080713;--panel:#15132a;--line:#403366;--text:#f8f5ff;--muted:#aaa4c7;--cyan:#62dfff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#55258b55,transparent 38%),linear-gradient(145deg,#080713,#0d1024);color:var(--text);font:15px system-ui,sans-serif}
-a{color:#8deaff;text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;padding:14px max(12px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#090817ef}
+a{color:#8deaff;text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) max(12px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#090817ef}.top a{min-height:44px;display:inline-flex;align-items:center;padding:8px 10px}
 .wrap{max-width:1180px;margin:auto;padding:22px 14px 48px}h1{font-size:clamp(25px,4vw,38px);margin:8px 0}.muted{color:var(--muted);line-height:1.6;font-size:13px}
 .panel{background:linear-gradient(145deg,#17132d,#0b1225);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
 .row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -16,7 +16,7 @@ button,select{font:inherit;color:var(--text);background:#211a3d;border:1px solid
 .primary{background:linear-gradient(110deg,#9b4dff,#5d5cf6 55%,#20bde9);border:0;font-weight:800}
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:right;padding:11px;border-bottom:1px solid #332951}th{color:#cbbaf1}
 .status{min-height:24px;color:#a4edff}.status.bad{color:#ff8ca0}.hidden{display:none!important}
-@media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-inline:10px}.wrap{padding:14px 10px 34px}.panel{padding:12px}}
+@media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding-inline:10px}.wrap{padding:calc(14px + env(safe-area-inset-top)) 10px calc(34px + env(safe-area-inset-bottom))}.panel{padding:12px}}
 </style><link rel="stylesheet" href="./joker-royal.css">
 <style>.table-wrap{overflow-x:auto;max-width:100%;padding-bottom:8px}table{min-width:720px}td:last-child{min-width:190px;white-space:nowrap}td:last-child button{margin-inline-start:6px}.panel{min-width:0}@media(max-width:600px){.table-wrap{overflow:visible}table,thead,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}tr{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px}td{border:0;padding:6px;white-space:normal!important;overflow-wrap:anywhere}td:nth-child(1)::before{content:'رقم الطلب: '}td:nth-child(2)::before{content:'الحالة: '}td:nth-child(3)::before{content:'الإجمالي: '}td:last-child{min-width:0;display:flex;flex-wrap:wrap;gap:8px}td:nth-child(4)::before{content:"الإجراءات:";display:block;width:100%;color:var(--muted);font-size:12px}td:last-child button{margin:0;min-height:42px}td:last-child select{max-width:100%;min-height:42px;flex:1 1 150px}}</style><link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script>  <link rel="stylesheet" href="./joker-page-designs.css">
   <script defer src="./joker-page-designs.js"></script>
