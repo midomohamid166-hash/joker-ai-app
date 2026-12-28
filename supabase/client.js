@@ -4,8 +4,18 @@
   const CFG = "joker.supabase.config.v1";
   const SESSION = "joker.supabase.session.v1";
   const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k) || "null") || fallback; } catch (_) { return fallback; } };
-  const defaults = { url: "https://ctwwrjpgijqtlcukhkde.supabase.co", anonKey: "sb_publishable_cSvb1FdOVmGEikwqgw-ynA_xgfSxeDD" };
-  const config = () => read(CFG, defaults);
+  // This branch is development-only. Never fall back to the production Supabase project.
+  const defaults = { url: "https://rkhyfpbmqjtoplomsmgt.supabase.co", anonKey: "sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA" };
+  const config = () => {
+    const saved = read(CFG, null);
+    if (saved && saved.url === defaults.url && saved.anonKey === defaults.anonKey) return saved;
+    try {
+      localStorage.setItem(CFG, JSON.stringify(defaults));
+      localStorage.removeItem(SESSION);
+      ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
+    return defaults;
+  };
   const session = () => read(SESSION, null);
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
   const base = () => String(config().url || "").replace(/\/$/, "");
@@ -425,7 +435,17 @@
     return true;
   }
   window.JokerSupabase = {
-    configure(value) { if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام."); const next = { url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() }; const previous = config(); if (previous.url !== next.url || previous.anonKey !== next.anonKey) { saveSession(null); ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k)); } localStorage.setItem(CFG, JSON.stringify(next)); },
+    configure(value) {
+      if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام.");
+      const next = { url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() };
+      if (next.url !== defaults.url || next.anonKey !== defaults.anonKey) throw new Error("نسخة التطوير مرتبطة بمشروع Joker AI Test فقط؛ تم منع الاتصال بمشروع Production.");
+      const previous = config();
+      if (previous.url !== next.url || previous.anonKey !== next.anonKey) {
+        saveSession(null);
+        ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k));
+      }
+      localStorage.setItem(CFG, JSON.stringify(next));
+    },
     getConfig: config, clearConfig() { localStorage.removeItem(CFG); saveSession(null); },
     execute, request
   };
