@@ -24,7 +24,8 @@ test("dashboard distinguishes tested routing from live execution and disconnecte
  const retrieval=res.body.engines.find(x=>x.id==="book-retrieval");
  assert.equal(memory.connectedToChat,false);
  assert.equal(planning.connectedToChat,false);
- assert.equal(retrieval.testState,"failure");
+ assert.equal(retrieval.testState,"success");
+ assert.equal(retrieval.testRun,52349524243);
  assert.ok(res.body.agents.every(agent=>agent.state!=="active"));
  assert.equal(res.body.deployment.previewVerified,false);
 });
