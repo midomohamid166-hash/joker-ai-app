@@ -21,7 +21,8 @@ const { chromium } = require("playwright");
   const downloads = [];
   const signedRequests = [];
   const deletedUploads = [];
-  let failNextVersionInsert = false;
+  const deletedVersions = [];
+  let failNextAppTouch = false;
   page.on("pageerror", error => errors.push(error.message));
 
   const json = (route, data, status = 200) => route.fulfill({
@@ -64,6 +65,7 @@ const { chromium } = require("playwright");
       }
       if (method === "PATCH") {
         const data = request.postDataJSON();
+        if (data.updated_at && failNextAppTouch) { failNextAppTouch = false; return json(route, { message: "app metadata update failed" }, 500); }
         if (data.is_published !== undefined) app.is_published = data.is_published;
         return json(route, [app]);
       }
@@ -91,6 +93,13 @@ const { chromium } = require("playwright");
       };
       versions.push(row);
       return json(route, [row]);
+    }
+
+    if (path === "/rest/v1/digital_app_versions" && method === "DELETE") {
+      const id = url.searchParams.get("id")?.replace(/^eq\\./, "");
+      const index = versions.findIndex(v => v.id === id);
+      if (index >= 0) { deletedVersions.push(id); versions.splice(index, 1); }
+      return json(route, []);
     }
 
     if (path === "/rest/v1/digital_app_versions" && method === "GET") {
@@ -179,7 +188,7 @@ const { chromium } = require("playwright");
   assert.equal(uploads.length, 2, "updated package was not uploaded");
   assert.equal(versions.length, 2, "new version record was not created");
   assert.equal(versions[1].version, "1.1.0");
-  failNextVersionInsert = true;
+  failNextAppTouch = true;
   const rollbackError = await page.evaluate(async id => {
     try {
       await window.JokerSupabase.execute("digitalUploadVersion", {
@@ -190,9 +199,10 @@ const { chromium } = require("playwright");
       return "";
     } catch (error) { return error.message; }
   }, appId);
-  assert.ok(rollbackError.includes("duplicate version"), "duplicate version should fail cleanly");
-  assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after version insert failure");
-  assert.equal(versions.length, 2, "failed duplicate version should not create a database record");
+  assert.ok(rollbackError.includes("app metadata update failed"), "metadata finalization failure should surface cleanly");
+  assert.equal(deletedVersions.length, 1, "inserted version metadata was not removed after finalization failure");
+  assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after finalization failure");
+  assert.equal(versions.length, 2, "failed finalization should not leave an orphaned database version");
   assert.equal(errors.length, 0, errors.join("; "));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
   assert.equal(overflow, false, "digital store mobile layout overflowed");
