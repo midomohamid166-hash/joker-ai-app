@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function createMemory() {
+function createMemory(learning) {
   const values = new Map();
   const storage = {
     getItem(key) { return values.has(key) ? values.get(key) : null; },
@@ -14,7 +14,7 @@ function createMemory() {
   const source = fs.readFileSync(path.join(__dirname, "..", "joker-memory.js"), "utf8");
   let clock = 1000;
   function openFreshPage() {
-    const sandbox = { localStorage: storage, console, Date, Math, Set, JSON, String, Error };
+    const sandbox = { localStorage: storage, console, Date, Math, Set, JSON, String, Error, JokerLearning: learning };
     sandbox.globalThis = sandbox;
     vm.runInNewContext(source, sandbox, { filename: "joker-memory.js" });
     return sandbox.JokerMemory.create({ storage, now: () => ++clock });
