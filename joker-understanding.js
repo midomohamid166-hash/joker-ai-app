@@ -44,6 +44,7 @@
   }
   function detectDomain(text,history){
     const value=clean(text);
+    if(/(?:متجر|منتجات|سلة|طلبات|شراء|بيع|store|cart)/iu.test(value))return "store";
     for(const [id,re] of DOMAIN_RULES)if(re.test(value))return id;
     for(let i=(history||[]).length-1;i>=0;i--){
       const prior=history[i];
