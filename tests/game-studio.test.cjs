@@ -48,7 +48,7 @@ test("game smoke check listens for runtime errors and checks visible interaction
 test("game projects support local save, reopen, and standalone HTML export", () => {
   assert.match(source, /joker\.game\.projects\.v2/);
   assert.match(source, /localStorage\.setItem\(KEY/);
-  assert.match(source, /currentHtml=p\.html/);
+  assert.match(source, /currentHtml=safeHtml\\(p\\.html\\)/);
   assert.match(source, /type:"text\/html;charset=utf-8"/);
 });
 
