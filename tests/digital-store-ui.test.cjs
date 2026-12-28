@@ -15,6 +15,7 @@ const { chromium } = require("playwright");
     contentType: "application/javascript",
     body: `
       (() => {
+        let app = null, version = null;
         window.JokerSupabase = { async execute(action, p={}) {
           window.__calls = window.__calls || [];
           window.__calls.push({action, hasFile: !!p.file, version: p.version});
@@ -40,6 +41,8 @@ const { chromium } = require("playwright");
   await page.locator("#appFile").setInputFiles({name:"game-demo.zip",mimeType:"application/zip",buffer:Buffer.from("demo package")});
   await page.locator("#publish").click();
   await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
+  await page.locator('[data-tab="plans"]').click();
+  await page.locator('[data-plan="user"]').click();
   await page.locator('[data-tab="catalog"]').click();
   await page.locator("#catalogGrid").getByText("لعبة اختبار رقمية").waitFor();
   await page.locator("#catalogGrid").getByRole("button",{name:"تنزيل 1.0.0"}).click();
