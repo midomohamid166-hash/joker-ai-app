@@ -208,7 +208,6 @@ $("format").onchange=()=>{const [w,h]=dimensions();$("resolution").textContent=w
 
 const aiButton=$("aiGenerate");
 function aiStatus(message,error=false){$("aiStatus").textContent=message;$("aiStatus").classList.toggle("error",error);}
-const aiButton=$("aiGenerate");
 aiButton.disabled=true;
 aiStatus("التوليد الحي عبر مزود مدفوع متوقف حسب إعدادات المشروع. لم يتم إرسال أي طلب أو استهلاك رصيد. أدوات القص وإضافة العناوين والتصدير المحلي متاحة.");
 
