@@ -351,6 +351,14 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 .feed{padding:10px 7px}
 }
 </style>
+
+<style id="joker-static-identity-pair">
+.joker-identity-pair{display:flex;align-items:center;justify-content:center;gap:9px;flex:0 0 auto;padding:3px 7px;border:1px solid #7652a8;border-radius:16px;background:linear-gradient(120deg,#100b22,#121d31);box-shadow:0 7px 22px #0005,0 0 18px #8b5cf622}
+.joker-identity-pair .identity-portrait{width:58px;height:66px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 65%,#343054,#101725 75%);border:1px solid #8b6bb8}
+.joker-identity-pair .identity-portrait img{display:block;width:100%;height:49px;object-fit:contain;object-position:center bottom}
+.joker-identity-pair .identity-portrait figcaption{font-size:10px;font-weight:800;line-height:14px;color:#fff}
+@media(max-width:520px){.joker-identity-pair{gap:5px;padding:2px 4px;border-radius:12px}.joker-identity-pair .identity-portrait{width:45px;height:55px;border-radius:8px}.joker-identity-pair .identity-portrait img{height:40px}.joker-identity-pair .identity-portrait figcaption{font-size:9px;line-height:12px}}
+</style>
 </head>
 <body>
 
@@ -366,7 +374,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <header class="topbar">
   <div class="top-left"><button class="icon mobile-only" id="menuBtn" aria-label="القائمة">☰</button><div><div class="top-title" id="chatTitle">محادثة جديدة</div><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">جاري فحص السيرفر...</span></div></div></div>
   <div class="top-left top-actions"><button class="icon" id="settingsTop" title="الإعدادات">⚙</button><button class="icon" id="newTop" title="محادثة جديدة">＋</button></div>
-  <div class="mimo-chip" id="mimoChip" role="img" data-state="ساكت" aria-label="ميمو — ساكت"><span class="mimo-face"><img class="mimo-motion" alt="" src="./mimo-original-transparent.webp"></span><span class="mimo-chip-label"><strong>MÈ 👑 MØ</strong><small id="mimoState">ميمو · ساكت</small></span></div>
+  <div class="joker-identity-pair" aria-label="جوكر وميمو"><figure class="identity-portrait"><img src="./wave_01.webp" alt="جوكر الطفل الكرتوني"><figcaption>جوكر</figcaption></figure><figure class="identity-portrait"><img src="./mimo-original-transparent.webp" alt="ميمو"><figcaption>ميمو</figcaption></figure></div>
  </header>
  <section class="feed" id="feed" aria-live="polite"></section>
  <div class="composer-wrap"><form class="composer" id="composer"><button type="button" class="icon" id="voiceBtn" title="إملاء صوتي">🎙</button><button type="button" class="icon" id="imageBtn" title="إرفاق صورة لفهمها مجانًا عبر Groq">🖼</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="prompt" rows="1" placeholder="اكتب رسالتك لجوكر..." autocomplete="off"></textarea><button type="button" class="icon" id="readBtn" title="قراءة آخر رد">🔊</button><button class="icon primary" id="sendBtn" type="submit" title="إرسال">➤</button></form><div id="imagePreview" class="muted" hidden></div><details class="chat-notes"><summary>ملاحظات الشات</summary><div class="hint">ارفق صورة PNG أو JPG أو WebP (حتى 3.5MB) ليساعدك جوكر في فهمها. الاستخدام يخضع لحدود Groq المجانية.</div><div class="hint">قد يخطئ الذكاء الاصطناعي أحيانًا — راجع المعلومات المهمة.</div>
