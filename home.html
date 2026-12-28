@@ -88,6 +88,7 @@ document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e
 $("startChat").addEventListener("click",()=>openSection("chat.html"));$("settingsBtn").addEventListener("click",()=>{$("settingsPanel").classList.add("open");$("settingsClose").focus();});$("settingsClose").addEventListener("click",()=>$("settingsPanel").classList.remove("open"));$("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").classList.remove("open");});$("textSizeToggle").addEventListener("click",()=>{document.body.classList.toggle("large-text");$("textSizeToggle").textContent=document.body.classList.contains("large-text")?"إلغاء تكبير النصوص":"تكبير النصوص";});$("backHome").addEventListener("click",closeSection);
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){openSection("joker-tools.html");return;}if(routes[key])openSection(routes[key]);}));
 
+window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==$("sectionFrame").contentWindow)return;if(e.data?.type==="joker-open-section"&&typeof e.data.page==="string")openSection(e.data.page);});
 // The shell owns navigation. Never allow a section to load another shell inside its frame.
 $("sectionFrame").addEventListener("load",()=>{try{
  const frame=$("sectionFrame"),d=frame.contentDocument;if(!d||!$("sectionView").classList.contains("show"))return;
