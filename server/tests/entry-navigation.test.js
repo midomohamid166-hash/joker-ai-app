@@ -20,5 +20,5 @@ test("owner admin dashboard is hidden until the existing owner check succeeds", 
 });
 
 test("system status page returns to the app entry point", () => {
-  assert.match(status, /href="\.\/index\.html"/);
+  assert.match(status, /href="\.\/home\.html"/);
 });
