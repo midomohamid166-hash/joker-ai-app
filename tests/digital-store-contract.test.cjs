@@ -29,6 +29,7 @@ test("digital purchase migration creates account library ownership through purch
   assert.match(libraryMigration, /private\.add_purchased_item_to_library/);
   assert.match(libraryMigration, /purchase_digital_product/);
   assert.doesNotMatch(libraryMigration, /v_product\.stock|stock\s*=\s*stock\s*-\s*1|نفد المخزون/);
+  assert.match(libraryMigration, /update public\.products p set stock = 0/);
   assert.match(libraryMigration, /for select to authenticated using \(owner_id = \(select auth\.uid\(\)\)\)/);
 });
 
