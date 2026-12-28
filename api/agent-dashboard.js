@@ -85,13 +85,13 @@ module.exports=async function handler(req,res){
   {id:"central",name:"Joker Central Brain",file:"joker-central-brain.js",api:"create",module:safeRequire("joker-central-brain.js"),testRun:52347844779,testState:"success",connected:chatSource.includes("JokerCentralBrain")},
   {id:"agent-router",name:"محرك توزيع الوكلاء",file:"lib/joker-agent-router.js",api:"route",module:router,testRun:52347844829,testState:"success",connected:chatSource.includes("JokerAgentRouter")},
   {id:"book-retrieval",name:"محرك استرجاع الكتب",file:"lib/joker-book-retrieval.js",api:"retrieveForAgent",module:retrieval,testRun:52347844832,testState:"failure",connected:chatSource.includes("JokerBookRetrieval")},
-  {id:"studio",name:"محرك إنشاء البرامج",file:"studio-engine.js",api:"JokerStudio",module:null,testRun:52346557699,testState:"success",connected:fs.existsSync(path.join(ROOT,"program-studio.html"))},
-  {id:"local-brain",name:"العقل المحلي",file:"joker-local-brain.js",api:"generate",module:null,testRun:52347844717,testState:"success",connected:fs.existsSync(path.join(ROOT,"joker-local-brain.js"))}
+  {id:"studio",name:"محرك إنشاء البرامج",file:"studio-engine.js",api:"JokerStudio",module:null,testRun:52347844717,testState:"success",connected:false},
+  {id:"local-brain",name:"العقل المحلي",file:"joker-local-brain.js",api:"generate",module:null,testRun:52347844717,testState:"success",connected:false}
  ].map(engine=>{
   const exists=fs.existsSync(path.join(ROOT,engine.file));
-  const moduleReady=engine.id==="studio"||engine.id==="local-brain"?exists:!!engine.module&&typeof engine.module[engine.api]==="function";
+  const moduleReady=engine.id==="studio"||engine.id==="local-brain"?null:!!engine.module&&typeof engine.module[engine.api]==="function";
   return {id:engine.id,name:engine.name,file:engine.file,exists,moduleReady,connectedToChat:engine.connected,testState:engine.testState,testRun:engine.testRun,
-   state:!exists||!moduleReady?"unavailable":engine.testState==="failure"?"failed_tests":!engine.connected?"tested_not_connected":"ci_tested"};
+   state:!exists?"unavailable":engine.testState==="failure"?"failed_tests":engine.moduleReady===false?"unavailable":!engine.connected?"tested_not_connected":"ci_tested"};
  });
  const scopes=Object.keys(router.AGENTS);
  const samples=[
@@ -128,7 +128,7 @@ module.exports=async function handler(req,res){
  const github={
   checkedAt:"2026-12-28T17:29:41Z",
   testedCommit:"68f712d7e4a8b998cb72969d2d5749a7dd2a32b6",
-  laterCommitsAwaitingCi:["2918b22359e271ac6b70fd97609bda7d51c87edb","b08c113252cddd0c6fd8539f117d8e2727771ad8","b159fe3b821c5d106bb6b826021d8cf08c0539d8","077cd8d9ed3be8c69b5a04df43e46a240e140cd5"],
+  laterCommitsAwaitingCi:["2918b22359e271ac6b70fd97609bda7d51c87edb","b08c113252cddd0c6fd8539f117d8e2727771ad8","b159fe3b821c5d106bb6b826021d8cf08c0539d8","077cd8d9ed3be8c69b5a04df43e46a240e140cd5","44d40effcd454603f9f5cbdbcaa7be80dcc610c4","36c85ee7a36ddc03ac6f4f9422f2151313ce591f"],
   tests:[
    {id:"book-retrieval",name:"استرجاع الكتب + تكامل الشات",runId:52347844832,status:"failure",pass:11,fail:3,details:["فشل تحقق Book 195 ضمن أفضل النتائج/القسم المتوقع.","فشل اختبار حقن مصدر Book 195 داخل رسالة الشات؛ ظهر مصدر آخر في أفضل النتائج.","تسرب كتاب ألعاب إلى نطاق الصور بسبب تصنيف تخصصات واسع."]},
    {id:"agent-router",name:"توجيه الوكلاء والأداء",runId:52347844829,status:"success",pass:null,fail:0,details:[]},
