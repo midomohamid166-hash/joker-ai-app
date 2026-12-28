@@ -19,10 +19,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
-      - run: node --test tests/chat-fallback.test.js
-        working-directory: .
       - name: Test Egyptian Arabic understanding engine
         run: node --test tests/joker-understanding.test.cjs
         working-directory: .
@@ -31,6 +27,10 @@ jobs:
         working-directory: .
       - name: Check understanding and chat endpoint syntax
         run: node --check joker-understanding.js && node --check api/chat.js
+        working-directory: .
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: node --test tests/chat-fallback.test.js
         working-directory: .
       - run: node --test tests/mimo-joker-bridge.test.js
         if: always()
