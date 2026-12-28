@@ -37,7 +37,7 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
 
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
-  const page = await browser.newPage({ serviceWorkers: "block" });
+  const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const pageErrors = [];
   let chatRequests = 0;
   const assetResponses = [];
@@ -46,6 +46,15 @@ test("real browser loads chat brain, falls back on Groq 429, and calculates both
   page.on("response", response => { if (/\/(chat\.html|joker-local-brain\.js|joker-brain-router\.js)$/.test(new URL(response.url()).pathname)) assetResponses.push({url:response.url(),status:response.status()}); });
 
   await page.goto("http://127.0.0.1:" + server.address().port + "/chat.html?chat=1", { waitUntil: "load" });
+  const mobileLayout = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  assert.ok(mobileLayout.document <= mobileLayout.viewport + 1,
+    "chat page must not overflow horizontally on a 360px mobile viewport: " + JSON.stringify(mobileLayout));
+  assert.ok(mobileLayout.body <= mobileLayout.viewport + 1,
+    "chat body must not overflow horizontally on mobile: " + JSON.stringify(mobileLayout));
   await page.waitForFunction(() =>
     window.JOKER_LOCAL_BRAIN_BUILD === "local-brain-regex-fix-20261226" &&
     typeof window.JokerLocalBrain?.generate === "function" &&
