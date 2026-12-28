@@ -119,10 +119,11 @@ async function anonymousUser() {
 
     console.log(JSON.stringify({ result: "PASS", checks: ["anonymous auth", "real binary Storage upload", "private metadata isolation", "private signed-download denial", "cross-account delete denial", "published metadata access", "120-second signed URL", "downloaded bytes match upload"], testUserIds: [owner.id, reader.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
   } finally {
+    console.log("TEST_CONTEXT " + JSON.stringify({ testUserIds: [owner?.id, reader?.id], testProductId: productId, testAppId: appId, testOrderId: orderId, storagePath: objectPath }));
     if (reader && productId) await call("/rest/v1/user_library?owner_id=eq." + encodeURIComponent(reader.id) + "&product_id=eq." + encodeURIComponent(productId), { method: "DELETE", token: reader.token, headers: { Prefer: "return=minimal" } }).catch(() => {});
     if (owner && objectPath) await call("/storage/v1/object/" + BUCKET + "/" + objectPath.split("/").map(encodeURIComponent).join("/"), { method: "DELETE", token: owner.token }).catch(() => {});
     if (owner && appId) await call("/rest/v1/digital_apps?id=eq." + encodeURIComponent(appId), { method: "DELETE", token: owner.token }).catch(() => {});
     if (owner && productId) await call("/rest/v1/products?id=eq." + encodeURIComponent(productId), { method: "DELETE", token: owner.token }).catch(() => {});
-    console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; auth test user ids are logged for SQL cleanup.");
+    console.log("CLEANUP: temporary app, product, library entry, and object deletion attempted; SQL cleanup context printed above.");
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
