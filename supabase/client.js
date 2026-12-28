@@ -343,6 +343,66 @@
         if (!userId) throw new Error("سجّل الدخول أو تابع كزائر لاسترجاع بياناتك.");
         return request("/rest/v1/app_records?select=data&owner_id=eq." + encodeURIComponent(userId) + "&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");
       }
+      case "digitalEnsureSession": {
+        if (userId) return { userId, isAnonymous: !!s.user.is_anonymous };
+        const result = await execute("signInAnonymously");
+        return { userId: result.user.id, isAnonymous: true };
+      }
+      case "digitalListApps":
+        return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&is_published=eq.true&order=created_at.desc", {}, false);
+      case "digitalListMyApps": {
+        if (!userId) throw new Error("أنشئ جلسة زائر أو سجّل الدخول لإدارة مشروعاتك.");
+        return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&owner_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc");
+      }
+      case "digitalCreateApp": {
+        if (!userId) throw new Error("أنشئ جلسة زائر أولًا.");
+        const d = p.app || {}, name = String(d.name || "").trim(), kind = String(d.kind || "");
+        if (!name || name.length > 90 || !["لعبة","تطبيق","برنامج"].includes(kind)) throw new Error("اسم المشروع أو نوعه غير صحيح.");
+        const rows = await request("/rest/v1/digital_apps", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ owner_id:userId, name, kind, description:String(d.description||"").slice(0,2000), icon:String(d.icon||"📦").slice(0,8), is_published:false }) });
+        if (!Array.isArray(rows) || !rows[0]) throw new Error("تعذر إنشاء المشروع الرقمي.");
+        return rows[0];
+      }
+      case "digitalSetPublished": {
+        if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو معرّف المشروع غير صحيح.");
+        const rows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId), { method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify({is_published:!!p.published,updated_at:new Date().toISOString()}) });
+        if (!Array.isArray(rows) || !rows[0]) throw new Error("لم يتم تحديث حالة النشر؛ تأكد من ملكية المشروع.");
+        return rows[0];
+      }
+      case "digitalUploadVersion": {
+        if (!userId || !isUuid(p.appId)) throw new Error("جلسة المستخدم أو المشروع غير صحيح.");
+        const file = p.file, version = String(p.version || "").trim();
+        if (!file || typeof file.size !== "number" || file.size < 1 || file.size > 104857600) throw new Error("اختر ملفًا حجمه من 1 بايت حتى 100 ميجابايت.");
+        if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) throw new Error("صيغة الإصدار المطلوبة مثل 1.0.0.");
+        const appRows = await request("/rest/v1/digital_apps?id=eq." + encodeURIComponent(p.appId) + "&owner_id=eq." + encodeURIComponent(userId) + "&select=id");
+        if (!Array.isArray(appRows) || !appRows.length) throw new Error("المشروع غير موجود في حسابك.");
+        const safeName = String(file.name || "package.bin").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120) || "package.bin";
+        const storagePath = userId + "/" + p.appId + "/" + version + "/" + Date.now() + "-" + safeName;
+        const current = session();
+        const uploadUrl = base() + "/storage/v1/object/joker-digital-apps/" + storagePath.split("/").map(encodeURIComponent).join("/");
+        const upload = await fetch(uploadUrl,{method:"POST",headers:{apikey:key(),Authorization:"Bearer "+current.access_token,"Content-Type":file.type||"application/octet-stream","x-upsert":"false"},body:file});
+        if (!upload.ok) { const msg=await upload.text(); throw new Error("فشل رفع الملف: HTTP "+upload.status+" "+msg.slice(0,220)); }
+        try {
+          const rows = await request("/rest/v1/digital_app_versions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({app_id:p.appId,owner_id:userId,version,storage_path:storagePath,file_name:safeName,content_type:file.type||"application/octet-stream",size_bytes:file.size,notes:String(p.notes||"").slice(0,1000)})});
+          await request("/rest/v1/digital_apps?id=eq."+encodeURIComponent(p.appId)+"&owner_id=eq."+encodeURIComponent(userId),{method:"PATCH",body:JSON.stringify({updated_at:new Date().toISOString()})});
+          if(!Array.isArray(rows)||!rows[0]) throw new Error("لم يتم حفظ سجل الإصدار.");
+          return rows[0];
+        } catch(error) {
+          await fetch(base()+"/storage/v1/object/joker-digital-apps/"+storagePath.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:key(),Authorization:"Bearer "+current.access_token}}).catch(()=>{});
+          throw error;
+        }
+      }
+      case "digitalDownloadVersion": {
+        if (!userId || !isUuid(p.versionId)) throw new Error("سجّل الدخول أولًا وحدد إصدارًا صحيحًا.");
+        const rows = await request("/rest/v1/digital_app_versions?select=*&id=eq."+encodeURIComponent(p.versionId)+"&limit=1");
+        if (!Array.isArray(rows)||!rows[0]) throw new Error("الإصدار غير متاح أو ليس منشورًا.");
+        const item=rows[0], current=session();
+        const url=base()+"/storage/v1/object/authenticated/joker-digital-apps/"+String(item.storage_path).split("/").map(encodeURIComponent).join("/");
+        const response=await fetch(url,{headers:{apikey:key(),Authorization:"Bearer "+current.access_token}});
+        if(!response.ok) throw new Error("فشل تنزيل الملف: HTTP "+response.status);
+        const blob=await response.blob(), objectUrl=URL.createObjectURL(blob), a=document.createElement("a");
+        a.href=objectUrl; a.download=String(item.file_name||"joker-app-package"); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+        return {ok:true,fileName:item.file_name,sizeBytes:item.size_bytes};
+      }
       default: throw new Error("عملية غير مدعومة: " + action);
     }
   }
