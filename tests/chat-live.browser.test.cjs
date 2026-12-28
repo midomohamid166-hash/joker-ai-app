@@ -118,7 +118,17 @@ async function readJson(response, label) {
     const imageInputState = await page.locator("#imageInput").evaluate(el => ({ fileCount: el.files?.length || 0, size: el.files?.[0]?.size || 0 }));
     console.log("LIVE_IMAGE_PREPARED " + JSON.stringify({ sendEnabled: await page.locator("#sendBtn").isEnabled(), promptValue: await page.locator("#prompt").inputValue(), previewVisible: await page.locator("#imagePreview").isVisible(), imageInputState }));
     const imagePromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST", { timeout: 95000 });
-    await page.locator("#composer").evaluate(form => form.requestSubmit());
+    await page.locator("#composer").evaluate(form => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    await page.waitForTimeout(250);
+    const afterSubmit = await page.evaluate(() => ({
+      promptValue: document.querySelector("#prompt")?.value || "",
+      previewHidden: !!document.querySelector("#imagePreview")?.hidden,
+      status: document.querySelector("#statusText")?.textContent || "",
+      creatorModalOpen: !!document.querySelector("#creatorModal")?.classList.contains("show"),
+      userMessageCount: document.querySelectorAll("#messages .msg.user").length,
+      lastUserMessage: document.querySelector("#messages .msg.user:last-child")?.textContent || ""
+    }));
+    console.log("LIVE_IMAGE_AFTER_SUBMIT " + JSON.stringify(afterSubmit));
     try { await imagePromise; } catch (error) {
       console.log("LIVE_IMAGE_TIMEOUT " + JSON.stringify({ upstreamCalls: upstreamCalls.length, requestStarts, lastCall: upstreamCalls.at(-1) ? { status: upstreamCalls.at(-1).status, provider: upstreamCalls.at(-1).provider, error: upstreamCalls.at(-1).error, imageAttached: !!upstreamCalls.at(-1).payload.messages?.some(message => !!message.image) } : null, pageErrors }));
       throw error;
