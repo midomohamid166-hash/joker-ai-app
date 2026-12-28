@@ -64,6 +64,20 @@ html,body{max-width:100%;overflow-x:hidden}
 .nav-btn{min-width:0}
 .large-text .card strong,.large-text .nav-btn,.large-text h1{font-size:1.2em}
 .settings-panel{overflow:auto}
+</style><style id="mobile-landscape-layout">
+@media (max-height:500px) and (orientation:landscape){
+.shell{padding-top:8px;padding-bottom:85px}
+.hero .mimo-stage{height:clamp(140px,42vh,220px)!important;min-height:0!important}
+.hero-character{min-height:0!important}
+.hero h1{margin:6px 0 9px;font-size:24px}
+.start{min-height:44px;margin-bottom:12px}
+.bottom-nav{padding-top:3px;padding-bottom:max(3px,env(safe-area-inset-bottom))}
+.nav-btn{min-height:44px}
+}
+@media (min-width:900px){
+.shell{width:min(100%,1100px)}
+.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
 </style></head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
