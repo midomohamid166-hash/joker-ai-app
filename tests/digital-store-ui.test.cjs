@@ -10,6 +10,7 @@ const { chromium } = require("playwright");
   let app = null;
   let version = null;
   page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", route => route.fulfill({status:200,contentType:"application/javascript",body:""}));
   await page.route("**/supabase/client.js", route => route.fulfill({
     status: 200,
     contentType: "application/javascript",
