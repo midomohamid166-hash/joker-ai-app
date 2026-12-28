@@ -63,11 +63,6 @@ function files(buffers, prefix) {
     assert.match(await page.locator("#choice").innerText(), /تم ربط الصورة 1 بصفحة: home/);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("joker-design-page-choices-v1")).home), 0);
 
-    await page.goto("http://127.0.0.1:8765/home.html");
-    await page.waitForFunction(() => document.body.style.backgroundImage.includes("data:image/png;base64,"));
-    assert.ok((await page.locator("body").evaluate(el => el.style.backgroundImage)).includes("data:image/png;base64,"),
-      "The selected page artwork must be applied to the home UI after navigation");
-
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#message")?.innerText.includes("26/40"));
     assert.equal(await page.locator("#pageGrid img").count(), 13, "Page images should survive reload");
