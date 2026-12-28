@@ -15,8 +15,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import urllib.request, urllib.error, json, uuid, secrets, sys
-          base = "https://ctwwrjpgijqtlcukhkde.supabase.co"
-          key = "sb_publishable_cSvb1FdOVmGEikwqgw-ynA_xgfSxeDD"
+          base = "https://rkhyfpbmqjtoplomsmgt.supabase.co"
+          key = "sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA"
           token = None
           def call(path, method="GET", data=None, prefer=None):
               headers = {"apikey":key,"Content-Type":"application/json"}
