@@ -26,6 +26,9 @@ jobs:
       - name: Test Egyptian Arabic understanding engine
         run: node --test tests/joker-understanding.test.cjs
         working-directory: .
+      - name: Test Joker memory persistence across page reloads
+        run: node --test tests/joker-memory.test.cjs
+        working-directory: .
       - name: Check understanding and chat endpoint syntax
         run: node --check joker-understanding.js && node --check api/chat.js
         working-directory: .
