@@ -509,7 +509,7 @@ function renderMessage(m,index){const feed=$("feed"),row=document.createElement(
  const regen=document.createElement("button");regen.textContent="إعادة التوليد";regen.onclick=()=>regenerate();tools.append(regen);
 }row.append(tools);}feed.append(row);}
 function fallbackCopy(text){const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove();}
-function addMessage(role,content,c=active(),image=null,speaker=null){const m={role,content,at:Date.now(),...(image?{image}:{}),...(role==="assistant"?{speaker:speaker||(state.settings.persona==="mimo"?"Mimo":"Joker")}:{})};c.messages.push(m);c.updatedAt=Date.now();if(role==="user"&&c.title==="محادثة جديدة")c.title=content.slice(0,34)+(content.length>34?"…":"");save();renderHistory();if(active()===c)renderChat();return m;}
+function addMessage(role,content,c=active(),image=null,speaker=null){const m={role,content,at:Date.now(),...(image?{image}:{}),...(role==="assistant"?{speaker:speaker||(state.settings.identity==="mimo"?"Mimo":"Joker")}:{})};c.messages.push(m);c.updatedAt=Date.now();if(role==="user"&&c.title==="محادثة جديدة")c.title=content.slice(0,34)+(content.length>34?"…":"");save();renderHistory();if(active()===c)renderChat();return m;}
 function typing(speaker="Joker"){const row=document.createElement("div");row.className="bubble-row assistant"+(speaker==="Mimo"?" mimo-reply":"");row.id="typing";row.innerHTML='<div class="bubble"><span class="muted">' +(speaker==="Mimo"?"ميمو بيكتب دلوقتي":"جوكر بيكتب دلوقتي")+'</span><div class="typing"><i></i><i></i><i></i></div></div>';$("feed").append(row);$("feed").scrollTop=$("feed").scrollHeight;}
 function removeTyping(){$("typing")?.remove();}
 // Keep the newest user message and fit the same limits enforced by /api/chat.
@@ -597,7 +597,7 @@ async function sendPrompt(text,image=pendingImage){
  $("prompt").value="";$("prompt").style.height="auto";
  const memoryCommand=!image&&jokerMemory?jokerMemory.parseCommand(text):null;
  if(memoryCommand){addMessage("user",text,active());if(handleJokerMemoryCommand(memoryCommand))return;if(memoryCommand.type==="ask"){const memoryContext=jokerMemory.contextFor(memoryCommand.query,5);if(!memoryContext){addMessage("assistant","ملقيتش معلومات مرتبطة بالسؤال في ذاكرتي المحلية. تقدر تحفظ معلومة أولًا باستخدام: احفظ في ذاكرة جوكر: المعلومة",active());return;}await requestReply(memoryCommand.query,false,memoryContext);return;}}
- if(!image&&state.settings.identity==="mimo"&&isProjectCreationRequest(text)){addMessage("user",text,active());addMessage("assistant","أنا ميمو، مديرة الخدمات الخارجية. إنشاء البرامج والألعاب والمشاريع من اختصاص جوكر؛ اختَر هوية جوكر من الإعدادات عشان تستخدم أدوات البناء. أقدر أساعدك هنا في متابعة الخدمات وتقاريرها.",active());return;}
+ if(!image&&state.settings.identity==="mimo"&&isProjectCreationRequest(text)){addMessage("user",text,active());state.settings.identity="joker";saveSettings();applySettings();addMessage("assistant","ده من اختصاص جوكر، حوّلتك له. خلينا نفهم فكرتك ونحدد تفاصيلها قبل ما نبدأ البناء.",active(),null,"Joker");$("creatorPrompt").value=text;prepareCreatorForIdea(text);$("creatorModal").classList.add("show");$("creatorPrompt").focus();return;}
  if(!image&&isProjectCreationRequest(text)){
   addMessage("user",text,active());
   $("creatorPrompt").value=text;
