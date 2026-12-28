@@ -1,0 +1,22 @@
+name: Joker understanding and memory tests
+on:
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  understanding-memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check understanding and memory module syntax
+        run: node --check joker-understanding.js && node --check joker-memory.js
+      - name: Run Egyptian Arabic understanding tests
+        run: node --test tests/joker-understanding.test.cjs
+      - name: Run memory persistence and reload tests
+        run: node --test tests/joker-memory.test.cjs

@@ -450,6 +450,21 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
 const jokerEvolution=window.JokerEvolutionEngine?.create({memory:jokerMemory});
 const jokerSkills=window.JokerSkills;
+const jokerBookCatalog=window.JokerLearning?.books?.()||[];
+const jokerBookIds=new Set(jokerBookCatalog.map(book=>Number(book.id)).filter(Number.isFinite));
+const jokerMissingBookIds=Array.from({length:210},(_,index)=>index+1).filter(id=>!jokerBookIds.has(id));
+const jokerIdRanges=ids=>{const ranges=[];for(const id of ids){const last=ranges[ranges.length-1];if(last&&id===last[1]+1)last[1]=id;else ranges.push([id,id]);}return ranges.map(([a,b])=>a===b?String(a):a+"–"+b).join("، ");};
+jokerMemory?.rememberProjectSnapshot({
+ project:"Joker AI هو مشروع تطبيق ذكاء اصطناعي متكامل بواجهة موبايل أولًا، ويضم المحادثة وصانع البرامج وصانع الألعاب والمتجر الرقمي واستوديوهات الصور والفيديو ومشاريعي ومحرك المعرفة والذاكرة.",
+ decisions:[
+  {key:"development-safety",text:"التطوير على feature/joker-full-upgrade والفروع المؤقتة وPull Requests المستهدفة لفرع التطوير فقط؛ ممنوع تعديل main أو Production أو النشر دون موافقة صريحة."},
+  {key:"ai-providers",text:"الأولوية لمزوّد Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل؛ لا تضف مفتاح OpenAI مدفوعًا أو خدمة مدفوعة دون شرح التكلفة وموافقة المستخدم."},
+  {key:"build-agreement",text:"صانع البرامج والألعاب يبني مشروعًا كاملًا وفق اتفاق واضح على الصفحات والوظائف والشكل؛ لا يبدأ الإنشاء قبل الموافقة النهائية، ولا يُعرض نموذج ناقص على أنه مكتمل."},
+  {key:"testing-proof",text:"اختبر كل محرك وميزة بصورة مستقلة، وبعد الإغلاق وإعادة الفتح عند اختبار الاستمرارية؛ لا تدّع النجاح دون نتيجة اختبار فعلية ودليل."},
+  {key:"store-direction",text:"المتجر متجر رقمي للألعاب والتطبيقات والبرامج؛ المرحلة التجريبية تستخدم بيانات وأسعارًا وهمية ولا تنفذ مدفوعات حقيقية."}
+ ],
+ books:"فهرس كتب JokerLearning المحمّل من ملفات المشروع يحتوي حاليًا على "+jokerBookCatalog.length+" كتابًا. المعرّفات الموجودة: "+jokerIdRanges([...jokerBookIds].sort((a,b)=>a-b))+". المعرّفات غير الموجودة ضمن 1–210: "+(jokerMissingBookIds.length?jokerIdRanges(jokerMissingBookIds):"لا يوجد")+". الكتاب 166 لم يُنشأ؛ لا تخترع عناوين أو محتويات للكتب الناقصة. تفاصيل كل كتاب تُسترجع مباشرة من JokerLearning عند السؤال عنه."
+});
 async function localGenerate({messages,persona,task}){
  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
   throw new Error("Joker Local Brain script is not loaded.");
