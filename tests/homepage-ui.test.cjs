@@ -19,7 +19,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.ok(await page.locator(".mimo-stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=200&&r.width>=200}),"Mimo must have a full-size hero frame");
  assert.equal(await mimo.evaluate(el=>getComputedStyle(el).animationName),"none","Mimo must remain static");
  assert.equal(await page.locator(".platform").count(),1,"Mimo platform layer must remain present");
- assert.equal(await page.locator(".platform").evaluate(el=>getComputedStyle(el).display),"none","Decorative platform is intentionally hidden in the current hero design");
+ assert.equal(await page.locator(".platform").evaluate(el=>getComputedStyle(el).display),"block","Decorative platform remains visibly rendered");
  fs.mkdirSync("test-results",{recursive:true});
  await page.screenshot({path:path.join("test-results","joker-homepage-mobile.png"),fullPage:true});
  await page.locator("#startChat").click();
