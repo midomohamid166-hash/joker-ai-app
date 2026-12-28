@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#10091d"><title>مشاريعي — Joker AI</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#10091d;color:#fff8ef;font:15px system-ui,sans-serif}
-.top{position:sticky;top:0;z-index:4;padding:14px 4%;display:flex;justify-content:space-between;align-items:center;background:#160f25;border-bottom:1px solid #59416f}
-.wrap{max-width:1100px;margin:auto;padding:20px 14px 48px}.muted{color:#c4b7d4;line-height:1.65;font-size:13px}
+.top{position:sticky;top:0;z-index:4;padding:calc(14px + env(safe-area-inset-top)) 4% 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#160f25;border-bottom:1px solid #59416f}
+.wrap{max-width:1100px;margin:auto;padding:20px 14px calc(48px + env(safe-area-inset-bottom))}.muted{color:#c4b7d4;line-height:1.65;font-size:13px}
 h1{margin:6px 0;color:#f2d79e;font-size:clamp(25px,5vw,36px)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .stat,.project{background:linear-gradient(145deg,#261a3b,#191429);border:1px solid #604a76;border-radius:16px;padding:14px}
@@ -22,7 +22,7 @@ button.danger{border-color:#87536a;color:#ffd8e1}
 .actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}
 .empty{border:1px dashed #70567e;border-radius:14px;padding:18px;color:#c4b7d4;text-align:center}
 .status{min-height:22px;color:#f2cc7b}
-@media(max-width:560px){.wrap{padding:15px 10px 35px}.list{grid-template-columns:1fr}.project{padding:12px}.actions button{flex:1}}
+@media(max-width:560px){.wrap{padding:15px 10px calc(35px + env(safe-area-inset-bottom))}.top{padding-inline:10px}.list{grid-template-columns:1fr}.project{padding:12px}.actions button{flex:1}}
 input,select{font:inherit;color:#fff8ef;background:#281c3b;border:1px solid #70567e;border-radius:11px;padding:10px;min-height:44px;max-width:100%}input{flex:1;min-width:120px}.toolbar label{align-self:center}.toolbar button{min-height:44px}
 </style>
 <link rel="stylesheet" href="./joker-royal.css">
