@@ -29,10 +29,12 @@ test("uploads are owner checked, use the signed-in session, and roll back orphan
   assert.doesNotMatch(bridge, /service_role/i);
 });
 
-test("downloads use authenticated storage and create a real browser file download", () => {
-  assert.match(bridge, /storage\/v1\/object\/authenticated\/joker-digital-apps/);
-  assert.match(bridge, /response\.blob\(\)/);
+test("downloads use short-lived signed URLs and trigger a browser file download", () => {
+  assert.match(bridge, /storage\/v1\/object\/sign\/joker-digital-apps/);
+  assert.match(bridge, /expiresIn:120/);
+  assert.match(bridge, /signed\.signedURL/);
   assert.match(bridge, /a\.download=String\(item\.file_name/);
+  assert.doesNotMatch(bridge, /response\.blob\(\)/);
 });
 
 test("digital store loads the shared authenticated bridge without an extra SDK dependency", () => {
