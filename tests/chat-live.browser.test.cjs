@@ -1,8 +1,8 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
-const API_BASE = (process.env.JOKER_LIVE_API_BASE || "https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app").replace(/\/+$/, "");
-const ALLOWED_ORIGIN = process.env.JOKER_FRONTEND_PREVIEW_ORIGIN || "https://joker-ai-server-v2-9r0cdhhcu-joker-994d.vercel.app";
+const API_BASE = (process.env.JOKER_LIVE_API_BASE || "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app").replace(/\/+$/, "");
+const ALLOWED_ORIGIN = process.env.JOKER_FRONTEND_PREVIEW_ORIGIN || "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app";
 
 async function readJson(response, label) {
   const text = await response.text();
@@ -14,9 +14,14 @@ async function readJson(response, label) {
 (async () => {
   const healthResponse = await fetch(API_BASE + "/api/health", { headers: { Origin: ALLOWED_ORIGIN }, cache: "no-store" });
   const health = await readJson(healthResponse, "API health");
-  console.log("LIVE_API_HEALTH " + JSON.stringify({ status: healthResponse.status, ok: health.ok, server: health.server, version: health.version, chat: health.chat }));
+  console.log("LIVE_API_HEALTH " + JSON.stringify({ status: healthResponse.status, ok: health.ok, commitSha: health.commitSha, provider: health.provider, keyCounts: health.keyCounts }));
   assert.equal(healthResponse.status, 200);
   assert.equal(health.ok, true);
+  const expectedCommit = process.env.EXPECTED_COMMIT_SHA;
+  if (expectedCommit && health.commitSha !== expectedCommit) {
+    console.log("SKIP live provider assertions: app Preview commit does not match the tested branch commit.");
+    return;
+  }
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
