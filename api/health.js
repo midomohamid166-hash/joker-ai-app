@@ -1,8 +1,7 @@
 // Health reports exact cloud key-pool configuration without exposing key values.
-const keyPool = (name, count, includeBase = false) => [
-  ...(includeBase ? [process.env[name]] : []),
-  ...Array.from({ length: count }, (_, i) => process.env[`${name}_${i + 1}`])
-].map(value => typeof value === "string" && value.trim() ? value.trim() : "").filter(Boolean);
+const { getNamedProviderKeys } = require("../server/lib/provider-keys.cjs");
+const keyPool = (name, count, includeBase = false) =>
+  getNamedProviderKeys(name, count, includeBase).map(item => item.key);
 function localBrainReady() {
   try { require("../joker-local-brain.js"); return typeof globalThis.JokerLocalBrain?.generate === "function"; }
   catch (_) { return false; }
