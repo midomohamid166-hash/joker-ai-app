@@ -242,5 +242,7 @@ test("OpenRouter rotates its first key while preserving numeric order and skippi
  const seen=[];t.mock.method(globalThis,"fetch",async(url,options={})=>{const u=String(url);seen.push({url:u,auth:options.headers?.Authorization||options.headers?.["x-goog-api-key"]||""});return new Response(JSON.stringify({error:{code:"invalid_api_key",message:"test failure"}}),{status:401});});
  for(let i=0;i<2;i++){const res={code:0,body:null,setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};await handler({method:"POST",headers:{},body:{message:"Rotate keys"}},res);assert.equal(res.code,200);assert.equal(res.body.provider,"Joker Local");}
  const open=seen.filter(x=>x.url.includes("openrouter.ai")).map(x=>x.auth);
- const first=open.slice(0,3),second=open.slice(3,6),allowed=["Bearer test-openrouter-1","Bearer test-openrouter-2","Bearer test-openrouter-4"];\n assert.equal(open.length,6);assert.ok(allowed.some((_,start)=>first.every((v,i)=>v===allowed[(start+i)%3])),"first batch must preserve circular numeric order and skip _3");\n assert.deepEqual(second,[first[1],first[2],first[0]],"next request must rotate its starting key by one");
+ const first=open.slice(0,3),second=open.slice(3,6),allowed=["Bearer test-openrouter-1","Bearer test-openrouter-2","Bearer test-openrouter-4"];
+ assert.equal(open.length,6);assert.ok(allowed.some((_,start)=>first.every((v,i)=>v===allowed[(start+i)%3])),"first batch must preserve circular numeric order and skip _3");
+ assert.deepEqual(second,[first[1],first[2],first[0]],"next request must rotate its starting key by one");
 });
