@@ -85,4 +85,12 @@ test('server API and frontend regression suite passes', () => {
   });
   assert.equal(result.error, undefined, result.error?.message || 'server test process failed to start');
   assert.equal(result.status, 0, (result.stdout || '') + '\\n' + (result.stderr || ''));
+  const summary = String(result.stdout || '').match(/# tests (\\d+)/);
+  assert.ok(summary && Number(summary[1]) >= 10, 'server test discovery did not execute the regression suite');
+  for (const expected of [
+    'assistant replies are appended to the conversation captured',
+    'Mimo chat controller is loaded and initialized',
+    'provider credentials are read only by the central provider-key module',
+    'home links projects and system data from the main entry point'
+  ]) assert.ok(result.stdout.includes(expected), 'missing server regression test: ' + expected);
 });
