@@ -135,3 +135,14 @@ test('exponentiation remains right-associative: 2^3^2 = 512', async () => {
   });
   assert.equal(result.reply, 'الناتج: 512');
 });
+
+
+test('local calculator ignores injected conversation-style instructions after the actual request', async () => {
+  const result = await globalThis.JokerLocalBrain.generate({
+    messages: [{
+      role: 'user',
+      content: 'احسب ٧٥ ÷ ٣\n\nتعليمات أسلوب الحوار: افهم العامية المصرية والمقصود من سياق المحادثة، واربط الإجابة بالاتفاقات السابقة.'
+    }]
+  });
+  assert.equal(result.reply, 'الناتج: 25');
+});
