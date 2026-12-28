@@ -7,10 +7,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../..");
 const central = path.join(root, "server", "lib", "provider-keys.cjs");
 const credentialNames = ["GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"];
-const directRead = new RegExp(
-  "process\\\\.env\\\\s*(?:\\\\.\\\\s*(?:" + credentialNames.join("|") +
-  ")\\\\b|\\\\[\\\\s*['\\\\x22](?:" + credentialNames.join("|") + ")['\\\\x22]\\\\s*\\\\])"
-);
+const directRead = /process\.env\s*(?:\.\s*(?:GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY)\b|\[\s*["'](?:GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY)["']\s*\])/;
 
 function walk(directory) {
   const found = [];
@@ -18,7 +15,7 @@ function walk(directory) {
     if (entry.name === "node_modules" || entry.name === ".git") continue;
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) found.push(...walk(full));
-    else if (/\\\\.(?:c?js|mjs)$/.test(entry.name)) found.push(full);
+    else if (/\.(?:c?js|mjs)$/.test(entry.name)) found.push(full);
   }
   return found;
 }
@@ -30,6 +27,6 @@ test("provider credentials are read only by the central provider-key module", ()
     .map(file => path.relative(root, file));
   assert.deepEqual(offenders, [], "direct provider-key reads found outside server/lib/provider-keys.cjs");
   const source = fs.readFileSync(central, "utf8");
-  assert.match(source, /process\\\\.env/);
+  assert.match(source, /process\.env/);
   assert.match(source, /getNamedProviderKeys/);
 });
