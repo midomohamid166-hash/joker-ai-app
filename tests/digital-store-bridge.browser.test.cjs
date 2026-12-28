@@ -19,6 +19,8 @@ const { chromium } = require("playwright");
   const versions = [];
   const uploads = [];
   const downloads = [];
+  const deletedUploads = [];
+  let failNextVersionInsert = false;
   page.on("pageerror", error => errors.push(error.message));
 
   const json = (route, data, status = 200) => route.fulfill({
@@ -72,6 +74,7 @@ const { chromium } = require("playwright");
     }
 
     if (path === "/rest/v1/digital_app_versions" && method === "POST") {
+      if (failNextVersionInsert) { failNextVersionInsert = false; return json(route, { message: "duplicate version" }, 409); }
       const data = request.postDataJSON();
       const row = {
         id: versionId.replace(/.$/, String(versions.length + 1)),
@@ -102,6 +105,7 @@ const { chromium } = require("playwright");
         return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
       }
       if (method === "DELETE") {
+        deletedUploads.push(objectPath);
         return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
       }
     }
@@ -163,6 +167,20 @@ const { chromium } = require("playwright");
   assert.equal(uploads.length, 2, "updated package was not uploaded");
   assert.equal(versions.length, 2, "new version record was not created");
   assert.equal(versions[1].version, "1.1.0");
+  failNextVersionInsert = true;
+  const rollbackError = await page.evaluate(async id => {
+    try {
+      await window.JokerSupabase.execute("digitalUploadVersion", {
+        appId: id,
+        version: "1.1.0",
+        file: new File(["duplicate"], "duplicate-version.zip", { type: "application/zip" })
+      });
+      return "";
+    } catch (error) { return error.message; }
+  }, appId);
+  assert.ok(rollbackError.includes("409"), "duplicate version should fail cleanly");
+  assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after version insert failure");
+  assert.equal(versions.length, 2, "failed duplicate version should not create a database record");
   assert.equal(errors.length, 0, errors.join("; "));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
   assert.equal(overflow, false, "digital store mobile layout overflowed");
