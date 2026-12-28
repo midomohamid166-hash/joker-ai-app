@@ -1,7 +1,7 @@
 name: Mobile browser smoke and demo video
 on:
   push:
-    branches: [feature/joker-full-upgrade]
+    branches: [feature/joker-full-upgrade, work/digital-store-signed-url-pr]
   pull_request:
     branches: [feature/joker-full-upgrade]
   workflow_dispatch:
