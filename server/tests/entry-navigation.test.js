@@ -5,6 +5,11 @@ import { readFileSync } from "node:fs";
 const home = readFileSync(new URL("../../home.html", import.meta.url), "utf8");
 const admin = readFileSync(new URL("../../admin-dashboard.html", import.meta.url), "utf8");
 const status = readFileSync(new URL("../../data-status.html", import.meta.url), "utf8");
+const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+
+test("the deployed site root opens the home navigation shell", () => {
+  assert.ok(vercel.rewrites?.some(route => route.source === "/" && route.destination === "/home.html"));
+});
 
 test("home links projects and system data from the main entry point", () => {
   assert.match(home, /href="projects\.html"/);
