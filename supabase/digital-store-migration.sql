@@ -18,7 +18,7 @@ create table if not exists public.digital_app_versions (
   id uuid primary key default gen_random_uuid(),
   app_id uuid not null references public.digital_apps(id) on delete cascade,
   owner_id uuid not null references auth.users(id) on delete cascade,
-  version text not null check (version ~ '^[0-9]+[.][0-9]+[.][0-9]+
+  version text not null check (version ~ '^[0-9]+[.][0-9]+[.][0-9]+$'),
   storage_path text not null unique,
   file_name text not null check (char_length(file_name) between 1 and 180),
   content_type text not null default 'application/octet-stream',
