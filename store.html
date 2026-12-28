@@ -59,6 +59,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <script defer src="./joker-shared-theme.js"></script>
 <link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script>  <link rel="stylesheet" href="./joker-page-designs.css">
   <script defer src="./joker-page-designs.js"></script>
+
+<style id="joker-store-premium-redesign">
+:root{--bg:#090714;--panel:#151126;--line:#383052;--cyan:#a98bff;--gold:#f0c879;--text:#fbf8ff;--muted:#b4abc9}
+html,body{background:#090714;color:var(--text)}
+body{background:radial-gradient(ellipse at 85% 0%,#39245d66,transparent 36%),radial-gradient(ellipse at 4% 48%,#172b5966,transparent 32%),linear-gradient(145deg,#090714,#100d20 55%,#090714);min-height:100vh}
+.top{padding:13px max(18px,calc((100vw - 1240px)/2));background:#100c20eF;border-bottom:1px solid #51416c;box-shadow:0 12px 38px #0006}
+.brand{font-size:20px;letter-spacing:1.5px;color:#fff}.brand span{color:var(--gold)}
+.top .row{gap:7px}.top a{font-size:12px;color:#d8c8f5;padding:8px 10px;border:1px solid #403354;border-radius:999px;background:#211936}
+.wrap{max-width:1240px;padding:30px 18px 70px}
+.wrap>h1{font-size:clamp(28px,5vw,42px);font-weight:950;letter-spacing:-.6px;background:linear-gradient(100deg,#fff 15%,#d8c2ff 52%,#f3d38e);-webkit-background-clip:text;background-clip:text;color:transparent;margin:18px 0 7px}
+.wrap>p.muted{font-size:14px;max-width:720px;color:#b9b0cb;margin:0 0 22px}
+.panel{position:relative;background:linear-gradient(145deg,#19142beF,#100e1ff5);border:1px solid #40345b;border-radius:24px;padding:clamp(15px,2.4vw,25px);margin:18px 0;box-shadow:0 18px 48px #0004,inset 0 1px #ffffff0a}
+.panel>strong,.panel .row>strong{font-size:17px;color:#fff}
+.panel:first-of-type{border-color:#655083;background:linear-gradient(125deg,#211739,#151127 56%,#10182a)}
+.panel:first-of-type:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#b58cff,#f0c879,transparent);border-radius:24px 24px 0 0}
+button{border-radius:13px;border:1px solid #51416b;background:linear-gradient(145deg,#29213e,#1a1830);color:#f7f1ff;padding:10px 15px;transition:border-color .18s,background .18s,transform .18s}
+button:hover{border-color:#b79aff;background:linear-gradient(145deg,#3a2a56,#24203d)}
+button:active{transform:scale(.98)}
+button.primary{background:linear-gradient(115deg,#d7b4ff,#9871e8 58%,#7355c5);color:#170f28;box-shadow:0 7px 22px #9c76e844;font-weight:900}
+.tag{border-color:#665187;background:#261d3b;color:#e2d0ff}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.product{border-radius:20px;border:1px solid #42375b;background:linear-gradient(160deg,#211a35,#121326);box-shadow:0 12px 30px #0004;overflow:hidden}
+.product:hover{transform:translateY(-4px);border-color:#a98bff;box-shadow:0 18px 36px #0006,0 0 0 1px #a98bff22}
+.product img{height:190px;background:radial-gradient(ellipse,#453269,#151326 70%);border-bottom:1px solid #403354;object-fit:contain;padding:12px}
+.product-body{padding:15px;gap:10px}
+.product h3{font-size:17px;line-height:1.45;color:#fff}
+.price{font-size:18px;color:#f3d18a}
+.field{gap:8px;margin:12px 0}
+.field label{color:#cfc3e3;font-weight:650}
+.field input,.field textarea,.field select,.field select,.panel select{background:#0e0c1c;color:#fff;border:1px solid #46395f;border-radius:13px;padding:12px;min-height:45px;outline:none}
+.field input:focus,.field textarea:focus,.panel select:focus{border-color:#ae91ff;box-shadow:0 0 0 3px #a98bff22}
+.empty{border:1px dashed #665581;background:#171329;border-radius:17px;color:#bdb2d1}
+.status{color:#d4c0ff}
+.cart-row{border-color:#403354}
+.seller-grid{gap:14px}
+#products,#sellerProducts{margin-top:18px!important}
+#catalogMeta{padding:8px 2px;color:#b8adca}
+#ownedLibrary{margin-top:12px}
+.joker-home-link{display:inline-flex;align-items:center;gap:6px;color:#e7d6ff!important;background:#211832;border:1px solid #4d3b67;border-radius:999px;padding:8px 13px;text-decoration:none}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;gap:10px}.top .row{justify-content:flex-end}}
+@media(max-width:560px){.top{padding:10px 12px;flex-wrap:wrap}.top .row{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.top .row a{white-space:nowrap}.wrap{padding:19px 12px 45px}.wrap>h1{margin-top:15px}.panel{border-radius:19px;padding:14px;margin:13px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product{border-radius:16px}.product img{height:135px;padding:8px}.product-body{padding:10px;gap:7px}.product h3{font-size:14px}.price{font-size:15px}.seller-grid{grid-template-columns:1fr}.panel:first-of-type>.row{align-items:flex-start}.panel:first-of-type>.row>.row{width:100%;overflow-x:auto;flex-wrap:nowrap}.panel:first-of-type>.row>.row button{white-space:nowrap;font-size:12px;padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){button,.product{transition:none!important}}
+</style>
 </head><body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
 <header class="top"><div class="brand">JOKER <span>STORE</span></div><div class="row"><span class="tag">متجر تجريبي</span><a href="./admin-dashboard.html">لوحة الإدارة</a><a href="./offline-sync-lab.html">معمل دون اتصال</a><a href="./notifications.html">الإشعارات</a><a href="./index.html">العودة إلى Joker</a></div></header>
 <main class="wrap"><h1>متجر Joker</h1><p class="muted">تصفح الألعاب والبرامج المنشورة وأضفها للمفضلة. إدارة المنتجات تتطلب تسجيل الدخول. الأسعار تجريبية ولا يوجد دفع حقيقي.</p>
