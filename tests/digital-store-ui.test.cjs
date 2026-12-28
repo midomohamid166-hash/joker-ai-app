@@ -19,7 +19,7 @@ const { chromium } = require("playwright");
         window.JokerSupabase = { async execute(action, p={}) {
           window.__calls = window.__calls || [];
           window.__calls.push({action, hasFile: !!p.file, version: p.version});
-          if (action === "digitalEnsureSession") return {userId:"demo-user",isAnonymous:true};
+          if (action === "digitalEnsureSession") return {userId:"demo-user",isAnonymous:false};
           if (action === "digitalListApps") return app && app.is_published ? [{...app,digital_app_versions:version?[version]:[]}] : [];
           if (action === "digitalListMyApps") return app ? [{...app,digital_app_versions:version?[version]:[]}] : [];
           if (action === "digitalCreateApp") { app={id:"${appId}",owner_id:"demo-user",name:p.app.name,kind:p.app.kind,description:p.app.description,icon:p.app.icon,is_published:false}; return app; }
