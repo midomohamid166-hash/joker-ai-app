@@ -281,7 +281,8 @@ test("image messages stay Groq-only after a vision rate limit", async t => {
   assert.equal(r.payload.provider, "Joker Local");
   assert.equal(r.payload.fallback, true);
   assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
-  assert.equal(r.payload.diagnostics.attempts.length, 1);
+  assert.equal(r.payload.diagnostics, undefined);
+  assert.match(r.payload.notice, /الحصة المتاحة حاليًا/);
   assert.equal(r.headers["retry-after"], "120");
 });
 
