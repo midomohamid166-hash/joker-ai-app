@@ -1,5 +1,5 @@
 "use strict";
-const { verifyOwner } = require("./_owner-auth.js");
+const { verifyOwner } = require("../lib/owner-auth.js");
 const groups = {
  groq:{prefix:"GROQ_API_KEY",count:12,base:true,slots:13},
  gemini:{prefix:"GEMINI_API_KEY",count:15,base:false,slots:15},
