@@ -2,6 +2,8 @@ name: Mobile browser smoke and demo video
 on:
   push:
     branches: [feature/joker-full-upgrade]
+  pull_request:
+    branches: [feature/joker-full-upgrade]
   workflow_dispatch:
 jobs:
   browser:
