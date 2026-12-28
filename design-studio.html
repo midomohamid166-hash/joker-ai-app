@@ -105,7 +105,7 @@ a{color:#e9ca91!important}
    const auth=await window.JokerSupabase.execute("getAuthContext");
    const width=Number(candidate.width)||1024,height=Number(candidate.height)||1024;
    const ratio=width>height?"1920:1080":height>width?"1080:1920":"1024:1024";
-   const prompt="Create a polished, production-quality visual design. Follow this approved brief exactly. Include clear composition, intentional typography and refined details. Avoid watermarks, mockup frames and unrelated text. Brief: "+JSON.stringify(candidate);
+   const prompt="Create a polished visual design. Follow this approved brief. Use clear composition, refined details and readable typography. No watermark or mockup frame. Brief: "+JSON.stringify(candidate).slice(0,760);
    const call=async(action,payload={})=>{
     const response=await fetch("/api/runway",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...payload,auth})});
     const data=await response.json().catch(()=>({}));
