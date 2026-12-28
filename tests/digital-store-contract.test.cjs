@@ -7,6 +7,7 @@ const root = path.join(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/digital-store-migration.sql"), "utf8");
 const libraryMigration = fs.readFileSync(path.join(root, "supabase/digital-purchases-library-migration.sql"), "utf8");
 const storagePolicyFix = fs.readFileSync(path.join(root, "supabase/fix-digital-storage-read-policies.sql"), "utf8");
+const disableLegacyCheckout = fs.readFileSync(path.join(root, "supabase/disable-legacy-physical-checkout.sql"), "utf8");
 const bridge = fs.readFileSync(path.join(root, "supabase/client.js"), "utf8");
 const page = fs.readFileSync(path.join(root, "store-digital.html"), "utf8");
 
@@ -44,6 +45,11 @@ test("private package reads require owner or library ownership and deny anonymou
 
 test("legacy cart and physical checkout bridge actions are removed", () => {
   assert.doesNotMatch(bridge, /cart_items|loadCart|saveCart|createOrder/);
+});
+
+test("legacy physical checkout SQL cannot be called by application roles", () => {
+  assert.match(disableLegacyCheckout, /revoke all on function public\.create_store_order\(jsonb, jsonb\) from public, anon, authenticated/);
+  assert.match(disableLegacyCheckout, /revoke all on function private\.create_store_order_impl\(jsonb, jsonb\) from public, anon, authenticated/);
 });
 
 test("digital product CRUD never accepts or changes inventory values", () => {
