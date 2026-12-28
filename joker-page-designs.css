@@ -42,3 +42,16 @@ body[data-joker-page="media-studio"] .preview,body[data-joker-page="video-studio
 body[data-joker-page="projects"] .project-card,body[data-joker-page="admin-dashboard"] .stat-card{border-inline-start:4px solid var(--joker-accent)!important}
 body[data-joker-page="cyber-lab"] .result,body[data-joker-page="cyber-lab"] .test-card{border-inline-start:3px dashed var(--joker-accent)}
 @media(max-width:600px){.joker-design-picker{top:max(7px,env(safe-area-inset-top));left:7px}.joker-design-picker>summary{min-height:34px;padding:6px 8px}.joker-design-panel{max-height:62vh}}
+
+/* Home: keep the design control in the header, and reserve space for navigation. */
+html[data-joker-page="home"] .top{display:flex;align-items:center;gap:8px;direction:ltr;position:relative;flex-wrap:wrap}
+html[data-joker-page="home"] .top .brand{margin-right:auto;min-width:0;white-space:nowrap}
+html[data-joker-page="home"] .top .joker-design-picker{position:relative;inset:auto;flex:0 0 auto}
+html[data-joker-page="home"] .top .joker-design-panel{left:auto;right:0;top:calc(100% + 6px);max-width:calc(100vw - 24px)}
+html[data-joker-page="home"] .shell{padding-bottom:calc(155px + env(safe-area-inset-bottom));min-height:100dvh}
+html[data-joker-page="home"] .cards{padding-bottom:12px;align-items:stretch}
+html[data-joker-page="home"] .card{min-width:0;min-height:110px;height:auto}
+html[data-joker-page="home"] .card strong{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+html[data-joker-page="home"] .bottom-nav{min-height:76px}
+html[data-joker-page="home"] .section-title{scroll-margin-top:12px}
+@media(max-width:360px){html[data-joker-page="home"] .top{gap:5px}html[data-joker-page="home"] .brand{font-size:18px}html[data-joker-page="home"] .card{min-height:100px}}
