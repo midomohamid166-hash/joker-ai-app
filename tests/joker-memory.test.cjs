@@ -114,7 +114,7 @@ test("Joker project decisions and actual book catalog survive closing and openin
     project: "Joker AI تطبيق ذكاء اصطناعي متكامل، والمحادثة وصانع البرامج والألعاب والمتجر واستوديوهات الصور والفيديو ومحرك المعرفة.",
     decisions: [
       { key: "development-safety", text: "التطوير على feature/joker-full-upgrade والفروع المؤقتة فقط؛ ممنوع main وProduction." },
-      { key: "providers", text: "Groq أساسي وGemini Flash-Lite بديل؛ لا مفتاح OpenAI مدفوع دون موافقة." },
+      { key: "providers", text: "الأولوية لمزوّد Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل؛ لا مفتاح OpenAI مدفوع دون موافقة." },
       { key: "build-quality", text: "بناء البرامج والألعاب كاملًا بعد اتفاق واضح واختبار كل وظيفة." },
       { key: "store", text: "المتجر رقمي للألعاب والتطبيقات والبرامج، والمرحلة التجريبية بلا دفع حقيقي." }
     ],
