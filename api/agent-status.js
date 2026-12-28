@@ -20,13 +20,14 @@ const SAMPLE={
 module.exports=async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
  if(req.method!=="GET"){res.setHeader("Allow","GET");return res.status(405).json({ok:false,error:"Method not allowed"});}
- const agents=Object.values(router.AGENTS).map(agent=>{
+ const manager={id:"joker-manager",name:"Joker المدير",routeReady:router.route("اشرح لي الفكرة").id==="joker-manager",knowledgeReady:true,mode:"manager",status:"ready",note:"المدير الرئيسي يستقبل الطلبات العامة ويراجع التوجيه؛ لا يعني ذلك تشغيل وكيل فرعي بالتوازي."};
+ const agents=[manager,...Object.values(router.AGENTS).map(agent=>{
   const routeReady=typeof router.route==="function"&&router.route(SAMPLE[agent.id]||agent.name).id===agent.id;
   const knowledgeReady=agent.id!=="knowledge"||typeof retrieval.retrieveForAgent==="function";
   const mode=MEDIA_TOOLS.has(agent.id)?"routing_only_tool_not_connected":(agent.id==="knowledge"?"verified_file_retrieval":"single_agent_routing");
   return {id:agent.id,name:agent.name,routeReady,knowledgeReady,mode,status:!routeReady?"unavailable":!knowledgeReady?"partial":MEDIA_TOOLS.has(agent.id)?"routing_only_tool_not_connected":"ready",
    note:MEDIA_TOOLS.has(agent.id)?"التوجيه متاح؛ أداة إنشاء الوسائط الخارجية غير مثبتة في مسار التنفيذ الحالي.":agent.id==="knowledge"?"بحث ملفات الكتب متاح؛ كل اقتباس يتطلب فتح الملف الأصلي.":"التوجيه إلى هذا الدور متاح؛ التنفيذ يعتمد على مزود النموذج والخدمة المرتبطة بالمهمة."};
- });
+ })];
  const ready=agents.filter(a=>a.status==="ready").length;
  const partial=agents.filter(a=>a.status==="partial"||a.status==="routing_only_tool_not_connected").length;
  const unavailable=agents.filter(a=>a.status==="unavailable").length;
