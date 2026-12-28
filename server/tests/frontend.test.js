@@ -103,7 +103,7 @@ test("Game Studio inline JavaScript parses and builds games from the user's idea
   assert.match(gameStudio, /\/api\/chat/);
   assert.match(gameStudio, /id="frame"/);
   assert.match(gameStudio, /joker\.game\.projects\.v2/);
-  assert.match(gameStudio, /ليست صفحة تعريفية أو نموذجًا صغيرًا/);
+  assert.match(gameStudio, /لن نعرض لعبة صغيرة جاهزة بدل فكرتك/);
   assert.ok(gameStudio.includes('querySelectorAll("main,[role=application],.game,.stage")'));
   assert.doesNotMatch(gameStudio, /id="pause"/);
 });
