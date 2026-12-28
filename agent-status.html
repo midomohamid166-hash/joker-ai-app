@@ -73,11 +73,11 @@ function renderBooks(){
 }
 function renderTests(){
  const g=data.github;
- $("testNotice").textContent='آخر نتيجة مكتملة: '+stamp(g.checkedAt)+' · فشل استرجاع الكتب 11/14 ناجح و3 فاشل على SHA '+g.testedCommit+'. تشغيلات التحقق على SHA الحالي '+g.latestCodeCommit+' بدأت وحالتها قيد الانتظار.';
+ $("testNotice").textContent='آخر CI مكتمل: 7 مجموعات ناجحة، 134/134 اختبارًا ناجحًا دون فشل على SHA '+g.lastTestedCommit+'. أحدث PR head هو '+g.latestCodeCommit+' ولم يُسجل له تشغيل Actions بعد.';
  $("testGrid").innerHTML=g.tests.map(t=>{
   const latest=(g.latestWorkflowRuns||[]).find(x=>t.id==="book-retrieval"?/book retrieval/i.test(x.name):t.id==="agent-router"?/agent routing/i.test(x.name):t.id==="central-brain"?/central brain/i.test(x.name):t.id==="understanding-memory"?/understanding and memory/i.test(x.name):t.id==="server-api"?/server api/i.test(x.name):t.id==="mcp"?/mcp/i.test(x.name):t.id==="local-brain"?/local brain/i.test(x.name):false);
   const st=t.status==="success"?pill("آخر نتيجة: نجح","good"):pill("آخر نتيجة: فشل","bad");
-  const pending=latest?pill("التشغيل الجديد: "+(latest.status==="queued"?"في الانتظار":latest.status),"warn"):"";
+  const pending=latest?pill("التشغيل الجديد: "+(latest.status==="queued"?"في الانتظار":latest.status==="completed_success"?"نجح":latest.status),"warn"):"";
   const details=(t.details||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
   return '<article class="test"><div class="item-top"><h3>'+esc(t.name)+'</h3>'+st+pending+'</div><div class="meta">آخر تشغيل مكتمل Run ID: '+t.runId+' · '+(t.pass===null?'عدد الحالات غير موثق':t.pass+' ناجح')+' · '+t.fail+' فاشل</div>'+(latest?'<div class="meta">التشغيل الجديد: '+latest.id+' · '+esc(latest.status)+'</div>':'')+(details?'<ul class="meta">'+details+'</ul>':'')+'<a href="https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/'+t.runId+'" target="_blank" rel="noopener">فتح سجل GitHub Actions السابق</a></article>';
  }).join("");
