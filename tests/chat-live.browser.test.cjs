@@ -103,9 +103,14 @@ async function readJson(response, label) {
     await page.locator("#imagePreview").waitFor({ state: "visible", timeout: 10000 });
     await page.locator("#prompt").fill("صف الصورة المرفقة باختصار.");
     await page.locator("#sendBtn:not([disabled])").waitFor({ state: "visible", timeout: 15000 });
-    const imagePromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST");
+    const imageInputState = await page.locator("#imageInput").evaluate(el => ({ fileCount: el.files?.length || 0, size: el.files?.[0]?.size || 0 }));
+    console.log("LIVE_IMAGE_PREPARED " + JSON.stringify({ sendEnabled: await page.locator("#sendBtn").isEnabled(), previewVisible: await page.locator("#imagePreview").isVisible(), imageInputState }));
+    const imagePromise = page.waitForResponse(r => new URL(r.url()).pathname === "/api/chat" && r.request().method() === "POST", { timeout: 95000 });
     await page.locator("#sendBtn").click();
-    await imagePromise;
+    try { await imagePromise; } catch (error) {
+      console.log("LIVE_IMAGE_TIMEOUT " + JSON.stringify({ upstreamCalls: upstreamCalls.length, lastCall: upstreamCalls.at(-1) ? { status: upstreamCalls.at(-1).status, provider: upstreamCalls.at(-1).provider, error: upstreamCalls.at(-1).error, imageAttached: !!upstreamCalls.at(-1).payload.messages?.some(message => !!message.image) } : null, pageErrors }));
+      throw error;
+    }
     const image = upstreamCalls.at(-1);
     const imageMessage = image.payload.messages.at(-1);
     assert.equal(image.status, 200);
