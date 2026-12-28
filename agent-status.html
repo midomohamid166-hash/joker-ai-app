@@ -57,7 +57,7 @@ function renderAgents(){
 function renderEngines(){
  $("engineGrid").innerHTML=data.engines.map(e=>{
  const st=engineState[e.state]||["مستني فحص","warn"];
- return '<article class="engine"><div class="item-top"><h3>'+esc(e.name)+'</h3>'+pill(st[0],st[1])+'</div><div class="meta">الملف: '+esc(e.file)+' · موجود: '+(e.exists?'نعم':'لا')+' · الواجهة البرمجية: '+(e.moduleReady?'محمّلة':'غير مثبتة')+'</div><div class="meta">متصل بمسار الشات: '+(e.connectedToChat?'نعم':'لا')+'</div><div class="meta">آخر CI موثق: '+(e.testRun?'Run #'+e.testRun:'لا يوجد')+' · '+esc(e.testState)+'</div></article>';
+ return '<article class="engine"><div class="item-top"><h3>'+esc(e.name)+'</h3>'+pill(st[0],st[1])+'</div><div class="meta">الملف: '+esc(e.file)+' · موجود: '+(e.exists?'نعم':'لا')+' · الواجهة البرمجية: '+(e.moduleReady===true?'متحقق':e.moduleReady===false?'غير مثبت':'فحص المتصفح غير متاح')+'</div><div class="meta">متصل بمسار الشات: '+(e.connectedToChat?'نعم':'لا')+'</div><div class="meta">آخر CI موثق: '+(e.testRun?'Run #'+e.testRun:'لا يوجد')+' · '+esc(e.testState)+'</div></article>';
  }).join("");
 }
 function renderBooks(){
