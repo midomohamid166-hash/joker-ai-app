@@ -9,6 +9,7 @@ create policy "digital files owner or library read" on storage.objects
 for select to authenticated
 using (
   bucket_id = 'joker-digital-apps'
+  and archived_at is null
   and (
     (storage.foldername(name))[1] = auth.uid()::text
     or exists (
