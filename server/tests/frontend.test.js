@@ -158,13 +158,15 @@ test("Joker opens the fixed Mimo portrait experience", () => {
 });
 
 test("Mimo has one fixed pose and no state switcher", () => {
-  assert.equal((mimo3d.match(/<img\\b/g) || []).length, 1);
+  assert.equal(mimo3d.split("<img").length - 1, 1);
   assert.doesNotMatch(mimo3d, /<button|data-state|const labels=|const descriptions=/);
 });
 
 test("Mimo viewer uses the approved single WebP portrait", () => {
-  assert.match(mimo3d, /mimo-original-transparent\\.webp/);
-  assert.doesNotMatch(mimo3d, /const A=|data:image\\/webp;base64|assets\\/mimo\\/2d\\//);
+  assert.ok(mimo3d.includes("mimo-original-transparent.webp"));
+  assert.ok(!mimo3d.includes("const A="));
+  assert.ok(!mimo3d.includes("data:image/webp;base64"));
+  assert.ok(!mimo3d.includes("assets/mimo/2d/"));
 });
 
 test("Mimo viewer contains no animation or motion code", () => {
