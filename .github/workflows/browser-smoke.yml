@@ -73,6 +73,7 @@ jobs:
               const res=await page.goto('http://127.0.0.1:8765/'+target);
               if(!res||!res.ok()) throw Error('Section failed to load: '+target);
               if(!await page.locator('body').innerText()) throw Error('Section is empty: '+target);
+              await page.screenshot({path:'test-results/sections/'+target.replace(/[^a-z0-9.-]/gi,'_')+'.png',fullPage:true});
               await page.goto('http://127.0.0.1:8765/home.html');
             }
             const navLabels=await page.locator('.bottom-nav').innerText();
