@@ -59,8 +59,7 @@ test("Groq key pool tries every configured key in configured order on each reque
     await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
     assert.equal(res.code, 200);
     assert.equal(res.body.provider, "Joker Local");
-    assert.ok(Array.isArray(res.body.diagnostics?.attempts));
-    assert.ok(res.body.diagnostics.attempts.every(item => item.provider === "Groq" && (Number.isInteger(item.status) || item.status === "NETWORK_ERROR")));
+    assert.equal(res.body.diagnostics,undefined);
   }
   const expected = Array.from({length:12},(_,i)=>"Bearer test-groq-"+i);
   for(let request=0;request<3;request++){
@@ -97,7 +96,7 @@ test("Groq key pool reads and tries the highest supported _12 key", async (t) =>
   assert.equal(res.code, 200);
   assert.equal(res.body.provider, "Joker Local");
   assert.equal(res.body.fallback, true);
-  assert.ok(res.body.diagnostics.attempts.some(item => item.provider === "Groq" && item.status === 429));
+  assert.equal(res.body.diagnostics,undefined);
   assert.equal(calls.length, 1);
   assert.ok(calls.some(call => call.url.includes("api.groq.com") && call.authorization === "Bearer test-groq-high-12"),
     "GROQ_API_KEY_12 must be sent to Groq");
@@ -117,8 +116,9 @@ test("provider network failures are reported without exposing error details", as
   await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
   assert.equal(res.code, 200);
   assert.equal(res.body.provider, "Joker Local");
-  assert.equal(res.body.diagnostics.configured.groq, 1);
-  assert.ok(res.body.diagnostics.attempts.some(item => item.provider === "Groq" && item.status === "NETWORK_ERROR"));
+  assert.equal(res.body.diagnostics,undefined);
+  assert.equal(res.body.details,undefined);
+  assert.equal(res.body.configured,undefined);
   assert.equal(JSON.stringify(res.body).includes("sensitive transport detail"), false);
   assert.equal(JSON.stringify(res.body).includes("test-secret-not-returned"), false);
 });
