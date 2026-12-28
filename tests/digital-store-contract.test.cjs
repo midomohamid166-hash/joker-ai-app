@@ -5,41 +5,79 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/digital-store-migration.sql"), "utf8");
+const libraryMigration = fs.readFileSync(path.join(root, "supabase/digital-purchases-library-migration.sql"), "utf8");
+const storagePolicyFix = fs.readFileSync(path.join(root, "supabase/fix-digital-storage-read-policies.sql"), "utf8");
 const bridge = fs.readFileSync(path.join(root, "supabase/client.js"), "utf8");
 const page = fs.readFileSync(path.join(root, "store-digital.html"), "utf8");
 
 test("digital store schema validates semantic versions and caps package size", () => {
-  assert.match(migration, /version text not null check \(version ~ '\^\[0-9\]\+\[\.\]\[0-9\]\+\[\.\]\[0-9\]\+\$'\)/);
-  assert.match(migration, /size_bytes bigint not null check \(size_bytes > 0 and size_bytes <= 104857600\)/);
+  assert.match(migration, /version text not null check\s*\(version ~ '\^\[0-9\]\+\[\.\]\[0-9\]\+\[\.\]\[0-9\]\+\$'\)/);
+  assert.match(migration, /size_bytes bigint not null check\s*\(size_bytes\s*>\s*0 and size_bytes\s*<=\s*104857600\)/);
 });
 
-test("digital packages stay in a private bucket with owner-scoped file policies", () => {
-  assert.match(migration, /values \('joker-digital-apps','joker-digital-apps',false,104857600,null\)/);
-  assert.match(migration, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+test("digital packages use a private bucket and owner-scoped upload/delete policies", () => {
+  assert.match(migration, /values\s*\('joker-digital-apps','joker-digital-apps',false,104857600,null\)/);
+  assert.match(migration, /storage\.foldername\(name\)\)\[1\]\s*=\s*\(select auth\.uid\(\)\)::text/);
   assert.match(migration, /alter table public\.digital_apps enable row level security/);
   assert.match(migration, /alter table public\.digital_app_versions enable row level security/);
 });
 
-test("uploads are owner checked, use the signed-in session, and roll back orphaned files", () => {
+test("digital purchase migration creates account library ownership through purchase trigger", () => {
+  assert.match(libraryMigration, /create table if not exists public\.user_library/);
+  assert.match(libraryMigration, /unique \(owner_id, product_id\)/);
+  assert.match(libraryMigration, /create trigger order_item_add_to_library/);
+  assert.match(libraryMigration, /private\.add_purchased_item_to_library/);
+  assert.match(libraryMigration, /purchase_digital_product/);
+  assert.match(libraryMigration, /for select to authenticated using \(owner_id = \(select auth\.uid\(\)\)\)/);
+});
+
+test("private package reads require owner or library ownership and deny anonymous file access", () => {
+  assert.match(storagePolicyFix, /create policy "digital files owner or library read"/);
+  assert.match(storagePolicyFix, /join public\.user_library ul/);
+  assert.match(storagePolicyFix, /ul\.owner_id = auth\.uid\(\)/);
+  assert.match(storagePolicyFix, /ul\.product_id = a\.product_id/);
+  assert.doesNotMatch(storagePolicyFix, /for select to anon/i);
+  assert.match(storagePolicyFix, /drop policy if exists "digital files published read"/);
+});
+
+test("new developer projects create a linked zero-price demo product", () => {
+  assert.match(bridge, /price:\s*0/);
+  assert.match(bridge, /stock:\s*99/);
+  assert.match(bridge, /product_id:\s*productRows\[0\]\.id/);
+  assert.match(bridge, /تعذر إنشاء منتج المتجر المرتبط بالمشروع/);
+});
+
+test("publishing a developer app synchronizes its linked store product", () => {
+  assert.match(bridge, /case "digitalSetPublished"/);
+  assert.match(bridge, /products\?id=eq\./);
+  assert.match(bridge, /is_published:\s*nextPublished/);
+  assert.match(bridge, /المشروع غير مرتبط بمنتج متجر صالح/);
+});
+
+test("uploads are owner checked and roll back both version metadata and storage objects", () => {
   assert.match(bridge, /digital_apps\?id=eq\." \+ encodeURIComponent\(p\.appId\) \+ "&owner_id=eq\." \+ encodeURIComponent\(userId\)/);
   assert.match(bridge, /storage\/v1\/object\/joker-digital-apps/);
-  assert.match(bridge, /Authorization:"Bearer "\+current\.access_token/);
-  assert.match(bridge, /method:"DELETE"/);
+  assert.match(bridge, /Authorization:\s*"Bearer " \+ current\.access_token/);
+  assert.match(bridge, /insertedVersionId/);
+  assert.match(bridge, /digital_app_versions\?id=eq\." \+ encodeURIComponent\(insertedVersionId\)/);
+  assert.match(bridge, /method:\s*"DELETE"/);
   assert.match(bridge, /104857600/);
   assert.doesNotMatch(bridge, /service_role/i);
 });
 
-test("downloads use authenticated storage and create a real browser file download", () => {
-  assert.match(bridge, /storage\/v1\/object\/authenticated\/joker-digital-apps/);
-  assert.match(bridge, /response\.blob\(\)/);
-  assert.match(bridge, /a\.download=String\(item\.file_name/);
+test("downloads use a short-lived signed URL and a real browser file download", () => {
+  assert.match(bridge, /storage\/v1\/object\/sign\/joker-digital-apps/);
+  assert.match(bridge, /expiresIn\s*:\s*120/);
+  assert.match(bridge, /signedURL/);
+  assert.match(bridge, /a\.href\s*=\s*downloadURL/);
+  assert.match(bridge, /a\.download\s*=\s*String\(item\.file_name/);
 });
 
 test("digital store loads the shared authenticated bridge without an extra SDK dependency", () => {
-  const client = page.indexOf("./supabase/client.js");
-  assert.ok(client >= 0);
+  assert.ok(page.indexOf("./supabase/client.js") >= 0);
   assert.doesNotMatch(page, /supabase-js@2/);
   assert.match(page, /digitalUploadVersion/);
   assert.match(page, /digitalDownloadVersion/);
   assert.match(page, /uploadUpdate/);
+  assert.match(page, /digitalListUserLibrary/);
 });
