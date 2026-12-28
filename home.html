@@ -85,6 +85,41 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:360px){.mimo-stage{height:220px!important;min-height:220px!important}}
 @media(min-width:900px){.mimo-stage{height:360px!important}}
 </style>
+
+<style id="joker-home-premium-redesign">
+:root{--gold:#efca83;--gold2:#ffe7b2;--text:#fff9f0}
+html,body{background:#0b0815}
+body{background:radial-gradient(ellipse at 50% 16%,#4b2a6b66,transparent 38%),radial-gradient(ellipse at 12% 72%,#173b6250,transparent 33%),linear-gradient(145deg,#0b0815,#151026 55%,#090713)}
+.shell{width:min(100%,1240px);padding:calc(18px + env(safe-area-inset-top)) clamp(14px,3vw,34px) calc(125px + env(safe-area-inset-bottom))}
+.top{min-height:60px;padding:8px 4px 15px;border-bottom:1px solid #66508055}
+.brand{font-size:clamp(22px,3vw,29px);text-shadow:0 3px 18px #d4a65a44}
+.icon-btn{width:47px;height:47px;border-color:#9d7b4d;background:linear-gradient(145deg,#332344,#1b162c);box-shadow:0 7px 20px #0005}
+.hero{position:relative;margin:18px 0 24px;padding:16px 18px 22px;border:1px solid #775c8e;border-radius:30px;background:linear-gradient(135deg,#261b3bd9,#171329eF 56%,#11182b);box-shadow:0 20px 55px #0005,inset 0 1px #ffffff12;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#eac77f,#b38be8,transparent)}
+.hero:after{content:"";position:absolute;width:360px;height:240px;left:50%;top:4%;transform:translateX(-50%);background:radial-gradient(ellipse,#a46be533,transparent 70%);pointer-events:none}
+.mimo-stage{position:relative;z-index:1;width:min(100%,780px)!important;height:clamp(230px,38vw,390px)!important;min-height:220px!important;margin:0 auto 4px}
+.mimo-stage .hero-character{object-fit:contain!important;filter:drop-shadow(0 12px 18px #05030a88)!important}
+.hero h1{position:relative;z-index:1;margin:13px 0 18px;font-size:clamp(25px,4vw,39px);letter-spacing:-.5px;text-shadow:0 4px 20px #a77bd544}
+.start{position:relative;z-index:1;width:min(100%,350px);min-height:60px;border-radius:18px;border:1px solid #ffe8b3;background:linear-gradient(110deg,#ffe6ad,#d8a957 58%,#b67d45);color:#28172b;box-shadow:0 10px 28px #d8a95733,inset 0 1px #fff9e8;font-size:18px}
+.section-title{display:flex;align-items:center;gap:12px;margin:26px 3px 15px;font-size:19px;color:#ffe1a0}
+.section-title:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#80649c66,transparent)}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{position:relative;min-height:136px;padding:17px 10px;border:1px solid #59436f;border-radius:21px;background:linear-gradient(150deg,#2b2042ed,#171329f5);box-shadow:0 10px 25px #0004,inset 0 1px #ffffff0b;transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#d5b17b88,transparent)}
+.card:hover{transform:translateY(-3px);border-color:#c4a0f0;box-shadow:0 15px 30px #0005,0 0 24px #9b72d522}
+.card-icon{width:49px;height:49px;border-radius:16px;border-color:#82649d;background:linear-gradient(145deg,#483263,#28213f);box-shadow:0 6px 15px #0003}
+.card strong{font-size:14px;line-height:1.5}
+.bottom-nav{background:#120d20ed;border-top:1px solid #614b7b;box-shadow:0 -10px 35px #0005;backdrop-filter:blur(18px);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.nav-btn{border-radius:14px;color:#cfc2df}
+.nav-btn[aria-current="page"]{background:linear-gradient(145deg,#38294f,#241a38);border:1px solid #8a6ba7;color:#ffe4a8}
+.settings-card{background:#1a1430;border:1px solid #75598d;border-radius:22px;box-shadow:0 20px 60px #0008}
+#sectionView{background:#0b0815}
+#backHome{border:1px solid #73578d;border-radius:13px;background:#211833}
+@media(max-width:850px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.card{min-height:124px}.hero{border-radius:24px}}
+@media(max-width:560px){.shell{padding-left:12px;padding-right:12px;padding-top:calc(10px + env(safe-area-inset-top))}.top{min-height:49px;padding-bottom:10px}.hero{margin:12px 0 20px;padding:8px 10px 18px;border-radius:22px}.mimo-stage{height:clamp(210px,55vw,270px)!important;min-height:205px!important}.hero h1{font-size:clamp(23px,6.5vw,30px);margin:10px 0 15px}.start{min-height:54px;font-size:16px}.section-title{font-size:16px;margin:20px 2px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-height:112px;padding:12px 7px;border-radius:17px}.card-icon{width:43px;height:43px}.card strong{font-size:13px}.bottom-nav{min-height:70px}.nav-btn{font-size:11px;gap:3px;padding:6px 2px}}
+@media(min-width:900px){.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);grid-template-rows:auto auto;align-items:center;text-align:center;padding:25px 35px}.mimo-stage{grid-row:1/3;grid-column:1;height:370px!important;width:100%!important}.hero h1{grid-row:1;grid-column:2;margin:0 0 16px}.hero .start{grid-row:2;grid-column:2;margin:0 auto}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-height:145px}}
+@media(prefers-reduced-motion:reduce){.card,.icon-btn,.start{transition:none!important}}
+</style>
 </head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
