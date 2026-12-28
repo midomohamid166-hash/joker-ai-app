@@ -88,3 +88,14 @@ This is a working checklist, not a claim that any unverified feature is complete
 - Supabase credentials and a live connected project were not verified during this review. The SQL is statically checked only; it has not been applied to the user's database.
 - The latest recorded frontend Preview for this branch is still commit `65817a1`. No Preview has been created for the current code because the binary Mimo layers and real browser/mobile acceptance gates are still outstanding.
 - The chat endpoint has a Vercel Firewall rule limiting POST `/api/chat` to 30 requests per 60 seconds per client IP. The unit tests mock Groq/Gemini responses; they do not prove the live secret values or a successful browser-to-provider request. Final verification must use one consolidated Preview after the remaining gates pass.
+
+
+## Supabase development verification — 2026-12-28
+
+- Applied development-only migrations to project ref `rkhyfpbmqjtoplomsmgt`: base Joker schema, digital store, restricted auth-trigger execution, checkout function hardening, explicit table grants, private checkout RPC, optimized RLS policies, seller fulfillment, and pinned auth-trigger search path. No Production project was modified.
+- Created two temporary Auth identities inside isolated SQL tests, then removed them. Verified insert/read/delete for products, app records, and digital apps; a second identity could not read or delete the first identity's rows. Final cleanup query found zero leftover test identities.
+- Verified a buyer can place an atomic order and read their own order items; a buyer cannot see the seller dashboard or change fulfillment status; the seller can see only their own sale and update only `fulfillment_status`.
+- Checkout and seller-order SECURITY DEFINER implementations now live in the unexposed `private` schema with empty search paths and authenticated-only execute grants. Public RPC wrappers are SECURITY INVOKER. The auth trigger function also has an empty search path and cannot be invoked directly by anon/authenticated roles.
+- Latest Supabase issue scan: zero security, performance, or health warnings; all three checks completed.
+- Added `supabase/development-access-hardening.sql` and `supabase/tests/two-user-rls.sql`; hardened `supabase/store-seller-orders-migration.sql` to match the live development policies and function boundaries.
+- Latest development branch commit: `745a3f0ff5a730d6bf0e98d3f1845b8ac2736a68`. GitHub Actions for this SHA were queued/pending at the time of this update; no CI success is claimed yet. No Preview deployment, Production change, or merge was performed.
