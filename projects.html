@@ -92,6 +92,8 @@ renderList("programs",shownPrograms,"program");renderList("games",shownGames,"ga
 $("programs").closest("section").hidden=kind==="game";$("games").closest("section").hidden=kind==="program";
 status(query||kind!=="all"?"النتائج المطابقة: "+(shownPrograms.length+shownGames.length):"");}
 $("projectSort").addEventListener("change",render);$("projectSearch").addEventListener("input",render);$("projectKind").addEventListener("change",render);$("clearSearch").onclick=()=>{$("projectSearch").value="";$("projectKind").value="all";$("projectSort").value="default";status("");render();};
-$("refresh").onclick=render;$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";render();
+const videoGroup=document.createElement("section");videoGroup.className="group";const videoTitle=document.createElement("h2");videoTitle.textContent="فيديوهات Runway";const videoList=document.createElement("div");videoList.className="list";videoGroup.append(videoTitle,videoList);$("games").closest("section").after(videoGroup);
+function renderVideos(){videoList.replaceChildren();const items=read("joker.video.projects.v1");if(!items.length){videoList.textContent="لا توجد روابط فيديو محفوظة.";return;}for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=="https:")continue;}catch{continue;}videoList.append(card(item.name||"فيديو","رابط المزود قد تنتهي صلاحيته؛ نزّل الملف للاحتفاظ به.",[{label:"فتح الفيديو",run:()=>window.open(url.href,"_blank","noopener,noreferrer")}]))}}
+$("refresh").onclick=()=>{render();renderVideos();};renderVideos();$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";render();
 })();
 </script></body></html>
