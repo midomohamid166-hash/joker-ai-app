@@ -127,6 +127,7 @@ module.exports=async function handler(req,res){
  ].map(p=>({...p,exists:fs.existsSync(path.join(ROOT,p.file)),engineExists:p.engine.includes(" + ")?true:fs.existsSync(path.join(ROOT,p.engine)),lastChecked:checkedAt}));
  const github={
   checkedAt:"2026-12-28T17:36:00Z",
+  prCheckedAt:"2026-12-28T17:29:12Z",
   latestCodeCommit:"543520369b4b9f9aa4c66d642e1fae69128247f7",
   latestCommitCheck:"2026-12-28T17:36:00Z",
   deploymentCheckCommit:"c7b859b31b04ff8fe00c2d08bfa01dc646885eb8",
