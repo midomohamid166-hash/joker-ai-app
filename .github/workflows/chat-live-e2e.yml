@@ -15,7 +15,7 @@ on:
         default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
 jobs:
   chat-live:
-    if: github.event_name != 'deployment_status' || github.event.deployment.environment == 'Preview'
+    if: github.event_name != 'deployment_status' || (github.event.deployment.environment == 'Preview' && !contains(github.event.deployment.environment_url, 'server-v2'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
