@@ -48,14 +48,15 @@ h1{font-size:clamp(26px,7vw,35px);line-height:1.3;margin:14px 0 17px;color:#fff6
 <link rel="stylesheet" href="./joker-shared-theme.css">
 <script defer src="./joker-shared-theme.js"></script>
 <style>.mimo-stage .mimo-art{object-fit:contain;object-position:center bottom;max-width:100%;min-height:0;pointer-events:none;filter:none}.mimo-stage{overflow:hidden;flex:none}</style>
+<style>.mimo-stage{width:min(100%,520px);height:clamp(220px,48vw,380px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;overflow:hidden}.hero-character{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;position:relative;z-index:1;display:block}.mimo-stage:before,.mimo-stage:after{pointer-events:none}@media(max-width:360px){.mimo-stage{height:220px}}@media(min-width:600px){.mimo-stage{height:380px}}</style>
 </head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
 <main class="shell" id="home">
 <header class="top"><div class="brand"><span class="crown">👑</span><span>JOKER AI</span></div><button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات">⚙</button></header>
 <section class="hero" aria-label="ميمو والترحيب">
-<div class="mimo-stage" role="img" aria-label="ميمو، روبوت Joker AI الكامل">
-<video class="mimo-art" src="./mimo-motions.mp4" autoplay muted loop playsinline preload="auto" aria-label="حركات ميمو" disablepictureinpicture></video><div class="platform" aria-hidden="true"></div></div>
+<div class="mimo-stage" role="img" aria-label="ميمو والجوكر">
+<img class="hero-character" src="./mimo-original-transparent.webp" alt="ميمو" /><img class="hero-character" src="./wave_01.webp" alt="الجوكر" /></div>
 <h1>مرحبًا بك في Joker AI</h1><button class="start" type="button" id="startChat"><span aria-hidden="true">💬</span> ابدأ المحادثة</button>
 </section>
 <h2 class="section-title" id="sections">استكشف أقسامك</h2>
