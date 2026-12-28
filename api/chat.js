@@ -90,7 +90,7 @@ let groqKeyCursor = 0;
 let geminiKeyCursor = 0;
 function rotatingKeyBatch(keys, limit, provider) {
   if (!keys.length) return [];
-  const start = provider === "Gemini" ? geminiKeyCursor : groqKeyCursor;
+  const start = provider === "Gemini" ? require("node:crypto").randomInt(keys.length) : groqKeyCursor;
   const batch = Array.from({ length: Math.min(limit, keys.length) }, (_, i) => keys[(start + i) % keys.length]);
   if (provider === "Gemini") geminiKeyCursor = (start + 1) % keys.length;
   else groqKeyCursor = (start + 1) % keys.length;
@@ -220,7 +220,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason) {
   return false;
 }
 async function geminiFallback(parsed, res, attempts, configured, reason) {
-  const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY"), 31, "Gemini");
+  const keys = rotatingKeyBatch(providerKeys("GEMINI_API_KEY", 4), 5, "Gemini");
   configured.gemini = keys.length;
   if (!keys.length) return false;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
