@@ -3,9 +3,14 @@ on:
   push:
     branches: [feature/joker-full-upgrade]
   workflow_dispatch:
+concurrency:
+  group: mobile-browser-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +24,7 @@ jobs:
       - name: Test local memory, identity, game approval, and provider routing
         run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/provider-key-centralization.test.cjs tests/chat-identity-ui.test.cjs tests/mimo-status-dashboard.test.cjs tests/data-status-provider-pools.test.cjs tests/game-studio.test.cjs tests/supabase-dev-target.test.cjs
       - name: Check studio pages and record mobile navigation
+        timeout-minutes: 25
         run: |
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
