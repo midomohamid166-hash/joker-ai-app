@@ -1,0 +1,35 @@
+name: Chat mobile UI
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: ['chat.html','.github/workflows/chat-mobile-ui.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python -m http.server 8000 >/tmp/server.log 2>&1 &
+      - run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            b=p.chromium.launch()
+            page=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+            page.goto("http://127.0.0.1:8000/chat.html")
+            page.locator('#mimoChip img').first.wait_for()
+            page.wait_for_function("Array.from(document.querySelectorAll('#mimoChip img')).every(i=>i.complete && i.naturalWidth>0)")
+            assert page.locator('#mimoChip figure').first.locator('img').get_attribute('src')=='./mimo-original-transparent.webp'
+            assert page.locator('#mimoChip figure').last.locator('img').get_attribute('src')=='./wave_01.webp'
+            assert page.locator('#prompt').is_visible()
+            page.screenshot(path='chat-mobile.png',full_page=True)
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chat-mobile-ui
+          path: chat-mobile.png
