@@ -1,0 +1,23 @@
+name: Joker Core Repair Tests
+on:
+  push:
+    branches:
+      - work/joker-core-repair-20261229
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Control-plane security and data contract tests
+        run: node --test tests/control-plane.test.cjs
+      - name: Provider and chat regression tests
+        run: node --test tests/provider-key-centralization.test.cjs tests/chat-provider-diagnostics.test.cjs
