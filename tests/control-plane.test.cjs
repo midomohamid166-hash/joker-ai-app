@@ -4,8 +4,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const handler = require("../api/control-plane.js");
+const handler = require("../lib/joker-control-plane.js");
 const migration = fs.readFileSync(path.join(__dirname, "../supabase/joker-core-control-plane-migration.sql"), "utf8");
+const statusSource = fs.readFileSync(path.join(__dirname, "../api/status.js"), "utf8");
 
 function response() {
   return { headers:{}, statusCode:200, body:null,
@@ -23,7 +24,7 @@ function setupEnv() {
   process.env.JOKER_OWNER_USER_ID = "owner-user-uuid";
 }
 function authResponse(userId="owner-user-uuid", anonymous=false) {
-  return { ok:true, status:200, text:async()=>JSON.stringify({
+  return { ok:true, status:200, json:async()=>({
     id:userId, email:"owner@example.test", email_confirmed_at:"2026-01-01T00:00:00Z", is_anonymous:anonymous
   })};
 }
@@ -100,4 +101,9 @@ test("SQL migration protects owner rows and rejects secret-bearing records",()=>
   assert.match(migration,/REVISION_CONFLICT/);
   assert.match(migration,/SECRET_MATERIAL_REJECTED/);
   assert.doesNotMatch(migration,/service_role|security definer/i);
+});
+test("the control plane reuses the existing status route instead of adding a serverless function",()=>{
+  assert.match(statusSource,/require\("\.\.\/lib\/joker-control-plane\.js"\)/);
+  assert.match(statusSource,/controlPlaneHandler\(req, res\)/);
+  assert.equal(fs.existsSync(path.join(__dirname,"../api/control-plane.js")),false);
 });

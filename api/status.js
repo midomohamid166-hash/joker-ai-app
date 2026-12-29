@@ -31,4 +31,16 @@ async function handler(req,res){
 }
 handler.scanOwnerStatus=scanOwnerStatus;
 handler.classify=classify;
-module.exports=handler;
+const controlPlaneHandler = require("../lib/joker-control-plane.js");
+const legacyStatusHandler = handler;
+async function unifiedStatusHandler(req, res) {
+  let body = req.body;
+  if (typeof body === "string") { try { body = JSON.parse(body); req.body = body; } catch {} }
+  const token = String(req.headers?.authorization || req.headers?.Authorization || "").match(/^Bearer\s+(.+)$/i)?.[1] || "";
+  const wantsControlPlane = (req.method === "GET" && !!token) || (req.method === "POST" && !!token && !!body && (typeof body.section === "string" || body.action === "control_plane"));
+  if (wantsControlPlane) return controlPlaneHandler(req, res);
+  return legacyStatusHandler(req, res);
+}
+unifiedStatusHandler.scanOwnerStatus = scanOwnerStatus;
+unifiedStatusHandler.classify = classify;
+module.exports = unifiedStatusHandler;
