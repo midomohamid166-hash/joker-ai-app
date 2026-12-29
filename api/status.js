@@ -108,6 +108,7 @@ async function scanOwnerStatus() {
       variableNames: inventories[name].length,
       duplicateValues: inventories[name].length - pools[name].length,
       ...providerCounts,
+      unchecked: 0,
       metadataOnly: true
     };
   }
@@ -122,9 +123,12 @@ async function scanOwnerStatus() {
       configured,
       variableNames,
       duplicateValues: variableNames - configured,
+      unchecked: 0,
       ...counts
     },
     keyChecks,
+    failedKeys: keyChecks.filter(check => check.category !== "valid").map(({ envName, provider, category, reason, httpStatus, elapsedMs }) => ({ envName, provider, category, reason, httpStatus, elapsedMs })),
+    lastBook: lastBook(),
     probeScope: "One metadata/list GET per unique key. No generation request or token usage. A valid result confirms metadata endpoint acceptance only; it does not prove generation permission, model access, or remaining quota."
   };
 }

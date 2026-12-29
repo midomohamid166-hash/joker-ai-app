@@ -82,6 +82,19 @@ test("owner audit stays hidden outside Preview even when enabled", async t => {
   assert.equal(result.statusCode, 404);
 });
 
+test("owner key validity scan stays hidden when the Preview flag is absent", async t => {
+  setup(t, { VERCEL_ENV: "preview", GROQ_API_KEY: "must-not-be-probed" });
+  let providerCalls = 0;
+  auth(t, "owner-id", async () => {
+    providerCalls++;
+    return { ok: true, status: 200, json: async () => ({}) };
+  });
+  const result = response();
+  await handler({ method: "POST", body: {}, headers: { authorization: "Bearer owner" } }, result);
+  assert.equal(result.statusCode, 404);
+  assert.equal(providerCalls, 0);
+});
+
 test("Preview owner receives only duplicate environment-name groups", async t => {
   setup(t, {
     VERCEL_ENV: "preview", ENABLE_KEY_DEDUP_AUDIT: "true",
