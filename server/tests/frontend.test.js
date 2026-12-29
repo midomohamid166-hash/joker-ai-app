@@ -53,7 +53,7 @@ test("chat renders safe Markdown, clickable HTTP links, and readable light-theme
   assert.match(chatHtml, /function renderSafeMarkdown\(/);
   assert.match(chatHtml, /rel="noopener noreferrer"/);
   assert.match(chatHtml, /parsed\.protocol!=="http:"&&parsed\.protocol!=="https:"/);
-  assert.match(chatHtml, /html\[data-theme="light"\] \.assistant \.bubble/);
+  assert.match(chatHtml, /html\[data-theme="light"\] \.bubble-row\.assistant \.bubble/);
   assert.match(chatHtml, /overflow-wrap:anywhere/);
   assert.doesNotMatch(chatHtml, /bubble\.textContent=visible/);
 });
