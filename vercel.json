@@ -57,5 +57,5 @@
       "destination": "/home.html"
     }
   ],
-  "ignoreCommand": "exit 1"
+  "ignoreCommand": "exit 0"
 }

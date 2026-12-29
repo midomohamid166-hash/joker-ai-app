@@ -546,7 +546,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const jokerMemory=window.JokerMemory?.create();
 const jokerBookCatalog=window.JokerLearning?.books?.()||[];
 const jokerBookIds=new Set(jokerBookCatalog.map(book=>Number(book.id)).filter(Number.isFinite));
-const jokerMissingBookIds=Array.from({length:210},(_,index)=>index+1).filter(id=>!jokerBookIds.has(id));
+const jokerUnapprovedBookIds=Array.from({length:45},(_,index)=>index+166);
 const jokerIdRanges=ids=>{const ranges=[];for(const id of ids){const last=ranges[ranges.length-1];if(last&&id===last[1]+1)last[1]=id;else ranges.push([id,id]);}return ranges.map(([a,b])=>a===b?String(a):a+"–"+b).join("، ");};
 jokerMemory?.rememberProjectSnapshot({
  project:"Joker AI هو مشروع تطبيق ذكاء اصطناعي متكامل بواجهة موبايل أولًا، ويضم المحادثة وصانع البرامج وصانع الألعاب والمتجر الرقمي واستوديوهات الصور والفيديو ومشاريعي ومحرك المعرفة والذاكرة.",
@@ -557,7 +557,7 @@ jokerMemory?.rememberProjectSnapshot({
   {key:"testing-proof",text:"اختبر كل ميزة فعليًا؛ لا تدّع النجاح دون نتيجة اختبار ودليل."},
   {key:"store-direction",text:"المتجر متجر رقمي للألعاب والتطبيقات والبرامج؛ المرحلة التجريبية ببيانات وأسعار وهمية دون مدفوعات حقيقية."}
  ],
- books:"فهرس كتب JokerLearning المحمّل من ملفات المشروع يحتوي حاليًا على "+jokerBookCatalog.length+" كتابًا. المعرّفات الموجودة: "+jokerIdRanges([...jokerBookIds].sort((a,b)=>a-b))+". المعرّفات غير الموجودة ضمن 1–210: "+(jokerMissingBookIds.length?jokerIdRanges(jokerMissingBookIds):"لا يوجد")+". الكتاب 166 لم يُنشأ؛ لا تخترع عناوين أو محتويات للكتب الناقصة."
+ books:"فهرس كتب JokerLearning يعرض الكتب المعتمدة فقط وعددها "+jokerBookCatalog.length+". المعرّفات المعتمدة: "+jokerIdRanges([...jokerBookIds].sort((a,b)=>a-b))+". الكتب 166–210 غير معتمدة وموقوفة ولا يجوز استخدام عناوينها أو ملخصاتها أو محتواها كمصادر."
 });
 
 const jokerCentralBrain=window.JokerCentralBrain?.create({understanding:window.JokerUnderstanding,memory:jokerMemory,planning:window.JokerPlanning});
@@ -578,7 +578,7 @@ const brainRouter=window.JokerBrainRouter?.create({
    const latestUser=[...messages].reverse().find(item=>item&&item.role==="user");
    const userText=latestUser?.content||"";
    const book=window.JokerLearning?.bookFor(userText);
-   if(book?.path){
+   if(book?.path && book.approved === true && Number(book.id) <= 165){
     const reference=await fetch("./"+book.path,{cache:"force-cache"});
     if(reference.ok){
      const documentText=(await reference.text()).slice(0,18000);

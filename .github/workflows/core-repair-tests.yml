@@ -1,0 +1,31 @@
+name: Joker Core Repair Tests
+on:
+  push:
+    branches:
+      - work/joker-core-repair-20261229
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Approved book lock, content integrity, and retrieval regression tests
+        run: node --test tests/joker-learning-books.test.cjs tests/joker-book-retrieval.test.cjs tests/joker-books.test.cjs tests/joker-legacy-books.test.cjs tests/book-content-injection.test.cjs server/tests/book-section.test.js
+      - name: Control-plane security and data contract tests
+        run: node --test tests/control-plane.test.cjs
+      - name: Provider and chat regression tests
+        run: node --test tests/provider-key-centralization.test.cjs tests/chat-provider-diagnostics.test.cjs
+      - name: Preview-only owner key dedup and validity audit tests
+        run: node --test tests/key-dedup-audit.test.cjs
+      - name: Owner-only key test page and workflow security tests
+        run: node --test tests/owner-key-test.test.cjs tests/status.test.js
+      - name: Provider failure simulation and fallback chain tests
+        run: node --test tests/provider-failure-simulation.test.cjs

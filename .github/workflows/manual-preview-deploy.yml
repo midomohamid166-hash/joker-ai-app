@@ -1,0 +1,101 @@
+name: Manual Preview Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Exact commit SHA to build and deploy to Preview
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-preview-${{ inputs.commit_sha }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate requested commit
+        shell: bash
+        env:
+          REQUESTED_SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$REQUESTED_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "commit_sha must be a full 40-character SHA"; exit 1; }
+
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify checked out commit
+        shell: bash
+        env:
+          REQUESTED_SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          REQUESTED_SHA="${REQUESTED_SHA,,}"
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          [[ "$ACTUAL_SHA" == "$REQUESTED_SHA" ]] || { echo "Checked out commit does not match requested SHA"; exit 1; }
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository unit and security tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t UNIT_TESTS < <(find tests -maxdepth 1 -type f \
+            \( -name '*.test.cjs' -o -name '*.test.js' \) \
+            ! -name '*.browser.test.cjs' ! -name '*-ui.test.cjs' ! -name '*-evidence.test.cjs' \
+            ! -name '*live*' ! -name 'preview-openrouter-probe.test.cjs' | sort)
+          node --test "${UNIT_TESTS[@]}" api/*.test.js server/api/*.test.js server/api/agent/*.test.js
+          python -m py_compile .github/scripts/*.py
+
+      - name: Install pinned Vercel CLI
+        run: npm install --global vercel@41.7.2
+
+      - name: Pull Preview environment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel pull --yes --environment=preview
+
+      - name: Build Preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel build
+
+      - name: Deploy prebuilt Preview
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="$(vercel deploy --prebuilt --yes 2>&1 | tail -n 1)"
+          [[ "$URL" == https://* ]] || { echo "Vercel did not return a Preview URL"; exit 1; }
+          echo "preview_url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Preview URL
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview_url }}
+        run: echo "$PREVIEW_URL"
