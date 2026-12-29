@@ -340,7 +340,7 @@ module.exports = async function handler(req, res) {
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", Math.min(deadline, Date.now() + 8000))) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", deadline)) return;
-    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
+    
     return res.status(503).json({ ok: false, error: "تعذر تشغيل المساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "AI_PROVIDERS_UNAVAILABLE" });
   }
 
@@ -399,9 +399,7 @@ module.exports = async function handler(req, res) {
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", Math.min(deadline, Date.now() + 8000))) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", deadline)) return;
-  if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", {
-    configured: providerKeyCounts, items: providerAttempts, retryAfter
-  })) return;
+  
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
