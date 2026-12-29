@@ -57,8 +57,9 @@ test("Arabic-Indic book and section numbers select approved book 165 section 1",
     await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح الكتاب ١٦٥ القسم ١"}]}},res);
     assert.equal(res.statusCode,200);
     assert.equal(res.body.learning_reference.id,165);
-    assert.equal(res.body.learning_reference.section.number,1);
-    assert.equal(res.body.learning_reference.section.found,true);
+    assert.ok(sent.messages[0].content.includes('"number":1'));
+    assert.ok(sent.messages[0].content.includes('"found":true'));
+    assert.ok(sent.messages[0].content.includes("هندسة الأمن"));
     assert.ok(sent.messages[0].content.includes("محتوى الكتاب الأصلي"));
   } finally {
     global.fetch = oldFetch;
