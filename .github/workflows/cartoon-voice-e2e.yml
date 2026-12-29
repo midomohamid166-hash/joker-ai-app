@@ -27,3 +27,5 @@ jobs:
           if-no-files-found: warn
 
 # Retry lifecycle diagnostics
+
+# Verify immediate dialogue persistence
