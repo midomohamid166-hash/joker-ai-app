@@ -1,6 +1,6 @@
 /* Joker AI loading motifs — local, lightweight SVG, no remote assets. */
 (()=>{"use strict";
-const names=["تاج ملكي","عقل نابض","روبوت يمشي","قلب نابض","صاروخ","مجرة","شريحة AI","كوكب","ساعة رملية","كتاب","جرعة","درع","جوهرة","بوابة","كنز","سيف","روبوت","بطارية","سيارة","قبعة الجوكر"];
+const names=["تاج ملكي","عقل نابض","شخص يمشي","قلب نابض","صاروخ","مجرة","شريحة ذكية","كوكب","ساعة رملية","كتاب","جرعة","درع","جوهرة","بوابة","كنز","سيف","روبوت","بطارية","سيارة","قبعة الجوكر"];
 const icons=[
 '<path d="M5 13l5 5 6-11 6 11 5-5-3 15H8z"/><circle cx="16" cy="23" r="2"/>',
 '<path d="M16 6C8 2 4 9 6 14c-5 4-2 12 5 12 2 4 5 2 5-1V6zm0 0c8-4 12 3 10 8 5 4 2 12-5 12-2 4-5 2-5-1"/><path d="M8 13l5 3-3 5m14-8-5 3 3 5"/>',
@@ -38,8 +38,9 @@ const style=document.createElement("style");style.textContent=`
 `;document.head.append(style);
 function motif(i){return '<div class="jl-motif '+(i===2||i===16?'walk':[5,7,13].includes(i)?'spin':'')+'" style="--jl:'+colors[i%colors.length]+'"><svg viewBox="0 0 32 32" aria-hidden="true">'+icons[i]+'</svg></div>'}
 let overlay;
-function show(){if(!overlay){overlay=document.createElement("div");overlay.className="jl-overlay";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");document.body.append(overlay)}let i=selected;overlay.innerHTML='<div class="jl-box" style="--jl:'+colors[i%colors.length]+'">'+motif(i)+'<strong>جاري التحميل...</strong><div class="jl-track jl-preview"><div class="jl-fill"></div></div></div>';overlay.hidden=false;}
+function setProgress(value){if(!overlay)return;const n=Math.max(0,Math.min(100,Number(value)||0));const box=overlay.querySelector(".jl-box");box.style.setProperty("--pct",n+"%");const label=box.querySelector(".jl-percent");if(label)label.textContent=Math.round(n)+"٪";}
+function show(){if(!overlay){overlay=document.createElement("div");overlay.className="jl-overlay";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");document.body.append(overlay)}let i=selected;overlay.innerHTML='<div class="jl-box" style="--jl:'+colors[i%colors.length]+'">'+motif(i)+'<strong>جاري التحميل...</strong><div class="jl-track"><div class="jl-fill"></div></div><span class="jl-percent" hidden></span></div>';overlay.hidden=false;}
 function hide(){if(overlay)overlay.hidden=true}
 function picker(){let p=document.createElement("div");p.className="jl-overlay";p.innerHTML='<div class="jl-box" style="max-height:80vh;overflow:auto"><h2>أشكال التحميل</h2><div class="jl-options" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><button class="jl-close" type="button">إغلاق</button></div>';let grid=p.querySelector(".jl-options");names.forEach((n,i)=>{let b=document.createElement("button");b.className="jl-choice";b.type="button";b.setAttribute("aria-pressed",String(i===selected));b.innerHTML='<div class="jl-preview" style="--jl:'+colors[i%colors.length]+'">'+motif(i)+'<span>'+n+'</span><div class="jl-track"><div class="jl-fill"></div></div></div>';b.onclick=()=>{selected=i;try{localStorage.setItem("joker.loader",String(i))}catch{}grid.querySelectorAll("button").forEach((x,j)=>x.setAttribute("aria-pressed",String(j===i)))};grid.append(b)});p.querySelector(".jl-close").onclick=()=>p.remove();document.body.append(p)}
-window.JokerLoader={show,hide,picker};
+window.JokerLoader={show,hide,picker,setProgress};
 })();
