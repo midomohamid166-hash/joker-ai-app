@@ -30,7 +30,7 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2 && document.querySelectorAll('#audioTrack .segment').length === 1", timeout=20000)
     # Cut: split the first 3-second clip at 1s, then remove its first segment.
     page.locator("#videoTrack .segment").nth(0).click()
-    page.locator("#scrub").fill("1")
+    page.locator("#scrub").evaluate("(el) => { if (el.disabled) throw new Error(\"Timeline scrubber stayed disabled after import\"); el.value = \"1\"; el.dispatchEvent(new Event(\"input\", {bubbles:true})); }")
     page.locator("#split").click()
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 3")
     page.locator("#videoTrack .segment").nth(0).click()
