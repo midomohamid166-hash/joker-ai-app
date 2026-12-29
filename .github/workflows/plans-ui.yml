@@ -1,0 +1,36 @@
+name: Plans mobile UI
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: ['plans.html','home.html','.github/workflows/plans-ui.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python -m http.server 8000 > /tmp/server.log 2>&1 &
+      - run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            b=p.chromium.launch()
+            page=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+            page.goto("http://127.0.0.1:8000/home.html")
+            page.locator('[data-page="plans.html"]').click()
+            f=page.frame_locator('#sectionFrame')
+            f.get_by_text('المدفوع اختياري — غير مفعّل حاليًا.',exact=False).wait_for()
+            assert f.get_by_text('الأساسي المجاني').is_visible()
+            assert f.get_by_text('المزايا المدفوعة الاختيارية').is_visible()
+            assert f.locator('button').count()==0
+            page.screenshot(path='plans-mobile.png')
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plans-mobile
+          path: plans-mobile.png
