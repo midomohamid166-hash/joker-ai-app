@@ -211,7 +211,7 @@ html body:has(#sectionView.show) #jokerThemeSwitch{display:none!important}
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("homeTheme");const sync=()=>{const light=document.documentElement.dataset.jokerTheme==="light";b.innerHTML=light?"<b>☾</b>ليلي":"<b>☀</b>نهاري";};b.onclick=()=>{document.getElementById("jokerThemeSwitch")?.click();sync()};sync();window.addEventListener("storage",sync);});</script>
 <style>body > .joker-theme-switch{display:none!important}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card strong{overflow-wrap:anywhere}.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}</style>
 <script>
-(()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|agents|program-studio|game-studio|store|store-digital|projects|cyber-lab|joker-tools|notifications|offline-sync-lab|plans|library|admin-dashboard|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");window.JokerLoader?.show();$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){window.JokerLoader?.hide();$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
+(()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|agents|program-studio|game-studio|store|store-digital|projects|cyber-lab|joker-tools|notifications|offline-sync-lab|plans|library|admin-dashboard|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");window.JokerLoader?.show();window.JokerLoader?.setProgress(10);$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){window.JokerLoader?.hide();$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
 document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openSection(a.dataset.page)}));
 let ownerViewRequest=0;
 async function refreshOwnerLinks(){
@@ -228,13 +228,13 @@ window.addEventListener("storage",refreshOwnerLinks);
 window.addEventListener("pageshow",refreshOwnerLinks);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){++ownerViewRequest;const a=$("ownerDataStatus"),b=$("ownerAdminDashboard");if(a)a.hidden=true;if(b)b.hidden=true;}else refreshOwnerLinks();});
 
-$("loaderPicker").addEventListener("click",()=>window.JokerLoader?.picker());
+$("loaderPicker").addEventListener("click",()=>{$("settingsPanel").classList.remove("open");window.JokerLoader?.picker();});
 $("startChat").addEventListener("click",()=>openSection("chat.html"));$("settingsBtn").addEventListener("click",()=>{$("settingsPanel").classList.add("open");$("settingsClose").focus();});$("settingsClose").addEventListener("click",()=>$("settingsPanel").classList.remove("open"));$("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").classList.remove("open");});$("textSizeToggle").addEventListener("click",()=>{document.body.classList.toggle("large-text");$("textSizeToggle").textContent=document.body.classList.contains("large-text")?"إلغاء تكبير النصوص":"تكبير النصوص";});$("backHome").addEventListener("click",closeSection);
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.nav;if(key==="home"){closeSection();return;}if(key==="more"){openSection("joker-tools.html");return;}if(routes[key])openSection(routes[key]);}));
 
 window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==$("sectionFrame").contentWindow)return;if(e.data?.type==="joker-open-section"&&typeof e.data.page==="string")openSection(e.data.page);});
 // The shell owns navigation. Never allow a section to load another shell inside its frame.
-$("sectionFrame").addEventListener("load",()=>{window.JokerLoader?.hide();try{
+$("sectionFrame").addEventListener("load",()=>{window.JokerLoader?.setProgress(100);window.JokerLoader?.hide();try{
  const frame=$("sectionFrame"),d=frame.contentDocument;if(!d||!$("sectionView").classList.contains("show"))return;
  const u=new URL(frame.contentWindow.location.href);
  if(u.origin!==location.origin)return;
