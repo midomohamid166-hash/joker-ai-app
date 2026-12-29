@@ -32,7 +32,7 @@ test("all books 1-165 have non-empty content, summary, and section headings",()=
 });
 
 test("unapproved books 174-210 are denied by every learning and retrieval surface",()=>{
-  for(let id=174;id<=210;id++)assert.equal(learning.bookFor("كتاب "+id),null,"book "+id+" must be denied");
+  for(let id=174;id<=210;id++){\n    assert.equal(learning.bookFor("كتاب "+id),null,"book "+id+" must be denied");\n    const blocked=retrieval.retrieveForAgent("الكتاب "+id,"knowledge");\n    assert.equal(blocked.status,"no_evidence","retrieval must deny book "+id);\n    assert.deepEqual(blocked.sources,[]);\n  }
   assert.ok(learning.books().every(book=>book.id<=165));
   assert.equal(learning.contextFor("كتاب 174").includes("E-Commerce Store"),false);
   assert.equal(learning.retrieve("كتاب 174","محتوى تجريبي"),null);
