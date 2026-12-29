@@ -40,7 +40,7 @@ jobs:
           REQUESTED_SHA: ${{ inputs.commit_sha }}
         run: |
           set -euo pipefail
-          REQUESTED_SHA="${REQUESTED_SHA,,}"
+          REQUESTED_SHA="\${REQUESTED_SHA,,}"
           ACTUAL_SHA="$(git rev-parse HEAD)"
           [[ "$ACTUAL_SHA" == "$REQUESTED_SHA" ]] || { echo "Checked out commit does not match requested SHA"; exit 1; }
 
@@ -54,15 +54,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run repository unit and security tests
+      - name: Run all repository tests
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t UNIT_TESTS < <(find tests -maxdepth 1 -type f \
-            \( -name '*.test.cjs' -o -name '*.test.js' \) \
-            ! -name '*.browser.test.cjs' ! -name '*-ui.test.cjs' ! -name '*-evidence.test.cjs' \
-            ! -name '*live*' ! -name 'preview-openrouter-probe.test.cjs' | sort)
-          node --test "${UNIT_TESTS[@]}" api/*.test.js server/api/*.test.js server/api/agent/*.test.js
+          node --test tests/*.test.cjs server/api/*.test.js server/api/agent/*.test.js
           python -m py_compile .github/scripts/*.py
 
       - name: Install pinned Vercel CLI
@@ -91,7 +87,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          URL="$(vercel deploy --prebuilt --yes 2>&1 | tail -n 1)"
+          URL="$(vercel deploy --prebuilt --yes)"
           [[ "$URL" == https://* ]] || { echo "Vercel did not return a Preview URL"; exit 1; }
           echo "preview_url=$URL" >> "$GITHUB_OUTPUT"
 
