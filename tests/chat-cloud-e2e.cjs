@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
 async function provider(name) {
   const prefix = name.toUpperCase() + "_API_KEY";
   if (!Object.keys(process.env).some(k => (k === prefix || k.startsWith(prefix + "_")) && process.env[k]?.trim())) throw Error(name + ": GitHub Actions secret not configured");
@@ -17,6 +16,7 @@ async function provider(name) {
   } finally {Object.assign(process.env,saved);}
 }
 async function cloud() {
+  const { chromium } = require("playwright");
   const browser=await chromium.launch({headless:true});
   try {
     const context=await browser.newContext();
