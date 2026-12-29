@@ -63,7 +63,7 @@ test("manual Preview workflow is dispatch-only, exact-SHA, pinned and non-produc
   const file = path.join(__dirname, "..", ".github", "workflows", "manual-preview-deploy.yml");
   const yaml = fs.readFileSync(file, "utf8");
   assert.match(yaml, /^on:\n  push:/m);
-  assert.match(yaml, /work\\/joker-core-repair-20261229/);
+  assert.ok(yaml.includes("work/joker-core-repair-20261229"));
   assert.match(yaml, /workflow_dispatch:/);
   assert.doesNotMatch(yaml, /^\s+pull_request:/m);
   assert.match(yaml, /required: true/);
