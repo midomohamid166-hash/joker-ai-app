@@ -156,10 +156,18 @@ button:disabled{opacity:.45}button:focus-visible,input:focus-visible{outline:2px
 </body>
 </html>`;
 
+function auditWindowIsOpen(env, now = Date.now()) {
+  if (env.VERCEL_ENV !== "preview" || env.KEY_AUDIT_ENABLED !== "true") return false;
+  const notBefore = Date.parse(env.KEY_AUDIT_NOT_BEFORE || "");
+  const expiresAt = Date.parse(env.KEY_AUDIT_EXPIRES_AT || "");
+  if (!Number.isFinite(notBefore) || !Number.isFinite(expiresAt) || expiresAt <= notBefore) return false;
+  return now >= notBefore && now < expiresAt;
+}
+
 module.exports = function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  if (process.env.VERCEL_ENV !== "preview") return res.status(404).end();
+  if (!auditWindowIsOpen(process.env)) return res.status(404).end();
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).end();
@@ -168,3 +176,4 @@ module.exports = function handler(req, res) {
   return res.status(200).send(PAGE);
 };
 module.exports.PAGE = PAGE;
+module.exports.auditWindowIsOpen = auditWindowIsOpen;
