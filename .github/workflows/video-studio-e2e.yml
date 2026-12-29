@@ -1,0 +1,61 @@
+name: Video Studio mobile E2E
+
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - "video-studio.html"
+      - ".github/scripts/video_studio_e2e.py"
+      - ".github/workflows/video-studio-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-studio-e2e-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-editor-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - name: Install Python and FFmpeg
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Serve the real editor page
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 > /tmp/joker-http.log 2>&1 &
+          echo $! > /tmp/joker-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/video-studio.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/joker-http.log
+          exit 1
+      - name: Run real mobile editor workflow and MediaRecorder export
+        env:
+          GITHUB_WORKSPACE: \${{ github.workspace }}
+        run: python .github/scripts/video_studio_e2e.py
+      - name: Upload mobile screenshot and exported video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-video-studio-mobile-test
+          path: video-studio-test-output/
+          if-no-files-found: error
+          retention-days: 1
