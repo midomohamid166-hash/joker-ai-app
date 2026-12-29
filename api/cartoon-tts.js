@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
       const espeak = await createEspeak();
       espeak.setVoice('ar');
       const pitches = [75, 38, 62, 48, 25];
-      const result = espeak.synthesize(text, {pitch:pitches[voice], rate: voice === 0 ? 185 : 155});
+      const result = espeak.synthesize(text, {pitch:pitches[voice], rate: [185, 145, 170, 135, 115][voice]});
       if (!result.samples.length) return res.status(502).json({error:'TTS_EMPTY_AUDIO'});
       res.setHeader('Content-Type','audio/wav');
       return res.status(200).send(Buffer.from(encodeWav(result.samples, result.sampleRate)));

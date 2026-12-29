@@ -1,45 +1,50 @@
-name: Cartoon Studio mobile E2E
+name: Cartoon studio real speech export
 on:
   push:
     branches: [feature/joker-full-upgrade]
     paths:
       - cartoon-studio.html
-      - .github/scripts/cartoon_studio_e2e.py
+      - api/cartoon-tts.js
+      - package.json
+      - package-lock.json
+      - .github/scripts/cartoon*
       - .github/workflows/cartoon-studio-e2e.yml
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: cartoon-studio-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  mobile:
+  test:
+    if: github.ref == 'refs/heads/feature/joker-full-upgrade'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          ref: feature/joker-full-upgrade
+          node-version: 24
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install browser and decoder
-        run: |
-          python -m pip install playwright
+      - run: npm install --ignore-scripts
+      - run: |
+          python -m pip install playwright numpy
           python -m playwright install --with-deps chromium
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          ffmpeg -version
-      - name: Run mobile editor and export
+      - name: Run actual API and browser export
         run: |
-          python -m http.server 8000 --bind 127.0.0.1 > /tmp/cartoon-http.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/cartoon-studio.html >/dev/null && break; sleep 1; done
+          node .github/scripts/cartoon_test_server.cjs > /tmp/cartoon-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/cartoon-server.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/cartoon-studio.html >/dev/null; then break; fi
+            sleep 1
+          done
           python .github/scripts/cartoon_studio_e2e.py
-      - name: Upload evidence
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: cartoon-studio-mobile-evidence
           path: cartoon-test-output/
           if-no-files-found: warn
-          retention-days: 1
+          retention-days: 7
