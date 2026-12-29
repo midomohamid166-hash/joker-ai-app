@@ -33,7 +33,12 @@ with sync_playwright() as p:
     page.locator("#characterVoiceMode").select_option("recording")
     page.locator("#lineText").fill("مرحبا")
     page.locator("#addLine").click()
-    page.wait_for_function("JSON.parse(localStorage.getItem('joker-cartoon-auto')).scenes[0].lines.length===1")
+    try:
+        page.wait_for_function("JSON.parse(localStorage.getItem('joker-cartoon-auto')).scenes[0].lines.length===1",timeout=5000)
+    except Exception:
+        print("DEBUG",page.locator("#status").inner_text(),page.evaluate("JSON.stringify({state:state(),voice:document.querySelector('#characterVoiceMode').value,start:document.querySelector('#lineStart').value,duration:document.querySelector('#lineDuration').value})")[:4000],errors,flush=True)
+        page.screenshot(path=str(out/"mobile-failure.png"),full_page=True)
+        raise
     assert saved(page)["scenes"][0]["lines"][0]["audio"]==first
     page.locator("#characterVoiceMode").scroll_into_view_if_needed()
     page.screenshot(path=str(out/"mobile-voice.png"))
