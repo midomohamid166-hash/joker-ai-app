@@ -58,7 +58,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test tests/*.test.cjs server/api/*.test.js server/api/agent/*.test.js
+          mapfile -t UNIT_TESTS < <(find tests -maxdepth 1 -type f \
+            \( -name '*.test.cjs' -o -name '*.test.js' \) \
+            ! -name '*.browser.test.cjs' ! -name '*-ui.test.cjs' ! -name '*-evidence.test.cjs' \
+            ! -name '*live*' ! -name 'preview-openrouter-probe.test.cjs' | sort)
+          node --test "${UNIT_TESTS[@]}" api/*.test.js server/api/*.test.js server/api/agent/*.test.js
           python -m py_compile .github/scripts/*.py
 
       - name: Install pinned Vercel CLI

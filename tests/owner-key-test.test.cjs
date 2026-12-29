@@ -34,9 +34,9 @@ test("owner key test page is served only on Preview and uses the existing protec
   try {
     const res = invoke({ method: "GET", headers: {} });
     assert.equal(res.statusCode, 200);
-    assert.match(res.headers["Content-Type"], /text\\/html/);
+    assert.match(res.headers["Content-Type"], /text\/html/);
     assert.match(res.body, /lang="ar" dir="rtl"/);
-    assert.match(res.body, /\\/api\\/status/);
+    assert.match(res.body, /\/api\/status/);
     assert.match(res.body, /keyDedupAudit/);
     assert.match(res.body, /providerGenerationProof/);
     assert.match(res.body, /signIn/);
@@ -62,15 +62,15 @@ test("owner key page rejects methods other than GET", () => {
 test("manual Preview workflow is dispatch-only, exact-SHA, pinned and non-production", () => {
   const file = path.join(__dirname, "..", ".github", "workflows", "manual-preview-deploy.yml");
   const yaml = fs.readFileSync(file, "utf8");
-  assert.match(yaml, /^on:\\n  workflow_dispatch:/m);
-  assert.doesNotMatch(yaml, /^\\s+(push|pull_request):/m);
+  assert.match(yaml, /^on:\n  workflow_dispatch:/m);
+  assert.doesNotMatch(yaml, /^\s+(push|pull_request):/m);
   assert.match(yaml, /required: true/);
-  assert.match(yaml, /ref: \\$\\{\\{ inputs\\.commit_sha \\}\\}/);
+  assert.match(yaml, /ref: \$\{\{ inputs\.commit_sha \}\}/);
   assert.match(yaml, /git rev-parse HEAD/);
-  assert.match(yaml, /vercel@41\\.7\\.2/);
+  assert.match(yaml, /vercel@41\.7\.2/);
   assert.match(yaml, /vercel pull --yes --environment=preview/);
   assert.match(yaml, /vercel build/);
   assert.match(yaml, /vercel deploy --prebuilt --yes/);
   assert.doesNotMatch(yaml, /--prod/i);
-  assert.doesNotMatch(yaml, /npx\\s+vercel/i);
+  assert.doesNotMatch(yaml, /npx\s+vercel/i);
 });
