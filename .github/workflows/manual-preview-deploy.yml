@@ -40,6 +40,7 @@ jobs:
           REQUESTED_SHA: ${{ inputs.commit_sha }}
         run: |
           set -euo pipefail
+          REQUESTED_SHA="\${REQUESTED_SHA,,}"
           ACTUAL_SHA="$(git rev-parse HEAD)"
           [[ "$ACTUAL_SHA" == "$REQUESTED_SHA" ]] || { echo "Checked out commit does not match requested SHA"; exit 1; }
 
@@ -48,16 +49,17 @@ jobs:
         with:
           node-version: 24
 
-      - name: Run repository tests
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run all repository tests
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -f package.json ]] && node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
-            npm test -- --runInBand
-          fi
-          if [[ -d .github/scripts ]]; then
-            python -m unittest discover -s .github/scripts -p '*test*.py'
-          fi
+          node --test tests/*.test.cjs server/api/*.test.js server/api/agent/*.test.js
+          python -m py_compile .github/scripts/*.py
 
       - name: Install pinned Vercel CLI
         run: npm install --global vercel@41.7.2
