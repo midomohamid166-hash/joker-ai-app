@@ -91,7 +91,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          URL="$(vercel deploy --prebuilt --yes)"
+          URL="$(vercel deploy --prebuilt --yes 2>&1 | tail -n 1)"
           [[ "$URL" == https://* ]] || { echo "Vercel did not return a Preview URL"; exit 1; }
           echo "preview_url=$URL" >> "$GITHUB_OUTPUT"
 

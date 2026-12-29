@@ -67,6 +67,10 @@ test("manual Preview workflow is dispatch-only, exact-SHA, pinned and non-produc
   assert.match(yaml, /required: true/);
   assert.match(yaml, /ref: \$\{\{ inputs\.commit_sha \}\}/);
   assert.match(yaml, /git rev-parse HEAD/);
+  assert.match(yaml, /secrets\.VERCEL_TOKEN/);
+  assert.match(yaml, /secrets\.VERCEL_ORG_ID/);
+  assert.match(yaml, /secrets\.VERCEL_PROJECT_ID/);
+  assert.doesNotMatch(yaml, /--token/i);
   assert.match(yaml, /vercel@41\.7\.2/);
   assert.match(yaml, /vercel pull --yes --environment=preview/);
   assert.match(yaml, /vercel build/);
