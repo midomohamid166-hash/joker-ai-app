@@ -12,8 +12,8 @@ def probe_json(args):
     return json.loads(subprocess.check_output(["ffprobe", "-v", "error", *args, "-of", "json", str(export_path)], text=True))
 
 # Deterministic local media fixtures; FFmpeg only prepares inputs/probes output.
-run(["ffmpeg","-y","-f","lavfi","-i","color=c=0x34205e:s=640x360:r=30:d=3","-an","-c:v","libx264","-pix_fmt","yuv420p",str(OUT/"clip-one.mp4")])
-run(["ffmpeg","-y","-f","lavfi","-i","color=c=0x15566c:s=640x360:r=30:d=3","-an","-c:v","libx264","-pix_fmt","yuv420p",str(OUT/"clip-two.mp4")])
+run(["ffmpeg","-y","-f","lavfi","-i","color=c=0x34205e:s=640x360:r=30:d=3","-vf","drawbox=x=250:y=110:w=140:h=140:color=0xffcc33:t=fill,drawbox=x=30:y=30:w=90:h=70:color=0x28bfff:t=fill","-an","-c:v","libx264","-pix_fmt","yuv420p",str(OUT/"clip-one.mp4")])
+run(["ffmpeg","-y","-f","lavfi","-i","color=c=0x15566c:s=640x360:r=30:d=3","-vf","drawbox=x=250:y=110:w=140:h=140:color=0xff5533:t=fill,drawbox=x=30:y=30:w=90:h=70:color=0x9aff33:t=fill","-an","-c:v","libx264","-pix_fmt","yuv420p",str(OUT/"clip-two.mp4")])
 run(["ffmpeg","-y","-f","lavfi","-i","sine=frequency=440:sample_rate=44100:duration=8","-c:a","libmp3lame","-q:a","4",str(OUT/"music.mp3")])
 
 errors=[]
@@ -56,13 +56,13 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2 && document.querySelectorAll('#audioTrack .segment').length === 1", timeout=20000)
     page.wait_for_function("[...document.querySelectorAll('#videoTrack canvas.segment-thumb')].length === 2 && [...document.querySelectorAll('#videoTrack canvas.segment-thumb')].every(c => c.dataset.thumbnailReady === 'true')", timeout=15000)
     thumbnail_check = page.evaluate("""() => [...document.querySelectorAll('#videoTrack canvas.segment-thumb')].map(c => ({ready:c.dataset.thumbnailReady === 'true', pixel:[...c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data]}))""")
-    expected_thumbnail_rgb = [(51,31,93),(20,84,106)]
-    assert len(thumbnail_check)==2 and all(x['ready'] and sum(x['pixel'][:3])>80 for x in thumbnail_check), f"Video thumbnails are blank or near-black: {thumbnail_check}"
+    expected_thumbnail_rgb = [(255,204,51),(255,85,51)]
+    assert len(thumbnail_check)==2 and all(x['ready'] and sum(x['pixel'][:3])>200 for x in thumbnail_check), f"Video thumbnails are blank or near-black: {thumbnail_check}"
     assert all(sum(abs(thumbnail_check[i]['pixel'][j]-expected_thumbnail_rgb[i][j]) for j in range(3))<75 for i in range(2)), f"Video thumbnails do not match decoded frames from the two distinct source clips: {thumbnail_check}"
     page.wait_for_function("""() => {
       const c=document.querySelector('#screen'), x=c.getContext('2d');
       const p=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;
-      return document.querySelector('#empty').classList.contains('hidden') && (p[0]+p[1]+p[2])>20;
+      return document.querySelector('#empty').classList.contains('hidden') && p[0]>220 && p[1]>160 && p[2]<100;
     }""", timeout=15000)
     preview = page.evaluate("""() => ({
       emptyHidden:document.querySelector('#empty').classList.contains('hidden'),
@@ -70,7 +70,7 @@ with sync_playwright() as p:
       clock:document.querySelector('#time').textContent.trim()
     })""")
     assert preview['emptyHidden'], f"Preview still shows empty state: {preview}"
-    assert max(preview['pixel'][:3]) > 20, f"Preview canvas has no decoded frame: {preview}"
+    assert preview['pixel'][0]>220 and preview['pixel'][1]>160 and preview['pixel'][2]<100, f"Preview canvas has no decoded frame: {preview}"
     assert preview['clock'] == '00:00 / 00:06', f"Project clock incorrect: {preview}"
     page.locator("#videoTrack .segment").nth(0).click()
     page.wait_for_function("!document.querySelector('#scrub').disabled", timeout=15000)
