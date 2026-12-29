@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const handler = require("../api/status.js");
 
 const envNames = [
-  "VERCEL_ENV", "ENABLE_KEY_DEDUP_AUDIT", "SUPABASE_URL", "SUPABASE_ANON_KEY",
+  "VERCEL_ENV", "ENABLE_KEY_DEDUP_AUDIT", "KEY_AUDIT_ENABLED", "KEY_AUDIT_NOT_BEFORE", "KEY_AUDIT_EXPIRES_AT", "SUPABASE_URL", "SUPABASE_ANON_KEY",
   "JOKER_OWNER_USER_ID", "GROQ_API_KEY", "GROQ_API_KEY_1", "GROQ_API_KEY_2",
   "GEMINI_API_KEY_1", "OPENROUTER_API_KEY_1"
 ];
@@ -24,6 +24,9 @@ function setup(t, values = {}) {
     SUPABASE_URL: "https://audit-test.supabase.co",
     SUPABASE_ANON_KEY: "anon-test",
     JOKER_OWNER_USER_ID: "owner-id",
+    KEY_AUDIT_ENABLED: "true",
+    KEY_AUDIT_NOT_BEFORE: "2020-01-01T00:00:00.000Z",
+    KEY_AUDIT_EXPIRES_AT: "2099-01-01T00:00:00.000Z",
     ...values
   });
   t.after(() => {
@@ -33,6 +36,8 @@ function setup(t, values = {}) {
     }
   });
 }
+const ownerToken = "header." + Buffer.from(JSON.stringify({ amr: [{ method: "password", timestamp: Math.floor(Date.now() / 1000) }] })).toString("base64url") + ".signature";
+const staleOwnerToken = "header." + Buffer.from(JSON.stringify({ amr: [{ method: "password", timestamp: 1 }] })).toString("base64url") + ".signature";
 function auth(t, userId = "owner-id", providerResponse = async () => ({
   ok: true, status: 200, json: async () => ({})
 })) {
@@ -62,7 +67,7 @@ test("authenticated non-owner is forbidden from audit", async t => {
   setup(t, { VERCEL_ENV: "preview", ENABLE_KEY_DEDUP_AUDIT: "true" });
   auth(t, "regular-user");
   const result = response();
-  await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: "Bearer user" } }, result);
+  await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: `Bearer ${ownerToken}` } }, result);
   assert.equal(result.statusCode, 403);
 });
 
@@ -70,7 +75,7 @@ test("owner audit stays hidden when feature flag is absent", async t => {
   setup(t, { VERCEL_ENV: "preview" });
   auth(t);
   const result = response();
-  await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: "Bearer owner" } }, result);
+  await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: "Bearer ${ownerToken}" } }, result);
   assert.equal(result.statusCode, 404);
 });
 
@@ -106,7 +111,13 @@ test("Preview owner receives only duplicate environment-name groups", async t =>
   const result = response();
   await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: "Bearer owner" } }, result);
   assert.equal(result.statusCode, 200);
-  assert.deepEqual(result.body, { ok: true, groups: [["GROQ_API_KEY", "GROQ_API_KEY_1"]] });
+  assert.deepEqual(result.body.variables, [
+    { name: "GROQ_API_KEY", provider: "groq", duplicate: false, validity: "valid" },
+    { name: "GROQ_API_KEY_1", provider: "groq", duplicate: true, validity: "valid" },
+    { name: "GROQ_API_KEY_2", provider: "groq", duplicate: false, validity: "valid" },
+    { name: "GEMINI_API_KEY_1", provider: "gemini", duplicate: false, validity: "valid" },
+    { name: "OPENROUTER_API_KEY_1", provider: "openrouter", duplicate: false, validity: "valid" }
+  ]);
   const serialized = JSON.stringify(result.body);
   for (const value of ["credential-a", "credential-b", "credential-c", "credential-d", "sha256", "digest"]) {
     assert.equal(serialized.includes(value), false);
@@ -139,20 +150,16 @@ test("owner key validity scan is Preview-only, deduplicated, metadata-only and r
   await handler({ method: "POST", body: {}, headers: { authorization: "Bearer owner" } }, result);
   assert.equal(result.statusCode, 200);
   assert.equal(providerCalls.length, 4);
-  assert.deepEqual(result.body.keyChecks.map(item => item.envName), [
+  assert.deepEqual(result.body.variables.map(item => item.name), [
     "GROQ_API_KEY", "GROQ_API_KEY_2", "GEMINI_API_KEY_1", "OPENROUTER_API_KEY_1"
   ]);
-  assert.deepEqual(result.body.keyChecks.map(item => item.category), ["valid", "quota", "invalid", "uncertain"]);
-  assert.ok(result.body.keyChecks.every(item => Number.isInteger(item.elapsedMs) && item.elapsedMs >= 0));
-  assert.deepEqual(
-    result.body.keyChecks.map(item => item.httpStatus),
-    [200, 429, 401, 403]
-  );
+  assert.deepEqual(result.body.variables.map(item => item.validity), ["valid", "quota", "invalid", "uncertain"]);
+  assert.ok(result.body.variables.every(item => Object.keys(item).sort().join(",") === "duplicate,name,provider,validity"));
   const serialized = JSON.stringify(result.body);
   for (const value of ["groq-a", "groq-b", "gemini-a", "openrouter-a", "sha256", "digest"]) {
     assert.equal(serialized.includes(value), false);
   }
-  assert.match(result.body.probeScope, /No generation request/);
+  assert.equal(result.body.probeScope, undefined);
 });
 
 test("production owner cannot trigger live key probes even with the audit flag enabled", async t => {
@@ -233,7 +240,7 @@ test("owner Preview generation proof routes Groq then Gemini with a fixed minima
   assert.equal(result.body.ok, true);
   assert.equal(result.body.result, "generation_confirmed");
   assert.equal(result.body.provider, "gemini");
-  assert.equal(result.body.envName, "GEMINI_API_KEY_1");
+  assert.equal(result.body.variable, "GEMINI_API_KEY_1");
   assert.deepEqual(calls.map(call => call.url.includes("api.groq.com") ? "groq" : "gemini"), ["groq", "gemini"]);
   assert.equal(calls[0].payload.max_tokens, 8);
   assert.equal(calls[1].payload.generationConfig.maxOutputTokens, 8);
