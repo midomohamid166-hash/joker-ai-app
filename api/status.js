@@ -1,6 +1,6 @@
 "use strict";
 const { verifyOwner, hasRecentPasswordConfirmation } = require("../lib/owner-auth.js");
-const { getNamedProviderKeys, getProviderKeyInventory, getDuplicateProviderKeyGroups } = require("../lib/provider-keys.js");
+const { getNamedProviderKeys, getProviderKeyInventory } = require("../lib/provider-keys.js");
 
 let auditInFlight = false;
 
