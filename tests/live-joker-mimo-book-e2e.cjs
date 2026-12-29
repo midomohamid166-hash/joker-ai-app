@@ -30,9 +30,9 @@ async function main() {
       required: [/(?:Defense in Depth|الدفاع متعدد الطبقات)/i, /(?:Least Privilege|أقل\s*(?:صلاحية|امتيازات))/i]
     },
     {
-      id: 200,
-      question: "الكتاب 200 Real-Time Audio & Video Communication: اشرح Jitter Buffer ودوره في التعامل مع تقلبات الشبكة، واربطه بميزانية التأخير ومزامنة الصوت والفيديو.",
-      required: [/(?:Jitter Buffer|مخزن التذبذب)/i, /(?:latency|التأخير)/i, /(?:synchronization|المزامنة|مزامنة)/i]
+      id: 1,
+      question: "الكتاب 1 Kotlin Programming Guide: اشرح كيف تستخدم Kotlin وViewModel لبناء شاشة أندرويد تفصل الواجهة عن البيانات.",
+      required: [/(?:Kotlin|كوتلن)/i, /ViewModel/i, /(?:Android|أندرويد)/i]
     }
   ];
   const results = [];

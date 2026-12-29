@@ -23,7 +23,7 @@ function resolveBookFromMessages(messages, preferredBookId = null) {
     book = JokerLearning.books().find(item => Number(item.id) === selectedId) || null;
   }
   if (!book && !preferredBookId && !explicit && JokerLearning?.bookFor) book = JokerLearning.bookFor(userText);
-  if (!book || !Number.isInteger(Number(book.id)) || typeof book.path !== "string") return null;
+  if (!book || book.approved !== true || !Number.isInteger(Number(book.id)) || Number(book.id) < 1 || Number(book.id) > 165 || typeof book.path !== "string") return null;
   const relative = book.path.replace(/\\/g, "/");
   if ((!relative.startsWith("knowledge/books/") && !relative.startsWith("docs/books/")) || relative.split("/").includes("..")) return null;
   try {

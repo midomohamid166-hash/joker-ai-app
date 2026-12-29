@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Approved book lock, content integrity, and retrieval regression tests
+        run: node --test tests/joker-learning-books.test.cjs tests/joker-book-retrieval.test.cjs tests/joker-books.test.cjs tests/joker-legacy-books.test.cjs tests/book-content-injection.test.cjs
       - name: Control-plane security and data contract tests
         run: node --test tests/control-plane.test.cjs
       - name: Provider and chat regression tests

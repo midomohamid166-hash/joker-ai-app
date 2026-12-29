@@ -10,7 +10,7 @@ function response() {
 
 for (const book of [
   { id: 165, path: "knowledge/books/165.md", question: "من محتوى الكتاب 165 نفسه: ما أول خطوة عملية وما ترتيب أقسامه؟", expected: ["هندسة الأمن", "نمذجة التهديدات", "حدود الثقة"] },
-  { id: 200, path: "docs/books/200-real-time-audio-video-communication.md", question: "من محتوى الكتاب 200 نفسه: ما أول قسم وما الموضوعات الأساسية؟", expected: ["بنية الاتصال الفوري", "Audio Capture", "Jitter Buffer"] }
+  { id: 1, path: "knowledge/books/001.md", question: "من محتوى الكتاب 1 نفسه: ما أهم خطوات إنشاء شاشة أندرويد؟", expected: ["الوصف", "درس تطبيقي", "ViewModel"] }
 ]) {
   for (const persona of ["helpful", "mimo"]) {
     test("server injects actual book " + book.id + " file into " + persona + " provider prompt", async () => {
