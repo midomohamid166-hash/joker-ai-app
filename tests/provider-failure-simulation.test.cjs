@@ -120,7 +120,7 @@ test("simulated Groq and Gemini outages switch to OpenRouter", async t => {
   assert.deepEqual(simulator.calls.map(call => call.httpStatus), [503, 503, 200]);
 });
 
-test("simulated failure of every provider returns an explicit connection error and never a local reply", async t => {
+test("simulated failure of every provider including Groq 429 returns 503 and never a local reply", async t => {
   setup(t, {
     GROQ_API_KEY: "test-groq-down",
     GEMINI_API_KEY_1: "test-gemini-down",
@@ -136,7 +136,7 @@ test("simulated failure of every provider returns an explicit connection error a
       Gemini: { GEMINI_API_KEY_1: "test-gemini-down" },
       OpenRouter: { OPENROUTER_API_KEY_1: "test-openrouter-down" }
     },
-    failures: { Groq: 503, Gemini: 503, OpenRouter: 503 }
+    failures: { Groq: 429, Gemini: 503, OpenRouter: 503 }
   });
   const result = await runChat(simulator);
   assert.equal(result.statusCode, 503);
