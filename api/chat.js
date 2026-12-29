@@ -290,28 +290,6 @@ async function geminiFallback(parsed, res, attempts, configured, reason, deadlin
   return false;
 }
 
-let localBrain = null;
-try {
-  require("../joker-local-brain.js");
-  localBrain = globalThis.JokerLocalBrain || null;
-} catch (_) {}
-
-async function localFallback(parsed, res, reason, attempts = []) {
-  if (!parsed.hasImage && (!localBrain || typeof localBrain.generate !== "function")) return false;
-  try {
-    // The local rules engine is text-only. Never pretend it analyzed image pixels.
-    const result = parsed.hasImage
-      ? { reply: "لا أستطيع تحليل محتوى الصورة دون اتصال بمزوّد رؤية سحابي. أعد المحاولة عند توفر الاتصال.", provider: "Joker Local", model: "offline-vision-unavailable" }
-      : await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
-    const reply = typeof result === "string" ? result : (result?.reply || result?.text);
-    if (typeof reply !== "string" || !reply.trim()) return false;
-    res.setHeader("X-Joker-Brain", "local");
-    res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
-    return true;
-  } catch (_) { return false; }
-}
-
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -340,7 +318,6 @@ module.exports = async function handler(req, res) {
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", Math.min(deadline, Date.now() + 8000))) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", deadline)) return;
-    if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
     return res.status(503).json({ ok: false, error: "تعذر تشغيل المساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "AI_PROVIDERS_UNAVAILABLE" });
   }
 
@@ -399,9 +376,6 @@ module.exports = async function handler(req, res) {
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", Math.min(deadline, Date.now() + 8000))) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", deadline)) return;
-  if (await localFallback(parsed, res, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", {
-    configured: providerKeyCounts, items: providerAttempts, retryAfter
-  })) return;
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));

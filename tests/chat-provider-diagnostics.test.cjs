@@ -49,33 +49,28 @@ test("provider chain remains Groq then Gemini then OpenRouter when no fallback k
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });
 
-test("Groq daily quota returns a clearly labeled local answer when local brain is available",async()=>{
- const oldFetch=global.fetch,oldGenerate=globalThis.JokerLocalBrain.generate,oldGroq=process.env.GROQ_API_KEY;
- process.env.GROQ_API_KEY="gsk_test_LOCAL_FALLBACK";
- globalThis.JokerLocalBrain.generate=async()=>({reply:"إجابة محلية للاختبار",provider:"Joker Local"});
- global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted; try again in 14m24s"}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.match(res.body.notice,/انتهت الحصة المتاحة حاليًا/);assert.equal(res.body.retryAfter,864);}
- finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
+test("chat never returns a local answer when cloud quota is exhausted",async()=>{
+ const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY_1,oldOpenRouter=process.env.OPENROUTER_API_KEY_1;
+ let localCalls=0;
+ const oldGenerate=globalThis.JokerLocalBrain.generate;
+ globalThis.JokerLocalBrain.generate=async()=>{localCalls++;return{reply:"LOCAL_MUST_NOT_BE_USED"};};
+ process.env.GROQ_API_KEY="gsk_test_NO_LOCAL";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENROUTER_API_KEY_1;
+ global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted"}})});
+ try{
+  const res=response();await handler(request(),res);
+  assert.equal(res.statusCode,429);
+  assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(res.body.reply,undefined);
+  assert.equal(res.body.provider,undefined);
+  assert.equal(res.body.fallback,undefined);
+  assert.equal(localCalls,0);
+ }finally{
+  global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;
+  if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;
+  if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;
+  if(oldOpenRouter===undefined)delete process.env.OPENROUTER_API_KEY_1;else process.env.OPENROUTER_API_KEY_1=oldOpenRouter;
+ }
 });
-
-test("Groq daily quota returns a local answer with an Arabic retry-delay notice",async()=>{
- const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGenerate=globalThis.JokerLocalBrain.generate;
- process.env.GROQ_API_KEY="gsk_test_LOCAL_FALLBACK";
- globalThis.JokerLocalBrain.generate=async()=>({reply:"إجابة محلية للاختبار",provider:"Joker Local"});
- global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.match(res.body.notice,/انتهت الحصة المتاحة حاليًا/);assert.match(res.body.notice,/864 ثانية/);assert.equal(res.body.reply,"إجابة محلية للاختبار");}
- finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
-});
-
-test("Groq daily quota returns a local reply with a clear Arabic notice and retry delay",async()=>{
- const oldFetch=global.fetch,oldGenerate=globalThis.JokerLocalBrain.generate,oldGroq=process.env.GROQ_API_KEY;
- process.env.GROQ_API_KEY="gsk_test_QUOTA";globalThis.JokerLocalBrain.generate=async()=>({reply:"هذه إجابة محلية للاختبار"});
- global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})});
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,200);assert.equal(res.body.reply,"هذه إجابة محلية للاختبار");assert.equal(res.body.fallback,true);assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.match(res.body.notice,/انتهت الحصة المتاحة حاليًا/);assert.match(res.body.notice,/864 ثانية/);}
- finally{global.fetch=oldFetch;globalThis.JokerLocalBrain.generate=oldGenerate;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
-});
-
-
 
 test("Gemini Flash-Lite is used only after Groq daily quota is exhausted",async()=>{
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GEMINI_API_KEY_1,process.env.GEMINI_MODEL,process.env.OPENAI_API_KEY];const calls=[];
