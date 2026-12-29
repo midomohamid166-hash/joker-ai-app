@@ -22,11 +22,11 @@ test("chat endpoint still returns a real provider reply on a successful provider
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
-test("Groq organization daily quota stops numbered-key retries and preserves the retry delay",async()=>{
+test("Groq quota with no working fallback returns 503 and preserves retry guidance",async()=>{
  const oldFetch=global.fetch,old=[process.env.GROQ_API_KEY,process.env.GROQ_API_KEY_1,process.env.GROQ_API_KEY_2,process.env.GEMINI_API_KEY_1,process.env.OPENAI_API_KEY];let calls=0;
  process.env.GROQ_API_KEY="gsk_test_A";process.env.GROQ_API_KEY_1="gsk_test_B";process.env.GROQ_API_KEY_2="gsk_test_C";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async()=>{calls++;return{ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}})}};
- try{const res=response();await handler(request(),res);assert.equal(res.statusCode,429);assert.equal(calls,1);assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");assert.equal(res.body.retryAfter,864);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details,undefined);assert.doesNotMatch(res.body.error,/Groq|Gemini|OpenRouter|HTTP|API|key/i);assert.equal(res.body.configured,undefined);}
+ try{const res=response();await handler(request(),res);assert.equal(res.statusCode,503);assert.equal(calls,1);assert.equal(res.body.code,"PROVIDERS_UNAVAILABLE");assert.equal(res.body.retryAfter,undefined);assert.equal(res.headers["Retry-After"],"864");assert.equal(res.body.details,undefined);assert.doesNotMatch(res.body.error,/Groq|Gemini|OpenRouter|HTTP|API|key/i);assert.equal(res.body.configured,undefined);}
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });;
 
@@ -58,8 +58,8 @@ test("chat never returns a local answer when cloud quota is exhausted",async()=>
  global.fetch=async()=>({ok:false,status:429,headers:{get:()=>null},text:async()=>JSON.stringify({error:{code:"rate_limit_exceeded",message:"requests per day (RPD) exhausted"}})});
  try{
   const res=response();await handler(request(),res);
-  assert.equal(res.statusCode,429);
-  assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(res.statusCode,503);
+  assert.equal(res.body.code,"PROVIDERS_UNAVAILABLE");
   assert.equal(res.body.reply,undefined);
   assert.equal(res.body.provider,undefined);
   assert.equal(res.body.fallback,undefined);
