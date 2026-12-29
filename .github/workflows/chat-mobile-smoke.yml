@@ -62,7 +62,11 @@ jobs:
             await page.locator('#saveSettings').click();
             await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
             const lightBubble=await page.locator('.assistant .bubble').evaluate(el=>getComputedStyle(el).backgroundColor);
+            const lightText=await page.locator('.assistant .bubble strong').evaluate(el=>getComputedStyle(el).color);
+            const lightLink=await page.locator('.assistant .bubble a').evaluate(el=>getComputedStyle(el).color);
             assert.equal(lightBubble,'rgb(255, 255, 255)','light theme uses a readable light assistant bubble');
+            assert.equal(lightText,'rgb(23, 32, 51)','bold reply text stays dark and readable in light mode');
+            assert.equal(lightLink,'rgb(23, 78, 166)','links use a high-contrast color in light mode');
             await page.screenshot({path:'test-results/joker-chat-mobile-light.png',fullPage:true});
             console.log('PASS: mobile chat 390x844; original images remain static; Markdown, safe clickable links, RTL and dark/light themes verified.');
             console.log('IMAGE_DIMENSIONS='+JSON.stringify(dimensions));
