@@ -20,7 +20,7 @@ async function readJson(response, label) {
   const expectedCommit = process.env.EXPECTED_COMMIT_SHA;
   if (expectedCommit && health.commitSha !== expectedCommit) {
     console.log("SKIP live provider assertions: app Preview commit does not match the tested branch commit.");
-    return;
+    throw new Error('Preview commit mismatch: expected ' + expectedCommit + ', received ' + health.commitSha);
   }
 
   const browser = await chromium.launch({ headless: true });
