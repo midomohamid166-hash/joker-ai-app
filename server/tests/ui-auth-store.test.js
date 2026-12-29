@@ -27,7 +27,7 @@ test("chat keeps Markdown, RTL, and both themes",()=>{
 });
 test("store requires a permanent account for every account-owned operation",()=>{
  assert.match(store,/function requireStoreAccount\(\)/);
- assert.match(store,/!st\.signedIn\|\|st\.isAnonymous/);
+ assert.match(store,/!st\.signedIn\|\|st\.isAnonymous!==false/);
  assert.match(store,/function friendlyStoreError\(/);
  assert.doesNotMatch(store,/id="jokerGuestSignIn"/);
  for(const action of ["digitalPurchaseProduct","rateProduct","deleteProduct","saveProduct","updateProduct","listOrders","listSellerOrders","digitalListUserLibrary","createOrder"]){
