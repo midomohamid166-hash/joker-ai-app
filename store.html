@@ -168,6 +168,7 @@ async function loadMine(){try{await requireStoreAccount();const rows=await api()
 async function loadOrders(){
  const box=$("orders");box.replaceChildren();box.textContent="جاري تحميل مشترياتك…";
  try{
+ await requireStoreAccount();
  const rows=await api().execute("listOrders");box.replaceChildren();
  if(!Array.isArray(rows)||!rows.length){box.textContent="لا توجد طلبات بعد.";return;}
  const states={pending:"قيد المراجعة",accepted:"تم القبول",preparing:"قيد التجهيز",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغي"};
@@ -185,6 +186,7 @@ async function loadOrders(){
 async function loadSellerOrders(){
   const box=$("sellerOrdersList");box.replaceChildren();
   try{
+    await requireStoreAccount();
     const rows=await api().execute("listSellerOrders");
     if(!rows.length){box.textContent="لا توجد طلبات على منتجاتك المنشورة حتى الآن.";return;}
     const labels={pending:"جديد",accepted:"تم القبول",preparing:"قيد التجهيز",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغي"};
@@ -214,6 +216,7 @@ async function loadSellerOrders(){
 async function loadOwned(){
  const box=$("ownedLibrary");box.replaceChildren();box.textContent="جاري تحميل المكتبة…";
  try{
+ await requireStoreAccount();
  const rows=await api().execute("digitalListUserLibrary");box.replaceChildren();box.className="";
  if(!Array.isArray(rows)||!rows.length){box.className="empty";box.textContent="لا توجد منتجات مسجلة في المكتبة.";return;}
  for(const row of rows){
