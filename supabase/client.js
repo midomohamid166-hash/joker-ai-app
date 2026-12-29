@@ -334,11 +334,6 @@
         if (!userId) throw new Error("سجّل الدخول أو تابع كزائر لاسترجاع بياناتك.");
         return request("/rest/v1/app_records?select=data&owner_id=eq." + encodeURIComponent(userId) + "&app_key=eq." + encodeURIComponent(String(p.appKey || "default")) + "&record_key=eq." + encodeURIComponent(String(p.recordKey || "main")) + "&limit=1");
       }
-      case "digitalEnsureSession": {
-        if (userId) return { userId, isAnonymous: !!s.user.is_anonymous };
-        const result = await execute("signInAnonymously");
-        return { userId: result.user.id, isAnonymous: true };
-      }
       case "digitalListApps":
         return request("/rest/v1/digital_apps?select=*,digital_app_versions(*)&is_published=eq.true&order=created_at.desc", {}, false);
       case "digitalListUserLibrary": {

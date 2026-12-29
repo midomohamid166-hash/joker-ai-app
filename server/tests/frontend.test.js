@@ -35,6 +35,19 @@ test("chat hides Supabase project credentials without disabling account and Goog
   assert.doesNotMatch(client, /if\s*\(!save\s*\|\|\s*!test\)\s*return/);
 });
 
+
+test("digital store loads the public catalog without anonymous sign-in", () => {
+  const store = readFileSync(new URL("../../store-digital.html", import.meta.url), "utf8");
+  const client = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
+  assert.doesNotMatch(store, /digitalEnsureSession|signInAnonymously/);
+  assert.match(store, /call\("digitalListApps"\)/);
+  assert.match(store, /if\(signedIn\)/);
+  assert.match(store, /سجّل الدخول من إعدادات الشات/);
+  assert.match(store, /function storeError\(/);
+  assert.doesNotMatch(client, /case "digitalEnsureSession"/);
+  assert.match(client, /case "digitalListApps":\s*return request\([^;]+, \{\}, false\)/);
+});
+
 test("generated game previews receive a no-network CSP before sandbox execution", () => {
   const start = gameStudio.indexOf("function safeHtml(raw){");
   const end = gameStudio.indexOf("\nlet phaserSource", start);
