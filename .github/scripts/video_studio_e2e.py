@@ -132,7 +132,7 @@ assert abs(duration-expected_duration)<=tolerance, f"Export duration {duration:.
 video_decode=subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(export_path),"-map","0:v:0","-an","-f","null","-"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
 assert video_decode.returncode==0, f"Video decode failed: {video_decode.stderr[-3000:]}"
 
-audio_decode=subprocess.run(["ffmpeg","-v","warning","-i",str(export_path),"-map","0:a:0","vn","-f","s16le","-acodec","pcm_s16le","pipe:1"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+audio_decode=subprocess.run(["ffmpeg","-v","warning","-i",str(export_path),"-map","0:a:0","-vn","-f","s16le","-acodec","pcm_s16le","pipe:1"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
 # Correct the no-video option if a platform's FFmpeg rejects the shorthand.
 if audio_decode.returncode != 0 and b"Unrecognized option 'vn'" in audio_decode.stderr:
     audio_decode=subprocess.run(["ffmpeg","-v","warning","-i",str(export_path),"-map","0:a:0","-vn","-f","s16le","-acodec","pcm_s16le","pipe:1"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
