@@ -81,6 +81,7 @@ with sync_playwright() as p:
     page.locator("#videoTrack .segment").nth(0).click()
     page.locator("#delete").click()
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2")
+    page.locator(".tool-tab[data-tab=\"text\"]").click()
     page.locator("#caption").fill("JOKER STUDIO • MOBILE TEST")
     page.locator("#addText").click()
     page.wait_for_function("document.querySelectorAll('#textTrack .segment').length === 1")
