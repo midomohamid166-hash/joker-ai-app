@@ -7,6 +7,7 @@ test("all approved books 001-165 are registered with exact content and summary p
  assert.equal(legacy.length,165);
  for(const book of legacy){
   const id=String(book.id).padStart(3,"0");
+  assert.equal(book.approved,true,"missing explicit approval: "+book.id);
   assert.equal(book.path,"knowledge/books/"+id+".md");
   assert.equal(book.summaryPath,"knowledge/books/summaries/"+id+".summary.md");
   const source=fs.readFileSync(path.join(__dirname,"..",book.path),"utf8");

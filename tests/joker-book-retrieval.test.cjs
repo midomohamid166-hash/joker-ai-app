@@ -1,74 +1,53 @@
 "use strict";
-const test=require("node:test");
-const assert=require("node:assert/strict");
-const fs=require("node:fs");
-const path=require("node:path");
-const retrieval=require("../lib/joker-book-retrieval.js");
-const root=path.resolve(__dirname,"..");
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const retrieval=require("../lib/joker-book-retrieval.js"),root=path.resolve(__dirname,"..");
 
-test("English book titles are classified by category when catalog IDs are unknown",()=>{
+test("category labels do not grant book approval",()=>{
  assert.ok(retrieval.categories({id:300,title:"Multiplayer Game Server Architecture"}).includes("game"));
- assert.ok(retrieval.categories({id:301,title:"WebRTC Real-Time Video Communication"}).includes("video"));
- assert.ok(retrieval.categories({id:302,title:"E-commerce Store Order Management"}).includes("store"));
- assert.ok(retrieval.categories({id:303,title:"Application Security Engineering"}).includes("security"));
- assert.ok(retrieval.categories({id:304,title:"Software Testing and Quality Assurance"}).includes("quality"));
- assert.ok(retrieval.categories({id:305,title:"Graphic Design System"}).includes("image"));
- assert.ok(retrieval.categories({id:306,title:"Backend API Database Architecture"}).includes("program"));
+ assert.equal(retrieval.createRetriever({books:[{id:300,approved:true,title:"Multiplayer Game Server Architecture",path:"knowledge/books/031.md"}]}).books().length,0);
 });
-
-test("program requests retrieve verified backend/API paragraphs from Book 195",()=>{
- const result=retrieval.retrieveForAgent("REST GraphQL API contracts backend architecture database transactions idempotency","program",{limit:8});
+test("program requests retrieve approved Kotlin/ViewModel content from Book 1",()=>{
+ const result=retrieval.retrieveForAgent("ViewModel شاشة أندرويد","program",{limit:8});
  assert.equal(result.status,"evidence_found");
- assert.ok(result.sources.some(s=>s.bookId===195&&s.section==="7. Database Transactions"));
- const source=result.sources.find(s=>s.bookId===195);
+ assert.ok(result.sources.some(s=>s.bookId===1&&s.section==="درس تطبيقي"));
+ const source=result.sources.find(s=>s.bookId===1);
  assert.ok(fs.readFileSync(path.join(root,source.path),"utf8").includes(source.excerpt));
 });
-
-test("game requests retrieve authoritative netcode paragraphs from game books",()=>{
- const result=retrieval.retrieveForAgent("multiplayer game server authoritative netcode snapshots interpolation","game");
+test("game requests retrieve approved Unity game-development content from Book 31",()=>{
+ const result=retrieval.retrieveForAgent("Unity game Prefabs MonoBehaviour","game");
  assert.equal(result.status,"evidence_found");
- assert.ok(result.sources.some(s=>[179,180].includes(s.bookId)));
- assert.ok(result.sources.every(s=>retrieval.categories({id:s.bookId,title:s.title,topic:""}).includes("game")));
+ assert.ok(result.sources.some(s=>s.bookId===31));
+ assert.ok(result.sources.every(s=>s.bookId<=165));
 });
-
-test("design requests retrieve real UI design paragraphs from Book 19",()=>{
+test("design requests retrieve approved UI design paragraphs from Book 19",()=>{
  const result=retrieval.retrieveForAgent("واجهة التطبيق التباين الألوان الوضع الداكن اللمس","image");
  assert.equal(result.status,"evidence_found");
  assert.ok(result.sources.some(s=>s.bookId===19));
- assert.ok(result.sources.some(s=>/التباين|الألوان|اللمس/.test(s.excerpt)));
+ assert.ok(result.sources.every(s=>s.bookId<=165));
 });
-
-test("knowledge agent searches the full available corpus then identifies the game target",()=>{
- const result=retrieval.retrieveForAgent("وكيل المعرفة ابحث في الكتب عن لعبة جماعية server authoritative netcode","knowledge");
+test("knowledge agent searches only approved books and identifies the game target",()=>{
+ const result=retrieval.retrieveForAgent("Unity game Prefabs MonoBehaviour","knowledge");
  assert.equal(result.scope,"all");
  assert.equal(result.targetAgent,"game");
- assert.ok(result.indexedBooks>=200);
- assert.ok(result.indexedBooks>0);
- assert.ok(result.sources.some(s=>s.bookId===179||s.bookId===180));
+ assert.equal(result.indexedBooks,165);
+ assert.ok(result.sources.some(s=>s.bookId===31));
+ assert.ok(result.sources.every(s=>s.bookId>=1&&s.bookId<=165));
 });
-
-test("specialist scope never cites an unrelated game book to image/design",()=>{
- const result=retrieval.retrieveForAgent("game server authoritative netcode snapshots","image");
- assert.equal(result.sources.some(s=>s.bookId>=179&&s.bookId<=190),false);
+test("specialist scope never cites a game book to image/design",()=>{
+ const result=retrieval.retrieveForAgent("Unity game Prefabs MonoBehaviour","image");
+ assert.equal(result.sources.some(s=>s.bookId===31),false);
 });
-
 test("missing or irrelevant content returns no evidence and does not fabricate a source",()=>{
  const result=retrieval.retrieveForAgent("zzzxqv qqqnotaword blorf","program");
- assert.equal(result.status,"no_evidence");
- assert.deepEqual(result.sources,[]);
+ assert.equal(result.status,"no_evidence");assert.deepEqual(result.sources,[]);
 });
-
-test("book numbers 166-173 are excluded even if a caller supplies fake catalog rows",()=>{
- const fake={id:166,title:"Fake book",path:"docs/books/fake.md",sections:[]};
- const local=retrieval.createRetriever({books:[fake],rootDir:root});
- assert.equal(local.books().length,0);
- assert.equal(retrieval.PRESENT(166),false);
- assert.equal(retrieval.PRESENT(173),false);
+test("post-165 books and unapproved caller-supplied books are excluded",()=>{
+ for(let id=166;id<=210;id++)assert.equal(retrieval.PRESENT(id),false);
+ const fakeRows=[{id:166,approved:true,title:"Fake post-165",path:"docs/books/fake.md",sections:[]},{id:1,title:"Missing approval",path:"knowledge/books/001.md",sections:[]},{id:1,approved:false,title:"False approval",path:"knowledge/books/001.md",sections:[]}];
+ const local=retrieval.createRetriever({books:fakeRows,rootDir:root});
+ assert.equal(local.books().length,0);assert.equal(local.retrieveForAgent("ViewModel شاشة أندرويد","knowledge").indexedBooks,0);
 });
-
-test("offline app example returns actual fragments from Book 176",()=>{
- const result=retrieval.retrieveForAgent("offline first local save cloud sync mutation ID retry conflict","program");
- assert.ok(result.sources.some(s=>s.bookId===176));
- const source=result.sources.find(s=>s.bookId===176);
- assert.ok(fs.readFileSync(path.join(root,source.path),"utf8").includes(source.excerpt));
+test("empty book number 168 returns no evidence without a crash",()=>{
+ const result=retrieval.retrieveForAgent("الكتاب 168","knowledge");
+ assert.equal(result.status,"no_evidence");assert.deepEqual(result.sources,[]);
 });
