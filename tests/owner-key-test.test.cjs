@@ -54,7 +54,7 @@ test("owner key test page returns 404 when KEY_AUDIT_ENABLED is not exactly true
 });
 
 test("owner key test page returns 404 before KEY_AUDIT_NOT_BEFORE", () => {
-  withEnv({ ...OPEN_WINDOW, KEY_AUDIT_NOT_BEFORE: "2026-12-29T12:00:01.000Z" }, () => {
+  withEnv({ ...OPEN_WINDOW, KEY_AUDIT_NOT_BEFORE: new Date(NOW + 60_000).toISOString() }, () => {
     assert.equal(invoke({ method: "GET" }).statusCode, 404);
   });
 });
