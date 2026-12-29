@@ -2,7 +2,7 @@ name: Plans mobile UI
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: ['plans.html','home.html','.github/workflows/plans-ui.yml']
+    paths: ['plans.html','home.html','joker-shared-theme.css','.github/workflows/plans-ui.yml']
 jobs:
   test:
     runs-on: ubuntu-latest
