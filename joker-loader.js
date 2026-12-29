@@ -34,7 +34,7 @@ const style=document.createElement("style");style.textContent=`
 .jl-motif svg{width:100%;height:100%;fill:#ffffff16;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .jl-motif .jl-silhouette{fill:#ffffff0b;stroke:currentColor}
 .jl-motif .jl-liquid{fill:currentColor;stroke:currentColor;opacity:.75}
-.jl-motif .jl-clip{y:calc(32px - var(--pct,0%) * .32);height:calc(var(--pct,0%) * .32)}
+.jl-motif .jl-clip{y:calc(100% - var(--pct,0%));height:var(--pct,0%)}
 .jl-preview .jl-motif{--pct:65%}
 .jl-motif.walk{animation:jl-walk .45s ease-in-out infinite alternate}.jl-motif.spin{animation:jl-spin 2s linear infinite}
 .jl-track{height:12px;border:1px solid var(--jl);border-radius:20px;overflow:hidden;margin:14px 0;background:#100b25;direction:ltr}.jl-fill{height:100%;width:var(--pct,0%);border-radius:20px;background:linear-gradient(90deg,#6a37c9,var(--jl));box-shadow:0 0 10px var(--jl)}
