@@ -24,6 +24,17 @@ test("main and live chat frontend inline JavaScript parses", () => {
   }
 });
 
+
+test("chat hides Supabase project credentials without disabling account and Google auth", () => {
+  for (const id of ["supabaseUrl", "supabaseAnon", "supabaseSave", "supabaseTest"]) {
+    assert.doesNotMatch(chatHtml, new RegExp('id="' + id + '"'));
+  }
+  assert.match(chatHtml, /id="jokerGoogleAuth"/);
+  const client = readFileSync(new URL("../../supabase/client.js", import.meta.url), "utf8");
+  assert.match(client, /consumeAuthRedirect\(\)\.then\(show\)/);
+  assert.doesNotMatch(client, /if\s*\(!save\s*\|\|\s*!test\)\s*return/);
+});
+
 test("generated game previews receive a no-network CSP before sandbox execution", () => {
   const start = gameStudio.indexOf("function safeHtml(raw){");
   const end = gameStudio.indexOf("\nlet phaserSource", start);
