@@ -21,7 +21,7 @@ jobs:
         run: node --test tests/control-plane.test.cjs
       - name: Provider and chat regression tests
         run: node --test tests/provider-key-centralization.test.cjs tests/chat-provider-diagnostics.test.cjs
-      - name: Preview owner-only key dedup audit tests
+      - name: Preview-only owner key dedup and validity audit tests
         run: node --test tests/key-dedup-audit.test.cjs
       - name: Provider failure simulation and fallback chain tests
         run: node --test tests/provider-failure-simulation.test.cjs
