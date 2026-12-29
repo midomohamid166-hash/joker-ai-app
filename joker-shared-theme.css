@@ -15,3 +15,41 @@ html[data-joker-theme="light"] .joker-theme-switch{background:#30265a!important;
 
 /* Avoid overlapping shell and section theme controls. */
 body:has(#sectionView.show) > .joker-theme-switch{display:none!important}
+
+
+/* Unified neon finish — dark mode only, lightweight and mobile-friendly. */
+html:not([data-joker-theme="light"]) body{
+  --joker-neon-cyan:#36e7ff;
+  --joker-neon-violet:#ad6bff;
+}
+html:not([data-joker-theme="light"]) :is(.card,.settings-card,.sidebar,.main,.composer,.modal,.creator-panel,.creator-frame-wrap,.stage,.project,.product-card){
+  border-color:color-mix(in srgb,var(--joker-neon-violet,#ad6bff) 58%,var(--line,#26354c))!important;
+  box-shadow:0 0 0 1px #9b65f51c,0 0 16px #9b65f52b, inset 0 0 18px #39c9ff08;
+}
+html:not([data-joker-theme="light"]) :is(.card,.settings-card,.nav-btn,.icon-btn,.card-icon,.logo,.module-icon){
+  transition:border-color .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+html:not([data-joker-theme="light"]) :is(button,a,.nav-btn):focus-visible{
+  outline:2px solid var(--joker-neon-cyan,#36e7ff)!important;
+  outline-offset:3px;
+  box-shadow:0 0 0 4px #36e7ff24,0 0 18px #36e7ff55!important;
+}
+html:not([data-joker-theme="light"]) :is(button.primary,.start,.primary){
+  box-shadow:0 0 12px #39c9ff55,0 0 26px #9b65f544,inset 0 1px #ffffff44!important;
+}
+html:not([data-joker-theme="light"]) :is(.card-icon,.module-icon,.logo){
+  box-shadow:0 0 12px #ad6bff66,0 0 24px #36e7ff26!important;
+}
+html:not([data-joker-theme="light"]) :is(.nav-btn[aria-current="page"],.history-item.active,.selected){
+  border-color:#36e7ffb8!important;
+  box-shadow:0 0 10px #36e7ff36,0 0 20px #ad6bff28!important;
+}
+html:not([data-joker-theme="light"]) :is(.bubble,.composer,.feed){
+  border-color:#9b65f566;
+}
+html:not([data-joker-theme="light"]) :is(.brand,h1,h2,.section-title){
+  text-shadow:0 0 12px #ad6bff38;
+}
+@media(prefers-reduced-motion:reduce){
+  html:not([data-joker-theme="light"]) :is(.card,.settings-card,.nav-btn,.icon-btn,.card-icon,.logo,.module-icon){transition:none}
+}
