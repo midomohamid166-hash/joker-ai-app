@@ -95,7 +95,6 @@ async function scanOwnerStatus() {
       const checkedName = item.duplicateOf || item.name;
       variables.push({
         name: item.name,
-        provider,
         duplicate: Boolean(item.duplicateOf),
         validity: checks.get(checkedName)?.category || "not_checked"
       });
