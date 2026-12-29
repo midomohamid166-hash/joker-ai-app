@@ -66,9 +66,10 @@ The old sandbox-only safety test was retained under the name `Sandbox helper rem
 4. `design requests retrieve real UI design paragraphs from Book 19` — retained in intent with an approved Book 19 fixture.
 5. `knowledge agent searches the full available corpus then identifies the game target` — narrowed to approved corpus only.
 6. `specialist scope never cites an unrelated game book to image/design` — retained in intent with approved-only sources.
-7. `missing or irrelevant content returns no evidence and does not fabricate a source` — retained.
-8. `book numbers 166-173 are excluded even if a caller supplies fake catalog rows` — broadened to post-165 and caller-supplied unapproved books.
-9. `offline app example returns actual fragments from Book 176` — replaced with approved Book 1 content.
+7. `book numbers 166-173 are excluded even if a caller supplies fake catalog rows` — broadened to post-165 and caller-supplied unapproved books.
+8. `offline app example returns actual fragments from Book 176` — replaced with approved Book 1 content.
+
+The test `missing or irrelevant content returns no evidence and does not fabricate a source` was unchanged.
 
 ### Other fixture updates
 
