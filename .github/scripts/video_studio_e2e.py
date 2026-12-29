@@ -54,9 +54,23 @@ with sync_playwright() as p:
         {"name":"music.mp3","mimeType":"audio/mpeg","buffer":(OUT/"music.mp3").read_bytes()},
     ])
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2 && document.querySelectorAll('#audioTrack .segment').length === 1", timeout=20000)
+    page.wait_for_function("""() => {
+      const c=document.querySelector('#screen'), x=c.getContext('2d');
+      const p=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;
+      return document.querySelector('#empty').classList.contains('hidden') && (p[0]+p[1]+p[2])>20;
+    }""", timeout=15000)
+    preview = page.evaluate("""() => ({
+      emptyHidden:document.querySelector('#empty').classList.contains('hidden'),
+      pixel:[...document.querySelector('#screen').getContext('2d').getImageData(640,360,1,1).data],
+      clock:document.querySelector('#time').textContent.trim()
+    })""")
+    assert preview['emptyHidden'], f"Preview still shows empty state: {preview}"
+    assert max(preview['pixel'][:3]) > 20, f"Preview canvas has no decoded frame: {preview}"
+    assert preview['clock'] == '00:00 / 00:06', f"Project clock incorrect: {preview}"
     page.locator("#videoTrack .segment").nth(0).click()
     page.wait_for_function("!document.querySelector('#scrub').disabled", timeout=15000)
     page.locator("#scrub").evaluate("(el) => { if (el.disabled) throw new Error(\"Timeline scrubber stayed disabled after metadata/canplay\"); el.value = \"1\"; el.dispatchEvent(new Event(\"input\", {bubbles:true})); }")
+    assert page.locator('#time').inner_text() == '00:01 / 00:06', f"Clock failed to follow playhead: {page.locator('#time').inner_text()}"
     page.screenshot(path=str(OUT/"mobile-editor-before-split.png"), full_page=True)
     before_split = page.locator("#videoTrack .segment").count()
     assert before_split == 2, f"Expected 2 imported clips before split, got {before_split}"
