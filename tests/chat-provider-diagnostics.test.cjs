@@ -159,5 +159,6 @@ test("provider error sanitization removes credential fragments from codes, messa
  const serialized=JSON.stringify(safe);
  assert.doesNotMatch(serialized,/gsk_test_SECRET_123456|invalid_api_key_gsk_test_SECRET/);
  assert.match(safe.code,/REDACTED_PROVIDER_KEY/);
- assert.match(safe.message,/REDACTED_PROVIDER_KEY/);\n assert.doesNotMatch(safe.message,/arbitrary-provider-token-987/);
+ assert.match(safe.message,/REDACTED_PROVIDER_KEY/);
+ assert.doesNotMatch(safe.message,/arbitrary-provider-token-987/);
 });
