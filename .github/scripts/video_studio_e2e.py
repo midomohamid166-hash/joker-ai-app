@@ -26,6 +26,28 @@ with sync_playwright() as p:
     page.goto("http://127.0.0.1:8000/video-studio.html", wait_until="networkidle")
     assert page.title(), "Studio page did not load"
     assert page.locator("#screen").is_visible(), "Editor canvas missing"
+    layout = page.evaluate("""() => {
+      const rect = (selector) => { const e=document.querySelector(selector); const r=e.getBoundingClientRect(); return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}; };
+      const header=rect('.top'), main=rect('main'), viewer=rect('.viewer');
+      const buttons=[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length && !b.closest('.track'));
+      return {
+        viewportWidth:innerWidth, documentWidth:document.documentElement.scrollWidth,
+        headerPosition:getComputedStyle(document.querySelector('.top')).position,
+        header, main, viewer,
+        viewerRatio:viewer.width/viewer.height,
+        actionCounts:{import:document.querySelectorAll('#import').length,play:document.querySelectorAll('#play').length,export:document.querySelectorAll('#export').length},
+        shortButtons:buttons.filter(b=>b.getBoundingClientRect().height<47).map(b=>b.id||b.textContent.trim()),
+        clippedButtons:buttons.filter(b=>b.scrollWidth>b.clientWidth+2).map(b=>b.id||b.textContent.trim())
+      };
+    }""")
+    assert layout["documentWidth"] <= layout["viewportWidth"], f"Horizontal overflow on mobile: {layout}"
+    assert layout["headerPosition"] not in ("fixed", "sticky"), f"Header still overlays the editor: {layout}"
+    assert layout["header"]["bottom"] <= layout["main"]["top"] + 1, f"Header overlaps main content: {layout}"
+    assert abs(layout["viewerRatio"] - 16/9) < 0.03, f"Preview is not 16:9: {layout}"
+    assert layout["actionCounts"] == {"import":1,"play":1,"export":1}, f"Duplicate editor actions: {layout}"
+    assert not layout["shortButtons"], f"Buttons below 48px: {layout['shortButtons']}"
+    assert not layout["clippedButtons"], f"Button labels clipped/wrapped: {layout['clippedButtons']}"
+    assert page.locator(".tool-tab").count() == 4, "Contextual tool tabs missing"
     page.locator("#files").set_input_files([
         {"name":"clip-one.mp4","mimeType":"video/mp4","buffer":(OUT/"clip-one.mp4").read_bytes()},
         {"name":"clip-two.mp4","mimeType":"video/mp4","buffer":(OUT/"clip-two.mp4").read_bytes()},
@@ -35,12 +57,25 @@ with sync_playwright() as p:
     page.locator("#videoTrack .segment").nth(0).click()
     page.wait_for_function("!document.querySelector('#scrub').disabled", timeout=15000)
     page.locator("#scrub").evaluate("(el) => { if (el.disabled) throw new Error(\"Timeline scrubber stayed disabled after metadata/canplay\"); el.value = \"1\"; el.dispatchEvent(new Event(\"input\", {bubbles:true})); }")
+    page.screenshot(path=str(OUT/"mobile-editor-before-split.png"), full_page=True)
     before_split = page.locator("#videoTrack .segment").count()
     assert before_split == 2, f"Expected 2 imported clips before split, got {before_split}"
     page.wait_for_function("!document.querySelector('#split').disabled", timeout=5000)
     assert page.locator("#split").is_enabled(), "Split button did not enable for selected clip and interior playhead"
     page.locator("#split").click()
-    page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 3")
+    try:
+        page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 3", timeout=5000)
+    except Exception as exc:
+        page.screenshot(path=str(OUT/"mobile-editor-split-failure.png"), full_page=True)
+        diagnostic = page.evaluate("""() => ({
+          status:document.querySelector('#status')?.textContent,
+          scrub:document.querySelector('#scrub')?.value,
+          scrubDisabled:document.querySelector('#scrub')?.disabled,
+          splitDisabled:document.querySelector('#split')?.disabled,
+          selected:document.querySelector('#selected')?.textContent,
+          segments:document.querySelectorAll('#videoTrack .segment').length
+        })""")
+        raise AssertionError(f"Split did not create a third segment; diagnostic={diagnostic}; cause={exc}") from exc
     after_split = page.locator("#videoTrack .segment").count()
     assert after_split == before_split + 1, f"Split did not create a real segment: before={before_split}, after={after_split}"
     page.locator("#videoTrack .segment").nth(0).click()
