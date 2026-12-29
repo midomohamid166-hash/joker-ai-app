@@ -58,7 +58,29 @@ test("chat renders safe Markdown, clickable HTTP links, and readable light-theme
   assert.doesNotMatch(chatHtml, /bubble\.textContent=visible/);
 });
 
-test("generated game previews receive a no-network CSP before sandbox execution", () => {
+
+test("chat Markdown renderer formats content and rejects unsafe HTML and URL schemes", () => {
+  const script = inlineScripts(chatHtml).find(source => source.includes("function renderSafeMarkdown("));
+  assert.ok(script, "expected the safe Markdown renderer");
+  const start = script.indexOf("function escapeChatHtml(");
+  const end = script.indexOf("function renderMessage(", start);
+  assert.ok(start >= 0 && end > start, "expected the complete Markdown helper block");
+  const renderer = vm.runInNewContext("(() => {" + script.slice(start, end) + "; return { renderSafeMarkdown }; })()", {
+    URL,
+    location: { href: "https://joker.test/chat.html" }
+  });
+  const fenced = "\\x60\\x60\\x60js\\nalert(1)\\n\\x60\\x60\\x60";
+  const html = renderer.renderSafeMarkdown("**Bold**\\nhttps://example.com/path?a=1&b=2\\n<script>alert(1)</script>\\n- item\\n> quote\\n" + fenced);
+  assert.match(html, /<strong>Bold<\\/strong>/);
+  assert.match(html, /<a href="https:\\/\\/example\\.com\\/path\\?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">/);
+  assert.match(html, /&lt;script&gt;alert\\(1\\)&lt;\\/script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /<ul><li>item<\\/li><\\/ul>/);
+  assert.match(html, /<blockquote>quote<\\/blockquote>/);
+  assert.match(html, /<pre><code>alert\\(1\\)<\\/code><\\/pre>/);
+  assert.match(chatHtml, /<html lang="ar" dir="rtl"/);
+});
+\ntest("generated game previews receive a no-network CSP before sandbox execution", () => {
   const start = gameStudio.indexOf("function safeHtml(raw){");
   const end = gameStudio.indexOf("\nlet phaserSource", start);
   assert.ok(start >= 0 && end > start, "safeHtml function should exist");

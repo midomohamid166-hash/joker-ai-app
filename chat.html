@@ -683,7 +683,7 @@ function renderSafeMarkdown(source){
    if(match){addList("ul",match[1]);continue;}
    match=line.match(/^\s*\d+[.)]\s+(.+)$/);
    if(match){addList("ol",match[1]);continue;}
-   match=line.match(/^\s*&gt;\s?(.*)$/);
+   match=line.match(/^\s*>\s?(.*)$/);
    if(match){closeList();output.push("<blockquote>"+renderInlineMarkdown(match[1])+"</blockquote>");continue;}
    closeList();output.push("<p>"+renderInlineMarkdown(line)+"</p>");
  }
@@ -691,7 +691,7 @@ function renderSafeMarkdown(source){
  if(codeLines)output.push("<pre><code>"+escapeChatHtml(codeLines.join("\n"))+"</code></pre>");
  return output.join("");
 }
-function renderMessage(m,index){const feed=$("feed"),row=document.createElement("div");const speaker=m.role==="user"?"":(m.speaker||"Joker");row.className="bubble-row "+(m.role==="user"?"user":"assistant")+(speaker==="Mimo"?" mimo-reply":"");if(m.role==="assistant"){const label=document.createElement("div");label.className="bubble-speaker";label.textContent=speaker;row.append(label);}const bubble=document.createElement("div");bubble.className="bubble";// Keep generated source out of the normal reading flow; preserve it for copying.
+function renderMessage(m,index){const feed=$("feed"),row=document.createElement("div");const speaker=m.role==="user"?"":(m.speaker||"Joker");row.className="bubble-row "+(m.role==="user"?"user":"assistant")+(speaker==="Mimo"?" mimo-reply":"");if(m.role==="assistant"){const label=document.createElement("div");label.className="bubble-speaker";label.textContent=speaker;row.append(label);}const bubble=document.createElement("div");bubble.className="bubble";// All message content passes through the safe Markdown renderer.
 const content=String(m.content||"");
 bubble.innerHTML=renderSafeMarkdown(content||"تم تجهيز المشروع. افتح صانع المشاريع لمتابعة التنفيذ.");
 row.append(bubble);
