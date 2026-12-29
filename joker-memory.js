@@ -86,6 +86,9 @@
     }
     function contextFor(query, limit) {
       const matches = search(query, limit);
+      // Follow-up questions often omit the original keywords. Include recent explicit notes.
+      const recent = list(5);
+      for (const item of recent) if (!matches.some(m => m.id === item.id)) matches.push(item);
       const lines = matches.map((item, index) => (index + 1) + ". [" + (item.kind || "note") + "] " + item.text);
       let bookContext = "";
       try {
