@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: video-studio-e2e-\${{ github.ref }}
+  group: video-studio-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -50,7 +50,7 @@ jobs:
           exit 1
       - name: Run real mobile editor workflow and MediaRecorder export
         env:
-          GITHUB_WORKSPACE: \${{ github.workspace }}
+          GITHUB_WORKSPACE: ${{ github.workspace }}
         run: python .github/scripts/video_studio_e2e.py
       - name: Upload mobile screenshot and exported video
         if: always()
