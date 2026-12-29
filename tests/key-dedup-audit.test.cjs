@@ -151,9 +151,9 @@ test("owner key validity scan is Preview-only, deduplicated, and reports only va
   assert.equal(result.statusCode, 200);
   assert.equal(providerCalls.length, 4);
   assert.deepEqual(result.body.variables.map(item => item.name), [
-    "GROQ_API_KEY", "GROQ_API_KEY_2", "GEMINI_API_KEY_1", "OPENROUTER_API_KEY_1"
+    "GROQ_API_KEY", "GROQ_API_KEY_1", "GROQ_API_KEY_2", "GEMINI_API_KEY_1", "OPENROUTER_API_KEY_1"
   ]);
-  assert.deepEqual(result.body.variables.map(item => item.validity), ["valid", "quota", "invalid", "uncertain"]);
+  assert.deepEqual(result.body.variables.map(item => item.validity), ["valid", "valid", "quota", "invalid", "uncertain"]);
   assert.ok(result.body.variables.every(item => Object.keys(item).sort().join(",") === "duplicate,name,provider,validity"));
   const serialized = JSON.stringify(result.body);
   for (const value of ["groq-a", "groq-b", "gemini-a", "openrouter-a", "sha256", "digest"]) {
