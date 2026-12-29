@@ -31,9 +31,7 @@ test("store requires a permanent account for every account-owned operation",()=>
  assert.match(store,/function friendlyStoreError\(/);
  assert.doesNotMatch(store,/id="jokerGuestSignIn"/);
  for(const action of ["digitalPurchaseProduct","rateProduct","deleteProduct","saveProduct","updateProduct","listOrders","listSellerOrders","digitalListUserLibrary","createOrder"]){
-  const at=store.indexOf(action);
-  assert.ok(at>=0,"missing store action "+action);
-  const near=store.slice(Math.max(0,at-320),at+180);
-  assert.match(near,/requireStoreAccount\(\)/,"unguarded store action "+action);
+  const escaped=action.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  assert.match(store,new RegExp('await requireStoreAccount\\(\\);[\\s\\S]{0,1800}api\\(\\)\\.execute\\("'+escaped+'"'),"unguarded store action "+action);
  }
 });
