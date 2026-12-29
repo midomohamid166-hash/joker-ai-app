@@ -1000,7 +1000,7 @@ function scheduleJokerCloudSave(){
  if(!window.JokerSupabase)return;
  clearTimeout(jokerCloudTimer);
  jokerCloudTimer=setTimeout(async()=>{
-  try{const s=await window.JokerSupabase.execute("status");if(s.signedIn)await window.JokerSupabase.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});}
+  try{const s=await window.JokerSupabase.execute("status");if(s.signedIn)await window.JokerSupabase.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,memory:jokerMemory?.exportSnapshot(),updatedAt:new Date().toISOString()}});}
   catch(e){cloudStatus("تعذرت المزامنة السحابية: "+(e.message||String(e)),true);}
  },1800);
 }
@@ -1070,7 +1070,7 @@ async function jokerGuestSignIn(){
 async function jokerCloudSave(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
- await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,updatedAt:new Date().toISOString()}});
+ await api.execute("saveRecord",{appKey:"joker-ai",recordKey:"conversations",data:{chats:state.chats,activeId:state.activeId,memory:jokerMemory?.exportSnapshot(),updatedAt:new Date().toISOString()}});
  cloudStatus("تم حفظ المحادثات على حسابك السحابي.");
 }
 async function jokerCloudLoad(){
@@ -1079,7 +1079,7 @@ async function jokerCloudLoad(){
  const rows=await api.execute("loadRecord",{appKey:"joker-ai",recordKey:"conversations"});
  const data=Array.isArray(rows)&&rows[0]&&rows[0].data;
  if(!data||!Array.isArray(data.chats))throw Error("لا توجد نسخة محادثات محفوظة لهذا الحساب.");
- mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
+ if(data.memory && !jokerMemory?.mergeSnapshot(data.memory))throw Error("تعذر استرجاع الذاكرة المحلية.");\n mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
  if(!active())newConversation(false);else{save();renderHistory();renderChat();}
  cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
 }
