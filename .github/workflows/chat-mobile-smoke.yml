@@ -34,7 +34,7 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             await page.route('**/api/chat',async route=>{
               payload=route.request().postDataJSON();
-              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'رد اختبار الشات المحلي وصل بنجاح.'})});
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'**رد اختبار الشات المحلي وصل بنجاح.**\nرابط: https://example.com/path?source=mobile&mode=rtl'})});
             });
             const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
             assert.ok(response&&response.ok(),'chat page loads locally');
@@ -46,11 +46,25 @@ jobs:
             await page.locator('#prompt').fill('اختبار الشات من شاشة موبايل');
             await page.locator('#sendBtn').click();
             await page.getByText('رد اختبار الشات المحلي وصل بنجاح.').waitFor({timeout:20000});
+            const strongReply=page.locator('.assistant .bubble strong').filter({hasText:'رد اختبار الشات المحلي وصل بنجاح.'});
+            await strongReply.waitFor({state:'visible'});
+            const safeLink=page.locator('.assistant .bubble a[href^="https://example.com/"]');
+            await safeLink.waitFor({state:'visible'});
+            assert.equal(await safeLink.getAttribute('target'),'_blank');
+            assert.equal(await safeLink.getAttribute('rel'),'noopener noreferrer');
             assert.ok(payload&&payload.messages?.length,'POST contains chat messages');
             assert.ok(typeof payload.central_context==='string'&&payload.central_context.length>0,'POST contains central brain context');
             assert.deepEqual(errors,[]);
-            await page.screenshot({path:'test-results/joker-chat-mobile.png',fullPage:true});
-            console.log('PASS: mobile chat 390x844, both original images loaded >=100px and static; local API fixture returned a reply with central brain context.');
+            await page.screenshot({path:'test-results/joker-chat-mobile-dark.png',fullPage:true});
+            await page.locator('#settingsTop').click();
+            await page.locator('#settingsModal').waitFor({state:'visible'});
+            await page.locator('#themeSelect').selectOption('light');
+            await page.locator('#saveSettings').click();
+            await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+            const lightBubble=await page.locator('.assistant .bubble').evaluate(el=>getComputedStyle(el).backgroundColor);
+            assert.equal(lightBubble,'rgb(255, 255, 255)','light theme uses a readable light assistant bubble');
+            await page.screenshot({path:'test-results/joker-chat-mobile-light.png',fullPage:true});
+            console.log('PASS: mobile chat 390x844; original images remain static; Markdown, safe clickable links, RTL and dark/light themes verified.');
             console.log('IMAGE_DIMENSIONS='+JSON.stringify(dimensions));
             await browser.close();
           })().catch(error=>{console.error(error);process.exit(1)});
@@ -60,6 +74,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: joker-chat-mobile-screenshot
-          path: test-results/joker-chat-mobile.png
+          path: test-results/joker-chat-mobile-*.png
           if-no-files-found: error
           retention-days: 7
