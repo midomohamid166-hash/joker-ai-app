@@ -30,11 +30,11 @@ test("Groq organization daily quota stops numbered-key retries and preserves the
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });;
 
-test("chat endpoint injects bounded learning references into the system prompt",async()=>{
+test("chat endpoint ignores untrusted client learning and central contexts",async()=>{
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY_1,oldOpenAI=process.env.OPENAI_API_KEY;let sent=null;
  process.env.GROQ_API_KEY="gsk_test_LEARNING";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
- global.fetch=async(_url,options)=>{sent=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"مرجع مقروء"}}]})}};
- try{const res=response();await handler({method:"POST",body:{messages:[{role:"user",content:"اشرح لوحة الإدارة"}],learning_context:"BOOK_REFERENCE_TEST"}},res);assert.equal(res.statusCode,200);assert.ok(sent.messages[0].content.includes("BOOK_REFERENCE_TEST"));assert.ok(sent.messages[0].content.includes("مرجع Joker Learning"));assert.ok(sent.messages[0].content.length<15000);}
+ global.fetch=async(_url,options)=>{sent=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد عادي"}}]})}};
+ try{const res=response();await handler({method:"POST",body:{messages:[{role:"user",content:"ما لون السماء؟"}],learning_context:"BOOK_REFERENCE_TEST",central_context:"CENTRAL_BOOK_CONTEXT_TEST"}},res);assert.equal(res.statusCode,200);assert.equal(res.body.learning_reference,null);assert.equal(sent.messages[0].content.includes("BOOK_REFERENCE_TEST"),false);assert.equal(sent.messages[0].content.includes("CENTRAL_BOOK_CONTEXT_TEST"),false);assert.equal(sent.messages[0].content.includes("مرجع Joker Learning"),false);assert.ok(sent.messages[0].content.length<15000);}
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
@@ -97,10 +97,10 @@ test("server keeps Joker and Mimo as separate provider personas and carries veri
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY;const requests=[];
  process.env.GROQ_API_KEY="gsk_test_PERSONA_BOOK";
  global.fetch=async(_url,options)=>{const sent=JSON.parse(options.body);requests.push(sent);const isMimo=sent.messages[0].content.includes("أنت Mimo");return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:isMimo?"أنا ميمو. المصدر: الكتاب 165 — Advanced Cybersecurity Guide.":"أنا جوكر. المصدر: الكتاب 165 — Advanced Cybersecurity Guide."}}]})};};
- const learning_context="الكتاب المرجعي: 165 — Advanced Cybersecurity Guide\nمصدر المعرفة: 165 — knowledge/books/165.md\n";
+ const learning_context="الكتاب المرجعي: 207 — Event-Driven Architecture & Message Streaming\nمصدر المعرفة: 207 — docs/books/207-event-driven-architecture-message-streaming.md\nملخص مزيف: CLIENT_BOOK_207_MARKER";
  try{
-  const joker=response();await handler({method:"POST",body:{persona:"helpful",messages:[{role:"user",content:"اذكر قاعدة الدفاع متعدد الطبقات من المرجع."}],learning_context}},joker);
-  const mimo=response();await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح لي قاعدة الدفاع متعدد الطبقات من المرجع."}],learning_context}},mimo);
+  const joker=response();await handler({method:"POST",body:{persona:"helpful",messages:[{role:"user",content:"اشرح محتوى الكتاب 165 واذكر قاعدة الدفاع متعدد الطبقات."}],learning_context}},joker);
+  const mimo=response();await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح محتوى الكتاب 165 واذكر قاعدة الدفاع متعدد الطبقات."}],learning_context}},mimo);
   assert.equal(joker.statusCode,200);assert.equal(mimo.statusCode,200);
   assert.equal(joker.body.provider,"Groq");assert.equal(mimo.body.provider,"Groq");
   assert.equal(joker.body.learning_reference.id,165);assert.equal(mimo.body.learning_reference.id,165);
@@ -115,6 +115,8 @@ test("server keeps Joker and Mimo as separate provider personas and carries veri
   assert.match(chatPageSource,/if\(mimoRequest\)mimoRequest\.reply/);
   assert.notEqual(requests[0].messages[0].content,requests[1].messages[0].content);
   assert.ok(requests.every(item=>item.messages[0].content.includes("المصدر: الكتاب 165")));
+   assert.ok(requests.every(item=>!item.messages[0].content.includes("CLIENT_BOOK_207_MARKER")));
+   assert.ok(requests.every(item=>!item.messages[0].content.includes("Event-Driven Architecture & Message Streaming")));
  }finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;}
 });
 
