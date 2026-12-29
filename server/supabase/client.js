@@ -28,12 +28,53 @@
     return s;
   }
 
+  // استقبال الرجوع من Google
+  (async function () {
+    const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const at = h.get("access_token"), rt = h.get("refresh_token");
+    if (!at) return;
+    try {
+      const user = await req("/auth/v1/user", { method: "GET" }, at);
+      save({ access_token: at, refresh_token: rt, token_type: "bearer", expires_in: Number(h.get("expires_in")) || 3600, expires_at: Math.floor(Date.now() / 1000) + (Number(h.get("expires_in")) || 3600), user });
+      history.replaceState(null, "", location.pathname + location.search);
+      alert("تم الدخول بجيميل. اكتب أي كلمة مرور ودوس دخول وتحقق.");
+    } catch (e) { alert("فشل دخول جيميل: " + e.message); }
+  })();
+
+  function addGoogleButton() {
+    if (document.getElementById("joker-google-login")) return;
+    const btns = [...document.querySelectorAll("button")];
+    const main = btns.find(b => b.textContent.includes("دخول"));
+    if (!main) return;
+    const b = document.createElement("button");
+    b.id = "joker-google-login";
+    b.type = "button";
+    b.textContent = "دخول بجيميل";
+    b.style.cssText = "width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:#fff;color:#111;font-size:17px;font-weight:700;cursor:pointer";
+    b.onclick = () => {
+      const redirect = location.origin + location.pathname;
+      location.assign(URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirect));
+    };
+    main.after(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addGoogleButton);
+  else addGoogleButton();
+
   async function execute(action, p = {}) {
     const s = read();
     switch (action) {
       case "status":
         return { configured: true, signedIn: !!(s && s.user && s.user.id), userId: s?.user?.id || null, email: s?.user?.email || null, isAnonymous: !!s?.user?.is_anonymous };
       case "signIn": {
+        // لو دخل بجيميل خلاص، كمّل بنفس الجلسة
+        if (s && s.access_token) {
+          try {
+            const c = await fresh();
+            const user = await req("/auth/v1/user", { method: "GET" }, c.access_token);
+            save({ ...c, user });
+            return { user };
+          } catch (_) { save(null); }
+        }
         const d = await req("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: p.email, password: p.password }) });
         save(d);
         return { user: d.user };
@@ -43,15 +84,6 @@
       case "getAuthContext": {
         const c = await fresh();
         return { url: URL, anonKey: KEY, accessToken: c.access_token };
-      }
-      case "confirmOwnerPassword": {
-        const c = await fresh();
-        const email = c.user && c.user.email;
-        if (!email) throw new Error("سجّل الدخول بحساب دائم أولًا.");
-        const d = await req("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password: p.password }) });
-        if (!d.user || d.user.id !== c.user.id) throw new Error("تعذر تأكيد كلمة المرور.");
-        save(d);
-        return { ok: true, userId: d.user.id };
       }
       case "signOut":
         save(null);
