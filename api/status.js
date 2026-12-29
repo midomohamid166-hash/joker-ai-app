@@ -1,7 +1,6 @@
 "use strict";
 const { verifyOwner } = require("../lib/owner-auth.js");
 const { getNamedProviderKeys, getProviderKeyInventory } = require("../lib/provider-keys.js");
-const controlPlaneHandler = require("../lib/joker-control-plane.js");
 const groups = {
  groq:{prefix:"GROQ_API_KEY",base:true},
  gemini:{prefix:"GEMINI_API_KEY",base:false},

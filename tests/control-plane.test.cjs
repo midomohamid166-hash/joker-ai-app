@@ -102,8 +102,8 @@ test("SQL migration protects owner rows and rejects secret-bearing records",()=>
   assert.match(migration,/SECRET_MATERIAL_REJECTED/);
   assert.doesNotMatch(migration,/service_role|security definer/i);
 });
-test("the control plane reuses the existing status route instead of adding a serverless function",()=>{
-  assert.match(statusSource,/require\("\.\.\/lib\/joker-control-plane\.js"\)/);
-  assert.match(statusSource,/controlPlaneHandler\(req, res\)/);
+test("owner control plane is intentionally parked and is not mounted on the core status route",()=>{
+  assert.doesNotMatch(statusSource,/joker-control-plane\.js/);
+  assert.doesNotMatch(statusSource,/controlPlaneHandler/);
   assert.equal(fs.existsSync(path.join(__dirname,"../api/control-plane.js")),false);
 });
