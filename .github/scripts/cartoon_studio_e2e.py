@@ -11,6 +11,18 @@ with sync_playwright() as p:
     browser=p.chromium.launch(args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
     page=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=1,accept_downloads=True)
     page.on("pageerror",lambda e: errors.append(str(e)))
+    def ai_fixture(route):
+        req=route.request.post_data_json
+        content=req["messages"][-1]["content"]
+        if "خلفية مكان" in content:
+            shapes=[{"type":"rect","x":0,"y":0,"w":480,"h":270,"color":"#101b40"},{"type":"ellipse","x":300,"y":20,"w":70,"h":70,"color":"#ffe29a"}]
+            reply={"shapes":shapes}
+        elif "عدّل الرسمة" in content or "عدّل الخلفية" in content:
+            reply={"filter":"saturate","shapes":[{"type":"ellipse","x":100,"y":100,"w":80,"h":80,"color":"#ff3366"}]}
+        else:
+            reply={"shapes":[{"type":"rect","x":100,"y":120,"w":280,"h":240,"color":"#28bfff"},{"type":"ellipse","x":200,"y":160,"w":80,"h":80,"color":"#172039"}]}
+        route.fulfill(json={"ok":True,"reply":json.dumps(reply)})
+    page.route("**/api/chat",ai_fixture)
     page.goto("http://127.0.0.1:8000/cartoon-studio.html")
     page.locator("#library button").nth(1).click()
     page.locator("#addActor").click()
@@ -43,6 +55,8 @@ with sync_playwright() as p:
     page.locator("#descTab").click()
     page.locator("#descText").fill("روبوت صغير أزرق بعين واحدة وجناحين")
     page.locator("#descMake").click()
+    page.locator("#artSave").wait_for(state="visible")
+    page.wait_for_function("!document.querySelector('#artSave').disabled")
     assert page.locator("#artSave").is_enabled()
     assert page.locator("#afterArt").evaluate("(c)=>{let d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v>0)}")
     page.locator("#artSave").click()
@@ -56,7 +70,7 @@ with sync_playwright() as p:
     assert page.evaluate("""()=>{let a=document.querySelector('#beforeArt').getContext('2d').getImageData(0,0,480,480).data,b=document.querySelector('#afterArt').getContext('2d').getImageData(0,0,480,480).data;return a.some((v,i)=>v!==b[i])}""")
     page.locator("#artSave").click()
     page.locator("#bgPrompt").fill("غابة بالليل فيها قمر")
-    page.locator("#bgMake").click();page.locator("#bgSave").click()
+    page.locator("#bgMake").click();page.wait_for_function("document.querySelector('#bgStatus').textContent.includes('ظهرت')");page.locator("#bgSave").click()
     page.locator("#ratio").select_option("360,640")
     page.locator("#transition").select_option(label="تلاشي")
     page.locator("#front").click()
@@ -81,5 +95,5 @@ duration=ts[-1]-ts[0]+1/30
 assert abs(duration-5)<0.8,(duration,5)
 dec=subprocess.run(["ffmpeg","-v","error","-i",str(out/"cartoon.webm"),"-f","null","-"],capture_output=True,text=True)
 assert dec.returncode==0 and not dec.stderr.strip(),dec.stderr
-report={"video":v["codec_name"],"audio":a["codec_name"],"dimensions":[v["width"],v["height"]],"duration_from_timestamps":duration,"expected":5,"browser_errors":errors,"decode_stderr":dec.stderr,"audio_fixture":"two distinct generated tones, not speech"}
+report={"video":v["codec_name"],"audio":a["codec_name"],"dimensions":[v["width"],v["height"]],"duration_from_timestamps":duration,"expected":5,"browser_errors":errors,"decode_stderr":dec.stderr,"audio_fixture":"two distinct generated tones, not speech","ai_provider":"intercepted fixture, not live"}
 (out/"report.json").write_text(json.dumps(report,indent=2));print(json.dumps(report))
