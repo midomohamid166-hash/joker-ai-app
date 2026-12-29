@@ -203,7 +203,14 @@ html body:has(#sectionView.show) #jokerThemeSwitch{display:none!important}
 @keyframes sectionEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.card-icon,.nav-btn b,#sectionView.show{animation:none!important;transition:none!important;transform:none!important}}
 </style>
-</head>
+<style id="joker-neon-home">
+.hero{box-shadow:0 0 26px #985aff55,0 0 60px #287cff22,inset 0 0 22px #b45cff18!important;border-color:#a77aff!important}
+.cards .card{border-color:#8662c5;box-shadow:0 0 14px #8b5cf638,inset 0 0 12px #5d40a51a}
+.cards .card:hover,.cards .card:focus-visible{border-color:#7de8ff;box-shadow:0 0 22px #38bdf866,0 0 8px #c084fc88}
+.cards .section-art{filter:drop-shadow(0 0 6px #b76cff88)}
+.top,.bottom-nav{box-shadow:0 0 20px #8b5cf644}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
 <main class="shell" id="home">
