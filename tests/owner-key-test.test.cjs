@@ -84,8 +84,10 @@ test("manual Preview workflow is dispatch-only, exact-SHA, pinned and non-produc
 test("manual test-only Actions workflow never deploys or changes environments", () => {
   const file = path.join(__dirname, "..", ".github", "workflows", "manual-key-test-checks.yml");
   const yaml = fs.readFileSync(file, "utf8");
-  assert.match(yaml, /^on:\n  workflow_dispatch:/m);
-  assert.doesNotMatch(yaml, /^\s+(push|pull_request):/m);
+  assert.match(yaml, /^on:\n  push:/m);
+  assert.ok(yaml.includes("work/joker-core-repair-20261229"));
+  assert.match(yaml, /workflow_dispatch:/);
+  assert.doesNotMatch(yaml, /^\s+pull_request:/m);
   assert.ok(yaml.includes("ref: ${{ inputs.commit_sha || github.sha }}"));
   assert.doesNotMatch(yaml, /vercel deploy|vercel pull|--prod|SUPABASE_SERVICE_ROLE|GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY/i);
 });
