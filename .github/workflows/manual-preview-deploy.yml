@@ -40,7 +40,7 @@ jobs:
           REQUESTED_SHA: ${{ inputs.commit_sha }}
         run: |
           set -euo pipefail
-          REQUESTED_SHA="${REQUESTED_SHA,,}"
+          REQUESTED_SHA="\${REQUESTED_SHA,,}"
           ACTUAL_SHA="$(git rev-parse HEAD)"
           [[ "$ACTUAL_SHA" == "$REQUESTED_SHA" ]] || { echo "Checked out commit does not match requested SHA"; exit 1; }
 
