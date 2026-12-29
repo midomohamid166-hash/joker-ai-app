@@ -379,11 +379,11 @@ module.exports = async function handler(req, res) {
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", Math.min(deadline, Date.now() + 8000))) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", deadline)) return;
 
-  if (sawRateLimit) {
-    if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ ok: false, error: quotaMessage, code: "GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter });
-  }
-  return res.status(503).json({ ok: false, error: "تعذر الاتصال بالمساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "PROVIDERS_UNAVAILABLE" });
+  return res.status(503).json({
+    ok: false,
+    error: "تعذر الاتصال بجميع مزودي الذكاء الاصطناعي حاليًا. حاول مرة أخرى لاحقًا.",
+    code: "PROVIDERS_UNAVAILABLE"
+  });
 };
 
 // Expose the same request validation path for integration tests.
