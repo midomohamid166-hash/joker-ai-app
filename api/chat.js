@@ -198,7 +198,7 @@ async function providerFetch(url, options, deadline) {
 }
 function redactProviderValue(value, credentials = []) {
   let safe = String(value ?? "")
-    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+    .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
     .replace(/gsk_[A-Za-z0-9_-]+/gi, "[REDACTED_PROVIDER_KEY]")
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_PROVIDER_KEY]")
     .replace(/sk-or-v1-[A-Za-z0-9]+/gi, "[REDACTED_PROVIDER_KEY]");
