@@ -32,6 +32,10 @@ const style=document.createElement("style");style.textContent=`
 .jl-overlay[hidden]{display:none}.jl-box{width:min(86vw,360px);text-align:center;padding:22px;border:1px solid #a876e9;border-radius:24px;background:linear-gradient(150deg,#30204f,#100b25);box-shadow:0 0 28px #8546ff66}
 .jl-motif{width:86px;height:86px;margin:auto;display:grid;place-items:center;color:var(--jl);filter:drop-shadow(0 0 9px var(--jl));animation:jl-pulse 1.1s ease-in-out infinite}
 .jl-motif svg{width:100%;height:100%;fill:#ffffff16;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jl-motif .jl-silhouette{fill:#ffffff0b;stroke:currentColor}
+.jl-motif .jl-liquid{fill:currentColor;stroke:currentColor;opacity:.75}
+.jl-motif .jl-clip{y:calc(32px - var(--pct,0%) * .32);height:calc(var(--pct,0%) * .32)}
+.jl-preview .jl-motif{--pct:65%}
 .jl-motif.walk{animation:jl-walk .45s ease-in-out infinite alternate}.jl-motif.spin{animation:jl-spin 2s linear infinite}
 .jl-track{height:12px;border:1px solid var(--jl);border-radius:20px;overflow:hidden;margin:14px 0;background:#100b25;direction:ltr}.jl-fill{height:100%;width:var(--pct,0%);border-radius:20px;background:linear-gradient(90deg,#6a37c9,var(--jl));box-shadow:0 0 10px var(--jl)}
 .jl-preview .jl-fill{animation:jl-fill 2s ease-in-out infinite alternate}
@@ -44,7 +48,8 @@ const style=document.createElement("style");style.textContent=`
 @keyframes jl-pulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 16px var(--jl))}}@keyframes jl-walk{to{transform:translateX(8px) rotate(5deg)}}@keyframes jl-spin{to{transform:rotate(360deg)}}@keyframes jl-fill{from{width:15%}to{width:100%}}
 @media(prefers-reduced-motion:reduce){.jl-motif,.jl-preview .jl-fill{animation:none!important}}
 `;document.head.append(style);
-function motif(i){return '<div class="jl-motif '+(i===21?'walk':i===20?'brain':[5,15].includes(i)?'spin':'')+'" style="--jl:'+colors[i%colors.length]+'"><svg viewBox="0 0 32 32" aria-hidden="true">'+icons[i]+'</svg></div>'}
+let motifId=0;
+function motif(i){const id="jl-clip-"+(++motifId);return '<div class="jl-motif '+(i===21?'walk':i===20?'brain':[5,15].includes(i)?'spin':'')+'" style="--jl:'+colors[i%colors.length]+'"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="'+id+'"><rect class="jl-clip" x="0" y="0" width="32" height="32"/></clipPath></defs><g class="jl-silhouette">'+icons[i]+'</g><g class="jl-liquid" clip-path="url(#'+id+')">'+icons[i]+'</g></svg></div>'}
 let overlay;
 function setProgress(value){if(!overlay)return;const n=Math.max(0,Math.min(100,Number(value)||0));const box=overlay.querySelector(".jl-box");box.style.setProperty("--pct",n+"%");const label=box.querySelector(".jl-percent");if(label)label.textContent=Math.round(n)+"٪";}
 function show(){if(!overlay){overlay=document.createElement("div");overlay.className="jl-overlay";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");document.body.append(overlay)}let i=selected;overlay.innerHTML='<div class="jl-box" style="--jl:'+colors[i%colors.length]+'">'+motif(i)+'<strong>جاري التحميل...</strong><div class="jl-track"><div class="jl-fill"></div></div><span class="jl-percent">0٪</span></div>';overlay.hidden=false;setProgress(0);}
