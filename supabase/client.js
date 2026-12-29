@@ -509,12 +509,22 @@
     catch (error) { frame.contentWindow.postMessage({ type: "joker-supabase-response", id, ok: false, error: error.message || String(error) }, "*"); }
   });
   window.addEventListener("DOMContentLoaded", () => {
-    const save = document.getElementById("supabaseSave"), test = document.getElementById("supabaseTest"), url = document.getElementById("supabaseUrl"), anon = document.getElementById("supabaseAnon"), status = document.getElementById("supabaseStatus");
-    if (!save || !test) return;
-    const cfg = config(); if (url) url.value = cfg.url || ""; if (anon) anon.value = cfg.anonKey || "";
-    const show = async () => { try { const s = await execute("status"); status.textContent = s.configured ? (s.signedIn ? (s.isAnonymous ? "متصل — جلسة زائر." : "متصل — الحساب: " + s.email) : "الإعدادات محفوظة؛ لم يتم تسجيل الدخول بعد.") : "أدخل بيانات مشروع Supabase."; } catch (e) { status.textContent = e.message; } };
-    save.onclick = () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); status.textContent = "تم حفظ إعدادات Supabase على هذا الجهاز."; } catch (e) { status.textContent = e.message; } };
-    test.onclick = async () => { try { window.JokerSupabase.configure({ url: url.value.trim(), anonKey: anon.value.trim() }); const r = await fetch((url.value.trim().replace(/\/$/, "")) + "/auth/v1/health", { headers: { apikey: anon.value.trim() } }); if (!r.ok) throw new Error("فشل الاتصال: HTTP " + r.status); status.textContent = "اتصال Supabase ناجح وتم حفظ الإعدادات على هذا الجهاز."; } catch (e) { status.textContent = "تعذر الاتصال: " + e.message; } };
-    consumeAuthRedirect().then(show).catch(error => { status.textContent = error.message || "تعذر تأكيد الحساب."; });
+    const status = document.getElementById("supabaseStatus");
+    const show = async () => {
+      if (!status) return;
+      try {
+        const s = await execute("status");
+        status.textContent = s.configured
+          ? (s.signedIn ? (s.isAnonymous ? "الحساب متصل — جلسة زائر." : "الحساب متصل: " + (s.email || "حساب موثّق")) : "الاتصال السحابي جاهز؛ سجّل الدخول للمزامنة.")
+          : "خدمة الحساب غير مهيأة حاليًا.";
+      } catch (e) {
+        status.textContent = e.message || "تعذر التحقق من حالة الحساب.";
+      }
+    };
+    // Always process email confirmation redirects, even when connection fields
+    // are intentionally absent from the chat settings UI.
+    consumeAuthRedirect().then(show).catch(error => {
+      if (status) status.textContent = error.message || "تعذر تأكيد الحساب.";
+    });
   });
 })();
