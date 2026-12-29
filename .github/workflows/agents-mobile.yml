@@ -20,19 +20,18 @@ jobs:
             b=p.chromium.launch()
             page=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
             page.goto("http://127.0.0.1:8000/home.html")
-            assert page.locator('nav.cards a[href*="studio"]').count()==2
-            for name in ['cartoon-studio','video-studio','design-studio','design-gallery','media-studio']:
-              assert page.locator('nav.cards a[href="'+name+'.html"]').count()==0
-            page.screenshot(path='home-mobile.png')
-            page.locator('[data-page="agents.html"]').click()
-            f=page.frame_locator('#sectionFrame')
-            f.get_by_text('وكلاء جوكر').wait_for()
-            assert f.locator('article.agent').count()==12
-            assert f.locator('.manager').count()==1
-            f.locator('article.agent').first.locator('summary').click()
-            assert f.locator('article.agent').first.locator('details').get_attribute('open') is not None
-            f.locator('article.agent').first.locator('summary').click()
-            page.screenshot(path='agents-mobile.png')
+            page.locator('.joker-art').wait_for()
+            page.locator('.mimo-art').wait_for()
+            page.wait_for_function("Array.from(document.querySelectorAll('.hero-character')).every(i=>i.complete && i.naturalWidth>0)")
+            a=page.locator('.joker-art').bounding_box()
+            c=page.locator('.mimo-art').bounding_box()
+            assert a and c and a['width']>100 and c['width']>100
+            assert abs(a['x']-c['x'])>=100
+            assert page.locator('nav.cards a[href*="cartoon"],nav.cards a[href*="video"],nav.cards a[href*="design"]').count()==0
+            page.screenshot(path='home-mobile.png',full_page=True)
+            page.locator('#jokerThemeSwitch').click()
+            assert page.locator('html').get_attribute('data-joker-theme')=='light'
+            page.locator('#jokerThemeSwitch').click()
             b.close()
           PY
       - uses: actions/upload-artifact@v4
