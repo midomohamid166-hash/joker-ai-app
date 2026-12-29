@@ -42,8 +42,10 @@ with sync_playwright() as p:
     page.locator("#bg").select_option(label="فضاء")
     page.locator("#save").click();page.locator("#load").click()
     page.locator("#playAll").click();page.wait_for_timeout(5300)
-    with page.expect_download(timeout=30000) as d:
-        page.locator("#export").click()
+    page.locator("#export").click()
+    page.locator("#status a").wait_for(timeout=30000)
+    with page.expect_download(timeout=10000) as d:
+        page.locator("#status a").click()
     d.value.save_as(str(out/"cartoon.webm"))
     page.screenshot(path=str(out/"04-result.png"),full_page=True)
     browser.close()
