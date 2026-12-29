@@ -44,8 +44,8 @@ function addPageMark(){
 function addPicker(){
  if(document.getElementById("jokerPageDesignPicker"))return;
  const wrap=document.createElement("details");wrap.id="jokerPageDesignPicker";wrap.className="joker-design-picker";
- const summary=document.createElement("summary");summary.setAttribute("aria-label","اختيار تصميم الصفحة");summary.innerHTML=svg("M4 5h16M4 12h16M4 19h16","joker-picker-svg")+'<span>التصميم</span>';
- const panel=document.createElement("div");panel.className="joker-design-panel";panel.innerHTML='<strong>تصميم '+page.name+'</strong><p>40 تصميمًا مستقلًا لهذه الصفحة — الحفظ على هذا الجهاز.</p>';
+ const summary=document.createElement("summary");summary.setAttribute("aria-label","اختيار تصميم الصفحة");summary.innerHTML=svg("M4 5h16M4 12h16M4 19h16","joker-picker-svg");
+ const panel=document.createElement("div");panel.className="joker-design-panel";panel.innerHTML='<strong>إعدادات التصميم · '+page.name+'</strong><p>40 تصميمًا مستقلًا لهذه الصفحة — الحفظ على هذا الجهاز.</p>';
  const grid=document.createElement("div");grid.className="joker-design-options";
  for(let i=1;i<=40;i++){
   const b=document.createElement("button");b.type="button";b.className="joker-design-option";b.dataset.jokerPresetChoice=String(i);b.setAttribute("aria-label","التصميم "+i);b.innerHTML='<span class="joker-option-symbol" style="--a:'+colors[i-1][0]+';--b:'+colors[i-1][1]+'">'+svg("M12 2 22 12 12 22 2 12z","joker-option-svg")+'</span><small>'+String(i).padStart(2,"0")+'</small>';
