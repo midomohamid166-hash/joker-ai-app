@@ -26,6 +26,7 @@ jobs:
             assert f.get_by_text('الأساسي المجاني').is_visible()
             assert f.get_by_text('المزايا المدفوعة الاختيارية').is_visible()
             assert f.locator('button').count()==0
+            f.get_by_text('المزايا المدفوعة الاختيارية').scroll_into_view_if_needed()
             page.screenshot(path='plans-mobile.png')
             b.close()
           PY
