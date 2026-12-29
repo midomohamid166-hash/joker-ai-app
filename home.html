@@ -178,14 +178,10 @@ body{background:radial-gradient(ellipse at 50% 7%,#42236688,transparent 38%),rad
 <a class="card" id="ownerDataStatus" href="data-status.html" data-page="data-status.html" hidden><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#owl-guardian"/></svg></span><strong>بيانات النظام</strong></a>
 <a class="card" id="ownerAdminDashboard" href="./admin-dashboard.html" hidden><span class="card-icon">⚙️</span><strong>لوحة الإدارة</strong></a>
 <a class="card" href="store-digital.html" data-page="store-digital.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#folded-cube"/></svg></span><strong>المتجر</strong></a>
-<a class="card" href="design-gallery.html" data-page="design-gallery.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#holo-ring"/></svg></span><strong>معرض التصاميم</strong></a>
-<a class="card" href="design-studio.html" data-page="design-studio.html"><span class="card-icon">🎨</span><strong>صانع التصميمات</strong></a>
+<a class="card" href="agents.html" data-page="agents.html"><span class="card-icon">♟</span><strong>الوكلاء</strong></a>
 <a class="card" href="game-studio.html" data-page="game-studio.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#jet-shark"/></svg></span><strong>صانع الألعاب</strong></a>
 <a class="card" href="program-studio.html" data-page="program-studio.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#folded-cube"/></svg></span><strong>صانع البرامج</strong></a>
 <a class="card" href="projects.html" data-page="projects.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#spring-cat"/></svg></span><strong>مشاريعي</strong></a>
-<a class="card" href="cartoon-studio.html" data-page="cartoon-studio.html"><span class="card-icon">🎬</span><strong>صانع أفلام الكرتون</strong></a>
-<a class="card" href="video-studio.html" data-page="video-studio.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#plasma-flame"/></svg></span><strong>صانع الفيديو</strong></a>
-<a class="card" href="media-studio.html" data-page="media-studio.html"><span class="card-icon">🖼️</span><strong>استوديو الوسائط</strong></a>
 <a class="card" href="offline-sync-lab.html" data-page="offline-sync-lab.html"><span class="card-icon">📲</span><strong>الحفظ والمزامنة</strong></a>
 <a class="card" href="cyber-lab.html" data-page="cyber-lab.html"><span class="card-icon"><svg class="robot-icon" aria-hidden="true"><use href="./joker-robot-icons.svg#owl-guardian"/></svg></span><strong>الأمان والاختبار</strong></a>
 </nav></main>
@@ -203,7 +199,7 @@ body{background:radial-gradient(ellipse at 50% 7%,#42236688,transparent 38%),rad
 </div>
 <section id="sectionView" aria-label="القسم المختار"><button id="backHome" type="button">← رجوع للرئيسية</button><iframe id="sectionFrame" title="قسم من Joker AI" allow="microphone;camera;clipboard-read;clipboard-write;autoplay;fullscreen" allowfullscreen></iframe></section>
 <script>
-(()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|program-studio|game-studio|cartoon-studio|store|store-digital|projects|cyber-lab|video-studio|design-studio|design-gallery|joker-tools|notifications|media-studio|offline-sync-lab|plans|library|admin-dashboard|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
+(()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|agents|program-studio|game-studio|store|store-digital|projects|cyber-lab|joker-tools|notifications|offline-sync-lab|plans|library|admin-dashboard|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
 document.querySelectorAll("[data-page]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openSection(a.dataset.page)}));
 let ownerViewRequest=0;
 async function refreshOwnerLinks(){
@@ -233,7 +229,7 @@ $("sectionFrame").addEventListener("load",()=>{try{
  const style=d.createElement("style");style.textContent=".bottom-nav, .joker-home-link, #backHome, #sectionView {display:none!important}";d.head.appendChild(style);
  d.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a)return;const link=new URL(a.href,u);if(link.origin!==location.origin)return;
  if(/\/(?:home|index)\.html$/.test(link.pathname)||link.pathname==="/"){e.preventDefault();e.stopPropagation();closeSection();return;}
- const page=link.pathname.split("/").pop();if(/^(chat|program-studio|game-studio|cartoon-studio|store|store-digital|projects|cyber-lab|video-studio|design-studio|design-gallery|joker-tools|notifications|media-studio|offline-sync-lab|plans|library)\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
+ const page=link.pathname.split("/").pop();if(/^(chat|agents|program-studio|game-studio|store|store-digital|projects|cyber-lab|joker-tools|notifications|offline-sync-lab|plans|library)\.html$/.test(page)){e.preventDefault();e.stopPropagation();openSection(page+link.hash);}
  },true);
 }catch{}});
 
