@@ -442,9 +442,11 @@ const brainRouter=window.JokerBrainRouter?.create({
   return data;
  },
  local:async({messages,persona,task})=>{
+  throw new Error("الاتصال بالمخ المركزي غير متاح حاليًا. أعد المحاولة عند عودة الاتصال.");
+  /*
   if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
    throw new Error("النموذج المحلي غير مثبّت على هذا الجهاز بعد؛ المحادثة والذاكرة محفوظتان، لكن يلزم تثبيت نموذج محلي حقيقي للعمل دون إنترنت.");
-  return await window.JokerLocalBrain.generate({messages,persona,task});
+  return await window.JokerLocalBrain.generate({messages,persona,task}); */
  }
 });
 function active(){return state.chats.find(c=>c.id===state.activeId)}
