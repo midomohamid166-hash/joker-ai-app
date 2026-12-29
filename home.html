@@ -238,7 +238,7 @@ html body:has(#sectionView.show) #jokerThemeSwitch{display:none!important}
 </nav>
 <div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="settings-card"><h2 id="settingsTitle">إعدادات العرض</h2>
-  <button class="settings-action" id="homeThemeSettings" type="button" aria-label="تغيير المظهر">☀ الوضع النهاري</button>
+  <button class="settings-action" id="homeThemeSettings" type="button" aria-label="تغيير المظهر">☀ الوضع الفاتح</button>
   <button class="settings-action" id="loaderPicker" type="button">أشكال التحميل المتحركة</button>
   <button class="settings-action" id="textSizeToggle" type="button">تكبير النصوص</button>
   <button class="settings-action settings-close" id="settingsClose" type="button">إغلاق</button>
@@ -246,7 +246,7 @@ html body:has(#sectionView.show) #jokerThemeSwitch{display:none!important}
 </div>
 <section id="sectionView" aria-label="القسم المختار"><button id="backHome" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>رجوع للرئيسية</button><iframe id="sectionFrame" title="قسم من Joker AI" allow="microphone;camera;clipboard-read;clipboard-write;autoplay;fullscreen" allowfullscreen></iframe></section>
 <script src="./joker-loader.js"></script>
-<script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("homeThemeSettings");if(!b)return;const sync=()=>{const light=document.documentElement.dataset.jokerTheme==="light";b.textContent=light?"☾ الوضع الليلي":"☀ الوضع النهاري";};b.onclick=()=>{document.getElementById("jokerThemeSwitch")?.click();sync();};sync();window.addEventListener("storage",sync);});</script>
+<script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("homeThemeSettings");if(!b)return;const sync=()=>{const light=document.documentElement.dataset.jokerTheme==="light";b.textContent=light?"☾ الوضع الليلي":"☀ الوضع الفاتح";};b.onclick=()=>{document.getElementById("jokerThemeSwitch")?.click();sync();};sync();window.addEventListener("storage",sync);});</script>
 <style>body > .joker-theme-switch{display:none!important}.card strong{overflow-wrap:anywhere}.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}</style>
 <script>
 (()=>{"use strict";const $=id=>document.getElementById(id);const routes={chat:"chat.html",projects:"projects.html"};function openSection(page){const safe=/^(chat|agents|program-studio|game-studio|store|store-digital|projects|cyber-lab|joker-tools|notifications|offline-sync-lab|plans|library|admin-dashboard|data-status)\.html(?:#saved-projects)?$/.test(page);if(!safe)return;const u=new URL(page,location.href);if(page==="chat.html")u.searchParams.set("chat","1");window.JokerLoader?.show();window.JokerLoader?.setProgress(10);$("sectionFrame").src=u.href;$("sectionView").classList.add("show");$("home").setAttribute("inert","");$("home").setAttribute("aria-hidden","true");}function closeSection(){window.JokerLoader?.hide();$("sectionView").classList.remove("show");$("sectionFrame").src="about:blank";$("home").removeAttribute("inert");$("home").removeAttribute("aria-hidden");}
