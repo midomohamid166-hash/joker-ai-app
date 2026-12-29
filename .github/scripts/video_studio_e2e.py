@@ -64,19 +64,39 @@ with sync_playwright() as p:
 
 if errors:
     raise AssertionError("Browser errors: "+" | ".join(errors))
-probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=size,format_name:stream=codec_type,width,height,codec_name","-of","json",str(OUT/"joker-studio-export.webm")],text=True))
+export_path=OUT/"joker-studio-export.webm"
+probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration,size,format_name:stream=codec_type,width,height,codec_name,duration,avg_frame_rate,nb_frames","-of","json",str(export_path)],text=True))
 streams=probe.get("streams",[])
 video=next((s for s in streams if s.get("codec_type")=="video"),None)
 audio=next((s for s in streams if s.get("codec_type")=="audio"),None)
-packets=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_packets","-show_entries","packet=pts_time,duration_time","-of","json",str(OUT/"joker-studio-export.webm")],text=True)).get("packets",[])
-packet_ends=[float(p["pts_time"])+float(p.get("duration_time","0")) for p in packets if p.get("pts_time") is not None]
-duration=max(packet_ends,default=0.0)
-size=(OUT/"joker-studio-export.webm").stat().st_size
 assert video and audio, f"Expected video+audio streams; got {streams}"
-assert duration>=4.5, f"Export unexpectedly short: {duration}"
 assert video.get("width")==1280 and video.get("height")==720, f"Unexpected output dimensions: {video}"
-# Decode the complete exported file; this verifies that the container is playable, not merely non-empty.
-run(["ffmpeg","-v","error","-i",str(OUT/"joker-studio-export.webm"),"-f","null","-"])
-report={"result":"PASS","viewport":"390x844","input_videos":["clip-one.mp4","clip-two.mp4"],"split_button_enabled_and_clicked":True,"segments_before_split":before_split,"segments_after_split":after_split,"cut":"split first clip at 1s and removed first segment","title":"JOKER STUDIO • MOBILE TEST","audio":"music.mp3","export":"MediaRecorder WebM via editor Export button","duration_seconds":round(duration,3),"width":video["width"],"height":video["height"],"size_bytes":size,"size_mib":round(size/1048576,3),"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"browser_errors":errors}
+# Prefer container/stream durations. If WebM omits them, count decoded video frames and divide by the stream frame rate.
+duration_candidates=[]
+for raw in [probe.get("format",{}).get("duration"),video.get("duration"),audio.get("duration")]:
+    try:
+        value=float(raw)
+        if value>0: duration_candidates.append(value)
+    except (TypeError,ValueError): pass
+duration=max(duration_candidates,default=0.0)
+duration_source="format/stream duration" if duration>0 else ""
+if duration<=0:
+    counted=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","stream=nb_read_frames,avg_frame_rate,r_frame_rate","-of","json",str(export_path)],text=True))
+    vs=counted.get("streams",[{}])[0]
+    frames=int(vs.get("nb_read_frames") or 0)
+    rate=vs.get("avg_frame_rate") or vs.get("r_frame_rate") or "0/1"
+    num,den=(float(x) for x in rate.split("/",1))
+    fps=num/den if den else 0
+    assert frames>0 and fps>0, f"Cannot calculate duration from decoded frames: frames={frames}, fps={fps}"
+    duration=frames/fps
+    duration_source="decoded video frames / frame rate"
+# After splitting 3s clip at 1s and removing the first 1s segment, expected timeline is 2s + 3s = 5s.
+expected_duration=5.0
+tolerance=0.8
+assert abs(duration-expected_duration)<=tolerance, f"Export duration {duration:.3f}s outside expected {expected_duration:.1f}s ±{tolerance:.1f}s ({duration_source})"
+size=export_path.stat().st_size
+# Decode the entire exported file to prove it is playable; fail on any decoder error.
+run(["ffmpeg","-v","error","-xerror","-i",str(export_path),"-f","null","-"])
+report={"result":"PASS","viewport":"390x844","input_videos":["clip-one.mp4","clip-two.mp4"],"split_button_enabled_and_clicked":True,"segments_before_split":before_split,"segments_after_split":after_split,"cut":"split first clip at 1s and removed first segment","title":"JOKER STUDIO • MOBILE TEST","audio":"music.mp3","export":"MediaRecorder WebM via editor Export button","duration_seconds":round(duration,3),"duration_source":duration_source,"expected_duration_seconds":expected_duration,"duration_tolerance_seconds":tolerance,"width":video["width"],"height":video["height"],"size_bytes":size,"size_mib":round(size/1048576,3),"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"browser_errors":errors}
 (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps(report,ensure_ascii=False))
