@@ -1,7 +1,7 @@
 "use strict";
 
 // Test-only provider failure simulator. It is never imported by application code.
-function createProviderFailureSimulator({ keyMap, failures }) {
+function createProviderFailureSimulator({ keyMap, failures, delayMs = {} }) {
   const calls = [];
   const fetch = async (input, options = {}) => {
     const url = new URL(String(input));
@@ -15,7 +15,10 @@ function createProviderFailureSimulator({ keyMap, failures }) {
     const keyName = Object.entries(keyMap[provider] || {})
       .find(([, value]) => value === credential)?.[0] || "UNKNOWN_KEY";
     const status = failures[keyName] ?? failures[provider] ?? 200;
-    calls.push({ provider, keyName, httpStatus: status, elapsedMs: 0 });
+    const startedAt = Date.now();
+    const delay = Math.max(0, Number(delayMs[keyName] ?? delayMs[provider] ?? 0));
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    calls.push({ provider, keyName, envName: keyName, httpStatus: status, elapsedMs: Date.now() - startedAt });
 
     let body;
     if (status >= 400) {

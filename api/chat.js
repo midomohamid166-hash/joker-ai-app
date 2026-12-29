@@ -311,14 +311,15 @@ module.exports = async function handler(req, res) {
   // Reserve time for each cloud provider even when earlier keys are slow.
   const groqDeadline = Math.min(deadline, Date.now() + 9000);
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
-  const groqKeys = rotatingKeyBatch(getProviderKeys("GROQ_API_KEY", undefined, true), "Groq");
+  // Preserve configured Groq key order: exhaust each unique Groq key before trying Gemini.
+  const groqKeys = getProviderKeys("GROQ_API_KEY", undefined, true);
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
     
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", Math.min(deadline, Date.now() + 8000))) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", deadline)) return;
-    return res.status(503).json({ ok: false, error: "تعذر تشغيل المساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "AI_PROVIDERS_UNAVAILABLE" });
+    return res.status(503).json({ ok: false, error: "تعذر تشغيل المساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "PROVIDERS_UNAVAILABLE" });
   }
 
   const groqModel = parsed.hasImage
@@ -381,7 +382,7 @@ module.exports = async function handler(req, res) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
     return res.status(429).json({ ok: false, error: quotaMessage, code: "GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter });
   }
-  return res.status(503).json({ ok: false, error: "تعذر الاتصال بالمساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "GROQ_UNAVAILABLE" });
+  return res.status(503).json({ ok: false, error: "تعذر الاتصال بالمساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "PROVIDERS_UNAVAILABLE" });
 };
 
 // Expose the same request validation path for integration tests.

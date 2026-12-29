@@ -58,6 +58,36 @@ test("simulated invalid Groq key falls through to Gemini without exposing creden
   assert.doesNotMatch(JSON.stringify(result.body), /test-groq-invalid|test-gemini-valid/);
 });
 
+test("simulated first Groq key failure retries the second Groq key before Gemini", async t => {
+  setup(t, {
+    GROQ_API_KEY: "test-groq-first-invalid",
+    GROQ_API_KEY_1: "test-groq-second-valid",
+    GEMINI_API_KEY_1: "test-gemini-must-not-run"
+  });
+  const simulator = createProviderFailureSimulator({
+    keyMap: {
+      Groq: {
+        GROQ_API_KEY: "test-groq-first-invalid",
+        GROQ_API_KEY_1: "test-groq-second-valid"
+      },
+      Gemini: { GEMINI_API_KEY_1: "test-gemini-must-not-run" }
+    },
+    failures: { GROQ_API_KEY: 401 },
+    delayMs: { GROQ_API_KEY: 7, GROQ_API_KEY_1: 11 }
+  });
+  const result = await runChat(simulator);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.provider, "Groq");
+  assert.deepEqual(simulator.calls.map(({ provider, envName, httpStatus }) => [provider, envName, httpStatus]), [
+    ["Groq", "GROQ_API_KEY", 401],
+    ["Groq", "GROQ_API_KEY_1", 200]
+  ]);
+  assert.ok(simulator.calls[0].elapsedMs >= 7);
+  assert.ok(simulator.calls[1].elapsedMs >= 11);
+  assert.ok(simulator.calls.every(call => call.elapsedMs > 0));
+  assert.doesNotMatch(JSON.stringify(result.body), /test-groq-first-invalid|test-groq-second-valid|test-gemini-must-not-run/);
+});
+
 test("simulated Groq provider outage switches to Gemini", async t => {
   setup(t, { GROQ_API_KEY: "test-groq-down", GEMINI_API_KEY_1: "test-gemini-up" });
   const simulator = createProviderFailureSimulator({
@@ -111,7 +141,7 @@ test("simulated failure of every provider returns an explicit connection error a
   const result = await runChat(simulator);
   assert.equal(result.statusCode, 503);
   assert.equal(result.body.ok, false);
-  assert.equal(result.body.code, "GROQ_UNAVAILABLE");
+  assert.equal(result.body.code, "PROVIDERS_UNAVAILABLE");
   assert.match(result.body.error, /تعذر الاتصال/);
   assert.equal(result.body.reply, undefined);
   assert.equal(result.body.provider, undefined);
