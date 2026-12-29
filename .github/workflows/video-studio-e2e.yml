@@ -9,6 +9,7 @@ on:
       - ".github/workflows/video-studio-e2e.yml"
   workflow_dispatch:
 
+# Runs only on the development branch; no production deployment or secret access.
 permissions:
   contents: read
 
