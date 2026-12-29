@@ -44,7 +44,7 @@ for (const book of [
   }
 }
 
-test("Arabic-Indic book and section numbers select book 180 section 13", async () => {
+test("Arabic-Indic book and section numbers select approved book 165 section 1", async () => {
   const oldFetch = global.fetch, oldKey = process.env.GROQ_API_KEY;
   let sent;
   process.env.GROQ_API_KEY = "gsk_test_book_context";
@@ -54,10 +54,10 @@ test("Arabic-Indic book and section numbers select book 180 section 13", async (
   };
   try {
     const res = response();
-    await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح الكتاب ١٨٠ القسم ١٣"}]}},res);
+    await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح الكتاب ١٦٥ القسم ١"}]}},res);
     assert.equal(res.statusCode,200);
-    assert.equal(res.body.learning_reference.id,180);
-    assert.equal(res.body.learning_reference.section.number,13);
+    assert.equal(res.body.learning_reference.id,165);
+    assert.equal(res.body.learning_reference.section.number,1);
     assert.equal(res.body.learning_reference.section.found,true);
     assert.ok(sent.messages[0].content.includes("محتوى الكتاب الأصلي"));
   } finally {
