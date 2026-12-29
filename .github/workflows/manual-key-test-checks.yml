@@ -1,6 +1,9 @@
 name: Manual Key Test Checks
 
 on:
+  push:
+    branches:
+      - work/joker-core-repair-20261229
   workflow_dispatch:
     inputs:
       commit_sha:

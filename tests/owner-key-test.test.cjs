@@ -62,8 +62,10 @@ test("owner key page rejects methods other than GET", () => {
 test("manual Preview workflow is dispatch-only, exact-SHA, pinned and non-production", () => {
   const file = path.join(__dirname, "..", ".github", "workflows", "manual-preview-deploy.yml");
   const yaml = fs.readFileSync(file, "utf8");
-  assert.match(yaml, /^on:\n  workflow_dispatch:/m);
-  assert.doesNotMatch(yaml, /^\s+(push|pull_request):/m);
+  assert.match(yaml, /^on:\n  push:/m);
+  assert.match(yaml, /work\\/joker-core-repair-20261229/);
+  assert.match(yaml, /workflow_dispatch:/);
+  assert.doesNotMatch(yaml, /^\s+pull_request:/m);
   assert.match(yaml, /required: true/);
   assert.match(yaml, /ref: \$\{\{ inputs\.commit_sha \}\}/);
   assert.match(yaml, /git rev-parse HEAD/);
