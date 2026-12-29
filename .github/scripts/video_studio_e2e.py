@@ -223,6 +223,19 @@ if opus_warning:
     audio_status="final Opus packet appears truncated" if audio_tail_truncated else "audio decode corruption/error"
 elif audio_decode.returncode != 0 or audio_duration<expected_duration-tolerance:
     audio_status="audio decode failure or incomplete decoded audio"
+# Measure audible activity at a fixed -60 dBFS threshold (all channels).
+import array, sys
+pcm=array.array('h',audio_decode.stdout)
+if sys.byteorder!='little': pcm.byteswap()
+threshold=33
+first=last=None
+for n in range(decoded_samples):
+    if any(abs(pcm[n*channels+c])>threshold for c in range(channels)):
+        if first is None: first=n
+        last=n
+activity={"threshold_dbfs":-60,"first_non_silent_seconds":None if first is None else first/sample_rate,"last_non_silent_seconds":None if last is None else last/sample_rate,"leading_silence_seconds":None if first is None else first/sample_rate,"trailing_silence_seconds":None if last is None else (decoded_samples-1-last)/sample_rate,"decoded_duration_seconds":audio_duration,"project_duration_seconds":expected_duration,"duration_difference_seconds":audio_duration-expected_duration,"decode_status":audio_status,"errors":audio_error_lines}
+(OUT/"audio-measurements.json").write_text(json.dumps(activity,indent=2))
+print("AUDIO_MEASUREMENTS",json.dumps(activity))
 assert decoded_samples>0, f"Audio decoder produced no PCM samples; stderr={audio_log[-2500:]}"
 assert audio_duration>=expected_duration-tolerance, f"Decoded audio too short: {audio_duration:.3f}s; expected at least {expected_duration-tolerance:.1f}s; status={audio_status}"
 assert audio_status == "clean", f"Audio decode validation failed: {audio_status}; stderr={audio_log[-2500:]}"
