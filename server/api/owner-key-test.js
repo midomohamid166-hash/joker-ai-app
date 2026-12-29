@@ -164,7 +164,7 @@ function auditWindowIsOpen(env, now = Date.now()) {
   return now >= notBefore && now < expiresAt;
 }
 
-module.exports = function handler(req, res) {
+export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (!auditWindowIsOpen(process.env)) return res.status(404).end();
@@ -174,6 +174,6 @@ module.exports = function handler(req, res) {
   }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   return res.status(200).send(PAGE);
-};
-module.exports.PAGE = PAGE;
-module.exports.auditWindowIsOpen = auditWindowIsOpen;
+}
+
+export { PAGE, auditWindowIsOpen };
