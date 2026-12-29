@@ -36,7 +36,7 @@ async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
  let requestBody=req.body;
  if(typeof requestBody==="string"){try{requestBody=JSON.parse(requestBody);}catch{}}
- if((req.method==="GET"&&req.query?.control_plane==="1")||(req.method==="POST"&&requestBody&&typeof requestBody.section==="string")){req.body=requestBody;return controlPlaneHandler(req,res);}
+ if((req.method==="GET"&&req.query?.control_plane==="1")||(req.method==="POST"&&requestBody&&typeof requestBody.section==="string")){req.body=requestBody;return controlPlaneHandler(req, res);}
  if(!["GET","POST"].includes(req.method))return res.status(405).json({ok:false});
  const token=String(req.headers.authorization||"").match(/^Bearer (.+)$/i)?.[1]||"";
  if(req.method==="GET"&&token){const owner=await verifyOwner(token);if(!owner.ok)return res.status(owner.status).json({ok:false,code:owner.code});return res.status(200).json({ok:true,owner:true});}
