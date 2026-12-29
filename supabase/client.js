@@ -526,5 +526,5 @@
     consumeAuthRedirect().then(show).catch(() => {
       if (status) status.textContent = "تعذر تأكيد جلسة الحساب؛ حاول تسجيل الدخول مجددًا.";
     });
-  });;
+  });
 })();
