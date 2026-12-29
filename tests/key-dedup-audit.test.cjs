@@ -186,3 +186,67 @@ test("legacy control-plane query does not dispatch to an undefined handler", asy
   assert.equal(result.statusCode, 200);
   assert.notEqual(result.body?.owner, true);
 });
+
+
+test("concurrent owner fingerprint and validity audits are serialized with 409 and Retry-After", async t => {
+  setup(t, { VERCEL_ENV: "preview", ENABLE_KEY_DEDUP_AUDIT: "true", GROQ_API_KEY: "groq-concurrency" });
+  let releaseProbe, probeStarted;
+  const started = new Promise(resolve => { probeStarted = resolve; });
+  const blocked = new Promise(resolve => { releaseProbe = resolve; });
+  auth(t, "owner-id", async () => {
+    probeStarted();
+    await blocked;
+    return { ok: true, status: 200, json: async () => ({}) };
+  });
+  const request = body => ({ method: "POST", body, headers: { authorization: "Bearer owner" } });
+  const first = response();
+  const firstRun = handler(request({}), first);
+  await started;
+  const second = response();
+  await handler(request({ keyDedupAudit: true }), second);
+  assert.equal(second.statusCode, 409);
+  assert.equal(second.body.code, "AUDIT_ALREADY_RUNNING");
+  assert.equal(second.headers["Retry-After"], "5");
+  releaseProbe();
+  await firstRun;
+  assert.equal(first.statusCode, 200);
+});
+
+test("owner Preview generation proof routes Groq then Gemini with a fixed minimal prompt", async t => {
+  setup(t, {
+    VERCEL_ENV: "preview", ENABLE_KEY_DEDUP_AUDIT: "true",
+    GROQ_API_KEY: "groq-proof-secret", GEMINI_API_KEY_1: "gemini-proof-secret",
+    OPENROUTER_API_KEY_1: "openrouter-proof-secret"
+  });
+  const calls = [];
+  auth(t, "owner-id", async (input, options) => {
+    const url = String(input);
+    const payload = JSON.parse(options.body);
+    calls.push({ url, headers: options.headers, payload });
+    if (url.includes("api.groq.com")) return { ok: false, status: 503, json: async () => ({ error: { message: "temporary" } }) };
+    if (url.includes("generativelanguage.googleapis.com")) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: "OK" }] } }] }) };
+    throw new Error("OpenRouter must not run after Gemini succeeds");
+  });
+  const result = response();
+  await handler({ method: "POST", body: { providerGenerationProof: true }, headers: { authorization: "Bearer owner" } }, result);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.ok, true);
+  assert.equal(result.body.result, "generation_confirmed");
+  assert.equal(result.body.provider, "gemini");
+  assert.equal(result.body.envName, "GEMINI_API_KEY_1");
+  assert.deepEqual(calls.map(call => call.url.includes("api.groq.com") ? "groq" : "gemini"), ["groq", "gemini"]);
+  assert.equal(calls[0].payload.max_tokens, 8);
+  assert.equal(calls[1].payload.generationConfig.maxOutputTokens, 8);
+  const serialized = JSON.stringify(result.body);
+  for (const secret of ["groq-proof-secret", "gemini-proof-secret", "openrouter-proof-secret"]) assert.equal(serialized.includes(secret), false);
+});
+
+test("generation proof is owner-only and remains hidden without Preview flag", async t => {
+  setup(t, { VERCEL_ENV: "preview", GROQ_API_KEY: "must-not-run" });
+  let providerCalls = 0;
+  auth(t, "regular-user", async () => { providerCalls++; return { ok: true, status: 200, json: async () => ({}) }; });
+  const result = response();
+  await handler({ method: "POST", body: { providerGenerationProof: true }, headers: { authorization: "Bearer user" } }, result);
+  assert.equal(result.statusCode, 403);
+  assert.equal(providerCalls, 0);
+});

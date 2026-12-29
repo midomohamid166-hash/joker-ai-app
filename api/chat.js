@@ -196,22 +196,26 @@ async function providerFetch(url, options, deadline) {
   }
   return { ok: response.ok, status: response.status, headers: response.headers, data, responseText };
 }
-function safeProviderError(upstream, credentials = []) {
-  const error = upstream?.data?.error;
-  const raw = error?.message || upstream?.data?.message || upstream?.responseText || "";
-  let safeMessage = String(raw)
-    .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
-    .replace(/gsk_[A-Za-z0-9]+/g, "[REDACTED_GROQ_KEY]")
-    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]");
-  // Provider error bodies can echo the submitted credential verbatim (or URL-encoded).
-  // Redact every configured key literally; never return raw upstream text containing it.
+function redactProviderValue(value, credentials = []) {
+  let safe = String(value ?? "")
+    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+    .replace(/gsk_[A-Za-z0-9_-]+/gi, "[REDACTED_PROVIDER_KEY]")
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_PROVIDER_KEY]")
+    .replace(/sk-or-v1-[A-Za-z0-9]+/gi, "[REDACTED_PROVIDER_KEY]");
   for (const credential of credentials) {
     if (typeof credential !== "string" || !credential) continue;
     for (const variant of new Set([credential, encodeURIComponent(credential), encodeURI(credential)])) {
-      safeMessage = safeMessage.split(variant).join("[REDACTED_PROVIDER_KEY]");
+      safe = safe.split(variant).join("[REDACTED_PROVIDER_KEY]");
     }
   }
-  return { code: error?.code || error?.type || null, message: safeMessage || "Provider returned an empty error body" };
+  return safe;
+}
+function safeProviderError(upstream, credentials = []) {
+  const error = upstream?.data?.error;
+  const raw = error?.message || upstream?.data?.message || upstream?.responseText || "";
+  const safeMessage = redactProviderValue(raw, credentials);
+  const rawCode = error?.code || error?.type || null;
+  return { code: rawCode == null ? null : redactProviderValue(rawCode, credentials), message: safeMessage || "Provider returned an empty error body" };
 }
 
 async function openRouterFallback(parsed, res, attempts, configured, reason, deadline) {
@@ -387,3 +391,4 @@ module.exports = async function handler(req, res) {
 
 // Expose the same request validation path for integration tests.
 module.exports.validateChatRequest = validate;
+module.exports.safeProviderError = safeProviderError;

@@ -2,6 +2,8 @@
 const { verifyOwner } = require("../lib/owner-auth.js");
 const { getNamedProviderKeys, getProviderKeyInventory, getDuplicateProviderKeyGroups } = require("../lib/provider-keys.js");
 
+let auditInFlight = false;
+
 const groups = {
   groq: { prefix: "GROQ_API_KEY", base: true },
   gemini: { prefix: "GEMINI_API_KEY", base: false },
@@ -133,6 +135,59 @@ async function scanOwnerStatus() {
   };
 }
 
+
+async function runGenerationProof() {
+  const providers = [
+    { name: "groq", prefix: "GROQ_API_KEY", includeBase: true },
+    { name: "gemini", prefix: "GEMINI_API_KEY", includeBase: false },
+    { name: "openrouter", prefix: "OPENROUTER_API_KEY", includeBase: false }
+  ];
+  const attempts = [];
+  const startedAt = Date.now();
+  let retryAfter = 0;
+  for (const provider of providers) {
+    const items = getNamedProviderKeys(provider.prefix, undefined, provider.includeBase);
+    for (const item of items) {
+      if (Date.now() - startedAt > 12000) break;
+      const attemptStarted = Date.now();
+      let url, headers, body;
+      if (provider.name === "groq") {
+        url = "https://api.groq.com/openai/v1/chat/completions";
+        headers = { Authorization: "Bearer " + item.key, "Content-Type": "application/json" };
+        body = { model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", messages: [{ role: "user", content: "Reply with exactly: OK" }], max_tokens: 8, temperature: 0 };
+      } else if (provider.name === "gemini") {
+        const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+        url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+        headers = { "x-goog-api-key": item.key, "Content-Type": "application/json" };
+        body = { contents: [{ role: "user", parts: [{ text: "Reply with exactly: OK" }] }], generationConfig: { maxOutputTokens: 8, temperature: 0 } };
+      } else {
+        url = "https://openrouter.ai/api/v1/chat/completions";
+        headers = { Authorization: "Bearer " + item.key, "Content-Type": "application/json", "HTTP-Referer": process.env.OPENROUTER_SITE_URL || "https://joker-ai.app", "X-Title": "Joker AI" };
+        body = { model: process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free", messages: [{ role: "user", content: "Reply with exactly: OK" }], max_tokens: 8, temperature: 0 };
+      }
+      let httpStatus = null;
+      try {
+        const response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(4000) });
+        httpStatus = response.status;
+        let data = {};
+        try { data = await response.json(); } catch {}
+        const reply = provider.name === "gemini"
+          ? (data?.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("").trim()
+          : String(data?.choices?.[0]?.message?.content || "").trim();
+        attempts.push({ provider: provider.name, envName: item.name, httpStatus, elapsedMs: Date.now() - attemptStarted });
+        if (response.ok && reply) {
+          return { ok: true, result: "generation_confirmed", provider: provider.name, envName: item.name, httpStatus, elapsedMs: Date.now() - startedAt, attempts, scope: "Fixed 8-token proof prompt; no key values or provider error bodies returned." };
+        }
+        const retry = Number(response.headers?.get?.("retry-after"));
+        if (httpStatus === 429 && Number.isFinite(retry) && retry > retryAfter) retryAfter = retry;
+      } catch {
+        attempts.push({ provider: provider.name, envName: item.name, httpStatus, elapsedMs: Date.now() - attemptStarted });
+      }
+    }
+  }
+  return { ok: false, code: "PROVIDERS_UNAVAILABLE", attempts, elapsedMs: Date.now() - startedAt, ...(retryAfter ? { retryAfter } : {}), scope: "Fixed 8-token proof prompt; no key values or provider error bodies returned." };
+}
+
 async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   let requestBody = req.body;
@@ -161,13 +216,26 @@ async function handler(req, res) {
     if (process.env.VERCEL_ENV !== "preview" || process.env.ENABLE_KEY_DEDUP_AUDIT !== "true") {
       return res.status(404).json({ ok: false, code: "NOT_FOUND" });
     }
-    if (auditRequested) {
-      const duplicateGroups = Object.values(groups).flatMap(group =>
-        getDuplicateProviderKeyGroups(group.prefix, group.base)
-      );
-      return res.status(200).json({ ok: true, groups: duplicateGroups });
+    if (auditInFlight) {
+      res.setHeader("Retry-After", "5");
+      return res.status(409).json({ ok: false, code: "AUDIT_ALREADY_RUNNING", retryAfter: 5 });
     }
-    return res.status(200).json(await scanOwnerStatus());
+    auditInFlight = true;
+    try {
+      if (requestBody?.providerGenerationProof === true) {
+        const proofResult = await runGenerationProof();
+        return res.status(proofResult.ok ? 200 : 503).json(proofResult);
+      }
+      if (auditRequested) {
+        const duplicateGroups = Object.values(groups).flatMap(group =>
+          getDuplicateProviderKeyGroups(group.prefix, group.base)
+        );
+        return res.status(200).json({ ok: true, groups: duplicateGroups });
+      }
+      return res.status(200).json(await scanOwnerStatus());
+    } finally {
+      auditInFlight = false;
+    }
   }
 
   const pools = Object.fromEntries(
@@ -198,5 +266,6 @@ async function handler(req, res) {
 }
 
 handler.scanOwnerStatus = scanOwnerStatus;
+handler.runGenerationProof = runGenerationProof;
 handler.classify = classify;
 module.exports = handler;
