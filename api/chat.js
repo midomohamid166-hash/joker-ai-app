@@ -373,8 +373,6 @@ module.exports = async function handler(req, res) {
     // the same request against a second Groq model after receiving HTTP 429.
     if (sawDailyQuota || authFailureCount === groqKeys.length) break;
   }
-  const quotaMessage = "المساعد مشغول حاليًا. " +
-    (retryAfter > 0 ? "حاول مرة أخرى بعد " + retryAfter + " ثانية." : "حاول مرة أخرى بعد تجدد الحصة اليومية.");
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", Math.min(deadline, Date.now() + 8000))) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", deadline)) return;
