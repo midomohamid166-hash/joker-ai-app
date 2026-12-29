@@ -2,14 +2,26 @@
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({error:'Method not allowed'});
-  const key = process.env.ELEVENLABS_API_KEY;
-  if (!key) return res.status(503).json({error:'TTS_NOT_CONFIGURED'});
   const body = req.body || {};
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   const voice = Number(body.voice);
   const ids = ['ELEVENLABS_VOICE_CHILD','ELEVENLABS_VOICE_MAN','ELEVENLABS_VOICE_WOMAN','ELEVENLABS_VOICE_ROBOT','ELEVENLABS_VOICE_MONSTER'];
   if (!text || text.length > 500 || !Number.isInteger(voice) || voice < 0 || voice >= ids.length)
     return res.status(400).json({error:'INVALID_INPUT'});
+  // Free local synthesis is the default; paid synthesis requires explicit selection.
+  if (body.provider !== 'elevenlabs') {
+    try {
+      const { createEspeak, encodeWav } = await import('@spelling-creator/spellophone');
+      const espeak = await createEspeak();
+      espeak.setVoice('ar');
+      const result = espeak.synthesize(text);
+      if (!result.samples.length) return res.status(502).json({error:'TTS_EMPTY_AUDIO'});
+      res.setHeader('Content-Type','audio/wav');
+      return res.status(200).send(Buffer.from(encodeWav(result.samples, result.sampleRate)));
+    } catch (_) { return res.status(503).json({error:'FREE_TTS_UNAVAILABLE'}); }
+  }
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return res.status(503).json({error:'TTS_NOT_CONFIGURED'});
   const id = process.env[ids[voice]];
   if (!id) return res.status(503).json({error:'TTS_VOICE_NOT_CONFIGURED'});
   try {
