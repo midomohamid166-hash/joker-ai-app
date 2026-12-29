@@ -1,0 +1,61 @@
+import json, os, math, wave, struct, subprocess
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+out=Path("cartoon-test-output");out.mkdir(exist_ok=True)
+for i,freq in enumerate([220,440]):
+    with wave.open(str(out/f"voice{i}.wav"),"wb") as w:
+        w.setparams((1,2,48000,0,"NONE","not compressed"))
+        w.writeframes(b"".join(struct.pack("<h",int(9000*math.sin(2*math.pi*freq*n/48000))) for n in range(48000)))
+errors=[]
+with sync_playwright() as p:
+    browser=p.chromium.launch(args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
+    page=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=1,accept_downloads=True)
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.goto("http://127.0.0.1:8000/cartoon-studio.html")
+    page.locator("#library button").nth(1).click()
+    page.locator("#addActor").click()
+    page.screenshot(path=str(out/"01-library.png"),full_page=True)
+    page.locator("#drawTab").click()
+    c=page.locator("#draw");c.scroll_into_view_if_needed();r=c.bounding_box()
+    page.mouse.move(r["x"]+30,r["y"]+40);page.mouse.down();page.mouse.move(r["x"]+140,r["y"]+150,steps=12);page.mouse.up()
+    page.screenshot(path=str(out/"02-drawing.png"),full_page=True)
+    page.locator("#saveDrawing").click();page.locator("#chooseTab").click()
+    page.locator("#addActor").click()
+    page.locator("#actorSelect").select_option("1")
+    page.locator("#pose").select_option(label="يلوح")
+    page.locator("#move").select_option(label="قفز")
+    page.locator("#bg").select_option(label="غابة")
+    page.locator("#duration").fill("3");page.locator("#duration").dispatch_event("change")
+    for i in range(2):
+        page.locator("#actorSelect").select_option(str(i+1))
+        page.locator("#voice").select_option(str(i))
+        page.locator("#lineText").fill(["مرحبًا يا صديقي","أهلًا بك"][i])
+        page.locator("#lineStart").fill(str(i))
+        page.locator("#lineDuration").fill("1")
+        page.locator("#lineAudio").set_input_files(str(out/f"voice{i}.wav"))
+        page.wait_for_timeout(250)
+        page.locator("#addLine").click()
+    page.screenshot(path=str(out/"03-motion-dialogue.png"),full_page=True)
+    page.locator("#playScene").click();page.wait_for_timeout(3200)
+    page.locator("#addScene").click()
+    page.locator("#duration").fill("2");page.locator("#duration").dispatch_event("change")
+    page.locator("#bg").select_option(label="فضاء")
+    page.locator("#save").click();page.locator("#load").click()
+    page.locator("#playAll").click();page.wait_for_timeout(5300)
+    with page.expect_download(timeout=30000) as d:
+        page.locator("#export").click()
+    d.value.save_as(str(out/"cartoon.webm"))
+    page.screenshot(path=str(out/"04-result.png"),full_page=True)
+    browser.close()
+assert not errors, errors
+probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(out/"cartoon.webm")]))
+streams=probe["streams"];v=next(x for x in streams if x["codec_type"]=="video");a=next(x for x in streams if x["codec_type"]=="audio")
+assert (v["width"],v["height"])==(640,360)
+frames=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_frames","-show_entries","frame=best_effort_timestamp_time,pkt_duration_time","-of","json",str(out/"cartoon.webm")]))["frames"]
+ts=[float(f["best_effort_timestamp_time"]) for f in frames if "best_effort_timestamp_time" in f]
+duration=ts[-1]-ts[0]+1/30
+assert abs(duration-5)<0.8,(duration,5)
+dec=subprocess.run(["ffmpeg","-v","error","-i",str(out/"cartoon.webm"),"-f","null","-"],capture_output=True,text=True)
+assert dec.returncode==0 and not dec.stderr.strip(),dec.stderr
+report={"video":v["codec_name"],"audio":a["codec_name"],"dimensions":[v["width"],v["height"]],"duration_from_timestamps":duration,"expected":5,"browser_errors":errors,"decode_stderr":dec.stderr,"audio_fixture":"two distinct generated tones, not speech"}
+(out/"report.json").write_text(json.dumps(report,indent=2));print(json.dumps(report))
