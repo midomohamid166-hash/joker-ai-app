@@ -30,9 +30,16 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2 && document.querySelectorAll('#audioTrack .segment').length === 1", timeout=20000)
     # Cut: split the first 3-second clip at 1s, then remove its first segment.
     page.locator("#videoTrack .segment").nth(0).click()
-    page.locator("#scrub").evaluate("(el) => { if (el.disabled) throw new Error(\"Timeline scrubber stayed disabled after import\"); el.value = \"1\"; el.dispatchEvent(new Event(\"input\", {bubbles:true})); }")
+    page.wait_for_function("!document.querySelector('#scrub').disabled", timeout=15000)
+    page.locator("#scrub").evaluate("(el) => { if (el.disabled) throw new Error(\"Timeline scrubber stayed disabled after metadata/canplay\"); el.value = \"1\"; el.dispatchEvent(new Event(\"input\", {bubbles:true})); }")
+    before_split = page.locator("#videoTrack .segment").count()
+    assert before_split == 2, f"Expected 2 imported clips before split, got {before_split}"
+    page.wait_for_function("!document.querySelector('#split').disabled", timeout=5000)
+    assert page.locator("#split").is_enabled(), "Split button did not enable for selected clip and interior playhead"
     page.locator("#split").click()
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 3")
+    after_split = page.locator("#videoTrack .segment").count()
+    assert after_split == before_split + 1, f"Split did not create a real segment: before={before_split}, after={after_split}"
     page.locator("#videoTrack .segment").nth(0).click()
     page.locator("#delete").click()
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2")
@@ -66,6 +73,6 @@ size=int(probe["format"]["size"])
 assert video and audio, f"Expected video+audio streams; got {streams}"
 assert duration>=4.5, f"Export unexpectedly short: {duration}"
 assert video.get("width")==1280 and video.get("height")==720, f"Unexpected output dimensions: {video}"
-report={"result":"PASS","viewport":"390x844","input_videos":["clip-one.mp4","clip-two.mp4"],"cut":"split first clip at 1s and removed first segment","title":"JOKER STUDIO • MOBILE TEST","audio":"music.mp3","export":"MediaRecorder WebM via editor Export button","duration_seconds":round(duration,3),"width":video["width"],"height":video["height"],"size_bytes":size,"size_mib":round(size/1048576,3),"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"browser_errors":errors}
+report={"result":"PASS","viewport":"390x844","input_videos":["clip-one.mp4","clip-two.mp4"],"split_button_enabled_and_clicked":true,"segments_before_split":before_split,"segments_after_split":after_split,"cut":"split first clip at 1s and removed first segment","title":"JOKER STUDIO • MOBILE TEST","audio":"music.mp3","export":"MediaRecorder WebM via editor Export button","duration_seconds":round(duration,3),"width":video["width"],"height":video["height"],"size_bytes":size,"size_mib":round(size/1048576,3),"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"browser_errors":errors}
 (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps(report,ensure_ascii=False))
