@@ -186,7 +186,18 @@ html body:has(#sectionView.show) #jokerThemeSwitch{display:none!important}
 .cards a[href="agents.html"] .card-icon svg,.cards a[href="plans.html"] .card-icon svg{width:29px;height:29px}
 .cards a[href="agents.html"] small,.cards a[href="plans.html"] small{font-size:11px;color:#d7c9e5;line-height:1.4;text-align:center}
 .cards a[href="plans.html"] small{color:#e9d3ae}
-</style><style>.cards .section-art{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#50356d,#251a37);border:1px solid #a481c1;color:#f1d7ff;box-shadow:inset 0 1px 3px #ffffff22,0 4px 10px #0004}.cards .section-art svg{width:29px;height:29px}.cards a[href="plans.html"] .section-art{color:#ffe1a2}</style></head>
+</style><style>.cards .section-art{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#50356d,#251a37);border:1px solid #a481c1;color:#f1d7ff;box-shadow:inset 0 1px 3px #ffffff22,0 4px 10px #0004}.cards .section-art svg{width:29px;height:29px}.cards a[href="plans.html"] .section-art{color:#ffe1a2}</style><style>
+/* Lightweight section icon and navigation motion */
+.card-icon{transition:transform .22s ease,box-shadow .22s ease}
+.card:hover .card-icon,.card:focus-visible .card-icon{transform:translateY(-4px) scale(1.08);box-shadow:0 5px 16px #b782ff66}
+.card:active .card-icon{transform:scale(.92)}
+.nav-btn:active b{transform:scale(.85)}
+.nav-btn b{transition:transform .18s ease}
+#sectionView.show{animation:sectionEnter .24s ease-out both}
+@keyframes sectionEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.card-icon,.nav-btn b,#sectionView.show{animation:none!important;transition:none!important;transform:none!important}}
+</style>
+</head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
 <main class="shell" id="home">
