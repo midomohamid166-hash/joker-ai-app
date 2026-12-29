@@ -157,13 +157,16 @@ if len(timestamps)>=2:
     deltas=[b-a for a,b in zip(sorted(timestamps),sorted(timestamps)[1:]) if b>a]
     if frame_step<=0 and deltas:
         frame_step=statistics.median(deltas)
-    if frame_step<=0 and video.get("duration_ts") and video.get("time_base"):
-        n,d=(float(x) for x in video["time_base"].split("/",1))
-        if d: frame_step=n/d
-    if frame_step<=0 and video.get("avg_frame_rate"):
-        n,d=(float(x) for x in video["avg_frame_rate"].split("/",1))
-        fps=n/d if d else 0
-        if fps>0: frame_step=1.0/fps
+    # A time-base tick is not a frame duration. Prefer a valid frame rate.
+    if frame_step<=0:
+        for rate in (video.get("avg_frame_rate"), video.get("r_frame_rate")):
+            try:
+                n,d=(float(x) for x in (rate or "0/1").split("/",1))
+                if n>0 and d>0:
+                    frame_step=d/n
+                    break
+            except (TypeError,ValueError):
+                continue
     if frame_step>0:
         duration=max(timestamps)-min(timestamps)+frame_step
         duration_source=f"decoded frame timestamps (first={min(timestamps):.6f}s, last={max(timestamps):.6f}s, frame_step={frame_step:.6f}s)"
