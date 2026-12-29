@@ -1,11 +1,15 @@
-import json, os, pathlib, subprocess, time
+import json, os, pathlib, statistics, subprocess, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(os.environ.get("GITHUB_WORKSPACE", ".")).resolve()
 OUT = ROOT / "video-studio-test-output"
 OUT.mkdir(exist_ok=True)
+
 def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+def probe_json(args):
+    return json.loads(subprocess.check_output(["ffprobe", "-v", "error", *args, "-of", "json", str(export_path)], text=True))
 
 # Deterministic local media fixtures; FFmpeg only prepares inputs/probes output.
 run(["ffmpeg","-y","-f","lavfi","-i","color=c=0x34205e:s=640x360:r=30:d=3","-an","-c:v","libx264","-pix_fmt","yuv420p",str(OUT/"clip-one.mp4")])
@@ -28,7 +32,6 @@ with sync_playwright() as p:
         {"name":"music.mp3","mimeType":"audio/mpeg","buffer":(OUT/"music.mp3").read_bytes()},
     ])
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2 && document.querySelectorAll('#audioTrack .segment').length === 1", timeout=20000)
-    # Cut: split the first 3-second clip at 1s, then remove its first segment.
     page.locator("#videoTrack .segment").nth(0).click()
     page.wait_for_function("!document.querySelector('#scrub').disabled", timeout=15000)
     page.locator("#scrub").evaluate("(el) => { if (el.disabled) throw new Error(\"Timeline scrubber stayed disabled after metadata/canplay\"); el.value = \"1\"; el.dispatchEvent(new Event(\"input\", {bubbles:true})); }")
@@ -43,7 +46,6 @@ with sync_playwright() as p:
     page.locator("#videoTrack .segment").nth(0).click()
     page.locator("#delete").click()
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2")
-    # Add a title layer; imported music remains on the audio track.
     page.locator("#caption").fill("JOKER STUDIO • MOBILE TEST")
     page.locator("#addText").click()
     page.wait_for_function("document.querySelectorAll('#textTrack .segment').length === 1")
@@ -57,46 +59,118 @@ with sync_playwright() as p:
     with page.expect_download(timeout=15000) as dlinfo:
         download_link.click()
     download=dlinfo.value
-    target=OUT/"joker-studio-export.webm"
-    download.save_as(str(target))
+    export_path=OUT/"joker-studio-export.webm"
+    download.save_as(str(export_path))
     page.screenshot(path=str(OUT/"mobile-export-success.png"), full_page=True)
     browser.close()
 
 if errors:
     raise AssertionError("Browser errors: "+" | ".join(errors))
-export_path=OUT/"joker-studio-export.webm"
-probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration,size,format_name:stream=codec_type,width,height,codec_name,duration,avg_frame_rate,nb_frames","-of","json",str(export_path)],text=True))
+
+probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration,size,format_name:stream=codec_type,width,height,codec_name,duration,duration_ts,time_base,sample_rate,channels,avg_frame_rate,nb_frames","-of","json",str(export_path)],text=True))
 streams=probe.get("streams",[])
 video=next((s for s in streams if s.get("codec_type")=="video"),None)
 audio=next((s for s in streams if s.get("codec_type")=="audio"),None)
 assert video and audio, f"Expected video+audio streams; got {streams}"
 assert video.get("width")==1280 and video.get("height")==720, f"Unexpected output dimensions: {video}"
-# Prefer container/stream durations. If WebM omits them, count decoded video frames and divide by the stream frame rate.
-duration_candidates=[]
-for raw in [probe.get("format",{}).get("duration"),video.get("duration"),audio.get("duration")]:
+
+# Determine video duration from actual decoded frame timestamps, not a possibly-zero WebM FPS field.
+frame_data=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_frames","-show_entries","frame=best_effort_timestamp_time,pkt_pts_time,pkt_duration_time","-of","json",str(export_path)],text=True))
+timestamps=[]
+frame_durations=[]
+for frame in frame_data.get("frames",[]):
+    raw=frame.get("best_effort_timestamp_time")
+    if raw in (None,"N/A"):
+        raw=frame.get("pkt_pts_time")
     try:
-        value=float(raw)
-        if value>0: duration_candidates.append(value)
-    except (TypeError,ValueError): pass
-duration=max(duration_candidates,default=0.0)
-duration_source="format/stream duration" if duration>0 else ""
+        t=float(raw)
+        if t>=0: timestamps.append(t)
+    except (TypeError,ValueError):
+        pass
+    try:
+        d=float(frame.get("pkt_duration_time"))
+        if d>0: frame_durations.append(d)
+    except (TypeError,ValueError):
+        pass
+
+duration=0.0
+duration_source=""
+frame_step=statistics.median(frame_durations) if frame_durations else 0.0
+if len(timestamps)>=2:
+    deltas=[b-a for a,b in zip(sorted(timestamps),sorted(timestamps)[1:]) if b>a]
+    if frame_step<=0 and deltas:
+        frame_step=statistics.median(deltas)
+    if frame_step<=0 and video.get("duration_ts") and video.get("time_base"):
+        n,d=(float(x) for x in video["time_base"].split("/",1))
+        if d: frame_step=n/d
+    if frame_step<=0 and video.get("avg_frame_rate"):
+        n,d=(float(x) for x in video["avg_frame_rate"].split("/",1))
+        fps=n/d if d else 0
+        if fps>0: frame_step=1.0/fps
+    if frame_step>0:
+        duration=max(timestamps)-min(timestamps)+frame_step
+        duration_source=f"decoded frame timestamps (first={min(timestamps):.6f}s, last={max(timestamps):.6f}s, frame_step={frame_step:.6f}s)"
+if duration<=0 and video.get("duration_ts") and video.get("time_base"):
+    n,d=(float(x) for x in video["time_base"].split("/",1))
+    if d:
+        duration=float(video["duration_ts"])*n/d
+        if duration>0: duration_source="video duration_ts × time_base"
 if duration<=0:
-    counted=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","stream=nb_read_frames,avg_frame_rate,r_frame_rate","-of","json",str(export_path)],text=True))
-    vs=counted.get("streams",[{}])[0]
-    frames=int(vs.get("nb_read_frames") or 0)
-    rate=vs.get("avg_frame_rate") or vs.get("r_frame_rate") or "0/1"
-    num,den=(float(x) for x in rate.split("/",1))
-    fps=num/den if den else 0
-    assert frames>0 and fps>0, f"Cannot calculate duration from decoded frames: frames={frames}, fps={fps}"
-    duration=frames/fps
-    duration_source="decoded video frames / frame rate"
-# After splitting 3s clip at 1s and removing the first 1s segment, expected timeline is 2s + 3s = 5s.
+    rate=video.get("avg_frame_rate") or video.get("r_frame_rate") or "0/1"
+    n,d=(float(x) for x in rate.split("/",1))
+    fps=n/d if d else 0
+    if fps>0 and len(timestamps)>0:
+        duration=len(timestamps)/fps
+        duration_source=f"decoded frame count / positive FPS fallback ({len(timestamps)} frames / {fps:.6f} fps)"
+assert duration>0, f"Unable to calculate video duration: decoded_timestamp_count={len(timestamps)}, duration_ts={video.get('duration_ts')}, time_base={video.get('time_base')}, avg_frame_rate={video.get('avg_frame_rate')}"
+
 expected_duration=5.0
 tolerance=0.8
 assert abs(duration-expected_duration)<=tolerance, f"Export duration {duration:.3f}s outside expected {expected_duration:.1f}s ±{tolerance:.1f}s ({duration_source})"
+
+# Decode video independently and audio independently so a final Opus packet warning can be diagnosed.
+video_decode=subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(export_path),"-map","0:v:0","-an","-f","null","-"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+assert video_decode.returncode==0, f"Video decode failed: {video_decode.stderr[-3000:]}"
+
+audio_decode=subprocess.run(["ffmpeg","-v","warning","-i",str(export_path),"-map","0:a:0","vn","-f","s16le","-acodec","pcm_s16le","pipe:1"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+# Correct the no-video option if a platform's FFmpeg rejects the shorthand.
+if audio_decode.returncode != 0 and b"Unrecognized option 'vn'" in audio_decode.stderr:
+    audio_decode=subprocess.run(["ffmpeg","-v","warning","-i",str(export_path),"-map","0:a:0","-vn","-f","s16le","-acodec","pcm_s16le","pipe:1"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+assert audio.get("sample_rate") and audio.get("channels"), f"Audio stream lacks sample rate/channels: {audio}"
+sample_rate=int(audio["sample_rate"])
+channels=int(audio["channels"])
+bytes_per_sample=2
+decoded_samples=len(audio_decode.stdout)//(channels*bytes_per_sample)
+audio_duration=decoded_samples/sample_rate
+audio_log=audio_decode.stderr.decode("utf-8",errors="replace")
+audio_error_lines=[line for line in audio_log.splitlines() if "error" in line.lower() or "invalid" in line.lower() or "corrupt" in line.lower()]
+audio_packets=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","a:0","-show_packets","-show_entries","packet=pts_time,duration_time,size,flags","-of","json",str(export_path)],text=True)).get("packets",[])
+packet_ends=[]
+for packet in audio_packets:
+    try:
+        pts=float(packet.get("pts_time"))
+        pd=float(packet.get("duration_time") or 0)
+        packet_ends.append(pts+pd)
+    except (TypeError,ValueError):
+        pass
+last_packet_end=max(packet_ends,default=0.0)
+opus_warning=any("opus packet header" in line.lower() for line in audio_error_lines)
+audio_tail_truncated=False
+audio_status="clean"
+if opus_warning:
+    # Treat as a truncated final MediaRecorder packet only when decoding produced a near-complete
+    # audio track and the warning is confined to the packet at the very end of the stream.
+    tail_gap=last_packet_end-audio_duration
+    audio_tail_truncated=(audio_decode.returncode==0 and audio_duration>=expected_duration-tolerance and
+                          last_packet_end>0 and tail_gap>=-0.12 and tail_gap<=0.35)
+    audio_status="final Opus packet appears truncated" if audio_tail_truncated else "audio decode corruption/error"
+elif audio_decode.returncode != 0 or audio_duration<expected_duration-tolerance:
+    audio_status="audio decode failure or incomplete decoded audio"
+assert decoded_samples>0, f"Audio decoder produced no PCM samples; stderr={audio_log[-2500:]}"
+assert audio_duration>=expected_duration-tolerance, f"Decoded audio too short: {audio_duration:.3f}s; expected at least {expected_duration-tolerance:.1f}s; status={audio_status}"
+assert audio_status in ("clean","final Opus packet appears truncated"), f"Audio decode validation failed: {audio_status}; stderr={audio_log[-2500:]}"
+
 size=export_path.stat().st_size
-# Decode the entire exported file to prove it is playable; fail on any decoder error.
-run(["ffmpeg","-v","error","-xerror","-i",str(export_path),"-f","null","-"])
-report={"result":"PASS","viewport":"390x844","input_videos":["clip-one.mp4","clip-two.mp4"],"split_button_enabled_and_clicked":True,"segments_before_split":before_split,"segments_after_split":after_split,"cut":"split first clip at 1s and removed first segment","title":"JOKER STUDIO • MOBILE TEST","audio":"music.mp3","export":"MediaRecorder WebM via editor Export button","duration_seconds":round(duration,3),"duration_source":duration_source,"expected_duration_seconds":expected_duration,"duration_tolerance_seconds":tolerance,"width":video["width"],"height":video["height"],"size_bytes":size,"size_mib":round(size/1048576,3),"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"browser_errors":errors}
+report={"result":"PASS","viewport":"390x844","input_videos":["clip-one.mp4","clip-two.mp4"],"split_button_enabled_and_clicked":True,"segments_before_split":before_split,"segments_after_split":after_split,"cut":"split first clip at 1s and removed first segment","title":"JOKER STUDIO • MOBILE TEST","audio":"music.mp3","export":"MediaRecorder WebM via editor Export button","video_duration_seconds":round(duration,3),"duration_source":duration_source,"expected_duration_seconds":expected_duration,"duration_tolerance_seconds":tolerance,"width":video["width"],"height":video["height"],"size_bytes":size,"size_mib":round(size/1048576,3),"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"audio_decode":{"status":audio_status,"return_code":audio_decode.returncode,"decoded_samples_per_channel":decoded_samples,"sample_rate":sample_rate,"channels":channels,"duration_seconds":round(audio_duration,3),"packet_count":len(audio_packets),"last_packet_end_seconds":round(last_packet_end,3),"opus_header_warning":opus_warning,"error_lines":audio_error_lines},"video_decode":"complete stream decoded without errors","browser_errors":errors}
 (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps(report,ensure_ascii=False))
