@@ -25,8 +25,10 @@ jobs:
             f.get_by_text('المدفوع اختياري — غير مفعّل حاليًا.',exact=False).wait_for()
             assert f.get_by_text('الأساسي المجاني').is_visible()
             assert f.get_by_text('المزايا المدفوعة الاختيارية').is_visible()
-            assert f.locator('button').count()==0
+            assert f.locator('button').count()==1
+            f.locator('#jokerThemeSwitch').wait_for()
             f.locator('body').evaluate('(el) => { const s = el.ownerDocument.scrollingElement; s.scrollTop = s.scrollHeight; }')
+            assert f.locator('#jokerThemeSwitch').evaluate('(el) => { const r=el.getBoundingClientRect(); return r.left>=0 && r.right<=el.ownerDocument.documentElement.clientWidth && getComputedStyle(el).borderRadius === "12px"; }')
             page.screenshot(path='plans-mobile.png')
             b.close()
           PY
