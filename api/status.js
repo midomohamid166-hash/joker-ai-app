@@ -8,7 +8,7 @@ const groups = {
 };
 function keysFor(g){return getNamedProviderKeys(g.prefix,undefined,g.base);}
 function inventoryFor(g){return getProviderKeyInventory(g.prefix,g.base);}
-function lastBook(){try{const books=require("../joker-learning.js").books();const b=books.reduce((a,x)=>Number(x.id)>Number(a?.id||0)?x:null);return b?{id:Number(b.id),title:String(b.title||"")}:null;}catch{return null;}}
+function lastBook(){try{const books=require("../joker-learning.js").books();const b=books.reduce((a,x)=>Number(x.id)>Number(a?.id||0)?x:a);return b?{id:Number(b.id),title:String(b.title||"")}:null;}catch{return null;}}
 function classify(status,error){
  const code=String(error?.code||error?.status||"").toLowerCase();
  const message=String(error?.message||"").toLowerCase();

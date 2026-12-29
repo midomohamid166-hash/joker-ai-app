@@ -29,7 +29,7 @@ function authorized(req) {
 
 // Provider credentials are read only by the shared server-side key manager.
 // Keep this agent endpoint on the same base-first rotation policy as Joker chat.
-const keys = (name) => getProviderKeys(name, 8, true);
+const keys = (name) => getProviderKeys(name, undefined, name === "GROQ_API_KEY");
 
 const SYSTEM = `You are Joker, a cautious software engineering agent assisting with the Joker AI repository.
 Analyze the user's task and return ONLY valid JSON with this shape:

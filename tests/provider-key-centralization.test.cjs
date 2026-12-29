@@ -38,6 +38,8 @@ test("central reader discovers every numbered name and deduplicates identical va
   const inventory=manager.getProviderKeyInventory(prefix,true);
   assert.deepEqual(inventory.map(x=>x.name),[prefix,"GROQ_API_KEY_1","GROQ_API_KEY_2","GROQ_API_KEY_31","GROQ_API_KEY_42","GROQ_API_KEY_100"]);
   assert.equal(inventory.find(x=>x.name==="GROQ_API_KEY_2").duplicateOf,"GROQ_API_KEY_1");
+  assert.deepEqual(manager.getDuplicateProviderKeyGroups(prefix,true),[[prefix,"GROQ_API_KEY_2"]]);
+  for(const file of ["api/chat.js","api/health.js","api/dev-task.js","api/evolution.js","server/api/chat.js","server/api/agent/task.js"]){const source=fs.readFileSync(path.join(__dirname,"..",file),"utf8");assert.doesNotMatch(source,/getProviderKeys\([^\n]*,\s*(?:4|8|12|15|30),/);}
   assert.deepEqual(manager.getNamedProviderKeys(prefix,1,true).map(x=>x.name),[prefix,"GROQ_API_KEY_1","GROQ_API_KEY_31","GROQ_API_KEY_42","GROQ_API_KEY_100"]);
   assert.equal(manager.getProviderKeys(prefix,1,true).length,5);
  } finally {
