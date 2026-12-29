@@ -1,5 +1,5 @@
 "use strict";
-const { verifyOwner } = require("../lib/owner-auth.js");
+const { verifyOwner, hasRecentPasswordConfirmation } = require("../lib/owner-auth.js");
 const { getNamedProviderKeys, getProviderKeyInventory, getDuplicateProviderKeyGroups } = require("../lib/provider-keys.js");
 
 let auditInFlight = false;
@@ -82,70 +82,40 @@ async function probe(provider, item) {
 }
 
 async function scanOwnerStatus() {
-  const pools = Object.fromEntries(
-    Object.entries(groups).map(([name, group]) => [name, keysFor(group)])
-  );
   const inventories = Object.fromEntries(
     Object.entries(groups).map(([name, group]) => [name, inventoryFor(group)])
   );
-  const configured = Object.values(pools).reduce((sum, items) => sum + items.length, 0);
-  const variableNames = Object.values(inventories).reduce((sum, items) => sum + items.length, 0);
-  const startedAt = Date.now();
-  const keyChecks = [];
-
-  // One metadata-only GET per unique key; sequential requests minimize bursts.
-  for (const [provider, items] of Object.entries(pools)) {
-    for (const item of items) keyChecks.push(await probe(provider, item));
+  const checks = new Map();
+  for (const [provider, group] of Object.entries(groups)) {
+    for (const item of keysFor(group)) checks.set(item.name, await probe(provider, item));
   }
-
-  const counts = { valid: 0, quota: 0, invalid: 0, uncertain: 0 };
-  for (const check of keyChecks) counts[check.category]++;
-  const providers = {};
-  for (const name of Object.keys(groups)) {
-    const own = keyChecks.filter(check => check.provider === name);
-    const providerCounts = { valid: 0, quota: 0, invalid: 0, uncertain: 0 };
-    for (const check of own) providerCounts[check.category]++;
-    providers[name] = {
-      configured: pools[name].length,
-      variableNames: inventories[name].length,
-      duplicateValues: inventories[name].length - pools[name].length,
-      ...providerCounts,
-      unchecked: 0,
-      metadataOnly: true
-    };
+  const variables = [];
+  for (const [provider, items] of Object.entries(inventories)) {
+    for (const item of items) {
+      const checkedName = item.duplicateOf || item.name;
+      variables.push({
+        name: item.name,
+        provider,
+        duplicate: Boolean(item.duplicateOf),
+        validity: checks.get(checkedName)?.category || "not_checked"
+      });
+    }
   }
-
-  return {
-    ok: true,
-    owner: true,
-    checkedAt: new Date().toISOString(),
-    elapsedMs: Math.max(0, Date.now() - startedAt),
-    providers,
-    total: {
-      configured,
-      variableNames,
-      duplicateValues: variableNames - configured,
-      unchecked: 0,
-      ...counts
-    },
-    keyChecks,
-    failedKeys: keyChecks.filter(check => check.category !== "valid").map(({ envName, provider, category, reason, httpStatus, elapsedMs }) => ({ envName, provider, category, reason, httpStatus, elapsedMs })),
-    lastBook: lastBook(),
-    probeScope: "One metadata/list GET per unique key. No generation request or token usage. A valid result confirms metadata endpoint acceptance only; it does not prove generation permission, model access, or remaining quota."
-  };
+  return { ok: true, variables };
 }
 
 
-async function runGenerationProof() {
+async function runGenerationProof(selectedProvider = null) {
   const providers = [
     { name: "groq", prefix: "GROQ_API_KEY", includeBase: true },
     { name: "gemini", prefix: "GEMINI_API_KEY", includeBase: false },
     { name: "openrouter", prefix: "OPENROUTER_API_KEY", includeBase: false }
   ];
+  const selected = selectedProvider ? providers.filter(item => item.name === selectedProvider) : providers;
   const attempts = [];
   const startedAt = Date.now();
   let retryAfter = 0;
-  for (const provider of providers) {
+  for (const provider of selected) {
     const items = getNamedProviderKeys(provider.prefix, undefined, provider.includeBase);
     for (const item of items) {
       if (Date.now() - startedAt > 12000) break;
@@ -174,9 +144,9 @@ async function runGenerationProof() {
         const reply = provider.name === "gemini"
           ? (data?.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("").trim()
           : String(data?.choices?.[0]?.message?.content || "").trim();
-        attempts.push({ provider: provider.name, envName: item.name, httpStatus, elapsedMs: Date.now() - attemptStarted });
+        attempts.push({ provider: provider.name, variable: item.name, status: httpStatus });
         if (response.ok && reply) {
-          return { ok: true, result: "generation_confirmed", provider: provider.name, envName: item.name, httpStatus, elapsedMs: Date.now() - startedAt, attempts, scope: "Fixed 8-token proof prompt; no key values or provider error bodies returned." };
+          return { ok: true, result: "generation_confirmed", provider: provider.name, variable: item.name, status: httpStatus, attempts };
         }
         const retry = Number(response.headers?.get?.("retry-after"));
         if (httpStatus === 429 && Number.isFinite(retry) && retry > retryAfter) retryAfter = retry;
@@ -185,7 +155,7 @@ async function runGenerationProof() {
       }
     }
   }
-  return { ok: false, code: "PROVIDERS_UNAVAILABLE", attempts, elapsedMs: Date.now() - startedAt, ...(retryAfter ? { retryAfter } : {}), scope: "Fixed 8-token proof prompt; no key values or provider error bodies returned." };
+  return { ok: false, code: "PROVIDERS_UNAVAILABLE", attempts };
 }
 
 async function handler(req, res) {
@@ -212,9 +182,21 @@ async function handler(req, res) {
     const owner = await verifyOwner(token);
     if (!owner.ok) return res.status(owner.status).json({ ok: false, code: owner.code });
 
-    // Both duplicate inventory and live metadata probes are Preview-only and opt-in.
-    if (process.env.VERCEL_ENV !== "preview" || process.env.ENABLE_KEY_DEDUP_AUDIT !== "true") {
-      return res.status(404).json({ ok: false, code: "NOT_FOUND" });
+    const startsAt = Date.parse(process.env.KEY_AUDIT_NOT_BEFORE || "");
+    const expiresAt = Date.parse(process.env.KEY_AUDIT_EXPIRES_AT || "");
+    const now = Date.now();
+    if (
+      process.env.VERCEL_ENV !== "preview" ||
+      process.env.KEY_AUDIT_ENABLED !== "true" ||
+      !Number.isFinite(startsAt) ||
+      !Number.isFinite(expiresAt) ||
+      startsAt >= expiresAt ||
+      now < startsAt ||
+      now >= expiresAt
+    ) return res.status(404).json({ ok: false, code: "NOT_FOUND" });
+
+    if (!hasRecentPasswordConfirmation(token)) {
+      return res.status(403).json({ ok: false, code: "OWNER_PASSWORD_CONFIRMATION_REQUIRED" });
     }
     if (auditInFlight) {
       res.setHeader("Retry-After", "5");
@@ -223,14 +205,16 @@ async function handler(req, res) {
     auditInFlight = true;
     try {
       if (requestBody?.providerGenerationProof === true) {
-        const proofResult = await runGenerationProof();
+        const selectedProvider = requestBody.provider || null;
+        if (selectedProvider && !Object.prototype.hasOwnProperty.call(groups, selectedProvider)) {
+          return res.status(400).json({ ok: false, code: "INVALID_PROVIDER" });
+        }
+        const proofResult = await runGenerationProof(selectedProvider);
         return res.status(proofResult.ok ? 200 : 503).json(proofResult);
       }
       if (auditRequested) {
-        const duplicateGroups = Object.values(groups).flatMap(group =>
-          getDuplicateProviderKeyGroups(group.prefix, group.base)
-        );
-        return res.status(200).json({ ok: true, groups: duplicateGroups });
+        const audit = await scanOwnerStatus();
+        return res.status(200).json({ ok: true, variables: audit.variables });
       }
       return res.status(200).json(await scanOwnerStatus());
     } finally {
