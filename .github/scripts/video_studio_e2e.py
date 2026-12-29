@@ -54,6 +54,9 @@ with sync_playwright() as p:
         {"name":"music.mp3","mimeType":"audio/mpeg","buffer":(OUT/"music.mp3").read_bytes()},
     ])
     page.wait_for_function("document.querySelectorAll('#videoTrack .segment').length === 2 && document.querySelectorAll('#audioTrack .segment').length === 1", timeout=20000)
+    page.wait_for_function("[...document.querySelectorAll('#videoTrack canvas.segment-thumb')].length === 2 && [...document.querySelectorAll('#videoTrack canvas.segment-thumb')].every(c => c.dataset.thumbnailReady === 'true')", timeout=15000)
+    thumbnail_check = page.evaluate("""() => [...document.querySelectorAll('#videoTrack canvas.segment-thumb')].map(c => ({ready:c.dataset.thumbnailReady === 'true', pixel:[...c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data]}))""")
+    assert len(thumbnail_check)==2 and all(x['ready'] and sum(x['pixel'][:3])>20 for x in thumbnail_check), f"Video thumbnails are not real decoded frames: {thumbnail_check}"
     page.wait_for_function("""() => {
       const c=document.querySelector('#screen'), x=c.getContext('2d');
       const p=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;
@@ -99,6 +102,8 @@ with sync_playwright() as p:
     page.locator("#caption").fill("JOKER STUDIO • MOBILE TEST")
     page.locator("#addText").click()
     page.wait_for_function("document.querySelectorAll('#textTrack .segment').length === 1")
+    page.wait_for_function("document.querySelector('#time').textContent.trim() === '00:01 / 00:05'", timeout=5000)
+    assert page.locator('#time').inner_text() == '00:01 / 00:05', f"Clock incorrect after split/delete: {page.locator('#time').inner_text()}"
     assert page.locator("#audioTrack .segment").count()==1, "Audio track missing"
     assert page.locator("#export").is_enabled(), "Export button disabled"
     page.screenshot(path=str(OUT/"mobile-editor.png"), full_page=True)
