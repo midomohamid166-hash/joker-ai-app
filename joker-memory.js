@@ -115,7 +115,20 @@
       if ((match = text.match(/^اسأل\s+ذاكرتي\s*[:：]\s*([\s\S]+)$/i))) return { type: "ask", query: clean(match[1]) };
       return null;
     }
-    return Object.freeze({ remember, rememberRecord, rememberProjectSnapshot, search, contextFor, remove, clear, list, parseCommand });
+    function exportSnapshot() { return { version: VERSION, items: read() }; }
+    function mergeSnapshot(snapshot) {
+      if (!snapshot || snapshot.version !== VERSION || !Array.isArray(snapshot.items)) return false;
+      const merged = new Map(read().map(item => [item.id, item]));
+      for (const item of snapshot.items.slice(-MAX_ITEMS)) {
+        if (!item || typeof item.id !== "string" || !item.id || typeof item.text !== "string" || !clean(item.text)) continue;
+        const previous = merged.get(item.id);
+        if (!previous || Number(item.updatedAt || 0) > Number(previous.updatedAt || 0)) {
+          merged.set(item.id, { ...item, text: clean(item.text) });
+        }
+      }
+      return write(Array.from(merged.values()).sort((a,b) => Number(a.updatedAt||0)-Number(b.updatedAt||0)));
+    }
+    return Object.freeze({ remember, rememberRecord, rememberProjectSnapshot, search, contextFor, remove, clear, list, parseCommand, exportSnapshot, mergeSnapshot });
   }
   root.JokerMemory = Object.freeze({ create, version: VERSION });
 })(globalThis);
