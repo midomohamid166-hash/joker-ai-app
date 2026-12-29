@@ -15,7 +15,7 @@ function response() {
     end() { this.body = ""; return this; }
   };
 }
-async function invoke(req) { const res = response(); handler(req, res); return res; }
+function invoke(req) { const res = response(); handler(req, res); return res; }
 
 test("owner key test page returns 404 outside Preview", () => {
   const previous = process.env.VERCEL_ENV;
