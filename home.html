@@ -159,7 +159,14 @@ body{background:radial-gradient(ellipse at 50% 7%,#42236688,transparent 38%),rad
 @media(max-width:390px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:108px}.mimo-stage{height:215px!important}}
 @media(prefers-reduced-motion:reduce){.card,.start{transition:none!important}}
 </style>
-</head>
+<style id="home-original-duo-fix">
+.mimo-stage{display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:flex-end!important;justify-content:center!important;gap:8px!important;overflow:hidden!important}
+.mimo-stage img.hero-character{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 48%!important;width:48%!important;max-width:48%!important;height:100%!important;min-height:0!important;object-fit:contain!important;object-position:center bottom!important;animation:none!important;transform:none!important;filter:none!important;pointer-events:none}
+.mimo-stage img.joker-art{order:0!important}.mimo-stage img.mimo-art{order:1!important}
+html body .shell .card,html body .shell .start,html body .bottom-nav .nav-btn,html body #jokerThemeSwitch{border-radius:12px!important}
+html body #jokerThemeSwitch{position:fixed!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:8px!important;right:auto!important;top:auto!important;min-width:66px!important;min-height:44px!important;padding:6px 10px!important;z-index:45!important}
+html body:has(#sectionView.show) #jokerThemeSwitch{display:none!important}
+</style></head>
 <body>
 <!-- Joker Home v2: full Mimo hero, accessible controls, mobile-safe section grid. -->
 <main class="shell" id="home">
@@ -167,8 +174,8 @@ body{background:radial-gradient(ellipse at 50% 7%,#42236688,transparent 38%),rad
 <section class="hero" aria-label="ميمو والترحيب">
 <div class="mimo-stage" role="group" aria-label="ميمو والجوكر">
 <div class="platform"></div>
-<img class="hero-character joker-art" src="./wave_01.webp" alt="جوكر" loading="eager" decoding="async">
-<img class="hero-character mimo-art" src="./mimo-original-transparent.webp" alt="ميمو" loading="eager" decoding="async">
+<img class="hero-character joker-art" src="./wave_01.webp" alt="ميمو" loading="eager" decoding="async">
+<img class="hero-character mimo-art" src="./mimo-original-transparent.webp" alt="جوكر" loading="eager" decoding="async">
 </div>
 <h1>مرحبًا بك في Joker AI</h1><button class="start" type="button" id="startChat"><svg class="robot-icon holo-launch" aria-hidden="true"><use href="./joker-robot-icons.svg#holo-ring"/></svg> ابدأ المحادثة</button>
 </section>
