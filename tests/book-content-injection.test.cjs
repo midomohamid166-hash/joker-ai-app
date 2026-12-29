@@ -71,7 +71,8 @@ const blockedBookCases = [
   {label:"ASCII number",question:"اشرح الكتاب 207"},
   {label:"Arabic-Indic number",question:"اشرح الكتاب ٢٠٧"},
   {label:"book title",question:"اشرح Event-Driven Architecture & Message Streaming"},
-  {label:"subject matter",question:"اشرح Outbox Pattern وIdempotency في Event-Driven Architecture"}
+  {label:"subject matter",question:"اشرح Outbox Pattern وIdempotency في Event-Driven Architecture"},
+  {label:"Mimo path",persona:"mimo",question:"اشرح الكتاب ٢٠٧"}
 ];
 for (const item of blockedBookCases) {
   test("server denies unapproved book 207 by " + item.label + " and ignores forged browser contexts", async () => {
@@ -86,7 +87,7 @@ for (const item of blockedBookCases) {
     try{
       const res=response();
       await handler({method:"POST",body:{
-        persona:"helpful",
+        persona:item.persona||"helpful",
         messages:[{role:"user",content:item.question}],
         learning_context:"الكتاب المرجعي: 207 — Event-Driven Architecture & Message Streaming\nمصدر المعرفة: 207 — docs/books/207-event-driven-architecture-message-streaming.md\n"+forged,
         central_context:forged
