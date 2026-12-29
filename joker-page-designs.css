@@ -6,11 +6,11 @@ button,.btn,.nav-btn,.card,.panel,.slot,.tool-card,.feature-card{border-radius:v
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--joker-accent2)!important;outline-offset:3px}
 .joker-page-mark{display:inline-grid;place-items:center;vertical-align:middle;width:1.25em;height:1.25em;margin-inline-end:.42em;color:var(--joker-accent);background:color-mix(in srgb,var(--joker-accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--joker-accent) 65%,transparent);border-radius:calc(var(--joker-radius) * .7)}
 .joker-page-svg{width:.82em;height:.82em}
-.joker-design-picker{position:fixed;z-index:9999;top:max(9px,env(safe-area-inset-top));left:9px;direction:rtl;font-family:system-ui,"Noto Sans Arabic",Tahoma,sans-serif}
-.joker-design-picker>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:7px 10px;border:1px solid var(--joker-accent);border-radius:12px;background:#111827ed;color:#fff;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 5px 18px #0005}
+.joker-design-picker{position:relative;z-index:70;width:100%;margin-top:12px;direction:rtl;font-family:system-ui,"Noto Sans Arabic",Tahoma,sans-serif}
+.joker-design-picker>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;border:1px solid var(--joker-accent);border-radius:12px;background:#342348;color:#fff;font-size:13px;font-weight:850;cursor:pointer}
 .joker-design-picker>summary::-webkit-details-marker{display:none}
 .joker-picker-svg{width:17px;height:17px}
-.joker-design-panel{position:absolute;top:45px;left:0;width:min(310px,calc(100vw - 20px));max-height:min(68vh,520px);overflow:auto;padding:12px;border:1px solid var(--joker-accent);border-radius:16px;background:#101522f7;color:#fff;box-shadow:0 16px 40px #0009}
+.joker-design-panel{position:relative;top:auto;left:auto;width:100%;max-height:min(55vh,460px);overflow:auto;margin-top:8px;padding:12px;border:1px solid var(--joker-accent);border-radius:16px;background:#101522f7;color:#fff}
 .joker-design-panel>strong{display:block;font-size:14px;font-weight:900}
 .joker-design-panel>p{margin:5px 0 10px;color:#d1d9e8;font-size:11px;line-height:1.6}
 .joker-design-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -41,13 +41,11 @@ body[data-joker-page="program-studio"] .toolbar,body[data-joker-page="game-studi
 body[data-joker-page="media-studio"] .preview,body[data-joker-page="video-studio"] .preview{outline:1px solid var(--joker-accent);outline-offset:3px}
 body[data-joker-page="projects"] .project-card,body[data-joker-page="admin-dashboard"] .stat-card{border-inline-start:4px solid var(--joker-accent)!important}
 body[data-joker-page="cyber-lab"] .result,body[data-joker-page="cyber-lab"] .test-card{border-inline-start:3px dashed var(--joker-accent)}
-@media(max-width:600px){.joker-design-picker{top:max(7px,env(safe-area-inset-top));left:7px}.joker-design-picker>summary{min-height:34px;padding:6px 8px}.joker-design-panel{max-height:62vh}}
+@media(max-width:600px){.joker-design-picker>summary{min-height:44px;padding:9px 10px}.joker-design-panel{max-height:50vh}}
 
-/* Home: keep the design control in the header, and reserve space for navigation. */
+/* Home: design controls live inside the Settings panel. */
 html[data-joker-page="home"] .top{display:flex;align-items:center;gap:8px;direction:ltr;position:relative;flex-wrap:wrap}
 html[data-joker-page="home"] .top .brand{margin-right:auto;min-width:0;white-space:nowrap}
-html[data-joker-page="home"] .top .joker-design-picker{position:relative;inset:auto;flex:0 0 auto}
-html[data-joker-page="home"] .top .joker-design-panel{left:auto;right:0;top:calc(100% + 6px);max-width:calc(100vw - 24px)}
 html[data-joker-page="home"] .shell{padding-bottom:calc(155px + env(safe-area-inset-bottom));min-height:100dvh}
 html[data-joker-page="home"] .cards{padding-bottom:12px;align-items:stretch}
 html[data-joker-page="home"] .card{min-width:0;min-height:110px;height:auto}
