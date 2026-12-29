@@ -16,12 +16,12 @@ function response() {
   };
 }
 function invoke(req) { const res = response(); handler(req, res); return res; }
-const NOW = Date.parse("2026-12-29T12:00:00.000Z");
+const NOW = Date.now();
 const OPEN_WINDOW = {
   VERCEL_ENV: "preview",
   KEY_AUDIT_ENABLED: "true",
-  KEY_AUDIT_NOT_BEFORE: "2026-12-29T11:00:00.000Z",
-  KEY_AUDIT_EXPIRES_AT: "2026-12-29T13:00:00.000Z"
+  KEY_AUDIT_NOT_BEFORE: new Date(NOW - 60_000).toISOString(),
+  KEY_AUDIT_EXPIRES_AT: new Date(NOW + 60_000).toISOString()
 };
 function withEnv(values, callback) {
   const names = ["VERCEL_ENV", "KEY_AUDIT_ENABLED", "KEY_AUDIT_NOT_BEFORE", "KEY_AUDIT_EXPIRES_AT"];
@@ -120,7 +120,8 @@ test("owner login uses the existing public Supabase bridge configuration, never 
 test("manual Preview workflow is dispatch-only, exact-SHA, pinned and non-production", () => {
   const file = path.join(__dirname, "..", ".github", "workflows", "manual-preview-deploy.yml");
   const yaml = fs.readFileSync(file, "utf8");
-  const events = yaml.split(/\r?\n/).filter(line => /^  [a-z_]+:\s*(?:#.*)?$/.test(line)).map(line => line.trim().split(":")[0]);
+  const onBlock = yaml.split(/^permissions:\s*$/m)[0];
+  const events = [...onBlock.matchAll(/^  ([a-z_]+):\s*(?:#.*)?$/gm)].map(match => match[1]);
   assert.deepEqual(events, ["workflow_dispatch"]);
   assert.match(yaml, /^on:\n  workflow_dispatch:/m);
   assert.doesNotMatch(yaml, /^  (?:push|pull_request):/m);
