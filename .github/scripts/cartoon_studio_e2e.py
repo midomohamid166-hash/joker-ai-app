@@ -108,5 +108,13 @@ assert all("Error parsing Opus packet header" in x for x in warnings),warnings
 audio_frames=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","a:0","-show_frames","-show_entries","frame=best_effort_timestamp_time,nb_samples","-of","json",str(out/"cartoon.webm")]))["frames"]
 audio_ts=[float(x["best_effort_timestamp_time"])+int(x.get("nb_samples",0))/int(a["sample_rate"]) for x in audio_frames if "best_effort_timestamp_time" in x]
 assert audio_ts and max(audio_ts)>=duration-0.8,(max(audio_ts,default=0),duration)
-report={"video":v["codec_name"],"audio":a["codec_name"],"dimensions":[v["width"],v["height"]],"duration_from_timestamps":duration,"expected":5,"browser_errors":errors,"decode_stderr":dec.stderr,"audio_fixture":"two distinct generated tones, not speech","ai_provider":"intercepted fixture, not live","audio_end":max(audio_ts),"known_opus_warning":bool(warnings)}
+pcm=subprocess.check_output(["ffmpeg","-v","error","-i",str(out/"cartoon.webm"),"-map","0:a:0","-ac","1","-ar","48000","-f","s16le","-"])
+samples=struct.unpack("<"+"h"*(len(pcm)//2),pcm)
+rms=[]
+for start in (0.15,1.15):
+    part=samples[int(start*48000):int((start+0.65)*48000)]
+    level=math.sqrt(sum(x*x for x in part)/max(1,len(part)))
+    assert level>100,(start,level)
+    rms.append(level)
+report={"video":v["codec_name"],"audio":a["codec_name"],"dimensions":[v["width"],v["height"]],"duration_from_timestamps":duration,"expected":5,"browser_errors":errors,"decode_stderr":dec.stderr,"audio_fixture":"two distinct generated tones, not speech","ai_provider":"intercepted fixture, not live","audio_end":max(audio_ts),"known_opus_warning":bool(warnings),"dialogue_window_rms":rms}
 (out/"report.json").write_text(json.dumps(report,indent=2));print(json.dumps(report))
