@@ -1,7 +1,7 @@
 // Same-origin chat endpoint. Provider keys remain server-side.
 const fs = require("node:fs");
 const path = require("node:path");
-const { requestedSection, sectionFromText } = require("./book-section.js");
+const { requestedSection, sectionFromText } = require("../lib/book-section.js);
 const { getProviderKeys } = require("../lib/provider-keys.js");
 const JokerAgentRouter = require("../lib/joker-agent-router.js");
 const JokerCentralBrain = require("../joker-central-brain.js");
