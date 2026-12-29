@@ -1079,7 +1079,8 @@ async function jokerCloudLoad(){
  const rows=await api.execute("loadRecord",{appKey:"joker-ai",recordKey:"conversations"});
  const data=Array.isArray(rows)&&rows[0]&&rows[0].data;
  if(!data||!Array.isArray(data.chats))throw Error("لا توجد نسخة محادثات محفوظة لهذا الحساب.");
- if(data.memory && !jokerMemory?.mergeSnapshot(data.memory))throw Error("تعذر استرجاع الذاكرة المحلية.");\n mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
+ if(data.memory && !jokerMemory?.mergeSnapshot(data.memory))throw Error("تعذر استرجاع الذاكرة المحلية.");
+ mimoChat.reset();state.chats=data.chats;state.activeId=data.activeId&&state.chats.some(c=>c.id===data.activeId)?data.activeId:(state.chats[0]?.id||null);
  if(!active())newConversation(false);else{save();renderHistory();renderChat();}
  cloudStatus("تم استرجاع "+state.chats.length+" محادثة من السحابة.");
 }
