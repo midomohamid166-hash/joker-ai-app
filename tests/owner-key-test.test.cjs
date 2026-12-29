@@ -86,6 +86,6 @@ test("manual test-only Actions workflow never deploys or changes environments", 
   const yaml = fs.readFileSync(file, "utf8");
   assert.match(yaml, /^on:\n  workflow_dispatch:/m);
   assert.doesNotMatch(yaml, /^\s+(push|pull_request):/m);
-  assert.match(yaml, /ref: \$\{\{ inputs\.commit_sha \}\}/);
+  assert.ok(yaml.includes("ref: ${{ inputs.commit_sha || github.sha }}"));
   assert.doesNotMatch(yaml, /vercel deploy|vercel pull|--prod|SUPABASE_SERVICE_ROLE|GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY/i);
 });
