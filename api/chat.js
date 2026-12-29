@@ -215,7 +215,7 @@ function safeProviderError(upstream, credentials = []) {
 }
 
 async function openRouterFallback(parsed, res, attempts, configured, reason, deadline) {
-  const keys = rotatingKeyBatch(getProviderKeys("OPENROUTER_API_KEY", 4, true), "OpenRouter");
+  const keys = rotatingKeyBatch(getProviderKeys("OPENROUTER_API_KEY", undefined, false), "OpenRouter");
   configured.openrouter = keys.length;
   if (!keys.length) return false;
   const model = process.env.OPENROUTER_MODEL || "prime-intellect/intellect-4:free";
@@ -245,7 +245,7 @@ async function openRouterFallback(parsed, res, attempts, configured, reason, dea
   return false;
 }
 async function geminiFallback(parsed, res, attempts, configured, reason, deadline) {
-  const keys = rotatingKeyBatch(getProviderKeys("GEMINI_API_KEY", 15, true), "Gemini");
+  const keys = rotatingKeyBatch(getProviderKeys("GEMINI_API_KEY", undefined, false), "Gemini");
   configured.gemini = keys.length;
   if (!keys.length) return false;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -333,7 +333,7 @@ module.exports = async function handler(req, res) {
   // Reserve time for each cloud provider even when earlier keys are slow.
   const groqDeadline = Math.min(deadline, Date.now() + 9000);
   // Groq is primary; Gemini is the automatic cloud fallback when Groq is unavailable or daily quota is exhausted.
-  const groqKeys = rotatingKeyBatch(getProviderKeys("GROQ_API_KEY", 12, true), "Groq");
+  const groqKeys = rotatingKeyBatch(getProviderKeys("GROQ_API_KEY", undefined, true), "Groq");
   const providerKeyCounts = { groq: groqKeys.length };
   if (!groqKeys.length) {
     
