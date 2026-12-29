@@ -1,0 +1,42 @@
+name: Joker mobile sections
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: ['home.html','agents.html','joker-tools.html','.github/workflows/agents-mobile.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python -m http.server 8000 > /tmp/server.log 2>&1 &
+      - run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            b=p.chromium.launch()
+            page=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+            page.goto("http://127.0.0.1:8000/home.html")
+            assert page.locator('nav.cards a[href*="studio"]').count()==2
+            for name in ['cartoon-studio','video-studio','design-studio','design-gallery','media-studio']:
+              assert page.locator('nav.cards a[href="'+name+'.html"]').count()==0
+            page.screenshot(path='home-mobile.png')
+            page.locator('[data-page="agents.html"]').click()
+            f=page.frame_locator('#sectionFrame')
+            f.get_by_text('وكلاء جوكر').wait_for()
+            assert f.locator('article.agent').count()==12
+            assert f.locator('.manager').count()==1
+            f.locator('article.agent').first.locator('summary').click()
+            assert f.locator('article.agent').first.locator('details').get_attribute('open') is not None
+            f.locator('article.agent').first.locator('summary').click()
+            page.screenshot(path='agents-mobile.png')
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: joker-mobile-sections
+          path: '*-mobile.png'
