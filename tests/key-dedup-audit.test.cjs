@@ -273,6 +273,19 @@ test("owner without recent password confirmation is forbidden and does not probe
   assert.equal(providerCalls, 0);
 });
 
+test("fingerprint audit is closed by default when no explicit time window is configured", async t => {
+  setup(t, {
+    VERCEL_ENV: "preview",
+    KEY_AUDIT_ENABLED: "true",
+    KEY_AUDIT_NOT_BEFORE: "",
+    KEY_AUDIT_EXPIRES_AT: ""
+  });
+  auth(t);
+  const result = response();
+  await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: `Bearer ${ownerToken}` } }, result);
+  assert.equal(result.statusCode, 404);
+});
+
 test("fingerprint audit is 404 before the configured opening time", async t => {
   setup(t, { VERCEL_ENV: "preview", KEY_AUDIT_NOT_BEFORE: "2099-01-01T00:00:00.000Z" });
   auth(t);
