@@ -435,12 +435,9 @@ html:not([data-theme="light"]) .overlay{background:#080510c9}
  <div style="display:flex;gap:8px;justify-content:space-between"><button id="resetSettings">استعادة الافتراضي</button><button class="primary" id="saveSettings">حفظ الإعدادات</button></div>
  <div class="cloud-panel" style="margin-top:16px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
   <strong>☁️ الحساب والمزامنة السحابية</strong>
-  <p class="muted">استخدم رابط مشروع Supabase والمفتاح العام Publishable/anon فقط. لا تضع Service Role Key هنا.</p>
-  <div class="field"><label for="supabaseUrl">Project URL</label><input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
-  <div class="field"><label for="supabaseAnon">Publishable / anon key</label><input id="supabaseAnon" type="password" placeholder="sb_publishable_... أو anon key" autocomplete="off"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="supabaseSave">حفظ بيانات الاتصال</button><button type="button" id="supabaseTest">اختبار الاتصال</button></div>
-  <div id="supabaseStatus" class="muted" role="status">لم يتم إعداد الاتصال بعد.</div>
-  <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
+  <p class="muted">الاتصال السحابي مضبوط داخل نسخة Joker Test. تسجيل الدخول عبر البريد أو Google يعمل دون عرض مفاتيح الاتصال.</p>
+  <div id="supabaseStatus" class="muted" role="status">جاري التحقق من الاتصال…</div>
+ <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">دخول كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب / ربط حساب الضيف</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerResetPassword">نسيت كلمة المرور؟</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
