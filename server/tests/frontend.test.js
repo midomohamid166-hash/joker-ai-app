@@ -48,6 +48,16 @@ test("digital store loads the public catalog without anonymous sign-in", () => {
   assert.match(client, /case "digitalListApps":\s*return request\([^;]+, \{\}, false\)/);
 });
 
+
+test("chat renders safe Markdown, clickable HTTP links, and readable light-theme bubbles", () => {
+  assert.match(chatHtml, /function renderSafeMarkdown\(/);
+  assert.match(chatHtml, /rel="noopener noreferrer"/);
+  assert.match(chatHtml, /parsed\.protocol!=="http:"&&parsed\.protocol!=="https:"/);
+  assert.match(chatHtml, /html\[data-theme="light"\] \.assistant \.bubble/);
+  assert.match(chatHtml, /overflow-wrap:anywhere/);
+  assert.doesNotMatch(chatHtml, /bubble\.textContent=visible/);
+});
+
 test("generated game previews receive a no-network CSP before sandbox execution", () => {
   const start = gameStudio.indexOf("function safeHtml(raw){");
   const end = gameStudio.indexOf("\nlet phaserSource", start);
