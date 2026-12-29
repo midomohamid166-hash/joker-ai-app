@@ -27,14 +27,14 @@ function setup(t, keys) {
     }
   });
 }
-async function runChat(simulator) {
+async function runChat(simulator, extraBody = {}) {
   const oldFetch = global.fetch;
   global.fetch = simulator.fetch;
   try {
     const result = response();
     await handler({
       method: "POST",
-      body: { messages: [{ role: "user", content: "اختبار محاكاة تبديل المزود" }] }
+      body: { ...extraBody, messages: [{ role: "user", content: "اختبار محاكاة تبديل المزود" }] }
     }, result);
     return result;
   } finally {
@@ -148,4 +148,22 @@ test("simulated failure of every provider including Groq 429 returns 503 and nev
   assert.equal(localCalls, 0);
   assert.deepEqual(simulator.calls.map(call => call.provider), ["Groq", "Gemini", "OpenRouter"]);
   assert.doesNotMatch(JSON.stringify(result.body), /test-groq-down|test-gemini-down|test-openrouter-down|LOCAL_REPLY_FORBIDDEN/);
+});
+
+
+test("ordinary chat ignores a caller-supplied provider and preserves Groq then Gemini fallback", async t => {
+  setup(t, { GROQ_API_KEY: "test-groq-down", GEMINI_API_KEY_1: "test-gemini-up", OPENROUTER_API_KEY_1: "test-openrouter-not-selected" });
+  const simulator = createProviderFailureSimulator({
+    keyMap: {
+      Groq: { GROQ_API_KEY: "test-groq-down" },
+      Gemini: { GEMINI_API_KEY_1: "test-gemini-up" },
+      OpenRouter: { OPENROUTER_API_KEY_1: "test-openrouter-not-selected" }
+    },
+    failures: { Groq: 503 }
+  });
+  const result = await runChat(simulator, { provider: "openrouter", providerGenerationProof: true });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.provider, "Gemini");
+  assert.deepEqual(simulator.calls.map(call => call.provider), ["Groq", "Gemini"]);
+  assert.doesNotMatch(JSON.stringify(result.body), /test-groq-down|test-gemini-up|test-openrouter-not-selected/);
 });
