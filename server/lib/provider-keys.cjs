@@ -1,12 +1,31 @@
 "use strict";
-const LIMITS = Object.freeze({ GROQ_API_KEY: 30, GEMINI_API_KEY: 30, OPENROUTER_API_KEY: 30 });
+const PREFIXES = Object.freeze(["GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"]);
+function assertPrefix(prefix) {
+  if (!PREFIXES.includes(prefix)) throw new TypeError("Unsupported provider credential namespace");
+}
+function getProviderKeyInventory(prefix, includeBase = false) {
+  assertPrefix(prefix);
+  const suffix = new RegExp("^" + prefix + "_([1-9][0-9]*)$");
+  const names = Object.keys(process.env).map(name => {
+    if (includeBase && name === prefix) return { name, index: 0 };
+    const match = name.match(suffix);
+    return match ? { name, index: Number(match[1]) } : null;
+  }).filter(Boolean).sort((a,b) => a.index - b.index || a.name.localeCompare(b.name));
+  const firstNameByValue = new Map();
+  return names.map(({name}) => ({ name, key: String(process.env[name] || "").trim() }))
+    .filter(item => item.key)
+    .map(item => {
+      const duplicateOf = firstNameByValue.get(item.key) || null;
+      if (!duplicateOf) firstNameByValue.set(item.key, item.name);
+      return { ...item, duplicateOf };
+    });
+}
 function getNamedProviderKeys(prefix, numberedCount, includeBase = false) {
-  if (!Object.prototype.hasOwnProperty.call(LIMITS, prefix)) throw new TypeError("Unsupported provider credential namespace");
-  const count = Math.max(0, Math.min(Number.isInteger(numberedCount) ? numberedCount : 0, LIMITS[prefix]));
-  const names = [...(includeBase ? [prefix] : []), ...Array.from({ length: count }, (_, i) => prefix + "_" + (i + 1))];
-  return names.map(name => ({ name, key: String(process.env[name] || "").trim() })).filter(item => item.key);
+  return getProviderKeyInventory(prefix, includeBase)
+    .filter(item => !item.duplicateOf)
+    .map(({name,key}) => ({name,key}));
 }
 function getProviderKeys(prefix, numberedCount, includeBase = false) {
   return getNamedProviderKeys(prefix, numberedCount, includeBase).map(item => item.key);
 }
-module.exports = Object.freeze({ getNamedProviderKeys, getProviderKeys });
+module.exports = Object.freeze({ getProviderKeyInventory, getNamedProviderKeys, getProviderKeys });

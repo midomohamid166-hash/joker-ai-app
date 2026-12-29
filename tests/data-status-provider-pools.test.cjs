@@ -16,12 +16,13 @@ test("system data page keeps provider diagnostics hidden until owner verificatio
  assert.doesNotMatch(page,/process\.env|GROQ_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY/);
 });
 
-test("owner status endpoint accounts for 32 slots across Groq, Gemini, and OpenRouter",()=>{
+test("owner status endpoint discovers keys dynamically and separates duplicate values",()=>{
  assert.match(status,/getNamedProviderKeys/);
- assert.match(status,/verifyOwner/);
- assert.match(status,/groq:\{prefix:"GROQ_API_KEY",count:12,base:true,slots:13\}/);
- assert.match(status,/gemini:\{prefix:"GEMINI_API_KEY",count:15,base:false,slots:15\}/);
- assert.match(status,/openrouter:\{prefix:"OPENROUTER_API_KEY",count:4,base:false,slots:4\}/);
- assert.match(status,/total:\{slots:32/);
+ assert.match(status,/getProviderKeyInventory/);
+ assert.match(status,/HTTP_401_INVALID_KEY/);
+ assert.match(status,/HTTP_403_FORBIDDEN/);
+ assert.match(status,/HTTP_429_QUOTA_OR_RATE_LIMIT/);
+ assert.match(status,/temporary_failure/);
+ assert.doesNotMatch(status,/count:12|count:15|count:4|slots:32|slots:13|slots:15|slots:4/);
  assert.match(status,/Provider metadata\/list endpoints only/);
 });

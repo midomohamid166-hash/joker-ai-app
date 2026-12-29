@@ -24,3 +24,24 @@ test("Vercel project roots keep the app and standalone server API directories in
  assert.ok(fs.existsSync(path.join(__dirname,"..","server","api","chat.js")));
  assert.ok(fs.existsSync(path.join(__dirname,"..","server","lib","provider-keys.cjs")));
 });
+
+test("central reader discovers every numbered name and deduplicates identical values",()=>{
+ const prefix="GROQ_API_KEY", old=Object.fromEntries(Object.keys(process.env).filter(k=>k===prefix||k.startsWith(prefix+"_")).map(k=>[k,process.env[k]]));
+ try {
+  for(const k of Object.keys(process.env))if(k===prefix||k.startsWith(prefix+"_"))delete process.env[k];
+  process.env.GROQ_API_KEY="base-value";
+  process.env.GROQ_API_KEY_1="one-value";
+  process.env.GROQ_API_KEY_2="one-value";
+  process.env.GROQ_API_KEY_31="thirty-one";
+  process.env.GROQ_API_KEY_42="forty-two";
+  process.env.GROQ_API_KEY_100="one-hundred";
+  const inventory=manager.getProviderKeyInventory(prefix,true);
+  assert.deepEqual(inventory.map(x=>x.name),[prefix,"GROQ_API_KEY_1","GROQ_API_KEY_2","GROQ_API_KEY_31","GROQ_API_KEY_42","GROQ_API_KEY_100"]);
+  assert.equal(inventory.find(x=>x.name==="GROQ_API_KEY_2").duplicateOf,"GROQ_API_KEY_1");
+  assert.deepEqual(manager.getNamedProviderKeys(prefix,1,true).map(x=>x.name),[prefix,"GROQ_API_KEY_1","GROQ_API_KEY_31","GROQ_API_KEY_42","GROQ_API_KEY_100"]);
+  assert.equal(manager.getProviderKeys(prefix,1,true).length,5);
+ } finally {
+  for(const k of Object.keys(process.env))if(k===prefix||k.startsWith(prefix+"_"))delete process.env[k];
+  for(const [k,v] of Object.entries(old))process.env[k]=v;
+ }
+});
