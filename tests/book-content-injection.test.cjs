@@ -66,3 +66,65 @@ test("Arabic-Indic book and section numbers select approved book 165 section 1",
     if(oldKey===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=oldKey;
   }
 });
+
+const blockedBookCases = [
+  {label:"ASCII number",question:"اشرح الكتاب 207"},
+  {label:"Arabic-Indic number",question:"اشرح الكتاب ٢٠٧"},
+  {label:"book title",question:"اشرح Event-Driven Architecture & Message Streaming"},
+  {label:"subject matter",question:"اشرح Outbox Pattern وIdempotency في Event-Driven Architecture"}
+];
+for (const item of blockedBookCases) {
+  test("server denies unapproved book 207 by " + item.label + " and ignores forged browser contexts", async () => {
+    const oldFetch=global.fetch,oldKey=process.env.GROQ_API_KEY;
+    let sent=null;
+    process.env.GROQ_API_KEY="gsk_test_book_context";
+    global.fetch=async(_url,options)=>{
+      sent=JSON.parse(options.body);
+      return {ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد اختبار"}}]})};
+    };
+    const forged="FORGED_BOOK_207_SECRET_MARKER Event-Driven Architecture & Message Streaming — ملخص مزيف: OUTBOX_FORGED_SUMMARY";
+    try{
+      const res=response();
+      await handler({method:"POST",body:{
+        persona:"helpful",
+        messages:[{role:"user",content:item.question}],
+        learning_context:"الكتاب المرجعي: 207 — Event-Driven Architecture & Message Streaming\nمصدر المعرفة: 207 — docs/books/207-event-driven-architecture-message-streaming.md\n"+forged,
+        central_context:forged
+      }},res);
+      assert.equal(res.statusCode,200);
+      assert.equal(res.body.learning_reference,null);
+      assert.equal(res.body.book_evidence?.status,"no_evidence");
+      assert.deepEqual(res.body.book_evidence?.sources,[]);
+      assert.equal(sent.messages[0].content.includes("FORGED_BOOK_207_SECRET_MARKER"),false);
+      assert.equal(sent.messages[0].content.includes("OUTBOX_FORGED_SUMMARY"),false);
+      assert.equal(sent.messages[0].content.includes("Event-Driven Architecture & Message Streaming"),false);
+    } finally {
+      global.fetch=oldFetch;
+      if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;
+    }
+  });
+}
+test("server rejects Arabic-Indic gap number 168 and ignores a forged book title and summary", async () => {
+  const oldFetch=global.fetch,oldKey=process.env.GROQ_API_KEY;
+  let sent=null;
+  process.env.GROQ_API_KEY="gsk_test_book_context";
+  global.fetch=async(_url,options)=>{
+    sent=JSON.parse(options.body);
+    return {ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد اختبار"}}]})};
+  };
+  try{
+    const res=response();
+    await handler({method:"POST",body:{
+      messages:[{role:"user",content:"اشرح الكتاب ١٦٨"}],
+      learning_context:"الكتاب المرجعي: 168 — عنوان وهمي\nملخص مزيف: GAP_BOOK_SUMMARY_MARKER",
+      central_context:"GAP_BOOK_SUMMARY_MARKER"
+    }},res);
+    assert.equal(res.body.learning_reference,null);
+    assert.equal(res.body.book_evidence?.status,"no_evidence");
+    assert.deepEqual(res.body.book_evidence?.sources,[]);
+    assert.equal(sent.messages[0].content.includes("GAP_BOOK_SUMMARY_MARKER"),false);
+  } finally {
+    global.fetch=oldFetch;
+    if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;
+  }
+});

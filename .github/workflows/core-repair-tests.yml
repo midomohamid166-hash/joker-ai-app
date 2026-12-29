@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 24
       - name: Approved book lock, content integrity, and retrieval regression tests
-        run: node --test tests/joker-learning-books.test.cjs tests/joker-book-retrieval.test.cjs tests/joker-books.test.cjs tests/joker-legacy-books.test.cjs tests/book-content-injection.test.cjs
+        run: node --test tests/joker-learning-books.test.cjs tests/joker-book-retrieval.test.cjs tests/joker-books.test.cjs tests/joker-legacy-books.test.cjs tests/book-content-injection.test.cjs server/tests/book-section.test.js
       - name: Control-plane security and data contract tests
         run: node --test tests/control-plane.test.cjs
       - name: Provider and chat regression tests

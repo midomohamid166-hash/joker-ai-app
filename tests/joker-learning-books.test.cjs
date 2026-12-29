@@ -85,3 +85,15 @@ test("API and browser prompt builders use the filtered approval gates",()=>{
   assert.match(fs.readFileSync(path.join(root,"joker-learning.js"),"utf8"),/filter\(isApprovedBook\)/);
   assert.match(fs.readFileSync(path.join(root,"lib/joker-book-retrieval.js"),"utf8"),/book\.approved === true/);
 });
+
+test("catalog.json and catalog.js are identical approval sources",()=>{
+  const browserCatalog=globalThis.JokerLegacyBookCatalog;
+  assert.deepEqual(browserCatalog,catalog);
+  assert.equal(browserCatalog.length,165);
+  assert.ok(browserCatalog.every(book=>book.approved===true));
+});
+test("a one-book approval mismatch between catalog files fails parity",()=>{
+  const altered=JSON.parse(JSON.stringify(catalog));
+  altered[0].approved=false;
+  assert.throws(()=>assert.deepEqual(altered,globalThis.JokerLegacyBookCatalog));
+});
