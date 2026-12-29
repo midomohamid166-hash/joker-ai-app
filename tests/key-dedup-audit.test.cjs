@@ -261,19 +261,16 @@ test("generation proof is owner-only and remains hidden without Preview flag", a
 
 test("owner without recent password confirmation is forbidden and does not probe keys", async t => {
   setup(t, { VERCEL_ENV: "preview", GROQ_API_KEY: "must-not-probe" });
-  auth(t);
-  let calls = 0;
-  const originalFetch = globalThis.fetch;
-  t.mock.method(globalThis, "fetch", async (input, options) => {
-    if (String(input).includes("/auth/v1/user")) return originalFetch(input, options);
-    calls++;
+  let providerCalls = 0;
+  auth(t, "owner-id", async () => {
+    providerCalls++;
     return { ok: true, status: 200, json: async () => ({}) };
   });
   const result = response();
   await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: `Bearer ${staleOwnerToken}` } }, result);
   assert.equal(result.statusCode, 403);
   assert.equal(result.body.code, "OWNER_PASSWORD_CONFIRMATION_REQUIRED");
-  assert.equal(calls, 0);
+  assert.equal(providerCalls, 0);
 });
 
 test("fingerprint audit is 404 before the configured opening time", async t => {
