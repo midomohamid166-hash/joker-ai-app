@@ -112,11 +112,11 @@ test("Preview owner receives only duplicate environment-name groups", async t =>
   await handler({ method: "POST", body: { keyDedupAudit: true }, headers: { authorization: `Bearer ${ownerToken}` } }, result);
   assert.equal(result.statusCode, 200);
   assert.deepEqual(result.body.variables, [
-    { name: "GROQ_API_KEY", provider: "groq", duplicate: false, validity: "valid" },
-    { name: "GROQ_API_KEY_1", provider: "groq", duplicate: true, validity: "valid" },
-    { name: "GROQ_API_KEY_2", provider: "groq", duplicate: false, validity: "valid" },
-    { name: "GEMINI_API_KEY_1", provider: "gemini", duplicate: false, validity: "valid" },
-    { name: "OPENROUTER_API_KEY_1", provider: "openrouter", duplicate: false, validity: "valid" }
+    { name: "GROQ_API_KEY", duplicate: false, validity: "valid" },
+    { name: "GROQ_API_KEY_1", duplicate: true, validity: "valid" },
+    { name: "GROQ_API_KEY_2", duplicate: false, validity: "valid" },
+    { name: "GEMINI_API_KEY_1", duplicate: false, validity: "valid" },
+    { name: "OPENROUTER_API_KEY_1", duplicate: false, validity: "valid" }
   ]);
   const serialized = JSON.stringify(result.body);
   for (const value of ["credential-a", "credential-b", "credential-c", "credential-d", "sha256", "digest"]) {
@@ -154,7 +154,7 @@ test("owner key validity scan is Preview-only, deduplicated, and reports only va
     "GROQ_API_KEY", "GROQ_API_KEY_1", "GROQ_API_KEY_2", "GEMINI_API_KEY_1", "OPENROUTER_API_KEY_1"
   ]);
   assert.deepEqual(result.body.variables.map(item => item.validity), ["valid", "valid", "quota", "invalid", "uncertain"]);
-  assert.ok(result.body.variables.every(item => Object.keys(item).sort().join(",") === "duplicate,name,provider,validity"));
+  assert.ok(result.body.variables.every(item => Object.keys(item).sort().join(",") === "duplicate,name,validity"));
   const serialized = JSON.stringify(result.body);
   for (const value of ["groq-a", "groq-b", "gemini-a", "openrouter-a", "sha256", "digest"]) {
     assert.equal(serialized.includes(value), false);
