@@ -212,8 +212,8 @@ async function testAutomatic(req) {
   const token = bearer(req);
   const anonKey = String(req.headers?.apikey || "");
   try {
-    const previewHost = String(process.env.VERCEL_URL || "").replace(/^https?:\\/\\//i, "").replace(/\\/$/, "");
-    if (!previewHost || !previewHost.endsWith(".vercel.app")) return { ok: false, provider: "التبديل التلقائي", status: 0, message: "عنوان Preview غير متاح؛ لم يتم إرسال الطلب." };
+    const previewHost = String(process.env.VERCEL_URL || "").trim();
+    if (!previewHost || previewHost.includes("/") || !previewHost.endsWith(".vercel.app")) return { ok: false, provider: "التبديل التلقائي", status: 0, message: "عنوان Preview غير متاح؛ لم يتم إرسال الطلب." };
     const response = await fetch("https://" + previewHost + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": anonKey },
