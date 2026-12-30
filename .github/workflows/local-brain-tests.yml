@@ -21,7 +21,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Test offline calculator and domain-aware program generation
         run: node --test tests/local-brain.test.cjs
       - name: Test generated program engine and data portability
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Check cloud evolution endpoint syntax
         run: node --check api/evolution.js
       - name: Test model skill generation contract and Supabase persistence
