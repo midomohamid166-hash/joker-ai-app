@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - feature/joker-full-upgrade
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
 permissions:
   contents: read
 jobs:
@@ -29,49 +32,89 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-            const errors=[];
-            let payload=null;
-            page.on('pageerror',e=>errors.push(e.message));
-            await page.route('**/api/chat',async route=>{
-              payload=route.request().postDataJSON();
-              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'**رد اختبار الشات المحلي وصل بنجاح.**\nرابط: https://example.com/path?source=mobile&mode=rtl'})});
+            const pageErrors=[],consoleErrors=[],failedRequests=[],apiRequests=[],apiResponses=[];
+            let payload=null,routeHit=false,routeFailure=null;
+            page.on('pageerror',e=>pageErrors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
+            page.on('request',r=>{const u=new URL(r.url());if(u.pathname==='/api/chat')apiRequests.push({url:r.url(),method:r.method()});});
+            page.on('response',r=>{const u=new URL(r.url());if(r.status()>=400)failedRequests.push({url:r.url(),status:r.status(),kind:'http'});if(u.pathname==='/api/chat')apiResponses.push({url:r.url(),status:r.status(),contentType:r.headers()['content-type']||''});});
+            page.on('requestfailed',r=>failedRequests.push({url:r.url(),method:r.method(),error:r.failure()?.errorText||'unknown'}));
+            // Match by URL pathname, not a glob ending at /api/chat, so query strings cannot bypass interception.
+            const chatPathMatcher=url=>{try{return new URL(url).pathname==='/api/chat';}catch{return false;}};
+            const healthPathMatcher=url=>{try{return new URL(url).pathname==='/api/health';}catch{return false;}};
+            await page.route(healthPathMatcher,route=>route.fulfill({status:200,headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({ok:true,providers:{groq:true,gemini:false,openrouter:false}})}));
+            await page.route(chatPathMatcher,async route=>{
+              const request=route.request(),url=new URL(request.url());
+              if(request.method()!=='POST')return route.continue();
+              routeHit=true;
+              try{
+                payload=request.postDataJSON();
+                if(!payload||!Array.isArray(payload.messages))throw new Error('POST body is not the expected chat JSON payload');
+                await route.fulfill({status:200,headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'**رد اختبار الشات المحلي وصل بنجاح.**\nرابط: https://example.com/path?source=mobile&mode=rtl'})});
+              }catch(error){routeFailure=error.message;throw error;}
+              console.log('CHAT_SMOKE_INTERCEPT '+JSON.stringify({method:request.method(),pathname:url.pathname,query:url.search,contentType:request.headers()['content-type']||'',transport:'JSON'}));
             });
-            const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
-            assert.ok(response&&response.ok(),'chat page loads locally');
-            await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:20000});
-            await page.waitForFunction(()=>[...document.querySelectorAll('.chat-character-stage img')].length===2&&[...document.querySelectorAll('.chat-character-stage img')].every(x=>x.complete&&x.naturalWidth>0),null,{timeout:20000});
-            const dimensions=await page.locator('.chat-character-stage img').evaluateAll(items=>items.map(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return {name:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
-            assert.equal(dimensions.length,2);
-            for(const image of dimensions){assert.ok(image.width>=100&&image.height>=100,JSON.stringify(image));assert.notEqual(image.display,'none');assert.equal(image.animation,'none');assert.equal(image.transform,'none');}
-            await page.locator('#prompt').fill('اختبار الشات من شاشة موبايل');
-            await page.locator('#sendBtn').click();
-            await page.getByText('رد اختبار الشات المحلي وصل بنجاح.').waitFor({timeout:20000});
-            const strongReply=page.locator('.assistant .bubble strong').filter({hasText:'رد اختبار الشات المحلي وصل بنجاح.'});
-            await strongReply.waitFor({state:'visible'});
-            const safeLink=page.locator('.assistant .bubble a[href^="https://example.com/"]');
-            await safeLink.waitFor({state:'visible'});
-            assert.equal(await safeLink.getAttribute('target'),'_blank');
-            assert.equal(await safeLink.getAttribute('rel'),'noopener noreferrer');
-            assert.ok(payload&&payload.messages?.length,'POST contains chat messages');
-            assert.ok(typeof payload.central_context==='string'&&payload.central_context.length>0,'POST contains central brain context');
-            assert.deepEqual(errors,[]);
-            await page.screenshot({path:'test-results/joker-chat-mobile-dark.png',fullPage:true});
-            await page.locator('#settingsTop').click();
-            await page.locator('#settingsModal').waitFor({state:'visible'});
-            await page.locator('#themeSelect').selectOption('light');
-            await page.locator('#saveSettings').click();
-            await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
-            const lightBubble=await page.locator('.assistant .bubble').evaluate(el=>getComputedStyle(el).backgroundColor);
-            const lightText=await page.locator('.assistant .bubble strong').evaluate(el=>getComputedStyle(el).color);
-            const lightLink=await page.locator('.assistant .bubble a').evaluate(el=>getComputedStyle(el).color);
-            assert.equal(lightBubble,'rgb(255, 255, 255)','light theme uses a readable light assistant bubble');
-            assert.equal(lightText,'rgb(23, 32, 51)','bold reply text stays dark and readable in light mode');
-            assert.equal(lightLink,'rgb(23, 78, 166)','links use a high-contrast color in light mode');
-            await page.screenshot({path:'test-results/joker-chat-mobile-light.png',fullPage:true});
-            console.log('PASS: mobile chat 390x844; original images remain static; Markdown, safe clickable links, RTL and dark/light themes verified.');
-            console.log('IMAGE_DIMENSIONS='+JSON.stringify(dimensions));
-            await browser.close();
-          })().catch(error=>{console.error(error);process.exit(1)});
+            try{
+              const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
+              assert.ok(response&&response.ok(),'chat page loads locally');
+              await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:20000});
+              await page.waitForFunction(()=>[...document.querySelectorAll('.chat-character-stage img')].length===2&&[...document.querySelectorAll('.chat-character-stage img')].every(x=>x.complete&&x.naturalWidth>0),null,{timeout:20000});
+              const dimensions=await page.locator('.chat-character-stage img').evaluateAll(items=>items.map(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return {name:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
+              assert.equal(dimensions.length,2);
+              for(const image of dimensions){assert.ok(image.width>=100&&image.height>=100,JSON.stringify(image));assert.notEqual(image.display,'none');assert.equal(image.animation,'none');assert.equal(image.transform,'none');}
+              assert.equal(await page.evaluate(()=>typeof window.JokerBrainRouter?.create),'function','chat brain router script must be loaded before sending');
+              assert.equal(await page.evaluate(()=>typeof window.JokerLocalBrain?.generate),'function','local fallback brain script must be loaded before sending');
+              await page.evaluate(()=>{window.__composerSubmitCount=0;document.getElementById('composer').addEventListener('submit',()=>window.__composerSubmitCount++);});
+              await page.locator('#prompt').fill('اختبار الشات من شاشة موبايل');
+              assert.equal(await page.locator('#sendBtn').isEnabled(),true,'send button is enabled before submission');
+              const responsePromise=page.waitForResponse(r=>{const u=new URL(r.url());return u.pathname==='/api/chat'&&r.request().method()==='POST';},{timeout:12000});
+              await page.locator('#sendBtn').click();
+              let apiResponse;
+              try{apiResponse=await responsePromise;}catch(error){
+                console.error('CHAT_SMOKE_DIAGNOSTICS '+JSON.stringify({routeHit,routeFailure,apiRequests,apiResponses,failedRequests,consoleErrors,pageErrors,statusText:await page.locator('#statusText').innerText().catch(()=>''),sendDisabled:await page.locator('#sendBtn').isDisabled().catch(()=>null),submitCount:await page.evaluate(()=>window.__composerSubmitCount).catch(()=>null),url:page.url(),lastAssistant:await page.locator('.assistant .bubble').last().innerText().catch(()=>'' )}));
+                throw error;
+              }
+              assert.equal(await page.evaluate(()=>window.__composerSubmitCount),1,'the user click must submit the chat composer exactly once');
+              assert.ok(routeHit,'the exact /api/chat endpoint must be intercepted, including any query string');
+              assert.equal(apiResponse.status(),200,'chat fixture returns HTTP 200');
+              assert.ok((apiResponse.headers()['content-type']||'').includes('application/json'),'chat fixture must return JSON, not an SSE stream');
+              const fixture=await apiResponse.json();
+              assert.equal(fixture.ok,true);
+              assert.equal(fixture.provider,'Local browser fixture');
+              assert.ok(fixture.reply.includes('رد اختبار الشات المحلي وصل بنجاح.'),'fixture reply matches the UI response contract');
+              await page.locator('.assistant .bubble').filter({hasText:'رد اختبار الشات المحلي وصل بنجاح.'}).waitFor({state:'visible'});
+              const strongReply=page.locator('.assistant .bubble strong').filter({hasText:'رد اختبار الشات المحلي وصل بنجاح.'});
+              await strongReply.waitFor({state:'visible'});
+              const safeLink=page.locator('.assistant .bubble a[href^="https://example.com/"]');
+              await safeLink.waitFor({state:'visible'});
+              assert.equal(await safeLink.getAttribute('target'),'_blank');
+              assert.equal(await safeLink.getAttribute('rel'),'noopener noreferrer');
+              assert.ok(payload&&payload.messages?.length,'POST contains chat messages');
+              assert.ok(typeof payload.central_context==='string'&&payload.central_context.length>0,'POST contains central brain context');
+              await page.locator('#sendBtn:not([disabled])').waitFor({state:'visible'});
+              assert.equal(await page.locator('#sendBtn').isEnabled(),true,'composer loading state closes after the JSON reply');
+              assert.deepEqual(consoleErrors,[],'no browser console.error during chat flow');
+              assert.deepEqual(pageErrors,[],'no uncaught browser page errors during chat flow');
+              await page.screenshot({path:'test-results/joker-chat-mobile-dark.png',fullPage:true});
+              await page.locator('#settingsTop').click();
+              await page.locator('#settingsModal').waitFor({state:'visible'});
+              await page.locator('#themeSelect').selectOption('light');
+              await page.locator('#saveSettings').click();
+              await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+              const lightBubble=await page.locator('.assistant .bubble').evaluate(el=>getComputedStyle(el).backgroundColor);
+              const lightText=await page.locator('.assistant .bubble strong').evaluate(el=>getComputedStyle(el).color);
+              const lightLink=await page.locator('.assistant .bubble a').evaluate(el=>getComputedStyle(el).color);
+              assert.equal(lightBubble,'rgb(255, 255, 255)','light theme uses a readable light assistant bubble');
+              assert.equal(lightText,'rgb(23, 32, 51)','bold reply text stays dark and readable in light mode');
+              assert.equal(lightLink,'rgb(23, 78, 166)','links use a high-contrast color in light mode');
+              await page.screenshot({path:'test-results/joker-chat-mobile-light.png',fullPage:true});
+              console.log('PASS: mobile chat 390x844; exact /api/chat JSON interception; fixture contract; loading reset; Markdown and safe links; no console.error/pageerror; dark/light themes.');
+              console.log('CHAT_SMOKE_TRANSPORT=JSON; STREAMING=false; IMAGE_DIMENSIONS='+JSON.stringify(dimensions));
+            }catch(error){
+              console.error('CHAT_SMOKE_FINAL_DIAGNOSTICS '+JSON.stringify({routeHit,routeFailure,apiRequests,apiResponses,failedRequests,consoleErrors,pageErrors,statusText:await page.locator('#statusText').innerText().catch(()=>''),sendDisabled:await page.locator('#sendBtn').isDisabled().catch(()=>null),submitCount:await page.evaluate(()=>window.__composerSubmitCount).catch(()=>null),url:page.url(),lastAssistant:await page.locator('.assistant .bubble').last().innerText().catch(()=>'' )}));
+              throw error;
+            }finally{await browser.close();}
+          })().catch(error=>{console.error(error);process.exit(1);});
           NODE
       - name: Upload mobile chat screenshot
         if: always()

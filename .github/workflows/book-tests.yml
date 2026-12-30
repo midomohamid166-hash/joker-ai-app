@@ -43,6 +43,8 @@ on:
       - "home.html"
       - ".github/workflows/book-tests.yml"
       - ".github/workflows/browser-smoke.yml"
+  pull_request:
+    branches: [feature/joker-full-upgrade]
 permissions:
   contents: read
 jobs:

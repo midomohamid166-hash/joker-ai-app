@@ -2,6 +2,9 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 (async()=>{
  const browser=await chromium.launch({headless:true});
  fs.mkdirSync("test-results",{recursive:true});
+ // Owner decision: video, photo and cartoon studios are independent programs, deferred for now.
+ // Their pages are intentionally excluded from this shared-identity test; joker-royal.css is not required there yet.
+ const deferredStudios=["video-studio.html","photo-studio.html","cartoon-studio.html"];
  const cases=[
   ["chat.html",["feed","prompt","sendBtn","voiceBtn","imageBtn"]],
   ["program-studio.html",["idea","build","save","open","export"]],
@@ -9,8 +12,8 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
   ["store.html",["catalogSearch","products","cart","checkout","submitOrder"]],
   ["projects.html",["programs","games","refresh","newProgram","newGame"]],
   ["cyber-lab.html",["password","makePassword","makeHash","checkUrl","auditChecks"]],
-  ["video-studio.html",["clip","addMedia","export","aiPrompt","aiGenerate"]]
  ];
+ assert.ok(cases.every(([file])=>!deferredStudios.includes(file)),"deferred studios must stay excluded");
  for(const [file,ids] of cases){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const cssLoads=[];page.on("response",r=>{if(r.url().endsWith("/joker-royal.css"))cssLoads.push(r.status())});
@@ -24,6 +27,6 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
   await page.screenshot({path:path.join("test-results","section-"+file.replace(".html","")+".png"),fullPage:true});
   await page.close();
  }
- console.log("PASS section screens: all six pages load, share Joker Royal CSS, and expose their core controls.");
+ console.log("PASS section screens: all active section pages load, share Joker Royal CSS, and expose their core controls.");
  await browser.close();
 })().catch(error=>{console.error(error);process.exit(1);});

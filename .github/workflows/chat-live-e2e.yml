@@ -2,6 +2,8 @@ name: Chat conversation live E2E (no deployment)
 on:
   push:
     branches: [feature/joker-full-upgrade]
+  pull_request:
+    branches: [feature/joker-full-upgrade]
   deployment_status:
   workflow_dispatch:
     inputs:
@@ -17,8 +19,37 @@ concurrency:
   group: chat-live-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  preview-check:
+    runs-on: ubuntu-latest
+    outputs:
+      matches: ${{ steps.check.outputs.matches }}
+    env:
+      JOKER_LIVE_API_BASE: ${{ github.event.inputs.api_base_url || 'https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app' }}
+    steps:
+      - id: check
+        name: Check existing Preview deployment commit without deploying
+        shell: bash
+        run: |
+          set -euo pipefail
+          health="$(curl --fail --silent --show-error "${JOKER_LIVE_API_BASE%/}/api/health")"
+          expected="${GITHUB_SHA}"
+          actual="$(jq -r '.commitSha // empty' <<< "$health")"
+          if [[ -z "$actual" ]]; then
+            echo "Preview health response did not include commitSha."
+            exit 1
+          fi
+          if [[ "$actual" != "$expected" ]]; then
+            echo "matches=false" >> "$GITHUB_OUTPUT"
+            notice="NOT TESTED: Preview deployment commit mismatch — expected $expected; found $actual"
+            echo "::notice::$notice"
+            printf '## NOT TESTED — Chat Live E2E\n\n%s\n\nPreview evidence debt remains open until the deployed commit matches and the live checks run.\n' "$notice" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "matches=true" >> "$GITHUB_OUTPUT"
+            echo "Preview commit matches expected commit $expected."
+          fi
   chat-live:
-    if: github.event_name != 'deployment_status' || (github.event.deployment.environment == 'Preview' && !contains(github.event.deployment.environment_url, 'server-v2'))
+    needs: preview-check
+    if: needs.preview-check.outputs.matches == 'true' && (github.event_name != 'deployment_status' || (github.event.deployment.environment == 'Preview' && !contains(github.event.deployment.environment_url, 'server-v2')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

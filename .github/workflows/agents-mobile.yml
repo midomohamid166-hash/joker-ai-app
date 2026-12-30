@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/joker-full-upgrade]
     paths: ['home.html','agents.html','joker-tools.html','.github/workflows/agents-mobile.yml']
+  pull_request:
+    branches: [feature/joker-full-upgrade]
+    paths: ['home.html','agents.html','joker-tools.html','.github/workflows/agents-mobile.yml']
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -29,9 +32,18 @@ jobs:
             assert abs(a['x']-c['x'])>=100
             assert page.locator('nav.cards a[href*="cartoon"],nav.cards a[href*="video"],nav.cards a[href*="design"]').count()==0
             page.screenshot(path='home-mobile.png',full_page=True)
-            page.locator('#jokerThemeSwitch').click()
-            assert page.locator('html').get_attribute('data-joker-theme')=='light'
-            page.locator('#jokerThemeSwitch').click()
+            # Follow the real mobile settings path; the shared theme switch is intentionally hidden.
+            if not page.locator('#settingsPanel').is_visible():
+              page.locator('#settingsBtn').click()
+            page.locator('#settingsPanel.open').wait_for()
+            theme=page.locator('#homeThemeSettings')
+            theme.click()
+            page.wait_for_function("document.documentElement.getAttribute('data-joker-theme')=='light'")
+            page.wait_for_function("document.getElementById('homeThemeSettings').textContent.includes('الوضع الليلي')")
+            theme.click()
+            page.wait_for_function("document.documentElement.getAttribute('data-joker-theme')=='dark'")
+            page.wait_for_function("document.getElementById('homeThemeSettings').textContent.includes('الوضع الفاتح')")
+            page.locator('#settingsClose').click()
             b.close()
           PY
       - uses: actions/upload-artifact@v4

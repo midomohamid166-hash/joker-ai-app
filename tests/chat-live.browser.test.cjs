@@ -1,4 +1,5 @@
 const { chromium } = require("playwright");
+const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const API_BASE = (process.env.JOKER_LIVE_API_BASE || "https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app").replace(/\/+$/, "");
@@ -19,8 +20,10 @@ async function readJson(response, label) {
   assert.equal(health.ok, true);
   const expectedCommit = process.env.EXPECTED_COMMIT_SHA;
   if (expectedCommit && health.commitSha !== expectedCommit) {
-    console.log("SKIP live provider assertions: app Preview commit does not match the tested branch commit.");
-    throw new Error('Preview commit mismatch: expected ' + expectedCommit + ', received ' + health.commitSha);
+    const notice = "NOT TESTED: Preview deployment commit mismatch — expected " + expectedCommit + "; found " + health.commitSha;
+    console.log(notice);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## NOT TESTED — Chat Live E2E\n\n" + notice + "\n\nPreview evidence debt remains open until the deployed commit matches and the live checks run.\n");
+    return;
   }
 
   const browser = await chromium.launch({ headless: true });
