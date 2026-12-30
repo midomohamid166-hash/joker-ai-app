@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 22
       - name: Validate release source and local assets
+        env:
+          JOKER_OFFLINE_PR_REHEARSAL: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: node scripts/release-check.mjs
       - name: Run focused book and security tests
         run: node --test tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/release-check.test.cjs
