@@ -22,9 +22,13 @@ async def main():
      # Multi-touch using CDP: retain all active contacts.
      button={'d':'right','a':'left','w':'jump','j':'attack','k':'dash'}[k]
      loc=page.locator('[data-key="'+button+'"]'); box=await loc.bounding_box()
-     if down: contacts[k]={'x':box['x']+box['width']/2,'y':box['y']+box['height']/2,'id':ord(k)}
+     if down: contacts[k]={'x':box['x']+box['width']/2,'y':box['y']+box['height']/2,'id':{'d':1,'a':2,'w':3,'j':4,'k':5}[k]}
      else: contacts.pop(k,None)
-     await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart' if down else 'touchEnd','touchPoints':list(contacts.values())})
+     if down:
+      await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':list(contacts.values())})
+     else:
+      await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+      if contacts: await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':list(contacts.values())})
    contacts={}
    async def tap(k):
     await key(k,True); await page.wait_for_timeout(80); await key(k,False)
