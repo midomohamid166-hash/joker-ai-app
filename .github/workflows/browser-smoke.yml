@@ -214,7 +214,11 @@ jobs:
             if(!await page.locator('#idea').inputValue().then(v=>v.includes('حلقة لعب')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery game specification handoff failed');
             console.log('PASS discovery app/game specifications, acceptance criteria, and studio handoff');
             // Exercise a generated game end-to-end with a deterministic local AI fixture.
-            const playableGame=JSON.stringify({stages:[{name:'المرحلة الأولى',platforms:[{x:220,y:310,w:100},{x:470,y:270,w:110}]},{name:'المرحلة الثانية',platforms:[{x:180,y:300,w:110},{x:390,y:250,w:120}]},{name:'المرحلة الثالثة',platforms:[{x:240,y:290,w:100},{x:540,y:240,w:120}]}]});
+            const playableGame=JSON.stringify({files:{
+              "index.html":'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختبار لعبة Phaser</title><link rel="stylesheet" href="style.css"></head><body><main id="game"></main><nav><button id="left">يسار</button><button id="right">يمين</button><button id="jump">قفز</button></nav><script src="game.js"><\\/script></body></html>',
+              "game.js":'const game=new Phaser.Game({type:Phaser.AUTO,width:800,height:450,parent:"game",backgroundColor:"#172033",physics:{default:"arcade",arcade:{gravity:{y:600},debug:false}},scene:{create(){const floor=this.add.rectangle(400,420,800,60,0x445577);this.physics.add.existing(floor,true);const player=this.add.rectangle(100,350,36,48,0xffcc55);this.physics.add.existing(player);this.physics.add.collider(player,floor);this.add.text(24,20,"Phaser test level",{color:"#ffffff",fontSize:"22px"});const move=(x)=>player.body.setVelocityX(x);document.getElementById("left").addEventListener("pointerdown",()=>move(-180));document.getElementById("right").addEventListener("pointerdown",()=>move(180));for(const id of ["left","right"])document.getElementById(id).addEventListener("pointerup",()=>move(0));document.getElementById("jump").addEventListener("pointerdown",()=>{if(player.body.blocked.down)player.body.setVelocityY(-360)});this.input.keyboard.on("keydown-LEFT",()=>move(-180));this.input.keyboard.on("keydown-RIGHT",()=>move(180));this.input.keyboard.on("keyup",()=>move(0));}}});',
+              "style.css":'html,body{margin:0;width:100%;height:100%;background:#172033;color:white;font:16px system-ui}#game{width:100%;min-height:300px}canvas{display:block;max-width:100%;height:auto}nav{display:flex;gap:12px;padding:12px}button{min-width:64px;min-height:54px;touch-action:none}'
+            }});
             await page.route('**/api/chat',async route=>{const request=route.request().postDataJSON();const reply=request.task==='chat'?JSON.stringify({fields:{idea:'لعبة مغامرة',goal:'إنهاء المهمة',genre:'مغامرات',reference:'لا يوجد',dimension:'2D',hero:'بطل واحد',world:'عالم خيالي',enemies:'تحديات متدرجة',controls:'لمس ولوحة مفاتيح',levels:'ثلاث مراحل',difficulty:'متدرجة',visual:'بنفسجي وذهبي'},question:''}):playableGame;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});});
             const gameConsoleStart=consoleErrors.length;
             const gamePageErrorStart=errors.length;
@@ -224,19 +228,7 @@ jobs:
             await page.locator('#approveIdea').waitFor({state:'visible',timeout:15000});
             await page.locator('#approveIdea').click();
             await page.locator('#build').click();
-            try {
-              await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
-            } catch(error) {
-              const reportText=await page.evaluate(()=>document.querySelector('#report')?.innerText ?? null);
-              console.error('GAME_STUDIO_BUILD_TIMEOUT_DIAGNOSTICS '+JSON.stringify({
-                url:page.url(),
-                reportText,
-                consoleErrors:consoleErrors.slice(gameConsoleStart),
-                pageErrors:errors.slice(gamePageErrorStart),
-                timeoutError:error.message
-              },null,2));
-              throw error;
-            }
+            await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
             const generatedGameFrame=page.frameLocator('#frame');
             await generatedGameFrame.locator('#game canvas').waitFor();
             for(const control of ['#left','#right','#jump']){
