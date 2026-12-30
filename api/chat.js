@@ -326,8 +326,8 @@ module.exports = async function handler(req, res) {
   // Reject explicit excluded book requests before any book or provider access.
   const normalizeDigits = value => String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
   const lastUser = Array.isArray(body?.messages) ? [...body.messages].reverse().find(m => m?.role === "user") : null;
-  const explicitBook = normalizeDigits(lastUser?.content).match(/(?:الكتاب|كتاب|book)\\s*(?:رقم\\s*)?#?\\s*(\\d+)(?!\\d)/i);
-  const clientBook = normalizeDigits(body?.learning_context).match(/الكتاب المرجعي:\\s*(\\d+)/);
+  const explicitBook = normalizeDigits(lastUser?.content).match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d+)(?!\d)/i);
+  const clientBook = normalizeDigits(body?.learning_context).match(/الكتاب المرجعي:\s*(\d+)/);
   if ([explicitBook, clientBook].some(m => m && (Number(m[1]) < 1 || Number(m[1]) > 165))) {
     return res.status(400).json({ok:false, error:"الكتاب غير متاح. الكتب المعتمدة من 1 إلى 165 فقط."});
   }
