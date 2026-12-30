@@ -78,7 +78,11 @@ jobs:
               if(!await page.locator('body').innerText()) throw Error(path+' empty');
               const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
               if(overflow) throw Error(path+' horizontal overflow');
-              if(path==='video-studio.html'){\n                if(!await page.locator('#aiGenerate').isDisabled()) throw Error('Paid AI video generation must remain disabled without explicit authorization');\n                if(!await page.locator('#aiStatus').innerText().then(t=>t.includes('متوقف'))) throw Error('Video generation cost guard status missing');\n              }\n              if(path==='design-studio.html'){
+              if(path==='video-studio.html'){
+                if(!await page.locator('#aiGenerate').isDisabled()) throw Error('Paid AI video generation must remain disabled without explicit authorization');
+                if(!await page.locator('#aiStatus').innerText().then(t=>t.includes('متوقف'))) throw Error('Video generation cost guard status missing');
+              }
+              if(path==='design-studio.html'){
                 if(!await page.locator('#generateAiImage').isDisabled()) throw Error('AI image generation must wait for an approved design brief');
                 if(!await page.locator('#aiImageStatus').innerText().then(t=>t.trim().length>0)) throw Error('AI image generation status missing');
               }
