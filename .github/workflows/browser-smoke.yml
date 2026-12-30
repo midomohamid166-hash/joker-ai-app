@@ -301,7 +301,7 @@ jobs:
             await page.locator('#sendBtn').click();
             await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('تم اختبار استرجاع الذاكرة بنجاح.')));
             const recalledMessage=capturedMemoryRequest?.messages?.at(-1)?.content||'';
-            if(!recalledMessage.includes('ملاحظات من ذاكرة جوكر المحلية')||!recalledMessage.includes('المشروع يستخدم Groq للردود')) throw Error('Automatic relevant memory was not attached to the AI request: '+recalledMessage);
+            if(!recalledMessage.includes('سياق من ذاكرة جوكر المحلية وفهرس الكتب')||!recalledMessage.includes('المشروع يستخدم Groq للردود')) throw Error('Automatic relevant memory was not attached to the AI request: '+recalledMessage);
             if(recalledMessage.includes('اختبار العمل دون إنترنت نجح')) throw Error('Unrelated memory was included in the AI request');
             console.log('PASS automatic recall sends only relevant local notes to the AI request');
             await context.setOffline(false);
