@@ -14,7 +14,7 @@ function hurt(){if(p.inv>0)return;p.hp--;p.inv=1.2;hud();if(p.hp<=0)finish('lose
 function step(dt){if(state!=='playing')return;elapsed+=dt;p.cool=Math.max(0,p.cool-dt);p.dash=Math.max(0,p.dash-dt);p.attack=Math.max(0,p.attack-dt);p.inv=Math.max(0,p.inv-dt);
 let dir=(keys.right?1:0)-(keys.left?1:0);if(dir)p.face=dir;p.vx=p.dash>0?p.face*790:dir*260;p.x=Math.max(0,Math.min(world.width-p.w,p.x+p.vx*dt));let old=p.y+p.h;p.vy+=1550*dt;p.y+=p.vy*dt;p.ground=false;
 for(const a of world.platforms){if(p.x+p.w>a.x&&p.x<a.x+a.w&&old<=a.y&&p.y+p.h>=a.y&&p.vy>=0){p.y=a.y-p.h;p.vy=0;p.ground=true;p.jumps=0;break}}
-for(const a of world.spikes){if(p.x+p.w>a.x&&p.x<a.x+a.w&&p.y+p.h>a.y-16&&p.y<a.y)hurt()}
+for(const a of world.spikes){if(p.x+p.w>a.x&&p.x<a.x+a.w&&p.y+p.h>444&&p.y<460)hurt()}
 if(p.y>580){p.hp=0;finish('lose')}else if(p.x>=3000&&p.ground)finish('win');cam=Math.max(0,Math.min(world.width-960,p.x-280));}
 function draw(){ctx.fillStyle='#151a38';ctx.fillRect(0,0,960,540);for(let i=0;i<24;i++){ctx.fillStyle='#8e9ad4';ctx.fillRect((i*137-cam*.2%960+960)%960,35+(i*71)%180,3,3)}ctx.save();ctx.translate(-cam,0);
 for(const a of world.platforms){ctx.fillStyle='#333c68';ctx.fillRect(a.x,a.y,a.w,540-a.y);ctx.fillStyle='#63c6cf';ctx.fillRect(a.x,a.y,a.w,6)}
