@@ -9,5 +9,5 @@ await down('left');await wait(150);let v=await snap();assert.ok(v.p.x<u.p.x-15,'
 await down('jump');await wait(70);await up('jump');let j=await snap();assert.equal(j.p.jumps,1);await down('jump');await wait(40);await up('jump');assert.equal((await snap()).p.jumps,2);
 await down('attack');await wait(30);assert.ok((await snap()).p.attack>0);await up('attack');
 await down('dash');await wait(30);assert.ok((await snap()).p.cool>0);await up('dash');
-await wait(1500);await down('right');await down('jump');await wait(100);let m=await snap();assert.ok(m.p.x>v.p.x&&m.p.vy<0,'simultaneous movement and jump');await up('jump');await up('right');
+await page.reload();await wait(500);await down('right');await down('jump');await wait(100);let m=await snap();assert.ok(m.p.x>80&&m.p.vy<0,'simultaneous movement and jump');await up('jump');await up('right');
 await page.screenshot({path:'game-batch1/touch-mobile.png'});console.log('PASS real CDP touch: right left hold release jump double jump attack dash simultaneous movement+jump');await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
