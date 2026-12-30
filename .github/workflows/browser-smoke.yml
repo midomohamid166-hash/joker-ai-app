@@ -263,7 +263,7 @@ jobs:
             const gameZip=await gameZipPromise;
             if(!gameZip.suggestedFilename().endsWith('.zip')) throw Error('Game Studio ZIP export missing');
             await gameZip.saveAs('/tmp/joker-game-studio-test.zip');
-            const gameZipListing=execFileSync('unzip',['-Z1','/tmp/joker-game-studio-test.zip'],{encoding:'utf8'}).split(/\\r?\\n/);
+            const gameZipListing=execFileSync('unzip',['-Z1','/tmp/joker-game-studio-test.zip'],{encoding:'utf8'}).split(/\r?\n/);
             for(const file of ['index.html','game.js','style.css','joker-game.json','README.txt']) if(!gameZipListing.includes(file)) throw Error('Game Studio ZIP missing '+file);
             console.log('PASS generated game: runtime probe, interactive control, local save/reopen, HTML and complete ZIP export');
             await page.goto('http://127.0.0.1:8765/chat.html?chat=1');
