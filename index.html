@@ -785,7 +785,7 @@ $("creatorGenerate").onclick=async()=>{
 const mimoChip=$("mimoChip");if(mimoChip){mimoChip.setAttribute("aria-label","اعرض صورة ميمو الثابتة");mimoChip.addEventListener("click",()=>{window.location.href="./mimo-3d.html";});}
 
 // Supabase account + opt-in cloud conversation sync.
-function cloudStatus(message,isError=false){const el=$("jokerAccountStatus");if(el){el.textContent=message;el.style.color=isError?"#ff8b8b":"";}}
+function cloudStatus(message,isError=false){const el=$("jokerAccountStatus");if(el){el.textContent=isError?"تعذر إتمام العملية. تحقق من بيانات الدخول والاتصال وحاول مرة أخرى.":message;el.style.color=isError?"#ff8b8b":"";}}
 async function jokerAccount(action){
  const api=window.JokerSupabase;if(!api)throw Error("ملف اتصال Supabase لم يتم تحميله.");
  const email=$("jokerAccountEmail").value.trim(),password=$("jokerAccountPassword").value,displayName=$("jokerAccountName").value.trim();
