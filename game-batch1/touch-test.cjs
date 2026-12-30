@@ -4,7 +4,7 @@ async function touch(type){await c.send('Input.dispatchTouchEvent',{type,touchPo
 async function down(k){let b=await page.locator('[data-key="'+k+'"]').boundingBox();let n=++id;active.set(k,{x:b.x+b.width/2,y:b.y+b.height/2,id:n});await touch('touchStart')}
 async function up(k){active.delete(k);await touch(active.size?'touchEnd':'touchEnd')}
 const snap=()=>page.evaluate(()=>gameTest.snapshot());const wait=ms=>page.waitForTimeout(ms);
-let s=await snap();await down('right');await wait(220);let t=await snap();assert.ok(t.p.x>s.p.x+20,'right held');await up('right');await wait(120);let u=await snap();assert.equal(u.p.x,t.p.x,'release stops');
+let s=await snap();await down('right');await wait(220);let t=await snap();assert.ok(t.p.x>s.p.x+20,'right held');await up('right');await wait(100);let u=await snap();await wait(150);assert.equal((await snap()).p.x,u.p.x,'release stops');
 await down('left');await wait(150);let v=await snap();assert.ok(v.p.x<u.p.x-15,'left held');await up('left');
 await down('jump');await wait(70);await up('jump');let j=await snap();assert.equal(j.p.jumps,1);await down('jump');await wait(40);await up('jump');assert.equal((await snap()).p.jumps,2);
 await down('attack');await wait(30);assert.ok((await snap()).p.attack>0);await up('attack');
