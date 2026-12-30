@@ -1,29 +1,29 @@
-name: Gate 1 laboratory
+name: Frozen market gate 1
 on:
   push:
     branches: [game-maker/batch-1]
-    paths: ['game-batch1/gate1/**', '.github/workflows/gate1-lab.yml']
+    paths: ['joker-lab/**', 'games/proof-frozen-market/**', '.github/workflows/gate1-lab.yml']
 permissions:
   contents: read
 jobs:
-  generate:
+  lab:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python game-batch1/gate1/generate.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node joker-lab/build-gate1.mjs
       - run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Capture generated preview
+      - name: Screenshot proof
         run: |
-          node -e "const {chromium}=require('playwright'); (async()=>{let b=await chromium.launch();let p=await b.newPage({viewport:{width:960,height:900}});await p.goto('file://'+process.cwd()+'/game-batch1/gate1/output/index.html');await p.screenshot({path:'game-batch1/gate1/output/screenshot.png',fullPage:true});await b.close()})().catch(e=>{console.error(e);process.exit(1)})"
+          node --input-type=module -e "import {chromium} from 'playwright';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {resolve,extname} from 'node:path';const server=createServer(async(req,res)=>{try{let p=resolve('.'+new URL(req.url,'http://localhost').pathname);if(p.endsWith('proof-frozen-market'))p+='/index.html';res.setHeader('Content-Type',extname(p)==='.mjs'?'text/javascript':'text/html');res.end(await readFile(p))}catch{res.writeHead(404).end()}}).listen(8765);const b=await chromium.launch();const page=await b.newPage({viewport:{width:960,height:900}});await page.goto('http://localhost:8765/games/proof-frozen-market?gate=1');await page.getByText('مكتبة الأصول والتراخيص').waitFor();await page.screenshot({path:'library/frozen-market/screenshot.png',fullPage:true});await b.close();server.close();"
       - uses: actions/upload-artifact@v4
         with:
-          name: gate1-generated-preview
-          path: game-batch1/gate1/output/
+          name: frozen-market-gate1
+          path: |
+            library/frozen-market/
+            joker-lab/
+            games/proof-frozen-market/
