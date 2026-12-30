@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
+          node tests/frozen-market-review.browser.cjs
           node tests/project-library-navigation.browser.test.cjs
           node tests/chat-conversation.browser.test.cjs
           node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
