@@ -2,7 +2,7 @@ name: Frozen market original assets
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: [scripts/frozen-market-source.cjs, scripts/frozen-market-render.py]
+    paths: [scripts/frozen-market-source.cjs, scripts/frozen-market-render.py, .github/workflows/frozen-market-assets.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
       - uses: actions/setup-node@v4
         with:
           node-version: 22
