@@ -77,5 +77,5 @@ stats.textContent="💎 "+found+"  🪙 "+money+" | "+(quest?"اجمع الكر�
 mc.clearRect(0,0,200,130);mc.fillStyle="#728ca0";for(const o of obstacles)mc.fillRect(o.x/W*200,o.y/H*130,o.w/W*200,o.h/H*130);for(const a of crystals)if(!a.got){mc.fillStyle="#53efff";mc.fillRect(a.x/W*200,a.y/H*130,5,5);}mc.fillStyle="#ffce66";mc.fillRect(merchant.x/W*200,merchant.y/H*130,5,5);mc.fillStyle="white";mc.fillRect(p.x/W*200,p.y/H*130,5,5);
 }
 function frame(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(dialog.open){clock+=dt;step(dt);draw();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
-window.JokerCityTest={reset,step,blocked,state:()=>({p:{...p},w:{...w},found,money,quest,armed,stun,weather,sound,flash}),setKey:(k,v)=>keys[k]=v};
+window.JokerCityTest={reset,step,blocked,state:()=>({p:{...p},w:{...w},found,money,quest,armed,stun,weather,sound,flash}),setKey:(k,v)=>keys[k]=v,place:(x,y)=>{p={x,y};vx=vy=0;},placeWolf:(x,y)=>{w={x,y};},camera:()=>({...cam}),lightning:()=>{thunder=0;},interact:()=>{if(Math.hypot(p.x-merchant.x,p.y-merchant.y)<95)quest=true;},trap:()=>{armed=true;}};
 })();
