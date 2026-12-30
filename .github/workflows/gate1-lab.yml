@@ -17,9 +17,8 @@ jobs:
       - run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Screenshot proof
-        run: |
-          node --input-type=module -e "import {chromium} from 'playwright';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {resolve,extname} from 'node:path';const server=createServer(async(req,res)=>{try{let p=resolve('.'+new URL(req.url,'http://localhost').pathname);if(p.endsWith('proof-frozen-market'))p+='/index.html';res.setHeader('Content-Type',extname(p)==='.mjs'?'text/javascript':'text/html');res.end(await readFile(p))}catch{res.writeHead(404).end()}}).listen(8765);const b=await chromium.launch();const page=await b.newPage({viewport:{width:960,height:900}});await page.goto('http://localhost:8765/games/proof-frozen-market?gate=1');await page.getByText('مكتبة الأصول والتراخيص').waitFor();await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));await page.screenshot({path:'library/frozen-market/screenshot.png',fullPage:true});await b.close();server.close();"
+      - name: Senses audit
+        run: node joker-lab/gate1-senses.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: frozen-market-gate1
