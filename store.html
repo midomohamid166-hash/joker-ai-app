@@ -107,11 +107,12 @@ button.primary{background:linear-gradient(115deg,#d7b4ff,#9871e8 58%,#7355c5);co
 @media(max-width:560px){.store-hero{padding:20px 15px;border-radius:19px}.store-highlights span{font-size:11px;padding:7px 9px}.store-nav a{font-size:12px;padding:9px 11px}}
 </style><style id="store-seller-controls-flow">
 /* Keep seller actions in the normal flow and above decorative panel layers. */
-#seller-center .seller-grid{position:relative;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#seller-center .seller-grid{position:relative;z-index:1;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;clear:both}
 #seller-center .seller-grid .field{min-width:0}
 #seller-center .seller-grid input,#seller-center .seller-grid select{min-width:0;max-width:100%}
 #seller-center > .row{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #seller-center > .row button{position:relative;pointer-events:auto;flex:0 0 auto}
+#myProducts{position:relative;z-index:20}
 #seller-center::before,#seller-center::after{pointer-events:none}
 @media(max-width:560px){#seller-center .seller-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
