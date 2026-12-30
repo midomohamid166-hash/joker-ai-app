@@ -108,8 +108,8 @@ function safeHtml(raw){
   const output=safeHtmlCore(raw);
   debug.afterLength=output.length;
   const count=(str,re)=>(str.match(re)||[]).length;
-  debug.removed.push({kind:"existing-csp-meta",count:count(input,/<meta\\s+http-equiv=["\\']Content-Security-Policy["\\'][^>]*>/gi)});
-  debug.removed.push({kind:"markdown-fences-or-prefix",count:Number(input.trim().length>0&&input.trim()!==input.trim().replace(/^\\x60{3}(?:html)?\\s*/i,"").replace(/\\s*\\x60{3}$/,"").trim())});
+  debug.removed.push({kind:"existing-csp-meta",count:count(input,/<meta\s+http-equiv=["']Content-Security-Policy["'][^>]*>/gi)});
+  debug.removed.push({kind:"markdown-fences-or-prefix",count:Number(input.trim()!==input.trim().replace(/^\x60{3}(?:html)?\s*/i,"").replace(/\s*\x60{3}$/,"").trim())});
   console.info("JOKER_SAFE_HTML_DEBUG",JSON.stringify(debug));
   return output;
  }catch(error){
