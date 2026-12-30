@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           set -eu
-          for pattern in 'knowledge/books' 'books/' '[0-9]+[^ ]*\\.md' '(fetch|readFile|readFileSync).*([Bb]ook|\\.md)' 'joker-knowledge|joker-learning|joker-book-retrieval' '([Bb]ook|[Kk]nowledge).*([Ii]ndex|[Cc]atalog)|([Ii]ndex|[Cc]atalog).*([Bb]ook|[Kk]nowledge)'; do
+          for pattern in 'knowledge/books' 'books/' '[0-9]+[^ ]*\.md' '(fetch|readFile|readFileSync).*([Bb]ook|\.md)' 'joker-knowledge|joker-learning|joker-book-retrieval' '([Bb]ook|[Kk]nowledge).*([Ii]ndex|[Cc]atalog)|([Ii]ndex|[Cc]atalog).*([Bb]ook|[Kk]nowledge)'; do
             echo "PATTERN: $pattern"
             git grep -n -I -E "$pattern" -- . > /tmp/book-hits || test $? = 1
             echo "MATCHING LINES: $(wc -l < /tmp/book-hits)"
