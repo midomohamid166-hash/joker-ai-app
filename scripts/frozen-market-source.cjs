@@ -1,4 +1,4 @@
-// Extract the original procedural artwork from the studio, without external images.
+// Original artwork source is embedded in the game studio; extract it for deterministic rendering.
 const fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('game-studio.html','utf8');
 const js=html.match(/<script id="frozen-market-engine">([\s\S]*?)<\/script>/)[1];

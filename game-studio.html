@@ -30,17 +30,29 @@ const poly=(p,c)=>'<polygon points="'+p+'" fill="'+c+'"/>';
 const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
 const ell=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
 let seed=76231;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-const art={};let m=rect(0,0,1920,1080,'url(#sky)')+ell(1340,220,220,190,'url(#glow)');
-for(let i=0;i<15;i++){let x=i*155-100,y=260+rand()*170;m+=poly(x+',520 '+(x+120)+','+y+' '+(x+270)+',520','url(#ice)');}
-m+=poly('0,470 1920,420 1920,1080 0,1080','url(#ice)');
-for(let i=0;i<12;i++){let x=i*175-80,y=310+(i%3)*36,w=155;m+=rect(x,y,w,250,'url(#metal)')+poly(x+','+y+' '+(x+w)+','+y+' '+(x+w+45)+','+(y-50)+' '+(x+45)+','+(y-50),'url(#ice)')+rect(x+18,y+55,110,110,'#192a43')+rect(x+29,y+67,88,78,'url(#gold)')+poly(x+','+(y+168)+' '+(x+w)+','+(y+168)+' '+(x+w+20)+','+(y+196)+' '+(x-15)+','+(y+196),'url(#ice)');}
-m+=poly('0,780 900,550 1150,550 1920,900 1920,1080 0,1080','url(#ice)');
-for(let i=0;i<95;i++){let x=rand()*1920,y=650+rand()*430;m+=poly(x+','+y+' '+(x+25+rand()*80)+','+(y-8)+' '+(x+50)+','+(y+7),'#d6f5ff55');}
-for(let i=0;i<150;i++){let x=rand()*1920,y=rand()*900;m+=ell(x,y,1+rand()*3,1+rand()*3,'#e3faff99');}art['market.webp']=m;
-art['hero.webp']=ell(128,367,93,12,'#14223877')+poly('83,125 173,125 214,332 150,349 45,329','url(#cloth)')+poly('87,230 121,230 115,347 80,352','url(#metal)')+poly('135,230 168,230 178,349 142,351','url(#metal)')+poly('75,344 115,341 119,360 63,363','url(#gold)')+poly('140,344 177,342 194,361 140,363','url(#gold)')+poly('70,132 98,115 160,115 187,137 169,233 88,233','url(#metal)')+poly('87,136 127,153 166,134 155,194 126,212 98,191','url(#ice)')+poly('65,131 92,140 73,220 48,214','url(#metal)')+poly('165,137 190,130 209,210 184,220','url(#metal)')+ell(128,85,48,54,'url(#metal)')+ell(128,86,38,39,'#101b2b')+ell(111,84,8,5,'#6eeaff')+ell(145,84,8,5,'#6eeaff')+poly('82,53 78,17 105,37 127,7 146,37 178,16 173,55','url(#gold)')+rect(82,48,91,10,'url(#gold)')+poly('126,159 136,174 126,187 116,174','url(#gold)');
-art['wolf.webp']=ell(155,240,130,13,'#17243c88')+poly('39,128 12,100 4,65 48,102 88,108 156,86 215,97 239,131 208,165 89,169','url(#fur)')+poly('62,143 97,150 80,224 52,230','url(#fur)')+poly('158,148 193,147 207,222 177,229','url(#fur)')+poly('190,98 200,37 220,67 245,27 250,83 290,108 311,132 274,148 230,143','url(#fur)')+poly('218,88 248,79 277,103 248,111','url(#ice)')+ell(251,96,7,4,'#ffcf6b')+poly('291,119 312,127 298,138','url(#metal)')+poly('93,109 139,94 182,106 153,123 117,130','url(#ice)');
-art.crystal=ell(24,34,24,30,'url(#glow)')+poly('24,1 45,20 36,49 24,63 7,45 2,20','url(#ice)')+poly('24,1 24,63 13,38 2,20','#64d9f0');
-art.trap=ell(48,39,46,8,'#15243c99')+poly('3,30 20,15 75,15 93,30 78,41 17,41','url(#metal)')+poly('12,29 22,8 31,27 42,7 50,27 63,7 73,27 85,10 90,30','url(#gold)')+rect(16,32,64,5,'url(#ice)');
+
+const art={};let m=rect(0,0,1920,1080,'#101a36')+rect(0,0,1920,620,'url(#sky)')+ell(1410,165,180,160,'url(#glow)')+ell(1410,165,49,49,'#c7e9ff');
+for(let i=0;i<18;i++){let x=i*130-90,y=210+rand()*190;m+=poly(x+',540 '+(x+80)+','+y+' '+(x+170)+',540','#263653')+poly((x+80)+','+y+' '+(x+110)+','+(y+85)+' '+(x+55)+','+(y+68),'#b5d6e9');}
+m+=poly('0,480 1920,470 1920,1080 0,1080','#344966')+poly('750,470 1160,470 1730,1080 120,1080','url(#ice)');
+function stall(x,y,w,h,style){
+let z=rect(x+12,y+15,w,h,'#172039')+rect(x,y,w,h,'url(#metal)');
+z+=rect(x+12,y+22,w-24,h-36,'#352d38')+rect(x+20,y+30,w-40,h-55,'#744f3e');
+for(let j=0;j<5;j++){let yy=y+35+j*(h-45)/5;z+=rect(x+15,yy,w-30,4,'#bc8a58');for(let k=0;k<6;k++){let xx=x+22+k*(w-44)/6;z+=ell(xx+6,yy-6,7,7,['#d8944e','#a94e42','#9ebd7d','#e5bd71'][(j+k+style)%4]);}}
+z+=poly(x-18+','+(y+12)+' '+(x+10)+','+(y-30)+' '+(x+w-10)+','+(y-30)+' '+(x+w+22)+','+(y+12),['#9e4d53','#386982','#886543'][style%3]);
+for(let k=0;k<8;k++){let xx=x-16+k*(w+36)/8;z+=poly(xx+','+(y+12)+' '+(xx+10)+','+(y-28)+' '+(xx+22)+','+(y-28)+' '+(xx+20)+','+(y+12),'#d4c2a1');}
+z+=poly((x+3)+','+(y-31)+' '+(x+w-5)+','+(y-31)+' '+(x+w+12)+','+(y-23)+' '+(x+15)+','+(y-20),'#d7edf8');
+for(let xx of [x+10,x+w-10]){z+=rect(xx,y+12,3,24,'#d5ac73')+ell(xx+2,y+43,38,42,'url(#glow)')+rect(xx-6,y+31,16,22,'url(#gold)')+rect(xx-3,y+34,10,14,'#ffd587');}
+return z;
+}
+for(let i=0;i<4;i++){let x=20+i*185,y=350+i*27;m+=stall(x,y,155,180,i);}
+for(let i=0;i<4;i++){let x=1260+i*170,y=350+(3-i)*27;m+=stall(x,y,155,180,i+1);}
+for(let i=0;i<95;i++){let x=rand()*1920,y=650+rand()*430;m+=poly(x+','+y+' '+(x+40)+','+(y-6)+' '+(x+65)+','+(y+4),'#b3d9ee55');}
+for(let i=0;i<120;i++){let x=rand()*1920,y=rand()*800;m+=ell(x,y,1+rand()*2,1+rand()*2,'#e0f6ff88');}art['market.webp']=m;
+const stroke=(d,c,w=3)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+art['hero.webp']=ell(128,368,100,12,'#10182c99')+poly('75,112 174,112 226,337 150,355 35,330','url(#cloth)')+stroke('M80 155 L57 322 M160 150 L199 330','#b4a5d6',4)+poly('85,221 123,221 116,348 78,350','url(#metal)')+poly('135,221 171,221 180,348 140,350','url(#metal)')+poly('74,340 115,340 119,361 59,365','url(#gold)')+poly('139,340 179,340 198,361 140,365','url(#gold)')+poly('70,128 101,113 158,113 189,130 170,232 88,232','url(#metal)')+poly('84,132 127,149 170,132 156,193 127,213 97,191','url(#ice)')+poly('60,126 92,136 72,216 45,209','url(#metal)')+poly('166,136 193,125 213,207 184,219','url(#metal)')+ell(128,80,49,55,'url(#metal)')+ell(128,84,39,40,'#101b2b')+ell(111,82,9,5,'#69eaff')+ell(145,82,9,5,'#69eaff')+poly('81,51 77,15 105,36 127,5 146,36 180,15 174,54','url(#gold)')+rect(82,48,92,10,'url(#gold)')+poly('126,157 139,173 126,189 113,173','url(#gold)')+stroke('M94 202 L126 218 L161 202 M88 241 L114 246 M143 246 L169 240','#b9d5e3',3);
+art['wolf.webp']=ell(155,242,140,12,'#10182c99')+poly('44,129 12,105 2,64 44,94 86,105 152,81 212,93 244,126 212,166 87,170','url(#fur)')+poly('59,143 98,151 81,226 48,232','url(#fur)')+poly('156,149 194,146 211,224 176,231','url(#fur)')+poly('188,96 198,33 218,64 246,22 252,80 291,106 316,130 275,150 230,145','url(#fur)')+poly('217,86 249,76 282,104 247,114','url(#ice)')+ell(251,94,8,5,'#ffce70')+poly('290,117 317,126 300,139','url(#metal)')+poly('86,109 138,89 185,104 155,127 112,132','url(#ice)')+stroke('M65 124 L90 112 L82 130 M110 140 L140 128 L130 147 M203 102 L220 116 L210 126 M225 68 L233 48 L240 73','#d3e8f2',4)+stroke('M63 214 L78 218 M183 215 L200 213','#d3e8f2',3);
+art.crystal=ell(24,34,24,30,'url(#glow)')+poly('24,1 45,20 36,49 24,63 7,45 2,20','url(#ice)')+poly('24,1 24,63 13,38 2,20','#8cefff')+poly('24,1 34,23 24,63 45,20','#3c7aa5');
+art.trap=ell(48,40,46,8,'#15243c99')+poly('3,30 20,15 75,15 93,30 78,43 17,43','url(#metal)')+poly('12,29 22,5 31,27 42,4 50,27 63,4 73,27 85,6 90,30','url(#gold)')+rect(16,32,64,6,'url(#ice)');
 async function renderAssets(){
  const response=await fetch('./assets/frozen-market/manifest.json',{cache:'no-cache'});if(!response.ok)throw Error('manifest unavailable');
  const manifest=await response.json();
@@ -88,7 +100,7 @@ const api={assets,senses,initial,observe,step};root.FrozenMarket=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 function initMarket(){if(typeof document==='undefined'||!document.getElementById('market-assets'))return;
 let state=initial();const el=id=>document.getElementById(id);
-renderAssets().then(manifest=>{for(const a of assets){const li=document.createElement('li');li.textContent=a.name+' — '+a.license+' — '+a.sha256;el('market-assets').append(li);}el('market-manifest').textContent=JSON.stringify(manifest,null,2);draw();}).catch(e=>{el('market-manifest').textContent='تعذر توليد الأصول: '+e.message;});
+renderAssets().then(manifest=>{for(const a of assets){const li=document.createElement('li');li.style.overflowWrap="anywhere";li.style.wordBreak="break-all";li.textContent=a.name+' — '+a.license+' — '+a.sha256;el('market-assets').append(li);}el('market-manifest').textContent=JSON.stringify(manifest,null,2);draw();}).catch(e=>{el('market-manifest').textContent='تعذر توليد الأصول: '+e.message;});
 function draw(){el('market-world').textContent=JSON.stringify({tick:state.tick,hero:state.hero,wolf:state.wolf,merchant:state.merchant,trap:state.trap,crystal:state.crystal,decision:state.decision},null,2);el('market-report').textContent=JSON.stringify({maestro:state.decision,senses:state.report},null,2);const scene=el('market-scene');if(scene){scene.replaceChildren();for(const [name,x,y,w,show] of [['market.webp',0,0,100,true],['hero.webp',12+state.hero.x*6,57,10,true],['wolf.webp',12+state.wolf.x*6,58,15,true],['crystal',12+state.crystal.x*6,62,4,state.crystal.available],['trap',12+state.trap.x*6,73,8,state.trap.armed]]){const a=assets.find(v=>v.name===name);if(!show||!a.url)continue;const img=document.createElement('img');img.src=a.url;img.alt=name;img.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;height:auto;';scene.append(img);}}}
 el('market-step').onclick=()=>{state=step(state);draw()};el('market-reset').onclick=()=>{state=initial();draw()};draw();
 }
@@ -122,10 +134,10 @@ a{color:#e7c98f!important}
 <main class="wrap">
 <section class="hero"><div class="muted">AI GAME PRODUCTION WORKSPACE</div><h1>صانع الألعاب الاحترافي</h1><p id="localProjectCount" role="status">جارٍ قراءة المشاريع المحلية</p><p class="muted">اكتب فكرة لعبتك بلغتك العادية. جوكر يبني مشروع لعبة كاملًا قابلًا للتجربة داخل المعاينة، مع أنظمة لعب وتحكم ومراحل وواجهة ونقاط وحفظ تقدم بحسب فكرتك. لا توجد لعبة تجريبية مفروضة عليك.</p><div class="row"><span class="pill">توليد من وصفك</span><span class="pill">معاينة داخلية آمنة</span><span class="pill">حفظ وتصدير HTML</span></div></section>
 <nav class="game-sections" aria-label="أقسام صانع الألعاب"><a href="#game-create">إنشاء اللعبة</a><a href="#saved-projects">مشاريعي</a><a href="#game-upgrade">تطوير اللعبة</a><a href="#game-preview">المعاينة والاختبار</a></nav>
-<section class="panel" id="frozen-market-review" style="margin-top:16px;position:relative;isolation:isolate;overflow:hidden;contain:paint"><h2>مراجعة البوابة 1 — السوق المتجمد</h2><p class="muted">الأصول الأصلية داخل المشهد. حرّك دورة لمراجعة الحواس وقرار المايسترو. البوابة 2 مقفلة حتى الموافقة.</p>
+<section class="panel" id="frozen-market-review" style="margin-top:16px;position:relative;isolation:isolate;overflow:hidden;contain:paint;overflow-wrap:anywhere;min-width:0"><h2>مراجعة البوابة 1 — السوق المتجمد</h2><p class="muted">الأصول الأصلية داخل المشهد. حرّك دورة لمراجعة الحواس وقرار المايسترو. البوابة 2 مقفلة حتى الموافقة.</p>
 <div id="market-scene" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:#14243a;border-radius:12px" aria-label="مشهد السوق المتجمد"></div>
 <div class="row"><button id="market-step">تقدم دورة</button><button id="market-reset">إعادة</button></div>
-<h3>الأصول والتحقق الرقمي</h3><ul id="market-assets"></ul><pre id="market-manifest" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<h3>الأصول والتحقق الرقمي</h3><ul id="market-assets"></ul><pre id="market-manifest" style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;max-width:100%;box-sizing:border-box"></pre>
 <pre id="market-world" style="white-space:pre-wrap" aria-live="polite"></pre><h3>تقرير الحواس والمايسترو</h3><pre id="market-report" style="white-space:pre-wrap" aria-live="polite"></pre></section>
 <div class="layout" style="position:relative;z-index:2">
 <section class="panel" id="game-create"><h2>🎮 حوار جوكر لتصميم اللعبة</h2><p class="muted">اكتب فكرتك بحرية. هنسألك عن التفاصيل الناقصة قبل التنفيذ.</p><div id="gameDialogue" role="log" aria-live="polite" style="display:grid;gap:8px;max-height:380px;overflow:auto"></div><div class="field"><label for="idea">فكرة اللعبة بالتفصيل</label><textarea id="idea" placeholder="اكتب فكرتك: عالم مفتوح، قصة، شخصيات، مهام، أسلحة خيالية، مركبات، بناء، مراحل، ألغاز، أو أي نظام تتخيله..."></textarea></div><div class="row"><button id="sendIdea" type="button">إرسال لجوكر</button><button id="resetDialogue" type="button">حوار جديد</button></div><div id="gameSummary" hidden></div><button id="approveIdea" type="button" hidden>موافق، ابدأ التنفيذ</button><details><summary>قوالب اختيارية وإعدادات متقدمة</summary>
