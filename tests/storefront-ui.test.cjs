@@ -33,29 +33,7 @@ const { chromium } = require("playwright");
   await page.goto("http://127.0.0.1:8765/store.html");
   await page.locator("#refresh").click();
   await page.locator("#products").getByText("منتج تجريبي").waitFor();
-  await page.locator("#myProducts").scrollIntoViewIfNeeded();
-  const net = [];
-  const active = new Set();
-  page.on("request", q => { active.add(q); net.push({event:"start",url:q.url(),type:q.resourceType()}); });
-  page.on("requestfinished", q => {active.delete(q); net.push({event:"finish",url:q.url()});});
-  page.on("requestfailed", q => {active.delete(q); net.push({event:"failed",url:q.url()});});
-  const sample = async () => page.evaluate(() => {
-    const b=document.querySelector("#myProducts"), r=b.getBoundingClientRect();
-    const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-    const desc=n=>n?{tag:n.tagName,id:n.id,class:n.getAttribute("class")}:null;
-    const styles=[]; for(let n=b;n;n=n.parentElement){const s=getComputedStyle(n);styles.push({...desc(n),scrollBehavior:s.scrollBehavior,animation:s.animation,transition:s.transition});}
-    return {rect:r.toJSON(),scrollY,hit:desc(hit),height:document.documentElement.scrollHeight,styles};
-  });
-  const samples=[];
-  for(let i=0;i<20;i++){samples.push(await sample());await new Promise(r=>setTimeout(r,100));}
-  console.log("STABILITY_SAMPLES "+JSON.stringify(samples));
-  console.log("NETWORK_BEFORE_CLICK "+JSON.stringify({net,active:[...active].map(q=>q.url())}));
-  try {
-    await page.locator("#myProducts").click();
-  } catch(e) {
-    console.log("FAILURE_SNAPSHOT "+JSON.stringify({sample:await sample(),net,active:[...active].map(q=>q.url()),error:String(e)}));
-    throw e;
-  }
+  await page.locator("#myProducts").click();
   await page.locator("#sellerProducts").getByText("منتج تجريبي").waitFor();
   await page.locator("#sellerProducts").getByRole("button", { name: "تعديل المنتج" }).click();
   await page.locator("#productName").fill("منتج بعد التعديل");
