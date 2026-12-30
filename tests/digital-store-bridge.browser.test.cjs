@@ -15,6 +15,18 @@ const { chromium } = require("playwright");
   const versions = [], library = [], uploads = [], signedRequests = [], downloads = [], deletedUploads = [], deletedVersions = [];
   let failNextAppTouch = false;
   page.on("pageerror", error => errors.push(error.message));
+  // Diagnostic evidence only; do not log credentials, headers or request bodies.
+  const diagnostic = [];
+  let publishClicked = false;
+  const redact = value => String(value).replace(/Bearer\s+\S+/gi, "Bearer [redacted]").replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted JWT]").replace(/(access_token|refresh_token|apikey|token|password)(["'\s:=]+)[^\s,"'&]+/gi, "$1$2[redacted]");
+  const safeUrl = value => { try { const u = new URL(value); return u.origin + u.pathname; } catch (_) { return "[invalid URL]"; } };
+  const record = (kind, data) => { if (publishClicked) diagnostic.push({ kind, ...data }); };
+  page.on("console", msg => record("console", { type: msg.type(), text: redact(msg.text()) }));
+  page.on("pageerror", error => record("pageerror", { text: redact(error.message) }));
+  page.on("request", req => record("request", { method: req.method(), url: safeUrl(req.url()) }));
+  page.on("requestfailed", req => record("requestfailed", { method: req.method(), url: safeUrl(req.url()), error: redact(req.failure()?.errorText || "") }));
+  page.on("response", res => { if (res.status() >= 400) record("failed-response", { method: res.request().method(), url: safeUrl(res.url()), status: res.status() }); });
+
 
   const json = (route, data, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
   const withVersions = () => app ? { ...app, digital_app_versions: [...versions] } : null;
@@ -136,8 +148,18 @@ const { chromium } = require("playwright");
   await page.locator("#appName").fill("حزمة اختبار حقيقية");
   await page.locator("#appDesc").fill("اختبار ربط المنتج ورفع الإصدار والتنزيل الآمن.");
   await page.locator("#appFile").setInputFiles({ name: "joker-app.zip", mimeType: "application/zip", buffer: Buffer.from("JOKER_UPLOAD_PACKAGE") });
+  publishClicked = true;
   await page.locator("#publish").click();
-  await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
+  try {
+    await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      devStatus: document.querySelector("#devStatus")?.textContent ?? null,
+      publishDisabled: document.querySelector("#publish")?.disabled ?? null
+    })).catch(e => ({ evaluationError: String(e) }));
+    console.error("STORE_PUBLISH_DIAGNOSTIC " + JSON.stringify({ ...state, networkAndConsole: diagnostic }));
+    throw error;
+  }
   assert.ok(product, "developer project did not create its linked store product");
   assert.equal(product.price, 0, "demo product must be free");
   assert.equal(product.is_published, true, "publishing app did not publish its product");
