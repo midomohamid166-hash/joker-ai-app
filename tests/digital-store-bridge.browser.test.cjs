@@ -136,10 +136,15 @@ const { chromium } = require("playwright");
   });
 
   await page.goto("http://127.0.0.1:8765/store-digital.html");
+  await page.waitForFunction(() => !!window.JokerSupabase);
+  const guest = await page.evaluate(() => window.JokerSupabase.execute("signInAnonymously"));
+  assert.equal(guest.user?.id, userId, "mock guest user ID mismatch");
+  assert.equal(guest.user?.is_anonymous, true, "mock session must be anonymous");
+  await page.reload();
   await page.waitForFunction(async () => {
     if (!window.JokerSupabase) return false;
     const state = await window.JokerSupabase.execute("status");
-    return state.signedIn === true;
+    return state.signedIn === true && state.userId === "123e4567-e89b-42d3-a456-426614174000" && state.isAnonymous === true;
   });
 
   await page.locator('[data-tab="plans"]').click();
