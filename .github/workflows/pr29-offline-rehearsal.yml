@@ -28,6 +28,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Inventory references to books above 165 in test files
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          for p in sorted(pathlib.Path("tests").rglob("*")):
+              if not p.is_file(): continue
+              try: lines=p.read_text().splitlines()
+              except (UnicodeError,OSError): continue
+              for n,line in enumerate(lines,1):
+                  if re.search(r'(?<![\w])(?:1[6-9][0-9]|[2-9][0-9]{2,})(?![\w])',line):
+                      print(f"{p}:{n}: {line}")
+          PY
       - name: Offline PR merge rehearsal (no deployment)
         env:
           JOKER_OFFLINE_PR_REHEARSAL: '1'
