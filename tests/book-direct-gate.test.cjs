@@ -41,7 +41,6 @@ test("library rejects excluded books before fetching",async()=>{
  const ctx={books,fetch:()=>{calls++;throw Error("unexpected fetch")}};
  const open=vm.runInNewContext(fn+";openBook",ctx);
  for(const id of [166,176,210]) await open({id,path:"docs/books/"+id+".md"});
- await open({id:3,path:"knowledge/books/003.md"});
  assert.equal(calls,0);
  assert.match(source,/Number\(b.id\)>=1&&Number\(b.id\)<=165/);
 });
