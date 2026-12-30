@@ -364,14 +364,11 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <div class="cloud-panel" style="margin-top:16px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
   <strong>☁️ الحساب والمزامنة السحابية</strong>
   <p class="muted">الاتصال السحابي مُجهّز تلقائيًا. سجّل الدخول لمزامنة حسابك.</p>
-  <div hidden><div class="field"><label for="supabaseUrl">Project URL</label><input id="supabaseUrl" type="url" autocomplete="url"></div>
-  <div class="field"><label for="supabaseAnon">Publishable / anon key</label><input id="supabaseAnon" type="password" autocomplete="off"></div>
-  <button type="button" id="supabaseSave">حفظ بيانات الاتصال</button><button type="button" id="supabaseTest">اختبار الاتصال</button></div>
   <div id="supabaseStatus" class="muted" role="status">لم يتم إعداد الاتصال بعد.</div>
   <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div class="field"><label for="jokerAccountPassword">كلمة المرور</label><input id="jokerAccountPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerGuestSignIn">متابعة كزائر</button><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerSignUp">إنشاء حساب</button><button type="button" id="jokerSignIn" class="primary">تسجيل الدخول</button><button type="button" id="jokerSignOut">تسجيل الخروج</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="jokerCloudSave">حفظ المحادثات سحابيًا</button><button type="button" id="jokerCloudLoad">استرجاع المحادثات</button><button type="button" id="jokerRestoreLocal">استعادة النسخة المحلية السابقة</button></div>
   <p class="muted">المحادثات تُحفظ محليًا. الحفظ السحابي يتم عند الضغط على زر الحفظ فقط، وقد يستبدل النسخة السحابية السابقة.</p>
  <div id="jokerAccountStatus" class="muted" role="status">لم يتم تسجيل الدخول.</div>
@@ -800,12 +797,6 @@ async function jokerAccount(action){
  $("jokerAccountPassword").value="";
  return result;
 }
-async function jokerGuestSignIn(){
- const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
- const result=await api.execute("signInAnonymously");
- cloudStatus(result.isAnonymous?"تم إنشاء جلسة زائر. يمكنك الآن حفظ المحادثات واسترجاعها على هذا الجهاز.":"أنت مسجل الدخول بالفعل.");
- return result;
-}
 async function jokerCloudSave(){
  const api=window.JokerSupabase;if(!api)throw Error("اتصال Supabase غير متاح.");
  const status=await api.execute("status");if(!status.signedIn)throw Error("سجّل الدخول أولًا.");
@@ -840,7 +831,7 @@ function jokerRestoreLocal(){
 }
 function wireJokerCloud(){
  const bind=(id,fn)=>{const el=$(id);if(el)el.addEventListener("click",async()=>{el.disabled=true;try{await fn();}catch(e){cloudStatus(e.message||String(e),true);}finally{el.disabled=false;}});};
- bind("jokerRestoreLocal",jokerRestoreLocal);bind("jokerGuestSignIn",jokerGuestSignIn);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
+ bind("jokerRestoreLocal",jokerRestoreLocal);bind("jokerSignUp",()=>jokerAccount("signUp"));bind("jokerSignIn",()=>jokerAccount("signIn"));bind("jokerSignOut",()=>jokerAccount("signOut"));bind("jokerCloudSave",jokerCloudSave);bind("jokerCloudLoad",jokerCloudLoad);
 }
 
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("/service-worker.js").catch(()=>{});}
