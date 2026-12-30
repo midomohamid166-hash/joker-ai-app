@@ -1,0 +1,27 @@
+name: Book gate audit
+on:
+  push:
+    branches: [fix/approved-book-gate, feature/joker-full-upgrade]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Text inventory
+        shell: bash
+        run: |
+          set -eu
+          for pattern in 'knowledge/books' 'books/' '[0-9]+[^ ]*\.md' '(fetch|readFile|readFileSync).*([Bb]ook|\.md)' 'joker-knowledge|joker-learning|joker-book-retrieval' '([Bb]ook|[Kk]nowledge).*([Ii]ndex|[Cc]atalog)|([Ii]ndex|[Cc]atalog).*([Bb]ook|[Kk]nowledge)'; do
+            echo "PATTERN: $pattern"
+            git grep -n -I -E "$pattern" -- . > /tmp/book-hits || test $? = 1
+            echo "MATCHING LINES: $(wc -l < /tmp/book-hits)"
+            cat /tmp/book-hits
+          done
+      - name: Approved gate and negative tests
+        run: node --test tests/approved-book-gate.test.cjs tests/book-direct-gate.test.cjs

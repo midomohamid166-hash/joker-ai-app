@@ -95,6 +95,10 @@
     return ranked[0].book;
   }
   function bookFor(value){
+    const book = lookupBook(value);
+    return book && Number.isInteger(book.id) && book.id >= 1 && book.id <= 165 ? book : null;
+  }
+  function lookupBook(value){
     const text=String(value||"");
     const explicit=text.match(/(?:كتاب|الكتاب|book)\s*[:#-]?\s*([0-9٠-٩۰-۹]+)/i);
     if(explicit){const id=Number(explicit[1].replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c>='۰'?1776:1632))));return [...BOOKS,...LEGACY_BOOKS].find(b=>b.id===id)||null;}
@@ -153,7 +157,7 @@
     const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0||scoped!==documentText).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8);
     return {book,summaryPath:book.summaryPath||"",evidence:ranked.map(x=>x.paragraph.slice(0,1800)),source:book.path};
   }
-    function books(){return [...BOOKS,...LEGACY_BOOKS].map(book=>({...book,sections:book.sections.slice()}));}
+    function books(){return [...BOOKS,...LEGACY_BOOKS].filter(book=>Number.isInteger(book.id)&&book.id>=1&&book.id<=165).map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
     const item=select(value),book=bookFor(value);
     return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\nملخص الكتاب: "+(book.summaryPath||"غير متوفر")+"\nأقسام الكتاب: "+book.sections.join("، "):"")+"\n"+UNIVERSAL.join("\n");

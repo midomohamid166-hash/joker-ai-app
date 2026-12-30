@@ -1,7 +1,7 @@
 // Numbered knowledge index. Registration is not proof of successful retrieval.
 (function(root){
   "use strict";
-  const PRESENT_RANGES = Object.freeze([[1,165],[174,210]]);
+  const PRESENT_RANGES = Object.freeze([[1,165]]);
   function isPresentId(id){
     return PRESENT_RANGES.some(([first,last])=>id>=first&&id<=last);
   }

@@ -585,11 +585,16 @@ const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
  cloud:async({messages,persona,centralContext})=>{
   let learning_context="";
+  const latestBookUser=[...messages].reverse().find(item=>item&&item.role==="user");
+  const normalizedBookQuery=String(latestBookUser?.content||"").replace(/[٠-٩۰-۹]/g,c=>String("٠١٢٣٤٥٦٧٨٩".includes(c)?"٠١٢٣٤٥٦٧٨٩".indexOf(c):"۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
+  const requestedBook=normalizedBookQuery.match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d+)(?!\d)/i);
+  if(requestedBook&&(Number(requestedBook[1])<1||Number(requestedBook[1])>165))
+   throw new Error("الكتاب غير متاح. الكتب المعتمدة من 1 إلى 165 فقط.");
   try{
    const latestUser=[...messages].reverse().find(item=>item&&item.role==="user");
    const userText=latestUser?.content||"";
    const book=window.JokerLearning?.bookFor(userText);
-   if(book?.path){
+   if(book?.path && Number.isInteger(Number(book.id)) && Number(book.id)>=1 && Number(book.id)<=165){
     const reference=await fetch("./"+book.path,{cache:"force-cache"});
     if(reference.ok){
      const documentText=(await reference.text()).slice(0,18000);
