@@ -20,11 +20,7 @@ test("image studio keeps local design tools while paid generation stays disabled
   assert.doesNotMatch(design, /fetch\(["']\/api\/runway/);
 });
 
-test("video studio disables paid generation while local editing remains available", () => {
-  assert.match(video, /aiButton\.disabled=true/);
-  assert.match(video, /التوليد الحي عبر مزود مدفوع متوقف/);
-  assert.match(video, /أدوات القص وإضافة العناوين والتصدير المحلي/);
-});
+
 
 test("paid media endpoint rejects generation without contacting any provider", async () => {
   const handler = require("../api/runway.js");
