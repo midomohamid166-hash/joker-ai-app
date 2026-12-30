@@ -24,6 +24,8 @@ jobs:
         run: node scripts/release-check.mjs
       - name: Run focused book and security tests
         run: node --test tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/release-check.test.cjs
+      - name: Test active homepage and paused studio isolation
+        run: node --test tests/homepage.test.cjs
       - name: Test digital store contracts
         run: node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
       - name: Test real private Storage uploads, two-account email isolation, and zero-inventory purchase
