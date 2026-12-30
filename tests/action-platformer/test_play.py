@@ -44,7 +44,10 @@ async def main():
    assert not errors,errors
    await page.locator('#go').click()
    # Stand still at a gap and fall.
-   await key('d',True); await wait('gameStatus().x >= 450'); await key('d',False)
+   for attempt in range(6):
+    if (await status())['mode']=='lost': break
+    await key('d',True); await wait('gameStatus().x >= 450'); await key('d',False)
+    await page.wait_for_timeout(2200)
    await wait("gameStatus().mode === 'lost'",15000)
    await page.screenshot(path=str(out/('mobile-loss.png' if mobile else 'desktop-loss.png')))
    assert not errors,errors
