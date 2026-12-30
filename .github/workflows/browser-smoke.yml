@@ -356,3 +356,29 @@ jobs:
             test-results/digital-store-*-mobile.png
           if-no-files-found: warn
           retention-days: 7
+
+  digital-store-bridge-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run digital store bridge test alone
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m http.server 8765 > /tmp/bridge-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          node tests/digital-store-bridge.browser.test.cjs 2>&1 | tee bridge-debug.log
+      - name: Upload bridge debug log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bridge-debug-log
+          path: bridge-debug.log
+          if-no-files-found: warn
