@@ -20,7 +20,7 @@ const { chromium } = require("playwright");
   let publishClicked = false;
   const redact = value => String(value).replace(/Bearer\s+\S+/gi, "Bearer [redacted]").replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted JWT]").replace(/(access_token|refresh_token|apikey|token|password)(["'\s:=]+)[^\s,"'&]+/gi, "$1$2[redacted]");
   const safeUrl = value => { try { const u = new URL(value); return u.origin + u.pathname; } catch (_) { return "[invalid URL]"; } };
-  const record = (kind, data) => { if (publishClicked) diagnostic.push({ kind, ...data }); };
+  const record = (kind, data) => { if (publishClicked) { const entry = { kind, ...data }; diagnostic.push(entry); console.log("STORE_LIVE " + JSON.stringify(entry)); } };
   page.on("console", msg => record("console", { type: msg.type(), text: redact(msg.text()) }));
   page.on("pageerror", error => record("pageerror", { text: redact(error.message) }));
   page.on("request", req => record("request", { method: req.method(), url: safeUrl(req.url()) }));
@@ -149,7 +149,12 @@ const { chromium } = require("playwright");
   await page.locator("#appDesc").fill("اختبار ربط المنتج ورفع الإصدار والتنزيل الآمن.");
   await page.locator("#appFile").setInputFiles({ name: "joker-app.zip", mimeType: "application/zip", buffer: Buffer.from("JOKER_UPLOAD_PACKAGE") });
   publishClicked = true;
+  const snapshot = async () => {
+    const state = await page.evaluate(() => ({ devStatus: document.querySelector("#devStatus")?.textContent ?? null, publishDisabled: document.querySelector("#publish")?.disabled ?? null })).catch(e => ({ evaluationError: String(e) }));
+    console.log("STORE_STATE " + JSON.stringify(state));
+  };
   await page.locator("#publish").click();
+  const sampling = (async () => { for (let i = 0; i < 5; i++) { await page.waitForTimeout(2000); await snapshot(); } })();
   try {
     await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
   } catch (error) {
@@ -158,8 +163,10 @@ const { chromium } = require("playwright");
       publishDisabled: document.querySelector("#publish")?.disabled ?? null
     })).catch(e => ({ evaluationError: String(e) }));
     console.error("STORE_PUBLISH_DIAGNOSTIC " + JSON.stringify({ ...state, networkAndConsole: diagnostic }));
+    await sampling;
     throw error;
   }
+  await sampling;
   assert.ok(product, "developer project did not create its linked store product");
   assert.equal(product.price, 0, "demo product must be free");
   assert.equal(product.is_published, true, "publishing app did not publish its product");
