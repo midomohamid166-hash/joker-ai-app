@@ -234,10 +234,10 @@ node('p','الذوق: '+(failed?'مرفوض؛ الأصول الحالية مسط
 const c=document.createElement('canvas');c.width=64;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#6888aa';ctx.fillRect(0,0,64,64);const clean=ctx.getImageData(0,0,64,64);const pos=crypto.getRandomValues(new Uint32Array(1))[0]%4096;ctx.clearRect(pos%64,Math.floor(pos/64),1,1);const bad=ctx.getImageData(0,0,64,64);let detected=false;for(let i=3;i<bad.data.length;i+=4)if(bad.data[i]!==255){detected=true;break}node('p','العيب المخفي: '+(detected?'اكتشفه فحص ألفا؛ اختبار اصطناعي فقط':'لم يُكتشف'),report);
 const pair=node('div','',report);for(const [label,data] of [['قبل الإصلاح',bad],['بعد الإصلاح',clean]]){const b=node('canvas','',pair);b.width=64;b.height=64;b.style.cssText='width:128px;height:128px;image-rendering:pixelated;margin:4px';b.getContext('2d').putImageData(data,0,0);b.setAttribute('aria-label',label);node('span',label,pair)}
 ctx.putImageData(clean,0,0);const repaired=ctx.getImageData(0,0,64,64).data.every((v,i)=>v===clean.data[i]);node('p','الإيد: '+(repaired?'تمت استعادة عينة الاختبار، وليس إصلاح أصل سينمائي.':'فشل الإصلاح'),report);
-let attempts=0;while(attempts<3){attempts++;if(false)break;}node('p','الفشل الآمن: '+attempts+' محاولات؛ توقف لأن الأصل المطلوب غير متاح.',report);
+let attempts=0,reason='';const unavailable=images.find(x=>!x.im||x.flat);while(attempts<3){attempts++;try{if(!unavailable||unavailable.flat)throw Error('الأصل السينمائي غير متاح');await unavailable.im.decode();break}catch(e){reason=e.message}}node('p','الفشل الآمن: '+attempts+' محاولات؛ '+reason,report);
 node('p','الذاكرة: '+(restored?'استُرجعت الحدود بعد إعادة التحميل.':'لم يُثبت الاسترجاع بعد؛ اضغط إعادة التشغيل.'),report);
 node('p','الإحساس: '+Math.round(performance.now()-start)+'ms لفحص الصور؛ Console غير مقاس.',report);
-node('p','الرجل: التنقل الآلي غير مثبت.',report);
+const details=[...scene.querySelectorAll('details')];let opened=0;for(const d of details){d.open=true;if(d.open&&d.querySelector('summary')&&d.textContent.trim())opened++;d.open=false;}node('p','الرجل: فتح '+opened+' من '+details.length+' بطاقات تفاصيل؛ فحص الأزرار الكامل غير مثبت.',report);
 node('p','يا جوكر: البوابة لسه مقفولة، والأصول محتاجة اعتماد وإثبات حقوق. مفيش دمج ولا نشر ولا دفع.',report);
 last={limits,failed,detected,repaired,attempts,at:new Date().toISOString()};save(last);}
 document.querySelector('#gate1-run').onclick=()=>run().catch(e=>node('p','فشل الفحص: '+e.message,report));
