@@ -26,6 +26,12 @@ jobs:
               await page.locator('#market-zoom').click();
               const controls=page.locator('#market-zoom-dialog #rig-controls');
               assert.equal(await controls.count(),1);
+              const slot=await page.locator('#market-zoom-slot').boundingBox();
+              const scene=await page.locator('#market-scene').boundingBox();
+              assert(slot.width>=viewport.width-2 && slot.height>=viewport.height-2);
+              assert(scene.x<=slot.x+1 && scene.y<=slot.y+1 && scene.x+scene.width>=slot.x+slot.width-1 && scene.y+scene.height>=slot.y+slot.height-1);
+              assert.equal(await page.locator('#market-technical').evaluate(e=>e.open),false);
+              assert.equal(await page.locator('#rig-canvas').isVisible(),true);
               await controls.getByRole('button',{name:'يمين →'}).click();
               await page.waitForTimeout(400);
               assert.equal(await controls.locator('span').textContent(),'مشي');
