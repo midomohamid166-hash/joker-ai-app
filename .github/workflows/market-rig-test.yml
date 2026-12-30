@@ -47,14 +47,14 @@ jobs:
               assert.equal(await page.evaluate(()=>window.JokerCityTest.state().weather),false);
               await controls.getByRole('button',{name:'إعادة'}).click();
               assert.equal(await page.evaluate(()=>window.JokerCityTest.state().p.x),1050);
-              await page.locator('#market-zoom-close').click();
-              assert.equal(await page.locator('#market-scene #city-hud').count(),1);
               await page.locator('#city-hud button[aria-label="الصوت"]').click();
               assert.equal(await page.locator('#city-hud button[aria-label="الصوت"]').getAttribute('aria-pressed'),'true');
               await page.locator('#city-hud button[aria-label="رفع الصوت"]').click();
               await page.locator('#city-hud button[aria-label="خفض الصوت"]').click();
               for(const name of ['قفز','تسلق','تزحلق','تفاعل']) await controls.getByRole('button',{name,exact:true}).click();
               await page.locator('#city-hud button[aria-label="الصوت"]').click();
+              await page.locator('#market-zoom-close').click();
+              assert.equal(await page.locator('#market-scene #city-hud').count(),1);
               assert.deepEqual(errors,[]);
               await page.close();
             }
