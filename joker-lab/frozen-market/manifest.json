@@ -1,0 +1,62 @@
+{
+  "gate": 1,
+  "status": "blocked",
+  "commercialSalePolicy": "Require explicit license permitting commercial use, modification and redistribution in a sold game; record source and attribution. Do not infer from free access.",
+  "assets": [
+    {
+      "file": "market.webp",
+      "width": 1920,
+      "height": 1080,
+      "alpha": false,
+      "scale": 2,
+      "source": null,
+      "license": null,
+      "commercialSale": false,
+      "review": "missing"
+    },
+    {
+      "file": "hero.webp",
+      "width": 256,
+      "height": 384,
+      "alpha": true,
+      "scale": 2,
+      "source": null,
+      "license": null,
+      "commercialSale": false,
+      "review": "missing"
+    },
+    {
+      "file": "wolf.webp",
+      "width": 320,
+      "height": 256,
+      "alpha": true,
+      "scale": 2,
+      "source": null,
+      "license": null,
+      "commercialSale": false,
+      "review": "missing"
+    },
+    {
+      "file": "crystal.webp",
+      "width": 48,
+      "height": 64,
+      "alpha": true,
+      "scale": 2,
+      "source": null,
+      "license": null,
+      "commercialSale": false,
+      "review": "missing"
+    },
+    {
+      "file": "trap.webp",
+      "width": 96,
+      "height": 48,
+      "alpha": true,
+      "scale": 2,
+      "source": null,
+      "license": null,
+      "commercialSale": false,
+      "review": "missing"
+    }
+  ]
+}
