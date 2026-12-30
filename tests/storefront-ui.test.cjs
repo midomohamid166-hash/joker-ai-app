@@ -33,15 +33,6 @@ const { chromium } = require("playwright");
   await page.goto("http://127.0.0.1:8765/store.html");
   await page.locator("#refresh").click();
   await page.locator("#products").getByText("منتج تجريبي").waitFor();
-  console.log("SELLER_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => {
-    const button=document.querySelector("#myProducts"), section=document.querySelector("#seller-center");
-    const rect=e=>e.getBoundingClientRect().toJSON();
-    const props=["position","zIndex","pointerEvents","overflow","opacity","visibility","display","transform","filter","backdropFilter","isolation","contain","willChange","mixBlendMode","perspective","top","right","bottom","left","content"];
-    const style=(e,pseudo)=>{const c=getComputedStyle(e,pseudo);return Object.fromEntries(props.map(k=>[k,c[k]]));};
-    const b=rect(button), hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
-    const ancestors=[];for(let e=button;e;e=e.parentElement){ancestors.push({tag:e.tagName,id:e.id,cls:e.className,rect:rect(e),style:style(e),before:style(e,"::before"),after:style(e,"::after")});if(e===document.body)break;}
-    return {button:{rect:b,style:style(button)},section:{rect:rect(section),style:style(section)},hit:hit?{tag:hit.tagName,id:hit.id,cls:hit.className,html:hit.outerHTML.slice(0,500)}:null,pseudos:[...document.querySelectorAll(".panel,.store-section,#seller-center")].map(e=>({tag:e.tagName,id:e.id,cls:e.className,before:style(e,"::before"),after:style(e,"::after")})),ancestors};
-  })));
   await page.locator("#myProducts").click();
   await page.locator("#sellerProducts").getByText("منتج تجريبي").waitFor();
   await page.locator("#sellerProducts").getByRole("button", { name: "تعديل المنتج" }).click();
