@@ -31,22 +31,20 @@ jobs:
               const state=()=>page.evaluate(()=>window.JokerCityTest.state());
               const button=n=>hud.getByRole('button',{name:n,exact:true});
               async function hold(n,ms){const b=await button(n).boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(ms);await page.mouse.up();}
-              let before=await state();await hold('right',450);let after=await state();assert(after.p.x>before.p.x,'walk must move');
-              await button('جري').click();before=await state();await hold('right',450);after=await state();assert(after.p.x-before.p.x>75,'run must move faster');
-              await button('قفز').click();assert.match(await hud.locator('.stats').innerText(),/قفز/);
-              await button('تزحلق').click();assert.match(await hud.locator('.stats').innerText(),/تزحلق/);
-              // A real collision: approach the left face of the known building.
-              await page.evaluate(()=>window.JokerCityTest.place(790,490));
-              await hold('right',1600);after=await state();assert(after.p.x<=812,'wall must stop player');
-              await button('تسلق').click();await page.waitForTimeout(80);
-              await page.screenshot({path:'evidence/climb.png'});
-              await hold('right',500);after=await state();assert(after.p.x>830,'climb must reach roof');
-              await page.evaluate(()=>window.JokerCityTest.place(895,545));await button('تفاعل').click();
-              assert.match(await hud.locator('.stats').innerText(),/داخل/,'door must enter');
-              await button('تفاعل').click();
-              await page.evaluate(()=>window.JokerCityTest.place(1120,620));await button('تفاعل').click();
-              await hud.getByRole('button',{name:'شراء (عملة)'}).waitFor();
-              await page.screenshot({path:'evidence/trade.png'});
+              const results=[];
+              async function test(name,fn){try{await fn();results.push({name,pass:true});}catch(e){results.push({name,pass:false,reason:String(e)});}}
+              const place=(x,y)=>page.evaluate(([x,y])=>window.JokerCityTest.place(x,y),[x,y]);
+              await test('walk',async()=>{let a=await state();await hold('right',450);assert((await state()).p.x>a.p.x);});
+              await test('run',async()=>{await button('جري').click();let a=await state();await hold('right',450);assert((await state()).p.x-a.p.x>75);});
+              await test('jump',async()=>{await button('قفز').click();let a=await state();assert(a.jump>0,'airborne state');await page.screenshot({path:'evidence/jump.png'});await page.waitForTimeout(950);assert.equal((await state()).jump,0,'landed');});
+              await test('slide',async()=>{await button('تزحلق').click();assert((await state()).slide>0,'slide active');await hold('right',180);await page.screenshot({path:'evidence/slide.png'});});
+              await test('collision',async()=>{await place(790,490);await hold('right',900);assert((await state()).p.x<=812,'wall blocks');});
+              await test('climb',async()=>{await button('تسلق').click();assert((await state()).altitude>0,'climb active');await hold('right',500);assert((await state()).p.x>830,'reach roof');await page.screenshot({path:'evidence/climb.png'});});
+              await test('door',async()=>{await button('تسلق').click();await place(895,545);await button('تفاعل').click();assert((await state()).inside,'enter');await page.screenshot({path:'evidence/inside.png'});await button('تفاعل').click();assert(!(await state()).inside,'exit');});
+              await test('trade',async()=>{await place(1120,620);await button('تفاعل').click();await hud.getByRole('button',{name:'شراء (عملة)'}).waitFor();await page.screenshot({path:'evidence/trade.png'});});
+              await require('node:fs').promises.writeFile('evidence/results.json',JSON.stringify({results,errors},null,2));
+              console.log(JSON.stringify(results));
+              assert(results.every(r=>r.pass),'one or more actions failed');
               assert.deepEqual(errors,[]);
               console.log('Interactive movement, run, jump, slide, collision, climb, door and trade passed');
             } finally {await context.close();await browser.close();}
