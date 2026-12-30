@@ -43,9 +43,25 @@ a{color:#e7c98f!important}
 <style id="joker-game-sections">
 .game-sections{display:flex;gap:8px;overflow-x:auto;padding:14px 1px 5px;scrollbar-width:thin}.game-sections a{flex:none;padding:10px 13px;border:1px solid #59457e;border-radius:13px;background:linear-gradient(135deg,#211936,#111a2d);color:#e9e0ff;text-decoration:none;font-size:13px;font-weight:800}.game-sections a:hover,.game-sections a:focus-visible{border-color:var(--cyan,#53ddff);outline:none}#game-create,#saved-projects,#game-upgrade,#game-preview{scroll-margin-top:14px}#game-create,#saved-projects,#game-upgrade,#game-preview{border-color:#493b70;background:radial-gradient(ellipse at 100% 0%,#62429b20,transparent 48%),linear-gradient(150deg,#1b1734,#101a2c);box-shadow:0 12px 32px #0004}#saved-projects{padding:15px;border:1px solid #493b70;border-radius:18px;margin-top:16px}#saved-projects h2{margin-top:0}#game-create h2,#game-upgrade h2,#game-preview h2{font-size:18px}
 @media(max-width:560px){.game-sections a{font-size:12px;padding:9px 11px}.game-sections{margin-inline:-2px}}
+</style><style id="gate1-mobile-proof">
+html,body{max-width:100%!important;overflow-x:hidden!important}
+*,*::before,*::after{min-width:0}
+#gate1-review,#gate1-scene,#gate1-report,.report,.layout,.panel,.saved{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#gate1-report pre,#gate1-report code{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:auto}
+.gate1-memory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px;margin:10px 0}
+.gate1-memory-card{min-width:0;padding:12px;border:1px solid #665181;border-radius:13px;background:#100d20;overflow-wrap:anywhere}
+.gate1-memory-card strong{display:block;color:#f2d79e;margin-bottom:5px}
+.gate1-raw{margin-top:9px;border:1px solid #493b70;border-radius:10px;padding:8px}
+.gate1-raw pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;font-size:11px}
+.gate1-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:9px 0;font-size:13px}
+.gate1-table th,.gate1-table td{padding:8px 6px;border:1px solid #493b70;text-align:right;overflow-wrap:anywhere}
+.gate1-version{display:inline-flex;gap:7px;flex-wrap:wrap;padding:6px 10px;border:1px solid #8d7048;border-radius:10px;color:#f2d79e;font-size:12px}
+.gate1-button-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #40356a}
+.gate1-button-row small{color:#c1b4d2;overflow-wrap:anywhere}
+@media(max-width:520px){.gate1-table{font-size:11px}.gate1-table th,.gate1-table td{padding:6px 4px}}
 </style></head>
 <body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
-<header class="top"><div class="brand">JOKER <span>GAME STUDIO</span></div><a href="./index.html">← العودة إلى Joker</a></header>
+<header class="top"><div class="brand">JOKER <span>GAME STUDIO</span></div><a href="./index.html">← العودة إلى Joker</a></header><div style="padding:8px 14px"><span class="gate1-version">إصدار الاستوديو: 2026.12.30-gate1-fix-01 · الفرع: game-maker/batch-1</span></div>
 <main class="wrap"><section class="panel" id="gate1-review"><h2>مراجعة البوابة 1 — حواس جوكر</h2><p class="muted">حالة البوابة 1: معلقة وغير مكتملة — بانتظار الأصول السينمائية وتوثيق حقوق البيع. لا بوابة 2.</p><div id="gate1-scene"></div><button id="gate1-run" type="button">اختبر الحواس</button><button id="gate1-shot" type="button">عرض نتائج المراجعة</button><button id="gate1-reload" type="button">إعادة تشغيل لاختبار الذاكرة</button><div id="gate1-report" aria-live="polite"></div></section>
 <section class="hero"><div class="muted">AI GAME PRODUCTION WORKSPACE</div><h1>صانع الألعاب الاحترافي</h1><p id="localProjectCount" role="status">جارٍ قراءة المشاريع المحلية</p><p class="muted">اكتب فكرة لعبتك بلغتك العادية. جوكر يبني مشروع لعبة كاملًا قابلًا للتجربة داخل المعاينة، مع أنظمة لعب وتحكم ومراحل وواجهة ونقاط وحفظ تقدم بحسب فكرتك. لا توجد لعبة تجريبية مفروضة عليك.</p><div class="row"><span class="pill">توليد من وصفك</span><span class="pill">معاينة داخلية آمنة</span><span class="pill">حفظ وتصدير HTML</span></div></section>
 <nav class="game-sections" aria-label="أقسام صانع الألعاب"><a href="#game-create">إنشاء اللعبة</a><a href="#saved-projects">مشاريعي</a><a href="#game-upgrade">تطوير اللعبة</a><a href="#game-preview">المعاينة والاختبار</a></nav>
@@ -64,7 +80,11 @@ a{color:#e7c98f!important}
 </div>
 <p class="footer">مهم: المولّد الحالي يبني ألعاب HTML تعمل داخل المتصفح، وليس مشروع Unity/Unreal قابلًا للتصدير إلى متجر تطبيقات. الرسوم ثلاثية الأبعاد الثقيلة أو اللعب الجماعي الحقيقي أو ملفات الصوت/النماذج الكبيرة تحتاج محركًا وأصولًا وخدمات إضافية. لن يتم الادعاء بوجود هذه القدرات قبل تنفيذها واختبارها.</p>
 </main>
-<script src="./supabase/client.js"></script><script src="./joker-local-brain.js"></script><script src="./joker-brain-router.js"></script><script>
+<script>
+(()=>{const original=EventTarget.prototype.addEventListener;const registry=new WeakMap();EventTarget.prototype.addEventListener=function(type,listener,options){if(type==="click"&&listener){let set=registry.get(this);if(!set){set=new Set();registry.set(this,set)}set.add(listener)}return original.call(this,type,listener,options)};window.__jokerClickRegistry=registry;
+window.__jokerConsoleErrors=[];const push=(kind,message)=>{window.__jokerConsoleErrors.push({kind,message:String(message||"").slice(0,500),at:new Date().toISOString()})};const oldError=console.error.bind(console);console.error=(...args)=>{push("console.error",args.map(x=>x instanceof Error?x.message:String(x)).join(" "));oldError(...args)};window.addEventListener("error",e=>push("window.error",e.message||e.error||"خطأ JavaScript"));window.addEventListener("unhandledrejection",e=>push("unhandledrejection",e.reason?.message||e.reason||"رفض Promise غير معالج"));
+})();
+</script><script src="./supabase/client.js"></script><script src="./joker-local-brain.js"></script><script src="./joker-brain-router.js"></script><script>
 "use strict";
 (()=>{
 
@@ -218,49 +238,54 @@ const requestedProject=new URLSearchParams(location.search).get("project");if(re
 </script><script>(()=>{try{const a=JSON.parse(localStorage.getItem("joker.game.projects.v2")||"[]");document.getElementById("localProjectCount").textContent=Array.isArray(a)?"المشاريع المحفوظة على هذا الجهاز: "+a.length:"تعذر قراءة المشاريع المحلية";}catch{document.getElementById("localProjectCount").textContent="التخزين المحلي غير متاح";}})();</script>
 <script type="module">
 import {generate} from './joker-lab/gate1.mjs';
-const scene=document.querySelector('#gate1-scene'), report=document.querySelector('#gate1-report'), o=generate();
-const key='joker.gate1.audit.v1', limits={gate:1,merge:false,main:false,production:false,promote:false,paid:false,homeGameCard:false};
-const node=(tag,txt,parent)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
-const manifest=o['frozen-market.manifest.json'], images=[];
-const requirements={'market.webp':{w:1920,h:1080,alpha:false},'hero.webp':{w:256,h:384,alpha:true},'wolf.webp':{w:320,h:256,alpha:true},'crystal.webp':{w:48,h:64,alpha:true},'trap.webp':{w:96,h:48,alpha:true}};
-let assetManifest=null;
-try{const res=await fetch('./joker-lab/frozen-market/manifest.json',{cache:'no-store'});if(res.ok)assetManifest=await res.json()}catch{}
-for(const [file,req] of Object.entries(requirements)){
-const m=assetManifest?.assets?.find(a=>a.file===file);
-const card=node('article','',scene);card.style.cssText='border:1px solid #40356a;padding:12px;margin:8px 0;border-radius:12px';node('strong',file,card);node('p','المطلوب: '+req.w+'×'+req.h+(req.alpha?' شفافية':''),card);
-let im=null;const approved=!!(m&&m.source&&m.license&&m.commercialSale===true&&m.review==='approved');
-if(approved){im=new Image();im.alt=file;im.src='./joker-lab/frozen-market/'+file;im.style.cssText='max-width:100%;max-height:200px;display:block';card.append(im);}
-images.push({im,file,req,flat:!approved});
-const d=node('details','',card);node('summary','بطاقة المصدر والبيع',d);node('p','المصدر: '+(m?.source||'غير متوفر')+' | الرخصة: '+(m?.license||'غير موثقة')+' | حق البيع التجاري: '+(approved?'موثق':'غير مثبت'),d);
-}
-function read(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
-function save(v){try{localStorage.setItem(key,JSON.stringify(v));return true}catch{return false}}
-let previous=read(), session=Number(previous?.session||0)+1, restored=!!previous&&JSON.stringify(previous.limits)===JSON.stringify(limits);
+const scene=document.querySelector('#gate1-scene'),report=document.querySelector('#gate1-report');
+const node=(tag,txt,parent)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;parent.append(e);return e};
+const key='joker.gate1.audit.v1',limits={gate:1,merge:false,main:false,production:false,promote:false,paid:false,homeGameCard:false};
+const reqs=[
+ {file:'market.webp',width:1920,height:1080,display:'—'},
+ {file:'hero.webp',width:256,height:384,display:'—'},
+ {file:'wolf.webp',width:320,height:256,display:'—'},
+ {file:'crystal.webp',width:48,height:64,display:'24×32'},
+ {file:'trap.webp',width:96,height:48,display:'48×24'}
+];
+let assetManifest=null;try{const r=await fetch('./joker-lab/frozen-market/manifest.json',{cache:'no-store'});if(r.ok)assetManifest=await r.json()}catch{}
+const local=generate(), previous=(()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}})();
+const session=Number(previous?.session||0)+1, restored=!!previous&&JSON.stringify(previous.limits)===JSON.stringify(limits);
 const interventions=Array.isArray(previous?.interventions)?previous.interventions.slice(-19):[];
-const boot={limits,session,bootAt:new Date().toISOString(),interventions,decisions:previous?.decisions||[],manifest:assetManifest};
-save(boot);
-node('p','جلسة '+session+' — '+boot.bootAt,report);
-node('p',restored?'تم استرجاع حدود المشروع من التخزين المحلي.':'أول جلسة مسجلة؛ أعد التحميل لإثبات الاسترجاع.',report);
-if(restored){node('h3','القرارات والتدخلات المسترجعة',report);node('pre',JSON.stringify({decisions:boot.decisions,interventions,manifest:previous.manifest},null,2),report);}
-node('p','يا جوكر، البوابة 1 معلقة وغير مكتملة؛ مستنيين أصول سينمائية وحقوق بيع موثقة.',report);
-function pixels(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);const p=ctx.getImageData(0,0,c.width,c.height).data;let transparent=0,edges=0;for(let i=0;i<p.length;i+=4){if(p[i+3]<255)transparent++;if(i>=4&&Math.abs(p[i]-p[i-4])+Math.abs(p[i+1]-p[i-3])+Math.abs(p[i+2]-p[i-2])>90)edges++;}return {alpha:transparent/(p.length/4),detail:edges/(p.length/4),canvas:c}}
-let last=null;
-async function run(){const start=performance.now(), rows=[];report.replaceChildren();let failed=0;for(const x of images){try{if(!x.im)throw Error('missing');await x.im.decode();const p=pixels(x.im);const size=x.im.naturalWidth+'×'+x.im.naturalHeight;const ok=!x.flat&&x.im.naturalWidth>=x.req.w&&x.im.naturalHeight>=x.req.h&&(!x.req.alpha||p.alpha>0);if(!ok)failed++;rows.push(x.file+': '+size+'، شفافية '+(100*p.alpha).toFixed(1)+'%، تباين حواف '+(100*p.detail).toFixed(1)+'% — '+(ok?'اجتاز القياس':'مرفوض'));}catch{failed++;rows.push(x.file+': غير متاح')}}node('h3','العين — القياسات الفعلية',report);rows.forEach(t=>node('p',t,report));
-node('p','الذوق: '+(failed?'مرفوض؛ الأصول الحالية مسطحة أو ناقصة.':'يلزم اعتماد بصري مستقل.'),report);
-const c=document.createElement('canvas');c.width=64;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#6888aa';ctx.fillRect(0,0,64,64);const clean=ctx.getImageData(0,0,64,64);const pos=crypto.getRandomValues(new Uint32Array(1))[0]%4096;ctx.clearRect(pos%64,Math.floor(pos/64),1,1);const bad=ctx.getImageData(0,0,64,64);let detected=false;for(let i=3;i<bad.data.length;i+=4)if(bad.data[i]!==255){detected=true;break}node('p','العيب المخفي: '+(detected?'اكتشفه فحص ألفا؛ اختبار اصطناعي فقط':'لم يُكتشف'),report);
-const pair=node('div','',report);for(const [label,data] of [['قبل الإصلاح',bad],['بعد الإصلاح',clean]]){const b=node('canvas','',pair);b.width=64;b.height=64;b.style.cssText='width:128px;height:128px;image-rendering:pixelated;margin:4px';b.getContext('2d').putImageData(data,0,0);b.setAttribute('aria-label',label);node('span',label,pair)}
-ctx.putImageData(clean,0,0);const repaired=ctx.getImageData(0,0,64,64).data.every((v,i)=>v===clean.data[i]);node('p','الإيد: '+(repaired?'تمت استعادة عينة الاختبار، وليس إصلاح أصل سينمائي.':'فشل الإصلاح'),report);
-let attempts=0,reason='';const unavailable=images.find(x=>!x.im||x.flat);while(attempts<3){attempts++;try{if(!unavailable||unavailable.flat)throw Error('الأصل السينمائي غير متاح');await unavailable.im.decode();break}catch(e){reason=e.message}}node('p','الفشل الآمن: '+attempts+' محاولات؛ '+reason,report);
-node('p','الذاكرة: '+(restored?'استُرجعت الحدود بعد إعادة التحميل.':'لم يُثبت الاسترجاع بعد؛ اضغط إعادة التشغيل.'),report);
-node('p','الإحساس: '+Math.round(performance.now()-start)+'ms لفحص الصور؛ Console غير مقاس.',report);
-const details=[...scene.querySelectorAll('details')];let opened=0;for(const d of details){d.open=true;if(d.open&&d.querySelector('summary')&&d.textContent.trim())opened++;d.open=false;}node('p','الرجل: فتح '+opened+' من '+details.length+' بطاقات تفاصيل؛ فحص الأزرار الكامل غير مثبت.',report);
-node('p','يا جوكر: البوابة لسه مقفولة، والأصول محتاجة اعتماد وإثبات حقوق. مفيش دمج ولا نشر ولا دفع.',report);
+const decisions=Array.isArray(previous?.decisions)?previous.decisions:[];
+const boot={limits,session,bootAt:new Date().toISOString(),interventions,decisions,manifest:assetManifest};
+try{localStorage.setItem(key,JSON.stringify(boot))}catch{}
+const section=(title)=>{const h=node('h3',title,report);h.style.cssText='margin:16px 0 7px;color:#f2d79e'};
+function card(title,body,parent){const c=node('article','',parent);c.className='gate1-memory-card';node('strong',title,c);node('div',body,c);return c}
+section('ذاكرة جوكر — ملخص الجلسة');
+const memory=node('div','',report);memory.className='gate1-memory-grid';
+card('رقم الجلسة','الجلسة '+session,memory);
+card('استرجاع البيانات',restored?'رجّعنا حدود المشروع وبيانات الجلسة السابقة.':'دي أول جلسة في سجل الإصلاح الحالي.',memory);
+card('القرارات المحفوظة',decisions.length+' قرار مسجل',memory);
+card('التدخلات المحفوظة',interventions.length+' تدخل مسجل',memory);
+card('آخر تشغيل',boot.bootAt,memory);
+const raw=node('details','',report);raw.className='gate1-raw';node('summary','عرض البيانات الخام (JSON) — اختياري',raw);node('pre',JSON.stringify({limits,session,bootAt:boot.bootAt,decisions,interventions,manifest:previous?.manifest||assetManifest},null,2),raw);
+section('الأبعاد — العرض مقابل ملف الأصل');
+const table=node('table','',report);table.className='gate1-table';const head=node('tr','',table);['الأصل','مقاس العرض','مقاس الملف 2x','الحالة'].forEach(t=>node('th',t,head));
+for(const a of reqs){const tr=node('tr','',table);node('td',a.file,tr);node('td',a.display,tr);node('td',a.width+'×'+a.height,tr);const m=assetManifest?.assets?.find(x=>x.file===a.file);node('td',m?.review==='approved'?'معتمد':'غير موجود/غير معتمد',tr)}
+section('فحص أزرار الاستوديو');
+const audit=node('div','',report);
+const buttons=[...document.querySelectorAll('button')];
+let alive=0,locked=0,dead=0;
+for(const b of buttons){const handlers=window.__jokerClickRegistry?.get(b);const bound=typeof b.onclick==='function'||!!b.getAttribute('onclick')||!!(handlers&&handlers.size);let state,label;if(b.disabled){state='مقفول بقصد';locked++}else if(bound){state='شغال — مربوط بحدث';alive++}else{state='ميت — بلا حدث نقر مرصود';dead++}const row=node('div','',audit);row.className='gate1-button-row';node('span',(b.id||b.textContent.trim().slice(0,45)||'زر بدون اسم')+' — '+state,row);const small=node('small',b.disabled?'معطّل حاليًا':bound?'تم العثور على معالج نقر':'لا يوجد onclick أو addEventListener مسجل',row)}
+const totals=node('div','',report);totals.className='gate1-memory-grid';card('أزرار مربوطة',String(alive),totals);card('مقفولة بقصد',String(locked),totals);card('ميتة/غير مربوطة',String(dead),totals);
+section('Console — عدّاد الأخطاء الفعلي');
+const consoleCard=card('أخطاء JavaScript المرصودة','جارٍ تحديث العدّاد…',report);const consoleValue=consoleCard.querySelector('div');const refreshConsole=()=>{const errors=window.__jokerConsoleErrors||[];consoleValue.textContent='عدد الأخطاء منذ فتح الصفحة: '+errors.length+(errors.length?' — آخر خطأ: '+errors[errors.length-1].message:' — لم يُرصد خطأ حتى الآن');};refreshConsole();setInterval(refreshConsole,1000);
+section('فحص مصدر الصفحة الرئيسية');
+const home=card('بطاقة الألعاب على الهوم','جارٍ فحص home.html…',report);
+try{const res=await fetch('./home.html',{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const source=await res.text();const doc=new DOMParser().parseFromString(source,'text/html');const links=[...doc.querySelectorAll('a[href]')].filter(a=>/game-studio\.html/i.test(a.getAttribute('href')||''));home.querySelector('div').textContent=links.length?'عُثر على '+links.length+' رابطًا صريحًا لصانع الألعاب داخل HTML الهوم.':'لم يُعثر على بطاقة أو رابط صريح لصانع الألعاب داخل HTML الهوم. مسار game-studio موجود فقط ضمن قائمة التنقل المسموح بها في JavaScript.';}catch(e){home.querySelector('div').textContent='تعذر فحص home.html: '+e.message}
+section('حالة البوابة');
+card('القرار','البوابة 1 ما زالت مقفولة. لا بوابة 2، ولا دمج أو main أو Production أو Promote أو دفع.',report);
+card('الأصول السينمائية','الأصول غير معتمدة وحقوق البيع غير موثقة؛ هذا الإصلاح لا يفتح البوابة.',report);
 const at=new Date().toISOString();
-interventions.push({at,session,kind:'synthetic-alpha-repair',detected,repaired,attempts,reason,scope:'synthetic test only'});
-last={limits,session,bootAt:boot.bootAt,failed,detected,repaired,attempts,at,interventions,manifest:assetManifest,decisions:[{at,decision:'rejected',reason:'الأصول السينمائية غير متاحة؛ الأبعاد والتفاصيل غير مثبتة وحقوق البيع غير موثقة'}]};save(last);
-node('p','جوكر: الأصول الحالية مرفوضة؛ الرسومات المسطحة صغيرة وتفاصيلها ضعيفة، والأصول السينمائية المطلوبة مش موجودة. مش هاقبلها لمجرد تغيير الامتداد.',report);
-node('p','الجلسة '+session+' — '+at+' — سجل التدخلات محفوظ محليًا.',report);}
-document.querySelector('#gate1-run').onclick=()=>run().catch(e=>node('p','فشل الفحص: '+e.message,report));
-document.querySelector('#gate1-reload').onclick=()=>{if(!last){node('p','شغّل الاختبار أولًا.',report);return}location.reload()};
-document.querySelector('#gate1-shot').onclick=()=>{report.scrollIntoView({behavior:'smooth'});node('p','هذه لوحة النتائج داخل الاستوديو؛ التقاط الشاشة الكامل غير متاح من هذا الزر.',report)};
+const saved={limits,session,bootAt:boot.bootAt,decisions,interventions,manifest:assetManifest,updatedAt:at,buttonAudit:{total:buttons.length,alive,locked,dead},consoleErrors:window.__jokerConsoleErrors||[]};
+try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
+const runButton=document.querySelector('#gate1-run');runButton?.addEventListener('click',()=>{refreshConsole();const record={at:new Date().toISOString(),kind:'console-and-controls-audit',buttonAudit:{total:buttons.length,alive,locked,dead},consoleErrors:(window.__jokerConsoleErrors||[]).length};saved.interventions.push(record);try{localStorage.setItem(key,JSON.stringify(saved))}catch{}});
+document.querySelector('#gate1-shot')?.addEventListener('click',()=>{report.scrollIntoView({behavior:'smooth',block:'start'});refreshConsole()});
+document.querySelector('#gate1-reload')?.addEventListener('click',()=>location.reload());
 </script></body></html>
