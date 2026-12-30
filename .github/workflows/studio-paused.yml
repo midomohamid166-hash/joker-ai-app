@@ -1,0 +1,18 @@
+name: Studio paused
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paused-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the three known paused studio cases
+        working-directory: server
+        run: >-
+          node --test --test-name-pattern='^(design studio is routed from home and requires explicit approval before generation|Video Studio inline JavaScript parses and export failures clean up|Video Studio keeps local editing and disables paid AI generation)$'
+          tests/entry-navigation.test.js tests/frontend.test.js
