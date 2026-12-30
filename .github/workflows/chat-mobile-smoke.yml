@@ -37,10 +37,12 @@ jobs:
             page.on('pageerror',e=>pageErrors.push(e.message));
             page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
             page.on('request',r=>{const u=new URL(r.url());if(u.pathname==='/api/chat')apiRequests.push({url:r.url(),method:r.method()});});
-            page.on('response',r=>{const u=new URL(r.url());if(u.pathname==='/api/chat')apiResponses.push({url:r.url(),status:r.status(),contentType:r.headers()['content-type']||''});});
+            page.on('response',r=>{const u=new URL(r.url());if(r.status()>=400)failedRequests.push({url:r.url(),status:r.status(),kind:'http'});if(u.pathname==='/api/chat')apiResponses.push({url:r.url(),status:r.status(),contentType:r.headers()['content-type']||''});});
             page.on('requestfailed',r=>failedRequests.push({url:r.url(),method:r.method(),error:r.failure()?.errorText||'unknown'}));
             // Match by URL pathname, not a glob ending at /api/chat, so query strings cannot bypass interception.
             const chatPathMatcher=url=>{try{return new URL(url).pathname==='/api/chat';}catch{return false;}};
+            const healthPathMatcher=url=>{try{return new URL(url).pathname==='/api/health';}catch{return false;}};
+            await page.route(healthPathMatcher,route=>route.fulfill({status:200,headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({ok:true,providers:{groq:true,gemini:false,openrouter:false}})}));
             await page.route(chatPathMatcher,async route=>{
               const request=route.request(),url=new URL(request.url());
               if(request.method()!=='POST')return route.continue();
@@ -60,14 +62,19 @@ jobs:
               const dimensions=await page.locator('.chat-character-stage img').evaluateAll(items=>items.map(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return {name:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
               assert.equal(dimensions.length,2);
               for(const image of dimensions){assert.ok(image.width>=100&&image.height>=100,JSON.stringify(image));assert.notEqual(image.display,'none');assert.equal(image.animation,'none');assert.equal(image.transform,'none');}
+              assert.equal(await page.evaluate(()=>typeof window.JokerBrainRouter?.create),'function','chat brain router script must be loaded before sending');
+              assert.equal(await page.evaluate(()=>typeof window.JokerLocalBrain?.generate),'function','local fallback brain script must be loaded before sending');
+              await page.evaluate(()=>{window.__composerSubmitCount=0;document.getElementById('composer').addEventListener('submit',()=>window.__composerSubmitCount++);});
               await page.locator('#prompt').fill('اختبار الشات من شاشة موبايل');
+              assert.equal(await page.locator('#sendBtn').isEnabled(),true,'send button is enabled before submission');
               const responsePromise=page.waitForResponse(r=>{const u=new URL(r.url());return u.pathname==='/api/chat'&&r.request().method()==='POST';},{timeout:12000});
               await page.locator('#sendBtn').click();
               let apiResponse;
               try{apiResponse=await responsePromise;}catch(error){
-                console.error('CHAT_SMOKE_DIAGNOSTICS '+JSON.stringify({routeHit,routeFailure,apiRequests,apiResponses,failedRequests,consoleErrors,pageErrors}));
+                console.error('CHAT_SMOKE_DIAGNOSTICS '+JSON.stringify({routeHit,routeFailure,apiRequests,apiResponses,failedRequests,consoleErrors,pageErrors,statusText:await page.locator('#statusText').innerText().catch(()=>''),sendDisabled:await page.locator('#sendBtn').isDisabled().catch(()=>null),submitCount:await page.evaluate(()=>window.__composerSubmitCount).catch(()=>null),url:page.url(),lastAssistant:await page.locator('.assistant .bubble').last().innerText().catch(()=>'' )}));
                 throw error;
               }
+              assert.equal(await page.evaluate(()=>window.__composerSubmitCount),1,'the user click must submit the chat composer exactly once');
               assert.ok(routeHit,'the exact /api/chat endpoint must be intercepted, including any query string');
               assert.equal(apiResponse.status(),200,'chat fixture returns HTTP 200');
               assert.ok((apiResponse.headers()['content-type']||'').includes('application/json'),'chat fixture must return JSON, not an SSE stream');
@@ -104,7 +111,7 @@ jobs:
               console.log('PASS: mobile chat 390x844; exact /api/chat JSON interception; fixture contract; loading reset; Markdown and safe links; no console.error/pageerror; dark/light themes.');
               console.log('CHAT_SMOKE_TRANSPORT=JSON; STREAMING=false; IMAGE_DIMENSIONS='+JSON.stringify(dimensions));
             }catch(error){
-              console.error('CHAT_SMOKE_FINAL_DIAGNOSTICS '+JSON.stringify({routeHit,routeFailure,apiRequests,apiResponses,failedRequests,consoleErrors,pageErrors}));
+              console.error('CHAT_SMOKE_FINAL_DIAGNOSTICS '+JSON.stringify({routeHit,routeFailure,apiRequests,apiResponses,failedRequests,consoleErrors,pageErrors,statusText:await page.locator('#statusText').innerText().catch(()=>''),sendDisabled:await page.locator('#sendBtn').isDisabled().catch(()=>null),submitCount:await page.evaluate(()=>window.__composerSubmitCount).catch(()=>null),url:page.url(),lastAssistant:await page.locator('.assistant .bubble').last().innerText().catch(()=>'' )}));
               throw error;
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exit(1);});
