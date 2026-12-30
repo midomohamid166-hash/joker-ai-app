@@ -9,13 +9,27 @@
   // A matching current configuration preserves the current session.
   const CFG = "joker.supabase.config.v1";
   const savedConfig = read(CFG, null);
-  if (!savedConfig || savedConfig.url !== defaults.url || savedConfig.anonKey !== defaults.anonKey) {
+  const storedSession = read(SESSION, null);
+  // A current session can predate the configuration marker. Only accept a
+  // matching issuer in that case; the server still validates the token.
+  function currentIssuer(token) {
+    try {
+      const payload = String(token || "").split(".")[1];
+      if (!payload || typeof atob !== "function") return false;
+      const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+      return claims.iss === defaults.url + "/auth/v1";
+    } catch (_) { return false; }
+  }
+  const matchingConfig = savedConfig && savedConfig.url === defaults.url && savedConfig.anonKey === defaults.anonKey;
+  const currentWithoutMarker = !savedConfig && storedSession && currentIssuer(storedSession.access_token);
+  if (!matchingConfig && !currentWithoutMarker) {
     try {
       localStorage.removeItem(SESSION);
       ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k));
       localStorage.setItem(CFG, JSON.stringify(defaults));
     } catch (_) {}
   }
+  if (currentWithoutMarker) { try { localStorage.setItem(CFG, JSON.stringify(defaults)); } catch (_) {} }
   const config = () => ({ ...defaults });
   const session = () => read(SESSION, null);
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
