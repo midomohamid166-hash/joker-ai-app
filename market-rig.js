@@ -6,7 +6,7 @@ const css=document.createElement("style");css.textContent=`
 #market-scene>img{display:none!important}
 #market-zoom-dialog{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:0!important}
 #market-zoom-dialog>div,#market-zoom-slot{width:100%!important;height:100%!important;gap:0!important;position:relative!important}
-#market-zoom-dialog #market-scene{width:100%!important;height:100%!important;aspect-ratio:auto!important}
+#market-zoom-dialog #market-scene{width:var(--city-fit-w,100%)!important;height:var(--city-fit-h,auto)!important;aspect-ratio:16/9!important;max-width:100%!important;max-height:100%!important;position:relative!important;top:auto!important;left:auto!important;transform:none!important;flex:none!important}
 #market-zoom-close{position:absolute!important;top:6px!important;right:6px!important;z-index:30!important;min-height:32px!important;min-width:32px!important;padding:3px 8px!important;border-radius:18px}
 #city-hud{position:absolute;inset:0;z-index:12;pointer-events:none;direction:ltr;color:white;font: bold 13px system-ui}
 #city-hud button{pointer-events:auto;touch-action:none;user-select:none;border:1px solid #bce8ff88;background:#10243caa;color:white;border-radius:50%;width:clamp(42px,7vw,62px);height:clamp(42px,7vw,62px);padding:0;font-size:20px}
@@ -39,7 +39,7 @@ const rain=btn(tools,"☂",()=>{weather=!weather;flash=0;rain.setAttribute("aria
 const snd=btn(tools,"♩",()=>{sound=!sound;snd.setAttribute("aria-pressed",String(sound));if(sound){try{audio=audio||new AudioContext();audio.resume();}catch{sound=false;}}},"الصوت");snd.setAttribute("aria-pressed","false");
 btn(tools,"↺",reset,"إعادة");
 close.textContent="✕";close.setAttribute("aria-label","إغلاق المشهد");
-open.addEventListener("click",()=>{try{screen.orientation?.lock?.("landscape")?.catch(()=>{});}catch{}});
+function fitCity(){if(!dialog.open)return;const w=Math.min(slot.clientWidth,slot.clientHeight*16/9);scene.style.setProperty("--city-fit-w",w+"px");scene.style.setProperty("--city-fit-h",w*9/16+"px");} const fitObserver=new ResizeObserver(fitCity);fitObserver.observe(slot);open.addEventListener("click",()=>{fitCity();try{screen.orientation?.lock?.("landscape")?.catch(()=>{});}catch{}});
 dialog.addEventListener("close",()=>{keys={};try{screen.orientation?.unlock?.();}catch{}});
 window.addEventListener("keydown",e=>{if(!dialog.open)return;const k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];if(k){e.preventDefault();keys[k]=true;}});
 window.addEventListener("keyup",e=>{const k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];if(k)keys[k]=false;});
