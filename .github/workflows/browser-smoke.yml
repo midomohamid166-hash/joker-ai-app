@@ -225,13 +225,22 @@ jobs:
             await page.route('**/api/chat',async route=>{const request=route.request().postDataJSON();const reply=request.task==='chat'?JSON.stringify({fields:{idea:'لعبة مغامرة',goal:'إنهاء المهمة',genre:'مغامرات',reference:'لا يوجد',dimension:'2D',hero:'بطل واحد',world:'عالم خيالي',enemies:'تحديات متدرجة',controls:'لمس ولوحة مفاتيح',levels:'ثلاث مراحل',difficulty:'متدرجة',visual:'بنفسجي وذهبي'},question:''}):playableGame;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});});
             const gameConsoleStart=consoleErrors.length;
             const gamePageErrorStart=errors.length;
+            const gameApi=[];
+            page.on('request',request=>{if(request.url().includes('/api/chat'))gameApi.push({method:request.method(),task:request.postDataJSON()?.task||null});});
+            page.on('response',response=>{if(response.url().includes('/api/chat'))gameApi.push({status:response.status(),url:response.url()});});
             await page.goto('http://127.0.0.1:8765/game-studio.html');
             await page.locator('#idea').fill('لعبة مغامرة بمراحل ومهام ونظام مكافآت وتحكم باللمس');
             await page.locator('#sendIdea').click();
             await page.locator('#approveIdea').waitFor({state:'visible',timeout:15000});
             await page.locator('#approveIdea').click();
             await page.locator('#build').click();
-            await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            try{
+              await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            }catch(error){
+              const report=await page.locator('#report').innerText().catch(()=>'<report unavailable>');
+              const status=await page.locator('#status').innerText().catch(()=>'<status unavailable>');
+              throw Error('Game Studio build diagnostic: '+error.message+' | report='+report+' | status='+status+' | api='+JSON.stringify(gameApi)+' | console='+JSON.stringify(consoleErrors.slice(gameConsoleStart))+' | pageErrors='+JSON.stringify(errors.slice(gamePageErrorStart)));
+            }
             const generatedGameFrame=page.frameLocator('#frame');
             await generatedGameFrame.locator('#game canvas').waitFor();
             for(const control of ['#left','#right','#jump']){
