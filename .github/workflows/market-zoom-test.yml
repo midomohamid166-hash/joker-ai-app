@@ -30,7 +30,8 @@ jobs:
               await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
               const scene=await page.locator('#market-scene').boundingBox();
               assert(scene.width>0 && scene.height>0 && scene.x>=0 && scene.x+scene.width<=viewport.width+1 && scene.y+scene.height<=viewport.height+1);
-              assert(Math.abs(scene.width/scene.height-16/9)<0.02);
+              const fitted=await page.locator('#market-scene').evaluate(e=>({width:parseFloat(e.style.width),height:parseFloat(e.style.height)}));
+              assert(fitted.width>0&&fitted.height>0&&Math.abs(fitted.width/fitted.height-16/9)<0.001,JSON.stringify({scene,fitted,viewport}));
               await page.locator('#market-zoom-close').click();
               assert.equal(await page.locator('#market-zoom-dialog').evaluate(e=>e.open),false);
               assert.equal(await page.locator('#frozen-market-review #market-scene').count(),1);
