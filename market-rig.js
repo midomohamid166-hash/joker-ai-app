@@ -21,9 +21,9 @@ function legIK(hx,hy,fx,fy,L1,L2,bend){
  return [hx+Math.cos(base+bend*off)*L1,hy+Math.sin(base+bend*off)*L1];
 }
 function foot(p,move,stride){p=((p%1)+1)%1;const stance=.62;
- if(p<stance)return [stride*(stance/2-p)*move,0];
+ if(p<stance)return [stride*(.5-p/stance),0];
  const q=(p-stance)/(1-stance),e=q*q*(3-2*q);
- return [stride*stance*(-.5+e)*move,-Math.sin(Math.PI*q)*9*move];
+ return [stride*(-.5+e),-Math.sin(Math.PI*q)*9*move];
 }
 function hero(phase,move,run){
  const p=phase/(Math.PI*2),stride=23,bob=move*(run?3:1.8)*Math.cos(p*Math.PI*4),hip=-39+bob;
