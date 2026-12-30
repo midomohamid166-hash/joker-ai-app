@@ -108,7 +108,20 @@ const marketScript=source.match(/<script id="frozen-market-engine">([\s\S]*?)<\/
 assert.ok(marketScript,'market engine must run inside studio');
 const marketContext={};vm.runInNewContext(marketScript[1],marketContext);
 const M=marketContext.FrozenMarket;
-test('market: five missing unlicensed assets',()=>{assert.equal(M.assets.length,5);for(const a of M.assets){assert.equal(a.status,'ناقص');assert.equal(a.license,'غير مرخص')}});
+test('market: five original WebP files match the manifest and SHA-256',()=>{
+ const crypto=require('node:crypto'),dir=path.join(__dirname,'..','assets','frozen-market');
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
+ assert.equal(manifest.length,5);
+ assert.deepEqual(manifest.map(x=>x.name).sort(),['market.webp','hero.webp','wolf.webp','crystal.webp','trap.webp'].sort());
+ for(const entry of manifest){
+  assert.equal(entry.license,'procedural-original');assert.equal(entry.format,'webp');
+  const bytes=fs.readFileSync(path.join(dir,entry.name));
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),entry.sha256);
+ }
+ assert.equal(M.assets.length,5);for(const a of M.assets)assert.equal(a.license,'procedural-original');
+ assert.match(source,/id="frozen-market-review"/);assert.match(source,/id="market-scene"/);
+});
 test('market: trade changes stock, money and trust',()=>{const a=M.initial(),b=M.step(a);assert.equal(b.hero.coins,9);assert.equal(b.merchant.stock,3);assert.equal(b.merchant.trust,1);assert.equal(a.hero.coins,12)});
 test('market: characters and world evolve deterministically',()=>{let s=M.initial();for(let i=0;i<20;i++)s=M.step(s);assert.ok(s.tick===20);assert.ok(s.history.length===20);assert.ok(s.wolf.x!==8||s.hero.x!==0);assert.ok(s.hero.coins>=0);assert.ok(s.merchant.stock>=0)});
 test('market: maestro overrides trade for immediate danger',()=>{const s=M.initial();s.wolf.x=0;const b=M.step(s);assert.equal(b.decision,'retreat');assert.equal(b.hero.coins,12)});
