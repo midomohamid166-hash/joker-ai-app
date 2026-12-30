@@ -21,12 +21,12 @@ function legIK(hx,hy,fx,fy,L1,L2,bend){
  return [hx+Math.cos(base+bend*off)*L1,hy+Math.sin(base+bend*off)*L1];
 }
 function foot(p,move,stride){p=((p%1)+1)%1;const stance=.62;
- if(p<stance)return [stride*(.5-p/stance)*move,0];
+ if(p<stance)return [stride*(stance/2-p)*move,0];
  const q=(p-stance)/(1-stance),e=q*q*(3-2*q);
- return [stride*(-.5+e)*move,-Math.sin(Math.PI*q)*9*move];
+ return [stride*stance*(-.5+e)*move,-Math.sin(Math.PI*q)*9*move];
 }
 function hero(phase,move,run){
- const p=phase/(Math.PI*2),stride=run?31:23,bob=move*(run?3:1.8)*Math.cos(p*Math.PI*4),hip=-39+bob;
+ const p=phase/(Math.PI*2),stride=23,bob=move*(run?3:1.8)*Math.cos(p*Math.PI*4),hip=-39+bob;
  oval(0,1,25,4,"#13283c77");
  for(const side of [-1,1]){
   const f=foot(p+(side>0?.5:0),move,stride),hx=side*3,fx=hx+f[0],fy=f[1]-2;
@@ -54,7 +54,7 @@ function wolf(phase,move,run){
  // Four-beat walk: hind foot, same-side forefoot, opposite hind, opposite fore.
  for(const i of [0,1,2,3]){
   const front=i%2===1,near=i>=2,base=front?16:-17;
-  const offset=[0,.25,.5,.75][i],f=foot(p+offset,move,run?24:17);
+  const offset=[0,.25,.5,.75][i],f=foot(p+offset,move,23);
   const hx=base+(near?2:-2),hy=-27+bob,fx=hx+f[0],fy=f[1]-2;
   const k=legIK(hx,hy,fx,fy,15,14,front?-1:1);
   limb(hx,hy,k[0],k[1],7,near?"#a7b8c9":"#65788d");limb(k[0],k[1],fx,fy,5,"#91a4b7");oval(fx+2,fy,5,2,"#c5d3df");
@@ -70,7 +70,7 @@ function sprite(name,draw){const a=document.createElement("canvas");a.width=160;
 c.save();c.setTransform(1,0,0,1,80,145);draw(0,0,0);c.restore();a.getContext("2d").drawImage(canvas,0,0,160,160,0,0,160,160);c.clearRect(0,0,W,H);return a;}
 function exportAsset(name,draw){c.clearRect(0,0,W,H);const a=sprite(name,draw);return new Promise(resolve=>a.toBlob(async blob=>{const bytes=await blob.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");assets.push({name,blob});manifest.assets.push({name,sha256:hash,license:"procedural-original",type:"image/webp"});resolve();},"image/webp",.92));}
 const originalDraw=scene.replaceChildren.bind(scene);scene.replaceChildren=(...nodes)=>{originalDraw(...nodes);scene.append(canvas);};
-function tick(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;let target=mode==="idle"?0:mode==="run"?82:42;vel+=(target-vel)*Math.min(1,dt*5);let old=x;x=Math.max(75,Math.min(840,x+dir*vel*dt));if(x===75||x===840)vel=0;dist+=Math.abs(x-old);t+=Math.abs(x-old)/(mode==="run"?31:23)*Math.PI*2;cam+=(x-cam)*Math.min(1,dt*2);if(dist>10){dist=0;footprints.push({x,y:420,age:0});}footprints.forEach(p=>p.age+=dt);footprints=footprints.filter(p=>p.age<8).slice(-30);
+function tick(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;let target=mode==="idle"?0:mode==="run"?82:42;vel+=(target-vel)*Math.min(1,dt*5);let old=x;x=Math.max(75,Math.min(840,x+dir*vel*dt));if(x===75||x===840)vel=0;dist+=Math.abs(x-old);t+=Math.abs(x-old)/23*Math.PI*2;cam+=(x-cam)*Math.min(1,dt*2);if(dist>10){dist=0;footprints.push({x,y:420,age:0});}footprints.forEach(p=>p.age+=dt);footprints=footprints.filter(p=>p.age<8).slice(-30);
 c.clearRect(0,0,W,H);if(dialog.open){const slot=dialogSlot,w=scene.clientWidth;const focus=x/960;scene.style.left=Math.max(slot.clientWidth-w,Math.min(0,slot.clientWidth*.43-w*focus))+"px";}let shift=0;c.save();c.translate(shift,0);
 for(const p of footprints){oval(p.x,p.y,5,2,"rgba(42,67,86,"+(1-p.age/8)*.5+")");}
 const m=Math.min(1,vel/42),phase=t;for(const [offset,draw] of [[-55,wolf],[0,hero]]){c.save();c.translate(x+offset*dir,420);c.scale(dir,1);draw(phase,m,mode==="run");c.restore();}c.restore();const label=mode==="idle"?"وقوف":mode==="run"?"جري":"مشي";if(status.textContent!==label)status.textContent=label;requestAnimationFrame(tick);}
