@@ -447,6 +447,17 @@ html[data-theme="light"] .overlay{background:#17203355}
  html[data-theme="light"] .composer-wrap{background:var(--panel)}
 }
 </style>
+<style id="joker-mobile-reading">
+.message pre,.message code,.bubble pre,.bubble code,.msg pre,.msg code{direction:ltr;text-align:left;unicode-bidi:isolate}
+pre{max-width:100%;overflow-x:auto;white-space:pre;overflow-wrap:normal}
+pre code{direction:ltr;text-align:left;unicode-bidi:isolate}
+html[data-theme="light"] .composer-wrap{background:#f3f6fc;border-color:#dbe3ef}
+html[data-theme="light"] .composer{background:#fff;color:#172033;border-color:#cbd5e1}
+html[data-theme="light"] .composer textarea{color:#172033;background:transparent}
+html[data-theme="light"] .composer button.icon{background:#edf2fa;color:#172033;border-color:#cbd5e1}
+html[data-theme="light"] .main{background:#f3f6fc}
+@media(max-width:760px){.composer-wrap{position:relative;z-index:2;padding-bottom:max(10px,env(safe-area-inset-bottom))}.feed{min-height:0;overflow-y:auto;overscroll-behavior:contain}pre{max-width:100%;overflow-x:auto}}
+</style>
 </head>
 <body>
 
