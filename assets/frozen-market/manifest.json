@@ -1,0 +1,42 @@
+[
+  {
+    "name": "market.webp",
+    "format": "webp",
+    "width": 1920,
+    "height": 1080,
+    "license": "procedural-original",
+    "sha256": "9ba2aaaf5879fda900148f0bbe675469576722727efd11272e344601b00c4fd4"
+  },
+  {
+    "name": "hero.webp",
+    "format": "webp",
+    "width": 256,
+    "height": 384,
+    "license": "procedural-original",
+    "sha256": "305c53ffb6248e693902a4d8a5912304fed8e197df1561d6bbe88908f9bbb296"
+  },
+  {
+    "name": "wolf.webp",
+    "format": "webp",
+    "width": 320,
+    "height": 256,
+    "license": "procedural-original",
+    "sha256": "9c380e6f7e07b4b19837f82fd2957321f2eb2d5ef1e8b01ce67aafbdf3b69a0a"
+  },
+  {
+    "name": "crystal.webp",
+    "format": "webp",
+    "width": 48,
+    "height": 64,
+    "license": "procedural-original",
+    "sha256": "c80844f1cf9067744d99b2ba427f7228997e18e2d095ef74cf83ceddc08600f6"
+  },
+  {
+    "name": "trap.webp",
+    "format": "webp",
+    "width": 96,
+    "height": 48,
+    "license": "procedural-original",
+    "sha256": "95f01ef8234974094341416ed82317d9606f717a6fe519a13ac5b0f132b124b5"
+  }
+]
