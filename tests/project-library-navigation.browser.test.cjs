@@ -4,6 +4,9 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch();
  try {
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const messages=[];
+  page.on('console',m=>messages.push(m.type()+': '+m.text()));
+  page.on('pageerror',e=>messages.push('pageerror: '+e.message));
   await page.goto('http://127.0.0.1:8765/projects.html');
   await page.evaluate(()=>{
    localStorage.setItem('joker.studio.v2',JSON.stringify([{id:'p-one',spec:{name:'برنامج أول',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'}],login:false}},{id:'p-two',spec:{name:'برنامج ثان',pages:['الرئيسية','الطلبات'],fields:[{name:'الاسم',type:'text'}],login:false}}]));
@@ -17,7 +20,20 @@ const assert=require('node:assert/strict');
   await page.goto('http://127.0.0.1:8765/projects.html');
   await page.locator('#games article').filter({hasText:'لعبة ثانية'}).getByRole('button',{name:'تعديل اللعبة'}).click();
   await page.waitForURL('**/game-studio.html?project=g-two*');
-  await page.frameLocator('#frame').getByRole('heading',{name:'لعبة ثانية'}).waitFor({state:'visible'});
+  try {
+   await page.frameLocator('#frame').getByRole('heading',{name:'لعبة ثانية'}).waitFor({state:'visible'});
+  } catch (error) {
+   const diagnostic=await page.evaluate(()=>{
+    const raw=localStorage.getItem('joker.game.projects.v2');
+    let p;try{p=JSON.parse(raw||'[]').find(x=>x.id==='g-two');}catch{}
+    const html=typeof p?.html==='string'?p.html:'';
+    const f=document.getElementById('frame');
+    return {debug:window.__JOKER_SAFE_HTML_DEBUG__||null,projectFound:!!p,htmlLength:html.length,empty:!html.trim(),escapedMarkup:/&(?:lt|#0*60|#x0*3c);/i.test(html),frameSrcdocLength:f?.srcdoc?.length,frameHidden:f?.hidden,saved:document.getElementById('saved')?.value,status:document.getElementById('status')?.textContent};
+   }).catch(e=>({evaluationError:e.message}));
+   console.error('SAFE_HTML_FAILURE',JSON.stringify(diagnostic));
+   console.error('BROWSER_CONSOLE',JSON.stringify(messages));
+   throw error;
+  }
   assert.equal(await page.locator('#saved').inputValue(),'g-two');
   console.log('PASS selected program and game open directly from project library');
  } finally {await browser.close();}
