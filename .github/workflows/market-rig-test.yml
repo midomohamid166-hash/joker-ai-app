@@ -19,10 +19,11 @@ jobs:
           const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
           (async()=>{
             const browser=await chromium.launch({headless:true});
+            for(const url of [pathToFileURL(process.cwd()+'/game-studio.html').href,'https://joker-ai-g3217hjpj-joker-994d.vercel.app/game-studio.html#frozen-market-review']){
             for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
               const page=await browser.newPage({viewport});
               const errors=[];page.on('pageerror',e=>errors.push(e.message));
-              await page.goto(pathToFileURL(process.cwd()+'/game-studio.html').href);
+              const response=await page.goto(url,{waitUntil:'load'}); if(url.startsWith('https:')) assert.equal(response.status(),200); await page.waitForSelector('#city-hud');
               await page.locator('#market-zoom').click();
               const controls=page.locator('#market-zoom-dialog #city-hud');
               assert.equal(await controls.count(),1);
@@ -50,6 +51,7 @@ jobs:
               assert.equal(await page.locator('#market-scene #city-hud').count(),1);
               assert.deepEqual(errors,[]);
               await page.close();
+            }
             }
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
