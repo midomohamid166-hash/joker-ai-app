@@ -1,31 +1,29 @@
-/* Game art bridge: uses the existing Joker brain, no paid provider added. */
+/* Joker Game Lab: ten distinct specialists, each with a separate prompt, deliverable, and review. */
 window.JokerGameArt=(()=>{
- const roles=[["character","شخصية بشرية واضحة"],["house","بيت بواجهته وتفاصيله"],["city","مدينة متلجة واسعة بخلفية وطرق"],["wolf","ذئب واقعي الملامح"]];
- function svgFrom(reply){
-  const s=String(reply).replace(/^\s*```(?:svg|xml)?\s*/i,"").replace(/\s*```\s*$/,"").trim();
-  if(!/^<svg[\s>]/i.test(s)||s.length>300000)throw Error("لم يرجع الفنان SVG صالحًا");
-  const doc=new DOMParser().parseFromString(s,"image/svg+xml"),root=doc.documentElement;
-  if(root.localName!=="svg"||doc.querySelector("parsererror,script,foreignObject,iframe,image,style,animate,set"))throw Error("رسم غير صالح");
-  for(const el of [root,...root.querySelectorAll("*")]){
-   if(!["svg","g","path","rect","circle","ellipse","polygon","polyline","line","defs","linearGradient","radialGradient","stop","clipPath","pattern","use"].includes(el.localName))throw Error("عنصر غير مدعوم");
-   for(const a of [...el.attributes])if(/^on/i.test(a.name)||/href/i.test(a.name)||/url\(\s*[^#]/i.test(a.value))throw Error("مرجع خارجي غير مسموح");
+ const specialists=[
+  {id:"character",name:"رسام الشخصيات",job:"يرسم الشخصية وملامحها ولبسها",senses:["عين","إيد","ذاكرة"],type:"svg",asset:"character",brief:"شخصية لعبة مفصلة بملامح واضحة وملابس ودرع أو زي متناسق."},
+  {id:"buildings",name:"رسام البيوت والمحلات",job:"يرسم البيوت والواجهات واليافطات",senses:["عين","إيد","ذاكرة"],type:"svg",asset:"house",brief:"واجهات بيوت ومحلات متنوعة بتفاصيل معمارية ونوافذ وأبواب ولافتات."},
+  {id:"world",name:"رسام المدينة والعوالم",job:"يرسم المدينة والشوارع والأحياء ويوسعها 10 أضعاف",senses:["عين","رجل","ذاكرة"],type:"svg",asset:"city",brief:"مشهد مدينة واسع متعدد الأحياء والشوارع بمنظور وعمق ومناطق قابلة للاستكشاف."},
+  {id:"animals",name:"رسام الحيوانات",job:"يرسم الذئب والحيوانات وحركتها",senses:["عين","إيد","ودن"],type:"svg",asset:"wolf",brief:"ذئب بتفاصيل الفرو والوجه والأطراف ووضعية حركة مميزة."},
+  {id:"materials",name:"فنان الخامات",job:"يعمل خامات الطوب والحجر والخشب والتلج والأسفلت المبلول",senses:["عين","لمس"],type:"svg",asset:null,brief:"لوحة خامات أصلية متميزة للطوب والحجر والخشب والجليد والأسفلت المبلول، كل خامة داخل عينة منفصلة."},
+  {id:"weather",name:"فنان الطبيعة والجو",job:"ينفذ المطر والرعد والبرق والتلج والريح",senses:["عين","ودن","إحساس"],type:"svg",asset:null,brief:"مشهد طبقات مؤثرات الطقس: مطر وبرق وثلج وريح وسحب."},
+  {id:"maps",name:"رسام الخرائط",job:"يرسم خرائط العالم والمدينة والمستويات والميني ماب",senses:["عين","رجل","ذاكرة"],type:"svg",asset:null,brief:"خريطة عالم ومدينة ومستويات وميني ماب بعلامات واضحة ومسارات."},
+  {id:"motion",name:"محرك الشخصيات",job:"ينفذ المشي والجري والقفز والتسلق والتزحلق والتفاعل",senses:["إيد","رجل","إحساس بالتصادم والتوازن والجاذبية","عين"],type:"json",asset:null,brief:"مخطط حركات وقواعد حركة وتصادم وجاذبية وتوازن قابلة للتنفيذ."},
+  {id:"audio",name:"مهندس الصوت",job:"ينفذ صوت الذئب والمطر والرعد والمشي وفتح الباب وكلام التاجر",senses:["ودن","كلام"],type:"json",asset:null,brief:"خطة توليد مؤثرات الذئب والمطر والرعد والمشي والباب وكلام التاجر مع فحوص ملفات الصوت."},
+  {id:"qa",name:"المراجع والمختبر",job:"يجرب اللعبة كلها ويدوس ويتحرك ويكتشف العيوب ويرفض الشغل الفيك",senses:["عين","إيد","رجل","ودن","ذاكرة"],type:"json",asset:null,brief:"خطة اختبار لعب حقيقية تشمل التنقل والتحكم والتصادم والصوت والحفظ وشروط رفض صريحة."}
+ ];
+ const allowed=new Set(["svg","g","path","rect","circle","ellipse","polygon","polyline","line","defs","linearGradient","radialGradient","stop","clipPath","pattern","use"]);
+ function parseSvg(reply){const s=String(reply||"").replace(/^\s*```(?:svg|xml)?\s*/i,"").replace(/\s*```\s*$/,"").trim();if(!/^<svg[\s>]/i.test(s)||s.length>300000)throw Error("المخرج ليس SVG مستقلًا صالحًا");const doc=new DOMParser().parseFromString(s,"image/svg+xml"),root=doc.documentElement;if(root.localName!=="svg"||!root.getAttribute("viewBox")||doc.querySelector("parsererror,script,foreignObject,iframe,image,style,animate,set"))throw Error("SVG مرفوض: عنصر غير آمن أو viewBox مفقود");for(const el of [root,...root.querySelectorAll("*")]){if(!allowed.has(el.localName))throw Error("عنصر SVG غير مسموح: "+el.localName);for(const a of [...el.attributes])if(/^on/i.test(a.name)||/href/i.test(a.name)||/url\(\s*[^#]/i.test(a.value))throw Error("مرجع خارجي أو حدث غير مسموح");}if(!root.querySelector("path,rect,circle,ellipse,polygon,polyline,line"))throw Error("SVG بلا عناصر رسم");return new XMLSerializer().serializeToString(root);}
+ function parseJson(reply,id){const s=String(reply||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```\s*$/,"");const data=JSON.parse(s);if(!data||typeof data!=="object"||Array.isArray(data))throw Error("المخرج ليس JSON");const required=id==="motion"?["animations","collision","gravity"]:id==="audio"?["sounds","generation","inspection"]:["checks","acceptance","rejection"];for(const key of required)if(!(key in data))throw Error("نتيجة "+id+" ناقصة "+key);return data;}
+ function makePrompt(agent,idea){return "أنت "+agent.name+"، منفذ مستقل في معمل Joker. مهمتك الوحيدة: "+agent.job+". المطلوب: "+agent.brief+". فكرة اللعبة: "+idea+". لا تنفذ مهام الزملاء. "+(agent.type==="svg"?"أعد SVG فقط بعنصر svg وviewBox ورسمة مفصلة أصلية قابلة للعرض، بلا صور أو روابط أو سكربت.":"أعد JSON صالحًا فقط بمخرجات تنفيذية واضحة. "+(agent.id==="motion"?"المفاتيح المطلوبة animations وcollision وgravity.":agent.id==="audio"?"المفاتيح المطلوبة sounds وgeneration وinspection.":"المفاتيح المطلوبة checks وacceptance وrejection."))+" لا تدّع تنفيذ تجربة لم تنفذها.";}
+ async function generate(brain,idea,onProgress){if(!brain||typeof brain.generate!=="function")throw Error("عقل Joker غير متاح");const assets={},deliverables={},records=[];
+  for(const agent of specialists){if(onProgress)onProgress("المعمل: "+agent.name+" — تنفيذ مستقل");const response=await brain.generate({persona:agent.type==="svg"?"creative":"expert",task:"chat",messages:[{role:"user",content:makePrompt(agent,idea)}]});const data=response&&response.result;if(!data||!data.reply||/Joker Local|Local Builder/i.test(data.provider||""))throw Error("تعذر تنفيذ مهمة "+agent.name+" عبر مزود AI الحالي");
+   let result,preview=null;try{result=agent.type==="svg"?parseSvg(data.reply):parseJson(data.reply,agent.id);if(agent.type==="svg"){if(agent.asset)assets[agent.asset]=result;else deliverables[agent.id]=result;preview=result;}else deliverables[agent.id]=result;}catch(error){throw Error("جوكر رفض نتيجة "+agent.name+": "+error.message);}
+   records.push({id:agent.id,name:agent.name,job:agent.job,senses:agent.senses,status:"accepted",review:"جوكر قبل النتيجة: اجتازت فحص نوع المخرج وبنيته وسلامته والحقول الإلزامية.",output:agent.type==="svg"?"رسم SVG فعلي ("+result.length+" حرفًا)": "مخرج تنفيذي منظم: "+Object.keys(result).join("، "),preview});
   }
-  return new XMLSerializer().serializeToString(root);
+  if(!["character","house","city","wolf"].every(k=>assets[k]))throw Error("أصول الشخصيات والبيوت والمدينة والحيوان غير مكتملة");
+  return {assets,deliverables,records,manager:{name:"جوكر",accepted:records.length,rejected:0}};
  }
- async function generate(brain,idea,onProgress){
-  const assets={};
-  for(const [role,label] of roles){
-   onProgress("جاري رسم "+label);
-   const r=await brain.generate({persona:"creative",task:"chat",messages:[{role:"user",content:"أنت فنان أصول ألعاب. ارسم "+label+" بأسلوب تفصيلي متناسق وخامات وتدرجات وإضاءة، وليس مربعات أو أيقونات. أصل مستقل بخلفية شفافة عدا المدينة. SVG فقط، viewBox واضح، دون نص أو روابط أو سكربت. فكرة اللعبة: "+idea}]});
-   const d=r.result;if(!d?.reply||/Joker Local|Local Builder/i.test(d.provider||""))throw Error("فنان "+label+" غير متاح");
-   assets[role]=svgFrom(d.reply);
-  }
-  return assets;
- }
- function attach(files,assets){
-  const js=files["game.js"];
-  if(!Object.keys(assets).every(k=>js.includes("JokerGameAssets")&&js.includes(k)))throw Error("الكود لم يربط كل أصول المعمل");
-  return {...files,"game.js":"window.JokerGameAssets="+JSON.stringify(Object.fromEntries(Object.entries(assets).map(([k,v])=>[k,"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v)])))+";\n"+js};
- }
- return {generate,attach};
+ function attach(files,assets){const js=files["game.js"];if(!js||!["character","house","city","wolf"].every(k=>js.includes("JokerGameAssets")&&js.includes(k)))throw Error("كود اللعبة لم يربط أصول المعمل الأربعة");return {...files,"game.js":"window.JokerGameAssets="+JSON.stringify(Object.fromEntries(Object.entries(assets).map(([k,v])=>[k,"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v)])))+";\n"+js};}
+ return {specialists,generate,attach,validate:{svg:parseSvg,json:parseJson}};
 })();
