@@ -1,6 +1,6 @@
 {
   "status": "awaiting-visual-approval",
-  "style": "Cinematic hand-painted 2D HD, detailed materials, icy blue shadows and warm amber lanterns, consistent side-view, no geometric placeholders",
+  "style": "Cinematic 2D HD, layered depth, warm directional lantern lighting against cold shadows, textured timber, snow, cloth and fur. NO flat design, minimalism, simple geometric shapes or vector placeholders.",
   "assets": [
     {
       "id": "market",
@@ -9,7 +9,7 @@
         1080
       ],
       "placement": "background, full width; platforms aligned to level-grid",
-      "prompt": "Cinematic frozen medieval market at blue hour, detailed timber stalls, frost-covered canvas, snow, ice, warm lanterns, atmospheric depth, wide side-scrolling game environment, no characters, no text"
+      "prompt": "Cinematic frozen medieval market at blue hour, detailed timber stalls, frost-covered canvas, snow, ice, warm lanterns, atmospheric depth, wide side-scrolling game environment, no characters, no text Rich depth, atmospheric perspective, cinematic lighting, intricate material textures. No flat, minimalist or simple geometric shapes."
     },
     {
       "id": "hero",
@@ -18,7 +18,9 @@
         1024
       ],
       "placement": "player spawn; feet on ground",
-      "prompt": "Full body adventurer hero, detailed winter cloak and boots, readable silhouette, side view facing right, cinematic hand-painted 2D game sprite, transparent background, no text"
+      "prompt": "Full body adventurer hero, detailed winter cloak and boots, readable silhouette, side view facing right, cinematic hand-painted 2D game sprite, transparent background, no text Rich depth, atmospheric perspective, cinematic lighting, intricate material textures. No flat, minimalist or simple geometric shapes.",
+      "scale": 2,
+      "alpha": "Transparent PNG; no white matte or cropped edges; generous padding"
     },
     {
       "id": "wolf",
@@ -27,19 +29,18 @@
         768
       ],
       "placement": "enemy patrol; feet on ground",
-      "prompt": "Full body arctic wolf, detailed silver fur, side view facing left, cinematic hand-painted 2D game sprite, transparent background, no text"
+      "prompt": "Full body arctic wolf, detailed silver fur, side view facing left, cinematic hand-painted 2D game sprite, transparent background, no text Rich depth, atmospheric perspective, cinematic lighting, intricate material textures. No flat, minimalist or simple geometric shapes.",
+      "scale": 2,
+      "alpha": "Transparent PNG; no white matte or cropped edges; generous padding"
     }
   ],
   "candidates": [
     {
-      "url": "https://lazydev-oh.itch.io/pixel-village-pack",
-      "license": "CC0-1.0 per publisher",
-      "note": "Pixel art; candidate only, not cinematic HD; not imported"
-    },
-    {
-      "url": "https://github.com/zuujis-cc0/opengameart-2d-art-27",
-      "license": "CC0 per mirror; verify individual original",
-      "note": "Candidate library only; not imported"
+      "name": "Christmas Village Asset Pack",
+      "author": "HaywardMorihara",
+      "source": "https://opengameart.org/content/christmas-village-asset-pack",
+      "license": "CC0-1.0",
+      "status": "Candidate only; pixel art, not cinematic HD; verify original before import"
     }
   ]
 }
