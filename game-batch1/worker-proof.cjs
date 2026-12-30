@@ -25,7 +25,7 @@ const source=path.resolve('game-batch1/index.html');
     let s=await snap();if(s.state!=='playing')break;
     let f=s.foes.filter(f=>f.hp>0).sort((a,b)=>Math.abs(a.x-s.p.x)-Math.abs(b.x-s.p.x))[0];
     let direction=f?Math.sign(f.x-s.p.x):1,dist=f?Math.abs(f.x-s.p.x):0;
-    let move=!f||dist>65||s.p.face!==direction;
+    let move=!f||dist>75||s.p.face!==direction; if(f&&dist<30){direction=-s.p.face;move=true;}
     await key('left',move&&direction<0);await key('right',move&&direction>=0);
     if(f&&dist<100){if(s.p.attack<=0){await key('attack',false);await key('attack',true);attack=true;}}else await key('attack',false);
     if(i===5){await key('dash',true);dash=true;}if(i===8)await key('dash',false);
@@ -36,7 +36,7 @@ const source=path.resolve('game-batch1/index.html');
   for(const k of Object.keys(points))await key(k,false);
   let end=await snap();await page.screenshot({path:path.join(dir,label+'-end.png')});
   const video=page.video();await ctx.close();const v=await video.path();fs.renameSync(v,path.join(dir,label+'.webm'));
-  return {label,jump,attack,dash,stuck,state:end.state,remaining:end.foes.filter(f=>f.hp>0).length,errors};
+  return {label,jump,attack,dash,stuck,state:end.state,remaining:end.foes.filter(f=>f.hp>0).length,player:end.p,foes:end.foes,errors};
  }
  try{
   const before=await run('before',true);report.runs.push(before);
