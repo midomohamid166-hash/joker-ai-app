@@ -71,7 +71,9 @@ jobs:
             page.setDefaultNavigationTimeout(45000);
             page.setDefaultTimeout(20000);
             const errors=[];
+            const consoleErrors=[];
             page.on('pageerror',e=>errors.push(page.url()+': '+e.message));
+            page.on('console',msg=>{if(msg.type()==='error')consoleErrors.push(page.url()+': '+msg.text());});
             for(const path of ['home.html','index.html','chat.html','design-gallery.html','design-studio.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
               const res=await page.goto('http://127.0.0.1:8765/'+path);
               if(!res || !res.ok()) { const code = res && (typeof res.status === 'function' ? res.status() : res.status); throw Error(path+' HTTP '+(code ?? 'NO_RESPONSE')); }
@@ -214,13 +216,27 @@ jobs:
             // Exercise a generated game end-to-end with a deterministic local AI fixture.
             const playableGame=JSON.stringify({stages:[{name:'المرحلة الأولى',platforms:[{x:220,y:310,w:100},{x:470,y:270,w:110}]},{name:'المرحلة الثانية',platforms:[{x:180,y:300,w:110},{x:390,y:250,w:120}]},{name:'المرحلة الثالثة',platforms:[{x:240,y:290,w:100},{x:540,y:240,w:120}]}]});
             await page.route('**/api/chat',async route=>{const request=route.request().postDataJSON();const reply=request.task==='chat'?JSON.stringify({fields:{idea:'لعبة مغامرة',goal:'إنهاء المهمة',genre:'مغامرات',reference:'لا يوجد',dimension:'2D',hero:'بطل واحد',world:'عالم خيالي',enemies:'تحديات متدرجة',controls:'لمس ولوحة مفاتيح',levels:'ثلاث مراحل',difficulty:'متدرجة',visual:'بنفسجي وذهبي'},question:''}):playableGame;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});});
+            const gameConsoleStart=consoleErrors.length;
+            const gamePageErrorStart=errors.length;
             await page.goto('http://127.0.0.1:8765/game-studio.html');
             await page.locator('#idea').fill('لعبة مغامرة بمراحل ومهام ونظام مكافآت وتحكم باللمس');
             await page.locator('#sendIdea').click();
             await page.locator('#approveIdea').waitFor({state:'visible',timeout:15000});
             await page.locator('#approveIdea').click();
             await page.locator('#build').click();
-            await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            try {
+              await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            } catch(error) {
+              const reportText=await page.evaluate(()=>document.querySelector('#report')?.innerText ?? null);
+              console.error('GAME_STUDIO_BUILD_TIMEOUT_DIAGNOSTICS '+JSON.stringify({
+                url:page.url(),
+                reportText,
+                consoleErrors:consoleErrors.slice(gameConsoleStart),
+                pageErrors:errors.slice(gamePageErrorStart),
+                timeoutError:error.message
+              },null,2));
+              throw error;
+            }
             const generatedGameFrame=page.frameLocator('#frame');
             await generatedGameFrame.locator('#game canvas').waitFor();
             for(const control of ['#left','#right','#jump']){
