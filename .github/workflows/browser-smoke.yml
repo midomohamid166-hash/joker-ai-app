@@ -25,10 +25,32 @@ jobs:
         run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/provider-key-centralization.test.cjs tests/chat-identity-ui.test.cjs tests/mimo-status-dashboard.test.cjs tests/data-status-provider-pools.test.cjs tests/game-studio.test.cjs tests/supabase-dev-target.test.cjs tests/joker-lab-team.test.cjs tests/joker-tts-server.test.cjs
       - name: Check studio pages and record mobile navigation
         timeout-minutes: 25
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
           node tests/frozen-market-review.browser.cjs
+          test -s test-results/joker-eye-market.png
+          IMAGE_B64="$(base64 -w0 test-results/joker-eye-market.png)"
+          if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY missing; server vision proof cannot run"; exit 1; fi
+          jq -n --arg image "$IMAGE_B64" '{model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:"راجع لقطة شاشة لعبة Joker. صف العناصر المرئية والعيوب الواضحة أو اكتب لا توجد عيوب واضحة. لا تخمن عناصر غير ظاهرة."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:220,temperature:0}' > /tmp/joker-eye-request.json
+          HTTP_CODE="$(curl -sS -o /tmp/joker-eye-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/joker-eye-request.json)"
+          echo "JOKER_EYE_HTTP=$HTTP_CODE"
+          python3 - <<'PY'
+          import json,os
+          raw=open('/tmp/joker-eye-response.json',encoding='utf-8').read()
+          data=json.loads(raw)
+          choices=data.get('choices') or []
+          if not choices:
+              raise SystemExit('Qwen vision returned no analysis: '+json.dumps(data.get('error',data),ensure_ascii=False)[:2000])
+          report={'model':data.get('model'),'analysis':choices[0].get('message',{}).get('content',''),'finish_reason':choices[0].get('finish_reason')}
+          if not report['analysis'].strip(): raise SystemExit('Qwen vision analysis was empty')
+          os.makedirs('test-results',exist_ok=True)
+          open('test-results/joker-eye-vision-analysis.json','w',encoding='utf-8').write(json.dumps(report,ensure_ascii=False,indent=2))
+          print('JOKER_EYE_ANALYSIS='+report['analysis'])
+          PY
+          case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
           node tests/joker-lab-team.browser.cjs
           node tests/project-library-navigation.browser.test.cjs
           node tests/chat-conversation.browser.test.cjs
@@ -392,6 +414,7 @@ jobs:
             test-results/videos/*.webm
             test-results/joker-eye-market.png
             test-results/joker-eye-market-analysis.json
+            test-results/joker-eye-vision-analysis.json
             test-results/mimo-preview.png
             test-results/joker-chat-mobile.png
             test-results/admin-manager-mobile.png
