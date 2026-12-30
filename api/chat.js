@@ -23,7 +23,7 @@ function resolveBookFromMessages(messages, preferredBookId = null) {
     book = JokerLearning.books().find(item => Number(item.id) === selectedId) || null;
   }
   if (!book && !preferredBookId && !explicit && JokerLearning?.bookFor) book = JokerLearning.bookFor(userText);
-  if (!book || !Number.isInteger(Number(book.id)) || typeof book.path !== "string") return null;
+  if (!book || !Number.isInteger(Number(book.id)) || Number(book.id) < 1 || Number(book.id) > 165 || typeof book.path !== "string") return null;
   const relative = book.path.replace(/\\/g, "/");
   if ((!relative.startsWith("knowledge/books/") && !relative.startsWith("docs/books/")) || relative.split("/").includes("..")) return null;
   try {
@@ -322,6 +322,14 @@ module.exports = async function handler(req, res) {
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ ok: false, error: "Invalid JSON" }); }
+  }
+  // Reject explicit excluded book requests before any book or provider access.
+  const normalizeDigits = value => String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
+  const lastUser = Array.isArray(body?.messages) ? [...body.messages].reverse().find(m => m?.role === "user") : null;
+  const explicitBook = normalizeDigits(lastUser?.content).match(/(?:الكتاب|كتاب|book)\\s*(?:رقم\\s*)?#?\\s*(\\d+)(?!\\d)/i);
+  const clientBook = normalizeDigits(body?.learning_context).match(/الكتاب المرجعي:\\s*(\\d+)/);
+  if ([explicitBook, clientBook].some(m => m && (Number(m[1]) < 1 || Number(m[1]) > 165))) {
+    return res.status(400).json({ok:false, error:"الكتاب غير متاح. الكتب المعتمدة من 1 إلى 165 فقط."});
   }
   const parsed = validate(body || {});
   if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
