@@ -36,6 +36,7 @@ test("166 176 210 cannot enter results or active index",()=>{
  }
 });
 test("excluded topics cannot cite excluded books",()=>{
+ for(const id of [166,176,210]) assert.equal(ask("كتاب "+id).status,"no_evidence");
  for(const q of ["كتاب 166","offline first local save cloud sync mutation ID retry conflict","SLI SLO SLA incident management error budget"]){
   const r=ask(q);
   assert.ok(r.sources.every(s=>s.bookId<=165));
