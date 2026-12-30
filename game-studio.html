@@ -22,6 +22,55 @@ body{height:auto!important;overflow:visible!important;min-height:100dvh}
 @media(max-width:600px){.top{position:static}.hero{padding:14px}.wrap{padding-top:10px}.build-dock #clear{font-size:12px;padding:8px}}
 </style><link rel="stylesheet" href="./joker-maker-design.css">
 <link rel="stylesheet" href="./joker-shared-theme.css">
+<script id="frozen-market-engine">
+(function(root){
+const assets=[['market.webp',1920,1080,false],['hero.webp',256,384,true],['wolf.webp',320,256,true],['crystal',48,64,false],['trap',96,48,false]].map(([name,w,h,transparent])=>({name,w,h,transparent,status:'ناقص',license:'غير مرخص'}));
+const senses=['sight','hearing','touch','proximity','time','memory','intent','inventory','risk','coordination'];
+function initial(){return {tick:0,hero:{x:0,coins:12,crystal:0},wolf:{x:8},merchant:{stock:4,price:3,trust:0},trap:{x:6,armed:true},crystal:{x:9,available:true},noise:0,history:[],orders:[],report:{},decision:'انتظار'};}
+function observe(s){
+return {
+sight:()=>({wolf:Math.abs(s.wolf.x-s.hero.x)<=4,crystal:s.crystal.available&&Math.abs(s.crystal.x-s.hero.x)<=4}),
+hearing:()=>({heard:s.noise>0,level:s.noise}),
+touch:()=>({trap:s.trap.armed&&s.hero.x===s.trap.x}),
+proximity:()=>({wolfDistance:Math.abs(s.wolf.x-s.hero.x),merchantDistance:s.hero.x}),
+time:()=>({tick:s.tick,marketOpen:s.tick%12<9}),
+memory:()=>({last:s.history.at(-1)||'none',count:s.history.length}),
+intent:()=>({need:s.hero.crystal===0?'seek':'return'}),
+inventory:()=>({coins:s.hero.coins,crystal:s.hero.crystal}),
+risk:()=>({danger:(s.trap.armed&&Math.abs(s.hero.x-s.trap.x)<=1)||Math.abs(s.wolf.x-s.hero.x)<=1}),
+coordination:()=>({canTrade:s.hero.x===0&&s.merchant.stock>0&&s.hero.coins>=s.merchant.price})
+};}
+function step(previous){
+const s=JSON.parse(JSON.stringify(previous)), report={};s.tick++;
+const sensors=observe(s);for(const name of senses)report[name]=sensors[name]();
+let action='wait';
+if(report.touch.trap)action='disarm';
+else if(report.risk.danger)action='retreat';
+else if(report.coordination.canTrade&&s.merchant.trust===0&&report.time.marketOpen)action='trade';
+else if(s.crystal.available&&s.hero.x===s.crystal.x)action='collect';
+else if(report.intent.need==='seek')action='advance';
+else if(s.hero.x>0)action='return';
+else action='wait';
+s.noise=0;
+if(action==='disarm'){s.trap.armed=false;s.noise=1;}
+if(action==='retreat'){s.hero.x=Math.max(0,s.hero.x-1);s.noise=1;}
+if(action==='trade'){s.hero.coins-=s.merchant.price;s.merchant.stock--;s.merchant.trust++;s.noise=2;}
+if(action==='collect'){s.hero.crystal++;s.crystal.available=false;s.noise=1;}
+if(action==='advance'){s.hero.x=Math.min(9,s.hero.x+1);s.noise=1;}
+if(action==='return'){s.hero.x=Math.max(0,s.hero.x-1);s.noise=1;}
+if(report.hearing.heard&&s.wolf.x!==s.hero.x)s.wolf.x+=Math.sign(s.hero.x-s.wolf.x);
+s.decision=action;s.report=report;s.history.push(action);s.history=s.history.slice(-32);return s;
+}
+const api={assets,senses,initial,observe,step};root.FrozenMarket=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+if(typeof document!=='undefined'&&document.getElementById('market-assets')){
+let state=initial();const el=id=>document.getElementById(id);
+for(const a of assets){const li=document.createElement('li');li.textContent=a.name+' '+a.w+'×'+a.h+' — '+a.status+' / '+a.license;el('market-assets').append(li);}
+function draw(){el('market-world').textContent=JSON.stringify({tick:state.tick,hero:state.hero,wolf:state.wolf,merchant:state.merchant,trap:state.trap,crystal:state.crystal,decision:state.decision},null,2);el('market-report').textContent=JSON.stringify({maestro:state.decision,senses:state.report},null,2);}
+el('market-step').onclick=()=>{state=step(state);draw()};el('market-reset').onclick=()=>{state=initial();draw()};draw();
+}
+})(globalThis);
+</script>
 <script defer src="./joker-shared-theme.js"></script>
 <link rel="stylesheet" href="./joker-visual-presets.css"><script src="./joker-visual-presets.js"></script>  <link rel="stylesheet" href="./joker-page-designs.css">
   <script defer src="./joker-page-designs.js"></script>
@@ -103,7 +152,7 @@ function safeHtmlCore(raw){let h=String(raw||"").trim().replace(/^\x60{3}(?:html
 function safeHtml(raw){
  const input=String(raw||"");
  const debug={beforeLength:input.length,afterLength:null,empty:!input.trim(),escapedMarkup:/&(?:lt|#0*60|#x0*3c);/i.test(input),removed:[],reason:null};
- window.__JOKER_SAFE_HTML_DEBUG__=debug;
+ if(typeof window!=="undefined") window.__JOKER_SAFE_HTML_DEBUG__=debug;
  try{
   const output=safeHtmlCore(raw);
   debug.afterLength=output.length;
@@ -157,7 +206,7 @@ function platformBundle(raw){
  document.addEventListener("visibilitychange",()=>{reset();if(document.hidden)game.loop.sleep();else if(active)game.loop.wake();});
  };
  const config=JSON.stringify(stages).replace(/</g,"\\u003c");
- return JSON.stringify({files:{"index.html":'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" h'+'ref="style.css"></head><body><div id="status">اللعبة</div><div id="instructions">تحرك يمينًا ويسارًا بأزرار اللمس واضغط قفز للوصول إلى بوابة نهاية المرحلة. يمكنك الضغط على الاتجاه والقفز معًا.</div><div id="game"></div><div id="controls"><button id="left" aria-label="يسار">◀</button><button id="right" aria-label="يمين">▶</button><button id="jump">قفز</button></div><button id="next" hidden>التالي</button><script s'+'rc="game.js"><\/script>\n'+"<section class=\"panel\" id=\"frozen-market\"><h2>السوق المتجمد — بوابة 1</h2>\n<p>منطق عالم مستقل. الأصول السينمائية الخمسة ناقصة وغير مرخصة؛ لا توجد صور بديلة.</p>\n<ul id=\"market-assets\"></ul>\n<button id=\"market-step\">تقدم دورة</button><button id=\"market-reset\">إعادة</button>\n<pre id=\"market-world\" aria-live=\"polite\"></pre><h3>تقرير الحواس والمايسترو</h3><pre id=\"market-report\" aria-live=\"polite\"></pre></section>\n<script id=\"frozen-market-engine\">\n(function(root){\nconst assets=[['market.webp',1920,1080,false],['hero.webp',256,384,true],['wolf.webp',320,256,true],['crystal',48,64,false],['trap',96,48,false]].map(([name,w,h,transparent])=>({name,w,h,transparent,status:'ناقص',license:'غير مرخص'}));\nconst senses=['sight','hearing','touch','proximity','time','memory','intent','inventory','risk','coordination'];\nfunction initial(){return {tick:0,hero:{x:0,coins:12,crystal:0},wolf:{x:8},merchant:{stock:4,price:3,trust:0},trap:{x:6,armed:true},crystal:{x:9,available:true},noise:0,history:[],orders:[],report:{},decision:'انتظار'};}\nfunction observe(s){\nreturn {\nsight:()=>({wolf:Math.abs(s.wolf.x-s.hero.x)<=4,crystal:s.crystal.available&&Math.abs(s.crystal.x-s.hero.x)<=4}),\nhearing:()=>({heard:s.noise>0,level:s.noise}),\ntouch:()=>({trap:s.trap.armed&&s.hero.x===s.trap.x}),\nproximity:()=>({wolfDistance:Math.abs(s.wolf.x-s.hero.x),merchantDistance:s.hero.x}),\ntime:()=>({tick:s.tick,marketOpen:s.tick%12<9}),\nmemory:()=>({last:s.history.at(-1)||'none',count:s.history.length}),\nintent:()=>({need:s.hero.crystal===0?'seek':'return'}),\ninventory:()=>({coins:s.hero.coins,crystal:s.hero.crystal}),\nrisk:()=>({danger:(s.trap.armed&&Math.abs(s.hero.x-s.trap.x)<=1)||Math.abs(s.wolf.x-s.hero.x)<=1}),\ncoordination:()=>({canTrade:s.hero.x===0&&s.merchant.stock>0&&s.hero.coins>=s.merchant.price})\n};}\nfunction step(previous){\nconst s=JSON.parse(JSON.stringify(previous)), report={};s.tick++;\nconst sensors=observe(s);for(const name of senses)report[name]=sensors[name]();\nlet action='wait';\nif(report.touch.trap)action='disarm';\nelse if(report.risk.danger)action='retreat';\nelse if(report.coordination.canTrade&&s.merchant.trust===0&&report.time.marketOpen)action='trade';\nelse if(s.crystal.available&&s.hero.x===s.crystal.x)action='collect';\nelse if(report.intent.need==='seek')action='advance';\nelse if(s.hero.x>0)action='return';\nelse action='wait';\ns.noise=0;\nif(action==='disarm'){s.trap.armed=false;s.noise=1;}\nif(action==='retreat'){s.hero.x=Math.max(0,s.hero.x-1);s.noise=1;}\nif(action==='trade'){s.hero.coins-=s.merchant.price;s.merchant.stock--;s.merchant.trust++;s.noise=2;}\nif(action==='collect'){s.hero.crystal++;s.crystal.available=false;s.noise=1;}\nif(action==='advance'){s.hero.x=Math.min(9,s.hero.x+1);s.noise=1;}\nif(action==='return'){s.hero.x=Math.max(0,s.hero.x-1);s.noise=1;}\nif(report.hearing.heard&&s.wolf.x!==s.hero.x)s.wolf.x+=Math.sign(s.hero.x-s.wolf.x);\ns.decision=action;s.report=report;s.history.push(action);s.history=s.history.slice(-32);return s;\n}\nconst api={assets,senses,initial,observe,step};root.FrozenMarket=api;\nif(typeof module!=='undefined'&&module.exports)module.exports=api;\nif(typeof document!=='undefined'){\nlet state=initial();const el=id=>document.getElementById(id);\nfor(const a of assets){const li=document.createElement('li');li.textContent=a.name+' '+a.w+'×'+a.h+' — '+a.status+' / '+a.license;el('market-assets').append(li);}\nfunction draw(){el('market-world').textContent=JSON.stringify({tick:state.tick,hero:state.hero,wolf:state.wolf,merchant:state.merchant,trap:state.trap,crystal:state.crystal,decision:state.decision},null,2);el('market-report').textContent=JSON.stringify({maestro:state.decision,senses:state.report},null,2);}\nel('market-step').onclick=()=>{state=step(state);draw()};el('market-reset').onclick=()=>{state=initial();draw()};draw();\n}\n})(globalThis);\n<\/script></body></html>","style.css":'html,body{margin:0;background:#101526;color:white;font:16px system-ui;height:100%;overflow:hidden}body{display:flex;flex-direction:column;align-items:center}#status{padding:6px}#instructions{font-size:12px;text-align:center;padding:4px 8px}#game{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#controls{display:flex;direction:ltr;gap:12px;padding:8px;touch-action:none}button{min-width:64px;min-height:54px;border:1px solid #86b7ff;border-radius:12px;background:#233963;color:white;font-size:22px;touch-action:none;user-select:none}#jump{margin-left:20px}#next{position:absolute;top:40%;z-index:2} [hidden]{display:none!important}',"game.js":"/*FixedPlatformEngine*/("+engine.toString()+")("+config+");/*STAGE_DATA*/"+config}});
+ return JSON.stringify({files:{"index.html":'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" h'+'ref="style.css"></head><body><div id="status">اللعبة</div><div id="instructions">تحرك يمينًا ويسارًا بأزرار اللمس واضغط قفز للوصول إلى بوابة نهاية المرحلة. يمكنك الضغط على الاتجاه والقفز معًا.</div><div id="game"></div><div id="controls"><button id="left" aria-label="يسار">◀</button><button id="right" aria-label="يمين">▶</button><button id="jump">قفز</button></div><button id="next" hidden>التالي</button><script s'+'rc="game.js"><\/script>\n'+"<section class=\"panel\" id=\"frozen-market\"><h2>السوق المتجمد — بوابة 1</h2>\n<p>منطق عالم مستقل. الأصول السينمائية الخمسة ناقصة وغير مرخصة؛ لا توجد صور بديلة.</p>\n<ul id=\"market-assets\"></ul>\n<button id=\"market-step\">تقدم دورة</button><button id=\"market-reset\">إعادة</button>\n<pre id=\"market-world\" aria-live=\"polite\"></pre><h3>تقرير الحواس والمايسترو</h3><pre id=\"market-report\" aria-live=\"polite\"></pre></section>\n"+'<script id="frozen-market-engine">'+document.getElementById("frozen-market-engine").textContent+'<\/script>'+"</body></html>","style.css":'html,body{margin:0;background:#101526;color:white;font:16px system-ui;height:100%;overflow:hidden}body{display:flex;flex-direction:column;align-items:center}#status{padding:6px}#instructions{font-size:12px;text-align:center;padding:4px 8px}#game{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#controls{display:flex;direction:ltr;gap:12px;padding:8px;touch-action:none}button{min-width:64px;min-height:54px;border:1px solid #86b7ff;border-radius:12px;background:#233963;color:white;font-size:22px;touch-action:none;user-select:none}#jump{margin-left:20px}#next{position:absolute;top:40%;z-index:2} [hidden]{display:none!important}',"game.js":"/*FixedPlatformEngine*/("+engine.toString()+")("+config+");/*STAGE_DATA*/"+config}});
 }
 
 async function compilePhaser(raw){
