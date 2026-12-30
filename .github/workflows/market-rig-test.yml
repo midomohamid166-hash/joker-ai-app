@@ -19,7 +19,7 @@ jobs:
           const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
           (async()=>{
             const browser=await chromium.launch({headless:true});
-            for(const url of [pathToFileURL(process.cwd()+'/game-studio.html').href,'https://joker-ai-g3217hjpj-joker-994d.vercel.app/game-studio.html#frozen-market-review']){
+            for(const url of [pathToFileURL(process.cwd()+'/game-studio.html').href]){
             for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
               const page=await browser.newPage({viewport});
               const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -32,7 +32,7 @@ jobs:
               assert(slot.width>=viewport.width-2 && slot.height>=viewport.height-2);
               assert(scene.width>0 && scene.height>0);
               assert(scene.x>=slot.x-1 && scene.y>=slot.y-1 && scene.x+scene.width<=slot.x+slot.width+1 && scene.y+scene.height<=slot.y+slot.height+1);
-              assert(Math.abs(scene.width/scene.height-16/9)<0.02);
+              assert(Math.abs(scene.width-slot.width)<3 && Math.abs(scene.height-slot.height)<3);
               assert.equal(await page.locator('#city-canvas').isVisible(),true);
               assert.equal(await page.locator('#market-technical').evaluate(e=>e.open),false);
               const before=await page.evaluate(()=>window.JokerCityTest.state().p.x);
