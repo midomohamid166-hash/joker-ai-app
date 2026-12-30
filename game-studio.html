@@ -268,6 +268,9 @@ const raw=node('details','',report);raw.className='gate1-raw';node('summary','ع
 section('الأبعاد — العرض مقابل ملف الأصل');
 const table=node('table','',report);table.className='gate1-table';const head=node('tr','',table);['الأصل','مقاس العرض','مقاس الملف 2x','الحالة'].forEach(t=>node('th',t,head));
 for(const a of reqs){const tr=node('tr','',table);node('td',a.file,tr);node('td',a.display,tr);node('td',a.width+'×'+a.height,tr);const m=assetManifest?.assets?.find(x=>x.file===a.file);node('td',m?.review==='approved'?'معتمد':'غير موجود/غير معتمد',tr)}
+document.querySelector('#gate1-run')?.addEventListener('click',()=>{refreshConsole();const record={at:new Date().toISOString(),kind:'console-and-controls-audit',buttonAudit:{total:document.querySelectorAll('button').length,alive,locked,dead},consoleErrors:(window.__jokerConsoleErrors||[]).length};saved.interventions.push(record);try{localStorage.setItem(key,JSON.stringify(saved))}catch{}});
+document.querySelector('#gate1-shot')?.addEventListener('click',()=>{report.scrollIntoView({behavior:'smooth',block:'start'});refreshConsole()});
+document.querySelector('#gate1-reload')?.addEventListener('click',()=>location.reload());
 section('فحص أزرار الاستوديو');
 const audit=node('div','',report);
 const buttons=[...document.querySelectorAll('button')];
@@ -285,7 +288,5 @@ card('الأصول السينمائية','الأصول غير معتمدة وح�
 const at=new Date().toISOString();
 const saved={limits,session,bootAt:boot.bootAt,decisions,interventions,manifest:assetManifest,updatedAt:at,buttonAudit:{total:buttons.length,alive,locked,dead},consoleErrors:window.__jokerConsoleErrors||[]};
 try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
-const runButton=document.querySelector('#gate1-run');runButton?.addEventListener('click',()=>{refreshConsole();const record={at:new Date().toISOString(),kind:'console-and-controls-audit',buttonAudit:{total:buttons.length,alive,locked,dead},consoleErrors:(window.__jokerConsoleErrors||[]).length};saved.interventions.push(record);try{localStorage.setItem(key,JSON.stringify(saved))}catch{}});
-document.querySelector('#gate1-shot')?.addEventListener('click',()=>{report.scrollIntoView({behavior:'smooth',block:'start'});refreshConsole()});
-document.querySelector('#gate1-reload')?.addEventListener('click',()=>location.reload());
+
 </script></body></html>
