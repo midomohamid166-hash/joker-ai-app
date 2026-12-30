@@ -24,9 +24,9 @@ const source=path.resolve('game-batch1/index.html');
    for(let i=0;i<1800;i++){
     let s=await snap();if(s.state!=='playing')break;
     let f=s.foes.filter(f=>f.hp>0).sort((a,b)=>Math.abs(a.x-s.p.x)-Math.abs(b.x-s.p.x))[0];
-    let dir=f?Math.sign(f.x-s.p.x):1,dist=f?Math.abs(f.x-s.p.x):0;
-    let move=!f||dist>65||s.p.face!==dir;
-    await key('left',move&&dir<0);await key('right',move&&dir>=0);
+    let direction=f?Math.sign(f.x-s.p.x):1,dist=f?Math.abs(f.x-s.p.x):0;
+    let move=!f||dist>65||s.p.face!==direction;
+    await key('left',move&&direction<0);await key('right',move&&direction>=0);
     if(f&&dist<100){await key('attack',true);attack=true;}else await key('attack',false);
     if(i===5){await key('dash',true);dash=true;}if(i===8)await key('dash',false);
     if(i%20===0){still=Math.abs(s.p.x-prevX)<2?still+1:0;prevX=s.p.x;if(still>50){stuck=true;break}}
