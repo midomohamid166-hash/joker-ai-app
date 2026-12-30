@@ -144,7 +144,7 @@ const { chromium } = require("playwright");
 
   await page.locator('[data-tab="plans"]').click();
   await page.locator('[data-plan="developer"]').click();
-  await page.locator('[data-tab="developer"]').click();
+  await page.getByRole("button", { name: "مساحة المطور", exact: true }).click();
   await page.locator("#appName").fill("حزمة اختبار حقيقية");
   await page.locator("#appDesc").fill("اختبار ربط المنتج ورفع الإصدار والتنزيل الآمن.");
   await page.locator("#appFile").setInputFiles({ name: "joker-app.zip", mimeType: "application/zip", buffer: Buffer.from("JOKER_UPLOAD_PACKAGE") });
@@ -193,7 +193,7 @@ const { chromium } = require("playwright");
   assert.equal(signedRequests[0].body.expiresIn, 120, "signed URL must expire after 120 seconds");
   assert.equal(downloads.length, 1, "signed file download was not requested");
 
-  await page.locator('[data-tab="developer"]').click();
+  await page.getByRole("button", { name: "مساحة المطور", exact: true }).click();
   await page.locator("#appVersion").fill("1.1.0");
   await page.locator("#appFile").setInputFiles({ name: "joker-app-update.zip", mimeType: "application/zip", buffer: Buffer.from("JOKER_UPDATE_PACKAGE") });
   await page.locator("#uploadUpdate").click();
