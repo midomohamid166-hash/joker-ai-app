@@ -55,7 +55,7 @@ window.addEventListener("keyup",e=>{const k={ArrowUp:"up",ArrowDown:"down",Arrow
 function blocked(x,y){return x<40||y<60||x>W-40||y>H-35||obstacles.some(o=>x>o.x-18&&x<o.x+o.w+18&&y>o.y-12&&y<o.y+o.h+12);}
 function step(dt){let dx=+!!keys.right-+!!keys.left,dy=+!!keys.down-+!!keys.up,n=Math.hypot(dx,dy)||1,speed=slide>0?300:run?235:125,acc=12;
 vx+=(dx/n*speed-vx)*Math.min(1,dt*acc);vy+=(dy/n*speed-vy)*Math.min(1,dt*acc);
-p.x=Math.max(40,Math.min(W-40,p.x));p.y=Math.max(60,Math.min(H-35,p.y));if(dx)face=Math.sign(dx); if(dy)rootDirection=dy>0?"down":"up"; if(dx)rootDirection=dx>0?"right":"left";let ox=p.x,oy=p.y;if(!blocked(p.x+vx*dt,p.y))p.x+=vx*dt;else vx=0;if((altitude>0||inside)||!blocked(p.x,p.y+vy*dt))p.y+=vy*dt;else vy=0;
+p.x=Math.max(40,Math.min(W-40,p.x));p.y=Math.max(60,Math.min(H-35,p.y));if(dx)face=Math.sign(dx); if(dy)rootDirection=dy>0?"down":"up"; if(dx)rootDirection=dx>0?"right":"left";let ox=p.x,oy=p.y;if((altitude>0||inside)||!blocked(p.x+vx*dt,p.y))p.x+=vx*dt;else vx=0;if((altitude>0||inside)||!blocked(p.x,p.y+vy*dt))p.y+=vy*dt;else vy=0;
 jump=Math.max(0,jump-dt);slide=Math.max(0,slide-dt);actionTime=Math.max(0,actionTime-dt);if(!actionTime)action="";let d=Math.hypot(p.x-ox,p.y-oy); if(d&&clock>=nextStep){effect(slide?"slide":run?"run":"step");nextStep=clock+(run?.22:.34);}phase+=d*.12;if(d&&Math.floor(phase/3)!==Math.floor((phase-d*.12)/3))prints.push({x:p.x,y:p.y,age:0});
 prints.forEach(a=>a.age+=dt);prints=prints.filter(a=>a.age<12).slice(-70);
 for(const a of crystals)if(!a.got&&Math.hypot(p.x-a.x,p.y-a.y)<35){a.got=true;found++;}
