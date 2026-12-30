@@ -27,7 +27,7 @@ const W=7600,H=5200, obstacles=[], crystals=[{x:700,y:610},{x:1510,y:700},{x:190
 for(let y=180;y<H-160;y+=330)for(let x=180;x<W-180;x+=390){if(x>700&&x<1650&&y>400&&y<1100)continue;obstacles.push({x,y,w:155+(Math.floor(x+y)%65),h:115+(Math.floor(x/390)%3)*12});}
 obstacles.push({x:830,y:450,w:130,h:80},{x:1400,y:440,w:140,h:90},{x:1600,y:950,w:140,h:85});
 let inventory=0,tradePanel=null;let rootDirection="down"; let altitude=0, jump=0, slide=0, action="", actionTime=0, inside=null, volume=.55, rainPower=.7;let p,w,vx,vy,face,phase,wp,found,money,quest,armed,stun,weather=true,sound=false,flash=0,thunder=0,clock=0,last=0,run=false,keys={},prints=[],cam={x:0,y:0},audio=null;
-function reset(){p={x:1050,y:850};w={x:900,y:900};vx=vy=0;face=1;phase=wp=0;rootDirection="down";found=money=0;quest=false;armed=false;stun=0;flash=0;thunder=4;prints=[];keys={};run=false;altitude=jump=slide=actionTime=0;action="";inside=null;inventory=0;if(tradePanel){tradePanel.remove();tradePanel=null;}crystals.forEach(a=>a.got=false);coins.forEach(a=>a.got=false);}
+function reset(){p={x:1050,y:850};w={x:900,y:900};vx=vy=0;face=1;phase=wp=0;rootDirection="down";found=money=0;quest=false;armed=false;stun=0;weather=true;sound=false;flash=0;thunder=4;prints=[];keys={};run=false;altitude=jump=slide=actionTime=0;action="";inside=null;inventory=0;if(tradePanel){tradePanel.remove();tradePanel=null;}crystals.forEach(a=>a.got=false);coins.forEach(a=>a.got=false);}
 reset();
 function btn(parent,label,fn,aria){const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",aria||label);parent.append(b);if(fn)b.onclick=fn;return b;}
 function move(label,key,grid){const b=btn(pad,label,null,key);b.style.gridArea=grid;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[key]=true;};b.onpointerup=b.onpointercancel=()=>keys[key]=false;return b;}
@@ -39,7 +39,7 @@ const rain=btn(tools,"☂",()=>{weather=!weather;flash=0;rain.setAttribute("aria
 const snd=btn(tools,"♪",()=>{sound=!sound;snd.setAttribute("aria-pressed",String(sound));if(sound)startAudio();else if(master)master.gain.value=0;},"الصوت");snd.setAttribute("aria-pressed","false");
 btn(tools,"+",()=>{volume=Math.min(1,volume+.15);if(master&&sound)master.gain.value=volume;},"رفع الصوت");
 btn(tools,"−",()=>{volume=Math.max(0,volume-.15);if(master&&sound)master.gain.value=volume;},"خفض الصوت");
-btn(tools,"↺",reset,"إعادة");
+btn(tools,"↺",()=>{reset();rain.setAttribute("aria-pressed","true");snd.setAttribute("aria-pressed","false");},"إعادة");
 let master=null, noise=null, ambience=null, wind=null, nextStep=0, nextWolf=0, nextHowl=0;
 function startAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();if(!master){master=audio.createGain();master.gain.value=volume;master.connect(audio.destination);let n=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=n;ambience=bed(1800,.035);wind=bed(170,.045);}master.gain.value=volume;}catch{sound=false;}}
 function bed(freq,gain){let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=noise;src.loop=true;f.type="lowpass";f.frequency.value=freq;g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start();return g;}
