@@ -5,6 +5,17 @@
   const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k) || "null") || fallback; } catch (_) { return fallback; } };
   // This branch is development-only. Never fall back to the production Supabase project.
   const defaults = { url: "https://rkhyfpbmqjtoplomsmgt.supabase.co", anonKey: "sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA" };
+  // Migrate legacy storage once, before any session or cart is used.
+  // A matching current configuration preserves the current session.
+  const CFG = "joker.supabase.config.v1";
+  const savedConfig = read(CFG, null);
+  if (!savedConfig || savedConfig.url !== defaults.url || savedConfig.anonKey !== defaults.anonKey) {
+    try {
+      localStorage.removeItem(SESSION);
+      ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k));
+      localStorage.setItem(CFG, JSON.stringify(defaults));
+    } catch (_) {}
+  }
   const config = () => ({ ...defaults });
   const session = () => read(SESSION, null);
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
