@@ -2,41 +2,41 @@
   {
     "name": "market.webp",
     "format": "webp",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "license": "procedural-original",
-    "sha256": "cc4d394c07a4b3907024a06b1aae2df3761632d2f49391c4cb11f994373433a0"
+    "sha256": "54b828d90d29123a4e3be84668922778d541d348b1d6dca1b0e9ba601157a878"
   },
   {
     "name": "hero.webp",
     "format": "webp",
-    "width": 256,
-    "height": 384,
+    "width": 512,
+    "height": 768,
     "license": "procedural-original",
-    "sha256": "72e0616fd0ad2b8e023dbfc81e3907e727a9707b453b9c719790935b132a577e"
+    "sha256": "45049defd6c25fe8c105808e4e51def3558ed5ecb1e46010017536eace1dbe4b"
   },
   {
     "name": "wolf.webp",
     "format": "webp",
-    "width": 320,
-    "height": 256,
+    "width": 640,
+    "height": 512,
     "license": "procedural-original",
-    "sha256": "967e726cb66d5370a4c0c61c984546dc393e4f570375db0a3764bec21e46408e"
+    "sha256": "d5e1a8ea337878c28842c7854615287682b9ae841e20906be35b3ac24c41a363"
   },
   {
     "name": "crystal.webp",
     "format": "webp",
-    "width": 48,
-    "height": 64,
+    "width": 96,
+    "height": 128,
     "license": "procedural-original",
-    "sha256": "fb6079d6f2c3b3c267aa059db924da99ddd6f4515cc190715b8e6c07d4a9229b"
+    "sha256": "b4ea6132cb4ea2946bd7185f3cff742c0e494ac13415a9bc56fec7841c534326"
   },
   {
     "name": "trap.webp",
     "format": "webp",
-    "width": 96,
-    "height": 48,
+    "width": 192,
+    "height": 96,
     "license": "procedural-original",
-    "sha256": "db4d2d30957d1d559041dfe84b640db5dceb051cb0e3762ecd6cbeab95c0f759"
+    "sha256": "6bc2b1d04fa1b9da4dcdcc1006ed466075bdf76665e4dabd9abcb6b9cdc0411a"
   }
 ]
