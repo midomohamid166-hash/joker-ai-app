@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const scene=document.getElementById("market-scene"),dialog=document.getElementById("market-zoom-dialog"),slot=document.getElementById("market-zoom-slot"),open=document.getElementById("market-zoom"),close=document.getElementById("market-zoom-close");
-if(!scene||!dialog)return;
+if(!scene||!dialog||document.getElementById("city-canvas"))return;
 const css=document.createElement("style");css.textContent=`
 #market-scene{width:100%!important;height:auto!important;aspect-ratio:16/9!important;position:relative!important;top:auto!important;left:auto!important;transform:none!important;border-radius:0!important;overflow:hidden!important}
 #market-scene>img{display:none!important}
