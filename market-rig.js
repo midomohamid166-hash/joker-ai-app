@@ -7,8 +7,32 @@ const style=document.createElement("style");style.textContent="#market-scene img
 const mobileStyle=document.createElement("style");mobileStyle.textContent=`#market-zoom-dialog{padding:0!important}#market-zoom-dialog>div{gap:0!important}#market-zoom-dialog #market-zoom-close{position:absolute;top:6px;right:6px;z-index:20;opacity:.9}#market-zoom-dialog #market-zoom-slot{width:100%;height:100%;flex:1}#market-zoom-dialog #rig-controls{position:absolute;bottom:0;left:0;right:0;z-index:20;justify-content:center;margin:0;padding:5px;background:#101824bb;gap:4px}#market-zoom-dialog #rig-controls button{min-height:38px;padding:5px 9px;font-size:14px}#market-zoom-dialog #rig-controls span{color:white}#market-zoom-dialog #rig-controls button:last-of-type{display:none}`;document.head.append(mobileStyle);const home=document.createComment("rig controls");panel.before(home);dialog.addEventListener("close",()=>home.after(panel));document.getElementById("market-zoom").addEventListener("click",()=>{dialogSlot.parentElement.append(panel);});
 let mode="idle",dir=1,facing=1,wolfDir=1,wolfX=215,x=270,vel=0,t=0,wt=0,last=0,paused=false,cam=270,dist=0,footprints=[],assets=[],manifest={version:1,license:"procedural-original",assets:[]};
 function button(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;panel.append(b);return b;}
-button("← شمال",()=>{dir=-1;mode="walk";paused=false});button("يمين →",()=>{dir=1;mode="walk";paused=false});button("وقوف",()=>{mode="idle";paused=false});button("جري",()=>{mode="run";paused=false});button("التفاف",()=>{dir*=-1;mode="walk";paused=false});button("إعادة",()=>{x=270;wolfX=215;wolfDir=1;cam=270;vel=0;t=0;wt=0;mode="idle";dir=1;facing=1;dist=0;footprints=[]});
+const movement=document.createElement("div"),actions=document.createElement("div");movement.className="rig-move";actions.className="rig-actions";panel.append(movement,actions);
+function hold(label,fn){const b=button(label,fn);movement.append(b);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);fn();};return b;}
+hold("◀",()=>{dir=-1;mode="walk";paused=false});hold("▶",()=>{dir=1;mode="walk";paused=false});
+const run=button("جري",()=>{mode=mode==="run"?"walk":"run";paused=false});actions.append(run);
+const turn=button("↻",()=>{dir*=-1;mode="walk";paused=false});actions.append(turn);
+const reset=button("إعادة",()=>{x=270;wolfX=215;wolfDir=1;cam=270;vel=0;t=0;wt=0;mode="idle";dir=1;facing=1;dist=0;footprints=[]});actions.append(reset);
 const status=document.createElement("span");status.setAttribute("aria-live","polite");panel.append(status);
+const hud=document.createElement("style");hud.textContent=`
+#rig-controls{direction:ltr;justify-content:space-between}
+#rig-controls .rig-move,#rig-controls .rig-actions{display:flex;gap:10px;align-items:center}
+#rig-controls button{touch-action:manipulation;user-select:none}
+#rig-controls .rig-move button{touch-action:none}
+#market-zoom-dialog #rig-controls{position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom)) 0;display:flex;justify-content:space-between;align-items:end;background:transparent;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
+#market-zoom-dialog #rig-controls .rig-move,#market-zoom-dialog #rig-controls .rig-actions{pointer-events:auto;gap:8px}
+#market-zoom-dialog #rig-controls button{display:grid;place-items:center;width:clamp(44px,8vw,64px);height:clamp(44px,8vw,64px);padding:0;border-radius:50%;border:1px solid #ffffff80;background:#17263b99;color:white;font-size:20px;box-shadow:0 2px 8px #0005;opacity:1}
+#market-zoom-dialog #rig-controls span{display:none}
+#market-zoom-dialog #market-zoom-close{position:absolute;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:30;min-height:32px;min-width:32px;padding:3px 8px;border-radius:18px;background:#142033bb;color:white}
+#market-zoom-dialog #market-zoom-slot{height:100%;width:100%;flex:1}
+#market-zoom-dialog>div{height:100%;width:100%}
+#market-zoom-dialog #rig-controls button:last-of-type{display:grid}
+@media(orientation:portrait){#market-zoom-dialog:after{content:"↻ دوّر الموبايل للوضع الأفقي للعب";position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;background:#152238dd;color:white;padding:5px 10px;border-radius:12px;font-size:12px;pointer-events:none;white-space:nowrap}}
+`;document.head.append(hud);
+document.getElementById("market-zoom-close").textContent="✕";
+document.getElementById("market-zoom-close").setAttribute("aria-label","إغلاق المشهد");
+document.getElementById("market-zoom").addEventListener("click",()=>{try{const p=screen.orientation?.lock?.("landscape");if(p?.catch)p.catch(()=>{});}catch{}});
+dialog.addEventListener("close",()=>{try{screen.orientation?.unlock?.();}catch{}});
 const c=ctx;
 function oval(x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
 function limb(x,y,a,b,w,color){c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();}
