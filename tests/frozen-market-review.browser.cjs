@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  const review=page.locator('#frozen-market-review');
  await review.locator('#market-scene img').first().waitFor({timeout:30000});
  await page.waitForFunction(()=>document.querySelectorAll('#market-scene img').length===5);
- const manifest=JSON.parse(await review.locator('#market-manifest').innerText());
+ const manifest=JSON.parse(await review.locator('#market-manifest').textContent());
  assert.equal(manifest.length,5);
  for(const item of manifest){assert.equal(item.license,'procedural-original');assert.match(item.sha256,/^[a-f0-9]{64}$/);}
  await review.locator('#market-step').click();
