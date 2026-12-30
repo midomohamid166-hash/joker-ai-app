@@ -1,0 +1,15 @@
+name: Approved book test alignment
+on:
+  pull_request:
+    branches: [feature/joker-full-upgrade]
+permissions:
+  contents: read
+jobs:
+  book-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/joker-book-retrieval.test.cjs tests/joker-memory.test.cjs tests/joker-books.test.cjs tests/approved-book-gate.test.cjs tests/book-direct-gate.test.cjs
