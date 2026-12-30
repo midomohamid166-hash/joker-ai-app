@@ -25,6 +25,8 @@ test("Excluded books 178 cannot be retrieved",()=>{
  }
 });
 
+require("../knowledge/books/catalog.js");
+require("../joker-learning.js");
 test("Excluded book requests do not expose a source context",()=>{
  for(const id of [174,175,176,177,178,180]) assert.equal(globalThis.JokerLearning.contextFor("book "+id).includes("docs/books/"+id+"-"),false);
 });
