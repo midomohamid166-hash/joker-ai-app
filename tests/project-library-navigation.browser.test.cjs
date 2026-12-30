@@ -17,8 +17,8 @@ const assert=require('node:assert/strict');
   await page.goto('http://127.0.0.1:8765/projects.html');
   await page.locator('#games article').filter({hasText:'لعبة ثانية'}).getByRole('button',{name:'تعديل اللعبة'}).click();
   await page.waitForURL('**/game-studio.html?project=g-two*');
+  await page.frameLocator('#frame').getByRole('heading',{name:'لعبة ثانية'}).waitFor({state:'visible'});
   assert.equal(await page.locator('#saved').inputValue(),'g-two');
-  await page.frameLocator('#frame').getByRole('heading',{name:'لعبة ثانية'}).waitFor();
   console.log('PASS selected program and game open directly from project library');
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
