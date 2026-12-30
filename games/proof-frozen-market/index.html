@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#182b49;color:#e4f8fa;font:16px system-ui}main{max-width:960px;margin:auto;padding:16px}h1,h2{color:#e5b779}section{background:#344f68;border-radius:12px;padding:14px;margin:12px 0}img{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}a{color:#c2e5e8}.assets{display:flex;flex-wrap:wrap;gap:12px}.asset{background:#263d59;padding:12px;border-radius:8px}button{padding:10px;color:#182b49;background:#e5b779;border:0;border-radius:8px}i{display:inline-block;width:36px;height:28px;border-radius:4px;margin:3px}</style>
 <main><h1>السوق المتجمد — البوابة 1</h1><p>Joker Lab · معاينة الأسلوب والعالم والأصول</p><div id="app"></div></main>
 <script type="module">
-import {generate} from '../../joker-lab/gate1.mjs';
+import {generate} from '/joker-lab/gate1.mjs';
 const out=generate(),app=document.querySelector('#app');
 function section(title){let s=document.createElement('section'),h=document.createElement('h2');h.textContent=title;s.append(h);app.append(s);return s}
 function url(data,type){return URL.createObjectURL(new Blob([data],{type}))}
