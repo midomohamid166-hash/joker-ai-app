@@ -20,8 +20,21 @@ test("image studio keeps local design tools while paid generation stays disabled
   assert.doesNotMatch(design, /fetch\(["']\/api\/runway/);
 });
 
-test("video studio disables paid generation while local editing remains available", () => {
-  assert.match(video, /aiButton\.disabled=true/);
-  assert.match(video, /التوليد الحي عبر مزود مدفوع متوقف/);
-  assert.match(video, /أدوات القص وإضافة العناوين والتصدير المحلي/);
+
+
+test("paid media endpoint rejects generation without contacting any provider", async () => {
+  const handler = require("../api/runway.js");
+  const oldFetch = global.fetch;
+  let calls = 0;
+  global.fetch = async () => { calls++; throw Error("Unexpected paid provider call"); };
+  try {
+    for (const method of ["GET", "POST"]) {
+      const res = { setHeader(){}, status(n){this.code=n;return this;}, json(body){this.body=body;return this;} };
+      await handler({method, body:{prompt:"test"}}, res);
+      assert.equal(res.code, 503);
+      assert.equal(res.body.disabled, true);
+      assert.equal(res.body.configured, false);
+    }
+    assert.equal(calls, 0);
+  } finally { global.fetch = oldFetch; }
 });

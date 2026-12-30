@@ -28,11 +28,6 @@ async function main() {
       id: 165,
       question: "الكتاب 165 Advanced Cybersecurity Guide: اشرح Defense in Depth وكيف يقلل أثر اختراق مكون واحد، واربطه بمبدأ Least Privilege.",
       required: [/(?:Defense in Depth|الدفاع متعدد الطبقات)/i, /(?:Least Privilege|أقل\s*(?:صلاحية|امتيازات))/i]
-    },
-    {
-      id: 200,
-      question: "الكتاب 200 Real-Time Audio & Video Communication: اشرح Jitter Buffer ودوره في التعامل مع تقلبات الشبكة، واربطه بميزانية التأخير ومزامنة الصوت والفيديو.",
-      required: [/(?:Jitter Buffer|مخزن التذبذب)/i, /(?:latency|التأخير)/i, /(?:synchronization|المزامنة|مزامنة)/i]
     }
   ];
   const results = [];

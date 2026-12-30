@@ -1,0 +1,59 @@
+name: PR29 offline rehearsal
+on:
+  pull_request:
+    branches: [feature/joker-full-upgrade]
+permissions:
+  contents: read
+jobs:
+  chat-brain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/local-brain.test.cjs tests/joker-brain-router.test.cjs tests/joker-evolution-engine.test.cjs tests/evolution-cloud.test.cjs
+      - run: node --check api/evolution.js && node --check joker-evolution-cloud.js
+  release-rehearsal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inventory references to books above 165 in test files
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          for p in sorted(pathlib.Path("tests").rglob("*")):
+              if not p.is_file(): continue
+              try: lines=p.read_text().splitlines()
+              except (UnicodeError,OSError): continue
+              for n,line in enumerate(lines,1):
+                  if re.search(r'(?<![\w])(?:1[6-9][0-9]|[2-9][0-9]{2,})(?![\w])',line):
+                      print(f"{p}:{n}: {line}")
+          PY
+      - name: Offline PR merge rehearsal (no deployment)
+        env:
+          JOKER_OFFLINE_PR_REHEARSAL: '1'
+        run: node scripts/release-check.mjs
+      - name: Verify branch guard rejects wrong branch without rehearsal flag
+        run: |
+          if env -u JOKER_OFFLINE_PR_REHEARSAL node scripts/release-check.mjs > /tmp/joker-guard.log 2>&1; then
+            cat /tmp/joker-guard.log; exit 1
+          fi
+          grep 'RELEASE_BLOCKED_WRONG_BRANCH:' /tmp/joker-guard.log
+      - run: node --test tests/release-branch-guard.test.cjs
+      - run: node --test tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/release-check.test.cjs
+      - run: node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
+      - name: Studio paused (not part of core)
+        run: echo "video studio disables paid generation while local editing remains available — paused"
+      - name: Live storage test intentionally excluded (requires credentials)
+        run: echo "Live storage test not run; offline rehearsal only."

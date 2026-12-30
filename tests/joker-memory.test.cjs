@@ -104,10 +104,10 @@ test("Joker project decisions and actual book catalog survive closing and openin
   assert.ok(learning, "real JokerLearning catalog must load");
   const books = learning.books();
   const ids = books.map(book => Number(book.id)).sort((a, b) => a - b);
-  assert.equal(books.length, 202);
+  assert.equal(books.length, 165);
   assert.equal(ids.includes(166), false);
-  assert.equal(ids.includes(174), true);
-  assert.equal(ids.includes(210), true);
+  assert.equal(ids.includes(174), false);
+  assert.equal(ids.includes(210), false);
 
   const { memory, reopen } = createMemory(learning);
   const snapshot = {
@@ -118,7 +118,7 @@ test("Joker project decisions and actual book catalog survive closing and openin
       { key: "build-quality", text: "بناء البرامج والألعاب كاملًا بعد اتفاق واضح واختبار كل وظيفة." },
       { key: "store", text: "المتجر رقمي للألعاب والتطبيقات والبرامج، والمرحلة التجريبية بلا دفع حقيقي." }
     ],
-    books: "فهرس JokerLearning الفعلي: " + books.length + " كتابًا؛ المعرّفات الموجودة 1–165 و174–210؛ الناقصة 166–173. كتاب 166 لم يُنشأ."
+    books: "فهرس JokerLearning الفعلي: " + books.length + " كتابًا؛ المعرّفات المعتمدة 1–165؛ المستبعدة بعد 165. كتاب 166 لم يُنشأ."
   };
   assert.equal(memory.rememberProjectSnapshot(snapshot).length, 6);
 
@@ -131,10 +131,8 @@ test("Joker project decisions and actual book catalog survive closing and openin
   assert.match(afterReopen.contextFor("ما هو مشروع Joker؟"), /تطبيق ذكاء اصطناعي متكامل/);
   assert.match(afterReopen.contextFor("قرارات التطوير Groq وProduction"), /ممنوع main وProduction/);
   assert.match(afterReopen.contextFor("Groq Gemini"), /الأولوية لمزوّد Groq باستخدام مفاتيح البيئة الموجودة، مع Gemini Flash-Lite كبديل/);
-  assert.match(afterReopen.contextFor("فهرس الكتب"), /202 كتابًا/);
-  const actualBook = afterReopen.contextFor("كتاب 174");
-  assert.ok(actualBook.includes(books.find(book => book.id === 174).title));
-  assert.ok(actualBook.includes("docs/books/174-"));
+  assert.match(afterReopen.contextFor("فهرس الكتب"), /165 كتابًا/);
+  assert.equal(books.some(book => Number(book.id) === 174), false);
 });
 
 test("chat startup refreshes the project snapshot from the real JokerLearning catalog", () => {

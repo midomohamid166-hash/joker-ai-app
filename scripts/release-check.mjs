@@ -4,7 +4,14 @@ import path from "node:path";
 const root=process.cwd(),expectedBranch="feature/joker-full-upgrade";
 const run=(args)=>execFileSync("git",args,{cwd:root,encoding:"utf8"}).trim();
 const branch=run(["branch","--show-current"])||process.env.GITHUB_REF_NAME||"";
-if(branch!==expectedBranch)throw new Error("RELEASE_BLOCKED_WRONG_BRANCH:"+branch);
+// Only an explicitly marked pull-request rehearsal may use its merge ref.
+// A push, dispatch, or any other event cannot use this exception.
+const offlinePrRehearsal=process.env.JOKER_OFFLINE_PR_REHEARSAL==="1"
+  && process.env.GITHUB_EVENT_NAME==="pull_request"
+  && /^refs\/pull\/[1-9]\d*\/merge$/.test(process.env.GITHUB_REF||"")
+  && branch===process.env.GITHUB_REF_NAME
+  && /^[1-9]\d*\/merge$/.test(branch);
+if(branch!==expectedBranch&&!offlinePrRehearsal)throw new Error("RELEASE_BLOCKED_WRONG_BRANCH:"+branch);
 const commit=run(["rev-parse","HEAD"]);
 const previous=run(["rev-parse","HEAD^"]);
 const required=["index.html","home.html","chat.html","program-studio.html","game-studio.html","store.html","projects.html","cyber-lab.html","video-studio.html","admin-dashboard.html","notifications.html","offline-sync-lab.html","joker-royal.css","joker-learning.js","joker-notification-delivery.js","joker-offline-sync.js","service-worker.js","supabase/client.js","supabase/notification-delivery-migration.sql","supabase/offline-sync-migration.sql","supabase/admin-rbac-workflow-migration.sql","docs/books/178-application-deployment-cicd-production-operations.md","vercel.json"];

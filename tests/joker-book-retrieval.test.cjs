@@ -16,19 +16,18 @@ test("English book titles are classified by category when catalog IDs are unknow
  assert.ok(retrieval.categories({id:306,title:"Backend API Database Architecture"}).includes("program"));
 });
 
-test("program requests retrieve verified backend/API paragraphs from Book 195",()=>{
- const result=retrieval.retrieveForAgent("REST GraphQL API contracts backend architecture database transactions idempotency","program",{limit:8});
- assert.equal(result.status,"evidence_found");
- assert.ok(result.sources.some(s=>s.bookId===195&&s.section==="7. Database Transactions"));
- const source=result.sources.find(s=>s.bookId===195);
- assert.ok(fs.readFileSync(path.join(root,source.path),"utf8").includes(source.excerpt));
+test("program retrieval excludes Book 195",()=>{
+ const result=retrieval.retrieveForAgent("كتاب 195","program",{limit:8});
+ assert.equal(result.status,"no_evidence");
+ assert.deepEqual(result.sources,[]);
 });
 
-test("game requests retrieve authoritative netcode paragraphs from game books",()=>{
- const result=retrieval.retrieveForAgent("multiplayer game server authoritative netcode snapshots interpolation","game");
- assert.equal(result.status,"evidence_found");
- assert.ok(result.sources.some(s=>[179,180].includes(s.bookId)));
- assert.ok(result.sources.every(s=>retrieval.categories({id:s.bookId,title:s.title,topic:""}).includes("game")));
+test("game retrieval excludes Books 179 and 180",()=>{
+ for(const id of [179,180]){
+  const result=retrieval.retrieveForAgent("كتاب "+id,"game");
+  assert.equal(result.status,"no_evidence");
+  assert.deepEqual(result.sources,[]);
+ }
 });
 
 test("design requests retrieve real UI design paragraphs from Book 19",()=>{
@@ -38,13 +37,12 @@ test("design requests retrieve real UI design paragraphs from Book 19",()=>{
  assert.ok(result.sources.some(s=>/التباين|الألوان|اللمس/.test(s.excerpt)));
 });
 
-test("knowledge agent searches the full available corpus then identifies the game target",()=>{
+test("knowledge agent searches only the approved corpus",()=>{
  const result=retrieval.retrieveForAgent("وكيل المعرفة ابحث في الكتب عن لعبة جماعية server authoritative netcode","knowledge");
  assert.equal(result.scope,"all");
  assert.equal(result.targetAgent,"game");
- assert.ok(result.indexedBooks>=200);
- assert.ok(result.indexedBooks>0);
- assert.ok(result.sources.some(s=>s.bookId===179||s.bookId===180));
+ assert.equal(result.indexedBooks,165);
+ assert.ok(result.sources.every(s=>s.bookId>=1&&s.bookId<=165));
 });
 
 test("specialist scope never cites an unrelated game book to image/design",()=>{
@@ -66,9 +64,8 @@ test("book numbers 166-173 are excluded even if a caller supplies fake catalog r
  assert.equal(retrieval.PRESENT(173),false);
 });
 
-test("offline app example returns actual fragments from Book 176",()=>{
- const result=retrieval.retrieveForAgent("offline first local save cloud sync mutation ID retry conflict","program");
- assert.ok(result.sources.some(s=>s.bookId===176));
- const source=result.sources.find(s=>s.bookId===176);
- assert.ok(fs.readFileSync(path.join(root,source.path),"utf8").includes(source.excerpt));
+test("offline app retrieval excludes Book 176",()=>{
+ const result=retrieval.retrieveForAgent("كتاب 176","program");
+ assert.equal(result.status,"no_evidence");
+ assert.deepEqual(result.sources,[]);
 });
