@@ -8,14 +8,14 @@ const levels=[
 {length:2200,checkpoint:1050,platforms:[[0,390,440],[490,340,180],[720,390,400],[1170,350,180],[1400,390,800]],spikes:[430,680,1360],fire:[830,1500],enemies:[['ground',570],['ranged',940],['fly',1600]]},
 {length:2600,checkpoint:1250,platforms:[[0,390,360],[410,330,150],[610,380,240],[900,320,160],[1110,390,420],[1580,330,170],[1800,390,800]],spikes:[350,570,860,1540],fire:[700,1350,1950],enemies:[['ground',700],['ranged',1200],['fly',1750],['ground',2100]]},
 {length:3000,checkpoint:1350,platforms:[[0,390,350],[400,330,140],[590,390,260],[900,320,160],[1110,390,430],[1590,330,140],[1780,390,1220]],spikes:[340,550,860,1550,1750],fire:[700,1200,1900,2100],enemies:[['ground',650],['ranged',1150],['fly',1700],['ground',1950],['ranged',2150]]}];
-let n=0,p,enemy=[],shots=[],plats=[],mode='ready',keys=new Set(),cp=0,boss=null,t=0,cam=0,prev=0,attack=0,cool=0,inv=0,edge={},lastHit=new Set(),events=[];
+levels.splice(1); levels[0].enemies=[]; let n=0,p,enemy=[],shots=[],plats=[],mode='ready',keys=new Set(),cp=0,boss=null,t=0,cam=0,prev=0,attack=0,cool=0,inv=0,edge={},lastHit=new Set(),events=[];
 function log(s){events.push(s);if(events.length>100)events.shift()}
 function loadLevel(i,restore=false){n=i;let l=levels[n];plats=l.platforms.map((a,j)=>({x:a[0],y:a[1],w:a[2],fall:j===1||j===3,timer:0}));enemy=l.enemies.map(([type,x])=>({type,x,home:x,y:type==='fly'?235:350,hp:3,fire:1.5,phase:0}));shots=[];boss=null;cp=restore?l.checkpoint:0;p={x:cp+35,y:340,w:24,h:36,vy:0,hp:6,jumps:0,ground:false,face:1};cool=attack=inv=0;keys.clear();edge={};cam=0;mode='playing';log('level '+(n+1));}
 function save(){if(mode!=='playing')return;try{localStorage.setItem(K,JSON.stringify({n,cp,hp:p.hp}));$('message').textContent='تم الحفظ';log('save')}catch{log('save failed')}}
 function resume(){try{let s=JSON.parse(localStorage.getItem(K));if(!s||!Number.isInteger(s.n)||s.n<0||s.n>2||![0,levels[s.n].checkpoint].includes(s.cp)||s.hp<1||s.hp>6)throw Error();loadLevel(s.n);cp=s.cp;p.x=cp+35;p.hp=s.hp;hide();log('resume')}catch{$('message').textContent='لا يوجد حفظ صالح'}}
 function hide(){$('overlay').hidden=true}
 function overlay(s,button){$('message').textContent=s;$('go').textContent=button;$('overlay').hidden=false;$('resume').hidden=!localStorage.getItem(K)}
-function start(){if(mode==='paused'){mode='playing';hide();return}if(mode==='lost'){loadLevel(n);p.x=cp+35;hide();return}loadLevel(0);hide()}
+function start(){if(mode==='paused'){mode='playing';hide();return}if(mode==='won'){loadLevel(0);hide();return}if(mode==='lost'){loadLevel(n);p.x=cp+35;hide();return}loadLevel(0);hide()}
 function damage(){if(inv>0||cool>0.65||mode!=='playing')return;p.hp--;inv=1;log('damage');if(p.hp<=0){mode='lost';keys.clear();overlay('خسرت — أعد المحاولة','إعادة');log('loss')}}
 function hit(e){if(e.hp<=0)return;e.hp--;log('hit');if(e.hp<=0)log(e===boss?'boss defeated':'enemy defeated')}
 function down(k){if(!keys.has(k))edge[k]=true;keys.add(k)}
@@ -42,7 +42,7 @@ if(p.x>l.length-260&&n===2&&!boss){boss={x:l.length-145,y:320,hp:18,fire:1,phase
 if(boss&&boss.hp>0){let phase=boss.hp<=6?3:boss.hp<=12?2:1;boss.phase=phase;boss.fire-=dt;if(boss.fire<=0){let type=Math.floor(t*2)%3;shots.push({x:boss.x,y:type===0?360:300,v:-200-phase*45,kind:type});if(type===1)shots.push({x:boss.x-35,y:385,v:-250-phase*40,kind:1});if(type===2){boss.x=Math.max(p.x+35,boss.x-65);if(overlap(p,{x:boss.x,y:boss.y,w:65,h:70}))damage()}boss.fire=1.6-phase*.3;log('boss attack '+type)}
 if(overlap(p,{x:boss.x,y:boss.y,w:65,h:70}))damage();if(attack>0&&!lastHit.has(boss)&&Math.abs(p.x+12-boss.x-30)<65&&Math.abs(p.y-boss.y)<75){hit(boss);lastHit.add(boss);if(boss.hp<=0){mode='won';keys.clear();overlay('فوز! هُزم الزعيم','العب مجددًا')}}}
 for(let s of shots){s.x+=s.v*dt;if(overlap(p,{x:s.x,y:s.y,w:12,h:12})){damage();s.dead=true}}shots=shots.filter(s=>!s.dead&&s.x>0&&s.x<l.length);
-if(n<2&&p.x>l.length-45&&mode==='playing'){loadLevel(n+1);save()}
+if(p.x>l.length-45&&mode==='playing'){mode='won';keys.clear();overlay('اكتملت المرحلة','إعادة');log('stage complete')}
 cam=Math.max(0,Math.min(l.length-800,p.x-300));edge={};}
 function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x-cam,y,w,h)}
 function draw(){g.fillStyle=['#172b42','#30233f','#39232a'][n];g.fillRect(0,0,800,450);g.fillStyle='#ffffff18';for(let i=0;i<18;i++){g.beginPath();g.arc((i*113-cam*.15%800+800)%800,35+i*19%150,2,0,7);g.fill()}
@@ -54,7 +54,7 @@ for(let e of enemy)if(e.hp>0){rect(e.x,e.y,30,35,e.type==='fly'?'#b88aff':e.type
 for(let s of shots)rect(s.x,s.y,12,12,'#ffb12d');
 if(boss&&boss.hp>0){rect(boss.x,boss.y,65,70,'#b83e56');rect(boss.x+8,boss.y-12,48,12,'#ffd36a')}
 if(p){rect(p.x,p.y,p.w,p.h,inv>0?'#fff':'#57e7db');rect(p.x+5,p.y+5,14,6,'#162a45');if(attack>0)rect(p.x+(p.face>0?24:-40),p.y+12,40,7,'#ffe7a0')}
-$('hp').textContent='♥'.repeat(p?.hp||0)+'♡'.repeat(6-(p?.hp||0));$('level').textContent='المرحلة '+(n+1)+'/3';$('dash').textContent=cool>0?'داش '+cool.toFixed(1):'داش جاهز';$('bossbar').hidden=!boss;$('bh').value=boss?boss.hp:18;
+$('hp').textContent='♥'.repeat(p?.hp||0)+'♡'.repeat(6-(p?.hp||0));$('level').textContent='المرحلة '+(n+1)+'/1';$('dash').textContent=cool>0?'داش '+cool.toFixed(1):'داش جاهز';$('bossbar').hidden=!boss;$('bh').value=boss?boss.hp:18;
 }
 function frame(ms){let dt=prev?Math.min(.04,(ms-prev)/1000):0;prev=ms;step(dt);draw();requestAnimationFrame(frame)}
 loadLevel(0);mode='ready';overlay('قلعة الرماد','ابدأ');requestAnimationFrame(frame);
