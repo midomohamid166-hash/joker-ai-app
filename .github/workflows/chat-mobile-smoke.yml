@@ -48,7 +48,7 @@ jobs:
               try{
                 payload=request.postDataJSON();
                 if(!payload||!Array.isArray(payload.messages))throw new Error('POST body is not the expected chat JSON payload');
-                await route.fulfill({status:200,headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'**رد اختبار الشات المحلي وصل بنجاح.**\\nرابط: https://example.com/path?source=mobile&mode=rtl'})});
+                await route.fulfill({status:200,headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({ok:true,provider:'Local browser fixture',reply:'**رد اختبار الشات المحلي وصل بنجاح.**\nرابط: https://example.com/path?source=mobile&mode=rtl'})});
               }catch(error){routeFailure=error.message;throw error;}
               console.log('CHAT_SMOKE_INTERCEPT '+JSON.stringify({method:request.method(),pathname:url.pathname,query:url.search,contentType:request.headers()['content-type']||'',transport:'JSON'}));
             });
@@ -70,7 +70,7 @@ jobs:
               }
               assert.ok(routeHit,'the exact /api/chat endpoint must be intercepted, including any query string');
               assert.equal(apiResponse.status(),200,'chat fixture returns HTTP 200');
-              assert.match(apiResponse.headers()['content-type']||'',/application\\/json/i,'chat fixture must return JSON, not an SSE stream');
+              assert.ok((apiResponse.headers()['content-type']||'').includes('application/json'),'chat fixture must return JSON, not an SSE stream');
               const fixture=await apiResponse.json();
               assert.equal(fixture.ok,true);
               assert.equal(fixture.provider,'Local browser fixture');
