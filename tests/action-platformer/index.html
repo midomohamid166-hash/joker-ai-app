@@ -1,0 +1,63 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قلعة الرماد</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101625;color:white;font:16px system-ui;text-align:center}main{max-width:960px;margin:auto;padding:8px}canvas{width:100%;display:block;border:2px solid #c99a55;border-radius:12px;touch-action:none}button{background:#273b59;color:white;border:1px solid #7c9fc5;border-radius:12px;padding:12px;min-width:48px;min-height:48px;font:inherit;touch-action:none}#pad{display:flex;justify-content:space-between;gap:4px;direction:ltr;margin:8px 0}#pad button{flex:1}#overlay{position:absolute;inset:0;background:#101625dd;display:grid;place-content:center;gap:12px}#overlay[hidden]{display:none}.stage{position:relative}h1{font-size:20px;margin:4px}#hud{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}progress{accent-color:#f05a5a}small{color:#b8c9e0}</style>
+<main><h1>قلعة الرماد</h1><div id="hud"><span id="hp"></span><span id="level"></span><span id="dash"></span></div><div id="bossbar" hidden>الزعيم <progress id="bh" max="18" value="18"></progress></div><div class="stage"><canvas id="game" width="800" height="450"></canvas><div id="overlay"><strong id="message">قلعة الرماد</strong><button id="go">ابدأ</button><button id="resume">فتح الحفظ</button></div></div><div id="pad"><button data-key="left">◀</button><button data-key="right">▶</button><button data-key="jump">قفز</button><button data-key="attack">سيف</button><button data-key="dash">داش</button></div><button id="save">حفظ</button><button id="pause">إيقاف</button><small>الأسهم أو A/D للحركة، W للقفز، J للسيف، K للداش</small></main>
+<script>
+(()=>{'use strict';
+const $=s=>document.getElementById(s),c=$('game'),g=c.getContext('2d'),K='joker-ash-save-v1';
+const levels=[
+{length:2200,checkpoint:1050,platforms:[[0,390,440],[490,340,180],[720,390,400],[1170,350,180],[1400,390,800]],spikes:[430,680,1360],fire:[830,1500],enemies:[['ground',570],['ranged',940],['fly',1600]]},
+{length:2600,checkpoint:1250,platforms:[[0,390,360],[410,330,150],[610,380,240],[900,320,160],[1110,390,420],[1580,330,170],[1800,390,800]],spikes:[350,570,860,1540],fire:[700,1350,1950],enemies:[['ground',700],['ranged',1200],['fly',1750],['ground',2100]]},
+{length:3000,checkpoint:1350,platforms:[[0,390,350],[400,330,140],[590,390,260],[900,320,160],[1110,390,430],[1590,330,140],[1780,390,1220]],spikes:[340,550,860,1550,1750],fire:[700,1200,1900,2100],enemies:[['ground',650],['ranged',1150],['fly',1700],['ground',1950],['ranged',2150]]}];
+let n=0,p,enemy=[],shots=[],plats=[],mode='ready',keys=new Set(),cp=0,boss=null,t=0,cam=0,prev=0,attack=0,cool=0,inv=0,edge={},lastHit=new Set(),events=[];
+function log(s){events.push(s);if(events.length>100)events.shift()}
+function loadLevel(i,restore=false){n=i;let l=levels[n];plats=l.platforms.map((a,j)=>({x:a[0],y:a[1],w:a[2],fall:j===1||j===3,timer:0}));enemy=l.enemies.map(([type,x])=>({type,x,home:x,y:type==='fly'?235:350,hp:3,fire:1.5,phase:0}));shots=[];boss=null;cp=restore?l.checkpoint:0;p={x:cp+35,y:340,w:24,h:36,vy:0,hp:6,jumps:0,ground:false,face:1};cool=attack=inv=0;keys.clear();edge={};cam=0;mode='playing';log('level '+(n+1));}
+function save(){if(mode!=='playing')return;try{localStorage.setItem(K,JSON.stringify({n,cp,hp:p.hp}));$('message').textContent='تم الحفظ';log('save')}catch{log('save failed')}}
+function resume(){try{let s=JSON.parse(localStorage.getItem(K));if(!s||!Number.isInteger(s.n)||s.n<0||s.n>2||![0,levels[s.n].checkpoint].includes(s.cp)||s.hp<1||s.hp>6)throw Error();loadLevel(s.n);cp=s.cp;p.x=cp+35;p.hp=s.hp;hide();log('resume')}catch{$('message').textContent='لا يوجد حفظ صالح'}}
+function hide(){$('overlay').hidden=true}
+function overlay(s,button){$('message').textContent=s;$('go').textContent=button;$('overlay').hidden=false;$('resume').hidden=!localStorage.getItem(K)}
+function start(){if(mode==='paused'){mode='playing';hide();return}if(mode==='lost'){loadLevel(n);p.x=cp+35;hide();return}loadLevel(0);hide()}
+function damage(){if(inv>0||cool>0.65||mode!=='playing')return;p.hp--;inv=1;log('damage');if(p.hp<=0){mode='lost';keys.clear();overlay('خسرت — أعد المحاولة','إعادة');log('loss')}}
+function hit(e){if(e.hp<=0)return;e.hp--;log('hit');if(e.hp<=0)log(e===boss?'boss defeated':'enemy defeated')}
+function down(k){if(!keys.has(k))edge[k]=true;keys.add(k)}
+function up(k){keys.delete(k)}
+const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',j:'attack',k:'dash'};
+addEventListener('keydown',e=>{let k=map[e.key];if(k){e.preventDefault();down(k)}});addEventListener('keyup',e=>{if(map[e.key])up(map[e.key])});addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(k)};b.onpointerup=b.onpointercancel=()=>up(k)});
+$('go').onclick=start;$('resume').onclick=resume;$('save').onclick=save;$('pause').onclick=()=>{if(mode==='playing'){mode='paused';keys.clear();overlay('متوقف','متابعة')}};
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function step(dt){if(mode!=='playing')return;t+=dt;inv=Math.max(0,inv-dt);cool=Math.max(0,cool-dt);attack=Math.max(0,attack-dt);
+let dir=(keys.has('right')?1:0)-(keys.has('left')?1:0);if(dir)p.face=dir;
+if(edge.jump&&p.jumps<2){p.vy=-440;p.jumps++;p.ground=false;log('jump')}
+if(edge.attack&&attack===0){attack=.24;lastHit.clear()}
+if(edge.dash&&cool===0){cool=1.4;p.dash=.18;log('dash')}
+p.dash=Math.max(0,(p.dash||0)-dt);let speed=p.dash?650:225;p.x=Math.max(0,Math.min(levels[n].length-25,p.x+(p.dash?p.face:dir)*speed*dt));
+let old=p.y+p.h;p.vy+=1050*dt;p.y+=p.vy*dt;p.ground=false;
+for(let a of plats){if(a.timer>0)a.timer-=dt;if(a.fall&&a.timer<0){if(a.timer< -2.5)a.timer=0;continue}if(p.vy>=0&&old<=a.y+2&&p.y+p.h>=a.y&&p.x+p.w>a.x&&p.x<a.x+a.w){p.y=a.y-p.h;p.vy=0;p.ground=true;p.jumps=0;if(a.fall&&a.timer===0)a.timer=.6}}
+if(p.y>470){damage();if(mode==='playing'){p.x=cp+35;p.y=300;p.vy=0;p.jumps=0}}
+let l=levels[n];for(let x of l.spikes)if(overlap(p,{x,y:375,w:35,h:20}))damage();
+for(let x of l.fire)if(t%2<.9&&overlap(p,{x,y:340,w:30,h:50}))damage();
+for(let e of enemy){if(e.hp<=0)continue;let dist=p.x-e.x;if(Math.abs(dist)<450){if(e.type==='ground')e.x+=Math.sign(dist)*85*dt;if(e.type==='fly'){e.x+=Math.sign(dist)*55*dt;e.y=230+Math.sin(t*3)*30}if(e.type==='ranged'){e.fire-=dt;if(e.fire<=0){shots.push({x:e.x,y:e.y+12,v:Math.sign(dist)*180});e.fire=1.8}}}if(overlap(p,{x:e.x,y:e.y,w:30,h:35}))damage();if(attack>0&&!lastHit.has(e)&&Math.abs(p.x+12-e.x-15)<55&&Math.abs(p.y-e.y)<55){hit(e);lastHit.add(e)}}
+if(p.x>=l.checkpoint&&cp===0){cp=l.checkpoint;save();log('checkpoint')}
+if(p.x>l.length-260&&n===2&&!boss){boss={x:l.length-145,y:320,hp:18,fire:1,phase:0};log('boss start')}
+if(boss&&boss.hp>0){let phase=boss.hp<=6?3:boss.hp<=12?2:1;boss.phase=phase;boss.fire-=dt;if(boss.fire<=0){let type=Math.floor(t*2)%3;shots.push({x:boss.x,y:type===0?360:300,v:-200-phase*45,kind:type});if(type===1)shots.push({x:boss.x-35,y:385,v:-250-phase*40,kind:1});if(type===2){boss.x=Math.max(p.x+35,boss.x-65);if(overlap(p,{x:boss.x,y:boss.y,w:65,h:70}))damage()}boss.fire=1.6-phase*.3;log('boss attack '+type)}
+if(overlap(p,{x:boss.x,y:boss.y,w:65,h:70}))damage();if(attack>0&&!lastHit.has(boss)&&Math.abs(p.x+12-boss.x-30)<65&&Math.abs(p.y-boss.y)<75){hit(boss);lastHit.add(boss);if(boss.hp<=0){mode='won';keys.clear();overlay('فوز! هُزم الزعيم','العب مجددًا')}}}
+for(let s of shots){s.x+=s.v*dt;if(overlap(p,{x:s.x,y:s.y,w:12,h:12})){damage();s.dead=true}}shots=shots.filter(s=>!s.dead&&s.x>0&&s.x<l.length);
+if(n<2&&p.x>l.length-45&&mode==='playing'){loadLevel(n+1);save()}
+cam=Math.max(0,Math.min(l.length-800,p.x-300));edge={};}
+function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x-cam,y,w,h)}
+function draw(){g.fillStyle=['#172b42','#30233f','#39232a'][n];g.fillRect(0,0,800,450);g.fillStyle='#ffffff18';for(let i=0;i<18;i++){g.beginPath();g.arc((i*113-cam*.15%800+800)%800,35+i*19%150,2,0,7);g.fill()}
+for(let a of plats){if(a.fall&&a.timer<0)continue;rect(a.x,a.y,a.w,70,a.fall?'#986443':'#526780');rect(a.x,a.y,a.w,5,'#d2ad6c')}
+for(let x of levels[n].spikes){g.fillStyle='#e0e6ed';for(let j=0;j<4;j++){g.beginPath();g.moveTo(x-cam+j*9,395);g.lineTo(x-cam+j*9+5,373);g.lineTo(x-cam+j*9+10,395);g.fill()}}
+for(let x of levels[n].fire){rect(x,383,30,7,'#793e29');if(t%2<.9)rect(x,340,30,50,'#ff7733')}
+rect(levels[n].checkpoint,320,5,70,'#e3bd64');rect(levels[n].checkpoint+5,320,25,16,cp?'#6ef5ae':'#e3bd64');
+for(let e of enemy)if(e.hp>0){rect(e.x,e.y,30,35,e.type==='fly'?'#b88aff':e.type==='ranged'?'#ffb15c':'#e45367');rect(e.x,e.y-7,30*e.hp/3,4,'#ff7373')}
+for(let s of shots)rect(s.x,s.y,12,12,'#ffb12d');
+if(boss&&boss.hp>0){rect(boss.x,boss.y,65,70,'#b83e56');rect(boss.x+8,boss.y-12,48,12,'#ffd36a')}
+if(p){rect(p.x,p.y,p.w,p.h,inv>0?'#fff':'#57e7db');rect(p.x+5,p.y+5,14,6,'#162a45');if(attack>0)rect(p.x+(p.face>0?24:-40),p.y+12,40,7,'#ffe7a0')}
+$('hp').textContent='♥'.repeat(p?.hp||0)+'♡'.repeat(6-(p?.hp||0));$('level').textContent='المرحلة '+(n+1)+'/3';$('dash').textContent=cool>0?'داش '+cool.toFixed(1):'داش جاهز';$('bossbar').hidden=!boss;$('bh').value=boss?boss.hp:18;
+}
+function frame(ms){let dt=prev?Math.min(.04,(ms-prev)/1000):0;prev=ms;step(dt);draw();requestAnimationFrame(frame)}
+loadLevel(0);mode='ready';overlay('قلعة الرماد','ابدأ');requestAnimationFrame(frame);
+window.gameStatus=()=>({n,mode,cp,hp:p.hp,x:p.x,y:p.y,boss:boss?.hp??null,events:[...events]});
+})();
+</script></html>
