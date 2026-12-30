@@ -1,0 +1,15 @@
+name: Approved book gate
+on:
+  pull_request:
+    branches: [feature/joker-full-upgrade]
+  push:
+    branches: [feature/joker-full-upgrade]
+jobs:
+  approved-books:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/approved-book-gate.test.cjs
