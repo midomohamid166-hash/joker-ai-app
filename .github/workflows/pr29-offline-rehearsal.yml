@@ -52,7 +52,7 @@ jobs:
           grep 'RELEASE_BLOCKED_WRONG_BRANCH:' /tmp/joker-guard.log
       - run: node --test tests/release-branch-guard.test.cjs
       - run: node --test tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/release-check.test.cjs
-      - run: node --test --test-name-pattern='^(?!video studio disables paid generation while local editing remains available)' tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
+      - run: node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
       - name: Studio paused (not part of core)
         run: echo "video studio disables paid generation while local editing remains available — paused"
       - name: Live storage test intentionally excluded (requires credentials)
