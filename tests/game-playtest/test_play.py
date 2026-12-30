@@ -21,43 +21,49 @@ async def main():
             # Serve the exported HTML as a standalone document, outside Joker.
             await page.goto((out/'game.html').resolve().as_uri())
             await page.locator('#start').click()
+            async def until(axis, value, key):
+                await page.keyboard.down(key)
+                try:
+                    await page.wait_for_function("([axis,v]) => Math.abs(Number(document.querySelector('#board').dataset[axis])-v)<5",arg=[axis,value],timeout=12000)
+                finally:
+                    await page.keyboard.up(key)
             if mode=='desktop':
-                async def move(key,seconds):
-                    await page.keyboard.down(key); await page.wait_for_timeout(seconds*1000); await page.keyboard.up(key)
-                await move('ArrowLeft',.76)
-                await move('ArrowUp',.55)
+                await until('x',70,'ArrowLeft')
+                await until('y',300,'ArrowUp')
                 assert '1/3' in await page.locator('#status').inner_text()
                 await page.locator('#save').click()
                 await page.reload()
                 await page.locator('#resume').click()
                 assert '1/3' in await page.locator('#status').inner_text()
-                await move('ArrowRight',1.5)
-                await move('ArrowUp',.62)
-                await move('ArrowLeft',1.4)
-                await move('ArrowUp',.8)
+                await until('x',290,'ArrowRight')
+                await until('y',210,'ArrowUp')
+                await until('x',90,'ArrowLeft')
+                await until('y',95,'ArrowUp')
             else:
                 box=await page.locator('#board').bounding_box()
                 cdp=await ctx.new_cdp_session(page)
-                async def touch(x,y,ms):
+                async def touch(x,y):
                     point={'x':box['x']+x*box['width']/360,'y':box['y']+y*box['height']/420}
                     await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
-                    await page.wait_for_timeout(ms)
-                    await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-                await touch(70,300,1000)
+                    try:
+                        await page.wait_for_function("([x,y])=>{const b=document.querySelector('#board');return Math.abs(+b.dataset.x-x)<7&&Math.abs(+b.dataset.y-y)<7}",arg=[x,y],timeout=12000)
+                    finally:
+                        await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+                await touch(70,300)
                 assert '1/3' in await page.locator('#status').inner_text()
                 await page.locator('#save').tap()
                 await page.reload()
                 await page.locator('#resume').tap()
                 assert '1/3' in await page.locator('#status').inner_text()
-                await touch(290,210,1800)
-                await touch(90,95,1900)
+                await touch(290,210)
+                await touch(90,95)
             assert 'فوز' in await page.locator('#status').inner_text(), await page.locator('#status').inner_text()
             await page.screenshot(path=str(out/(mode+'-win.png')))
             await page.locator('#restart').click()
             if mode=='desktop':
                 await page.keyboard.down('ArrowUp'); await page.wait_for_timeout(1800); await page.keyboard.up('ArrowUp')
             else:
-                await touch(180,155,1800)
+                await touch(180,155)
             assert 'خسارة' in await page.locator('#status').inner_text()
             await page.screenshot(path=str(out/(mode+'-loss.png')))
             await page.goto((out/'extracted/index.html').resolve().as_uri())
