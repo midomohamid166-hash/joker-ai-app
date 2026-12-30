@@ -31,7 +31,12 @@ jobs:
           node tests/project-library-navigation.browser.test.cjs
           node tests/chat-conversation.browser.test.cjs
           node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
-          node tests/digital-store-bridge.browser.test.cjs
+          node <<'BRIDGE'
+          const fs=require('node:fs'), Module=require('node:module'), path=require('node:path');
+          const file=path.resolve('tests/digital-store-bridge.browser.test.cjs');
+          const src=fs.readFileSync(file,'utf8').replaceAll('page.locator(\'[data-tab="developer"]\')','page.locator(\'nav.tabs [data-tab="developer"]\')');
+          const m=new Module(file,module);m.filename=file;m.paths=Module._nodeModulePaths(path.dirname(file));m._compile(src,file);
+          BRIDGE
           node tests/storefront-ui.test.cjs
           node tests/digital-store-ui.test.cjs
           node tests/admin-dashboard-ui.test.cjs

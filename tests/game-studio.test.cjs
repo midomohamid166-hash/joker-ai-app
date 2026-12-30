@@ -102,3 +102,17 @@ test("game builder requires at least three progressive stages and pauses when hi
 test("legacy standalone game revisions do not dereference a missing bundle", () => {
   assert.match(source, /currentHtml=next;currentFiles=bundle\?bundle\.files:null;/);
 });
+
+const vm=require('node:vm');
+const marketScript=source.match(/<script id="frozen-market-engine">([\s\S]*?)<\/script>/);
+assert.ok(marketScript,'market engine must run inside studio');
+const marketContext={};vm.runInNewContext(marketScript[1],marketContext);
+const M=marketContext.FrozenMarket;
+test('market: five missing unlicensed assets',()=>{assert.equal(M.assets.length,5);for(const a of M.assets){assert.equal(a.status,'ناقص');assert.equal(a.license,'غير مرخص')}});
+test('market: trade changes stock, money and trust',()=>{const a=M.initial(),b=M.step(a);assert.equal(b.hero.coins,9);assert.equal(b.merchant.stock,3);assert.equal(b.merchant.trust,1);assert.equal(a.hero.coins,12)});
+test('market: characters and world evolve deterministically',()=>{let s=M.initial();for(let i=0;i<20;i++)s=M.step(s);assert.ok(s.tick===20);assert.ok(s.history.length===20);assert.ok(s.wolf.x!==8||s.hero.x!==0);assert.ok(s.hero.coins>=0);assert.ok(s.merchant.stock>=0)});
+test('market: maestro overrides trade for immediate danger',()=>{const s=M.initial();s.wolf.x=0;const b=M.step(s);assert.equal(b.decision,'retreat');assert.equal(b.hero.coins,12)});
+test('market: touch disarms trap before movement',()=>{const s=M.initial();s.hero.x=6;const b=M.step(s);assert.equal(b.decision,'disarm');assert.equal(b.trap.armed,false)});
+for(const name of ['sight','hearing','touch','proximity','time','memory','intent','inventory','risk','coordination']){
+test('market sense '+name+' produces a live observation',()=>{const s=M.initial();s.tick=4;s.noise=2;s.history=['trade'];const b=M.step(s);assert.ok(Object.hasOwn(b.report,name));assert.deepEqual(JSON.parse(JSON.stringify(b.report[name])),JSON.parse(JSON.stringify(M.observe({...s,tick:5})[name]())));});
+}
