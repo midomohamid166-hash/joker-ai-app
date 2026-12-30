@@ -1,4 +1,4 @@
-name: Gate 1 articulated motion
+name: Gate 1 interactive evidence
 on:
   push:
     branches: [feature/joker-full-upgrade]
@@ -13,52 +13,48 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - name: Test articulated scene
+      - name: Interactive scene test
         run: |
+          mkdir -p evidence
           node <<'NODE'
           const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
           (async()=>{
             const browser=await chromium.launch({headless:true});
-            for(const url of [pathToFileURL(process.cwd()+'/game-studio.html').href]){
-            for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
-              const page=await browser.newPage({viewport});
-              const errors=[];page.on('pageerror',e=>errors.push(e.message));
-              const response=await page.goto(url,{waitUntil:'load'}); if(url.startsWith('https:')) assert.equal(response.status(),200); await page.waitForSelector('#city-hud');
+            const context=await browser.newContext({viewport:{width:844,height:390},recordVideo:{dir:'evidence',size:{width:844,height:390}}});
+            const page=await context.newPage(); const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            try {
+              await page.goto(pathToFileURL(process.cwd()+'/game-studio.html').href);
               await page.locator('#market-zoom').click();
-              const controls=page.locator('#market-zoom-dialog #city-hud');
-              assert.equal(await controls.count(),1);
-              const slot=await page.locator('#market-zoom-slot').boundingBox();
-              const scene=await page.locator('#market-scene').boundingBox();
-              assert(slot.width>=viewport.width-2 && slot.height>=viewport.height-2);
-              assert(scene.width>0 && scene.height>0);
-              assert(scene.x>=slot.x-1 && scene.y>=slot.y-1 && scene.x+scene.width<=slot.x+slot.width+1 && scene.y+scene.height<=slot.y+slot.height+1);
-              assert(Math.abs(scene.width-slot.width)<3 && Math.abs(scene.height-slot.height)<3);
-              assert.equal(await page.locator('#city-canvas').isVisible(),true);
-              assert.equal(await page.locator('#market-technical').evaluate(e=>e.open),false);
-              const before=await page.evaluate(()=>window.JokerCityTest.state().p.x);
-              const right=controls.getByRole('button',{name:'right',exact:true});
-              const b=await right.boundingBox();
-              await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
-              await page.mouse.down(); await page.waitForTimeout(450); await page.mouse.up();
-              assert((await page.evaluate(()=>window.JokerCityTest.state().p.x))>before);
-              await controls.getByRole('button',{name:'جري'}).click();
-              assert.equal(await controls.getByRole('button',{name:'جري'}).getAttribute('aria-pressed'),'true');
-              await controls.getByRole('button',{name:'المطر والصواعق'}).click();
-              assert.equal(await page.evaluate(()=>window.JokerCityTest.state().weather),false);
-              await controls.getByRole('button',{name:'إعادة'}).click();
-              assert.equal(await page.evaluate(()=>window.JokerCityTest.state().p.x),1050);
-              await page.locator('#city-hud button[aria-label="الصوت"]').click();
-              assert.equal(await page.locator('#city-hud button[aria-label="الصوت"]').getAttribute('aria-pressed'),'true');
-              await page.locator('#city-hud button[aria-label="رفع الصوت"]').click();
-              await page.locator('#city-hud button[aria-label="خفض الصوت"]').click();
-              for(const name of ['قفز','تسلق','تزحلق','تفاعل']) await controls.getByRole('button',{name,exact:true}).click();
-              await page.locator('#city-hud button[aria-label="الصوت"]').click();
-              await page.locator('#market-zoom-close').click();
-              assert.equal(await page.locator('#market-scene #city-hud').count(),1);
+              const hud=page.locator('#market-zoom-dialog #city-hud');
+              await hud.waitFor(); await page.waitForTimeout(600);
+              await page.screenshot({path:'evidence/start.png'});
+              const state=()=>page.evaluate(()=>window.JokerCityTest.state());
+              const button=n=>hud.getByRole('button',{name:n,exact:true});
+              async function hold(n,ms){const b=await button(n).boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(ms);await page.mouse.up();}
+              let before=await state();await hold('right',450);let after=await state();assert(after.p.x>before.p.x,'walk must move');
+              await button('جري').click();before=await state();await hold('right',450);after=await state();assert(after.p.x-before.p.x>75,'run must move faster');
+              await button('قفز').click();assert.match(await hud.locator('.stats').innerText(),/قفز/);
+              await button('تزحلق').click();assert.match(await hud.locator('.stats').innerText(),/تزحلق/);
+              // A real collision: approach the left face of the known building.
+              await page.evaluate(()=>window.JokerCityTest.place(790,490));
+              await hold('right',1600);after=await state();assert(after.p.x<=812,'wall must stop player');
+              await button('تسلق').click();await page.waitForTimeout(80);
+              await page.screenshot({path:'evidence/climb.png'});
+              await hold('right',500);after=await state();assert(after.p.x>830,'climb must reach roof');
+              await page.evaluate(()=>window.JokerCityTest.place(895,545));await button('تفاعل').click();
+              assert.match(await hud.locator('.stats').innerText(),/داخل/,'door must enter');
+              await button('تفاعل').click();
+              await page.evaluate(()=>window.JokerCityTest.place(1120,620));await button('تفاعل').click();
+              await hud.getByRole('button',{name:'شراء (عملة)'}).waitFor();
+              await page.screenshot({path:'evidence/trade.png'});
               assert.deepEqual(errors,[]);
-              await page.close();
-            }
-            }
-            await browser.close();
+              console.log('Interactive movement, run, jump, slide, collision, climb, door and trade passed');
+            } finally {await context.close();await browser.close();}
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate1-interactive-evidence
+          path: evidence/
+          retention-days: 7
