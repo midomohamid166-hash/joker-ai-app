@@ -42,7 +42,12 @@ async def main():
    for x in [390,620,1070,1300]:
     await wait('gameStatus().x >= '+str(x))
     await tap('w'); await page.wait_for_timeout(220); await tap('w')
-   await wait("gameStatus().mode === 'won'",20000)
+   try:
+    await wait("gameStatus().mode === 'won'",20000)
+   except Exception:
+    print('FAIL STATE',mobile,await status(),flush=True)
+    await page.screenshot(path=str(out/'failure.png'))
+    raise
    await key('d',False)
    await page.screenshot(path=str(out/('mobile-win.png' if mobile else 'desktop-win.png')))
    assert not errors,errors
