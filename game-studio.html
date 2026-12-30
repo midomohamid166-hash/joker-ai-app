@@ -223,7 +223,16 @@ const key='joker.gate1.audit.v1', limits={gate:1,merge:false,main:false,producti
 const node=(tag,txt,parent)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
 const manifest=o['frozen-market.manifest.json'], images=[];
 const requirements={'market.webp':{w:1920,h:1080,alpha:false},'hero.webp':{w:256,h:384,alpha:true},'wolf.webp':{w:320,h:256,alpha:true},'crystal.webp':{w:48,h:64,alpha:true},'trap.webp':{w:96,h:48,alpha:true}};
-for(const [file,req] of Object.entries(requirements)){const card=node('article','',scene);card.style.cssText='border:1px solid #40356a;padding:12px;margin:8px 0;border-radius:12px';node('strong',file,card);node('p','المطلوب: '+req.w+'×'+req.h+(req.alpha?' شفافية':''),card);const a=o.assets.find(x=>x.file===file.replace('.webp','.svg'));if(a){const im=new Image();im.alt=a.file;im.src=URL.createObjectURL(new Blob([a.svg],{type:'image/svg+xml'}));im.style.cssText='max-width:100%;max-height:200px;display:block';card.append(im);images.push({im,file,req,flat:true});}else images.push({im:null,file,req});const d=node('details','',card);node('summary','بطاقة المصدر والبيع',d);node('p','المصدر: '+(a?'رسم إجرائي للمشروع':'غير متوفر')+' | الرخصة: '+(a?'أصلي للمشروع؛ غير موثق للبيع':'غير متوفرة')+' | حق البيع التجاري: غير مثبت',d);}
+let assetManifest=null;
+try{const res=await fetch('./joker-lab/frozen-market/manifest.json',{cache:'no-store'});if(res.ok)assetManifest=await res.json()}catch{}
+for(const [file,req] of Object.entries(requirements)){
+const m=assetManifest?.assets?.find(a=>a.file===file);
+const card=node('article','',scene);card.style.cssText='border:1px solid #40356a;padding:12px;margin:8px 0;border-radius:12px';node('strong',file,card);node('p','المطلوب: '+req.w+'×'+req.h+(req.alpha?' شفافية':''),card);
+let im=null;const approved=!!(m&&m.source&&m.license&&m.commercialSale===true&&m.review==='approved');
+if(approved){im=new Image();im.alt=file;im.src='./joker-lab/frozen-market/'+file;im.style.cssText='max-width:100%;max-height:200px;display:block';card.append(im);}
+images.push({im,file,req,flat:!approved});
+const d=node('details','',card);node('summary','بطاقة المصدر والبيع',d);node('p','المصدر: '+(m?.source||'غير متوفر')+' | الرخصة: '+(m?.license||'غير موثقة')+' | حق البيع التجاري: '+(approved?'موثق':'غير مثبت'),d);
+}
 function read(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
 function save(v){try{localStorage.setItem(key,JSON.stringify(v));return true}catch{return false}}
 let previous=read(), restored=!!previous&&JSON.stringify(previous.limits)===JSON.stringify(limits);
