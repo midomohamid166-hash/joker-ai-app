@@ -12,7 +12,7 @@ const source=path.resolve('game-batch1/index.html');
   await page.goto(pathToFileURL(source).href+(fault?'?fault=jump':''));
   const c=await ctx.newCDPSession(page);
   const points={};let id=0;
-  async function key(k,on){if(on&&!points[k]){const b=await page.locator('[data-key="'+k+'"]').boundingBox();assert.ok(b,'missing '+k);points[k]={x:b.x+b.width/2,y:b.y+b.height/2,id:++id};await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:Object.values(points)})}else if(!on&&points[k]){delete points[k];await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:Object.values(points)})}}
+  async function key(k,on){if(on&&!points[k]){const b=await page.locator('[data-key="'+k+'"]').boundingBox();assert.ok(b,'missing '+k);points[k]={x:b.x+b.width/2,y:b.y+b.height/2,id:++id};await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:Object.values(points)})}else if(!on&&points[k]){delete points[k];const rest=Object.values(points);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});if(rest.length)await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:rest})}}
   const snap=()=>page.evaluate(()=>gameTest.snapshot());
   await page.screenshot({path:path.join(dir,label+'-start.png')});
   await key('right',true);await page.waitForTimeout(180);let a=await snap();
@@ -27,7 +27,7 @@ const source=path.resolve('game-batch1/index.html');
     let direction=f?Math.sign(f.x-s.p.x):1,dist=f?Math.abs(f.x-s.p.x):0;
     let move=!f||dist>65||s.p.face!==direction;
     await key('left',move&&direction<0);await key('right',move&&direction>=0);
-    if(f&&dist<100){await key('attack',true);attack=true;}else await key('attack',false);
+    if(f&&dist<100){if(s.p.attack<=0){await key('attack',false);await key('attack',true);attack=true;}}else await key('attack',false);
     if(i===5){await key('dash',true);dash=true;}if(i===8)await key('dash',false);
     if(i%20===0){still=Math.abs(s.p.x-prevX)<2?still+1:0;prevX=s.p.x;if(still>50){stuck=true;break}}
     await page.waitForTimeout(35);
