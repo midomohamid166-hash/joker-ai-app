@@ -33,19 +33,6 @@ const { chromium } = require("playwright");
   await page.goto("http://127.0.0.1:8765/store.html");
   await page.locator("#refresh").click();
   await page.locator("#products").getByText("منتج تجريبي").waitFor();
-  const target = page.locator("#myProducts").first();
-  console.log("DIAG count", await page.locator("#myProducts").count());
-  console.log("DIAG playwright boundingBox", JSON.stringify(await target.boundingBox()));
-  console.log("DIAG browser", JSON.stringify(await page.evaluate(() => {
-    const els = [...document.querySelectorAll("#myProducts")];
-    const rect = e => e.getBoundingClientRect().toJSON();
-    const desc = e => e ? e.outerHTML.slice(0, 500) : null;
-    return {devicePixelRatio, viewport: {width: innerWidth, height: innerHeight, clientWidth: document.documentElement.clientWidth, clientHeight: document.documentElement.clientHeight, visual: window.visualViewport ? {width: visualViewport.width,height: visualViewport.height,scale:visualViewport.scale} : null}, elements: els.map(e => {
-      const r = e.getBoundingClientRect(), points = [[.5,.5],[.1,.1],[.9,.1],[.1,.9],[.9,.9]];
-      const chain = []; for(let n=e;n;n=n.parentElement){const s=getComputedStyle(n);chain.push({tag:n.tagName,id:n.id,class:n.className,transform:s.transform,scale:s.scale,zoom:s.zoom});}
-      return {rect:rect(e),visible:!!(e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none"),points:points.map(([a,b])=>{const x=r.left+r.width*a,y=r.top+r.height*b;return {x,y,hit:desc(document.elementFromPoint(x,y))};}),chain};
-    })};
-  })));
   await page.locator("#myProducts").click();
   await page.locator("#sellerProducts").getByText("منتج تجريبي").waitFor();
   await page.locator("#sellerProducts").getByRole("button", { name: "تعديل المنتج" }).click();
