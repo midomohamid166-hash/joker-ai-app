@@ -363,10 +363,10 @@ html[data-theme="dark"] .hint{color:#92a8ba}
  <div style="display:flex;gap:8px;justify-content:space-between"><button id="resetSettings">استعادة الافتراضي</button><button class="primary" id="saveSettings">حفظ الإعدادات</button></div>
  <div class="cloud-panel" style="margin-top:16px;padding:14px;border:1px solid #24516a;border-radius:14px;background:#071522">
   <strong>☁️ الحساب والمزامنة السحابية</strong>
-  <p class="muted">استخدم رابط مشروع Supabase والمفتاح العام Publishable/anon فقط. لا تضع Service Role Key هنا.</p>
-  <div class="field"><label for="supabaseUrl">Project URL</label><input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
-  <div class="field"><label for="supabaseAnon">Publishable / anon key</label><input id="supabaseAnon" type="password" placeholder="sb_publishable_... أو anon key" autocomplete="off"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" id="supabaseSave">حفظ بيانات الاتصال</button><button type="button" id="supabaseTest">اختبار الاتصال</button></div>
+  <p class="muted">الاتصال السحابي مُجهّز تلقائيًا. سجّل الدخول لمزامنة حسابك.</p>
+  <div hidden><div class="field"><label for="supabaseUrl">Project URL</label><input id="supabaseUrl" type="url" autocomplete="url"></div>
+  <div class="field"><label for="supabaseAnon">Publishable / anon key</label><input id="supabaseAnon" type="password" autocomplete="off"></div>
+  <button type="button" id="supabaseSave">حفظ بيانات الاتصال</button><button type="button" id="supabaseTest">اختبار الاتصال</button></div>
   <div id="supabaseStatus" class="muted" role="status">لم يتم إعداد الاتصال بعد.</div>
   <div class="field"><label for="jokerAccountName">الاسم (لإنشاء حساب)</label><input id="jokerAccountName" type="text" autocomplete="name" placeholder="اسم العرض"></div>
   <div class="field"><label for="jokerAccountEmail">البريد الإلكتروني</label><input id="jokerAccountEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
