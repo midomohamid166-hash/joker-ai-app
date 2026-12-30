@@ -46,7 +46,20 @@ const { chromium } = require("playwright");
       return {rect:rect(e),visible:!!(e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none"),points:points.map(([a,b])=>{const x=r.left+r.width*a,y=r.top+r.height*b;return {x,y,hit:desc(document.elementFromPoint(x,y))};}),chain};
     })};
   })));
-  await page.locator("#myProducts").click();
+  await page.evaluate(() => {
+    const root=document.querySelector("#seller-center");
+    const describe=e=>e?e.tagName+"#"+e.id+"."+String(e.className):null;
+    const emit=(type,data)=>console.log("SELLER_DIAG "+JSON.stringify({type,t:performance.now(),...data}));
+    const sample=()=>{const b=document.querySelector("#myProducts"),r=b.getBoundingClientRect(),p=document.querySelector("#sellerProducts");emit("sample",{rect:r.toJSON(),sellerProductsHeight:p.getBoundingClientRect().height,sellerCenterHeight:root.getBoundingClientRect().height,hit:describe(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});};
+    const observer=new MutationObserver(records=>{for(const m of records)emit("mutation",{kind:m.type,target:describe(m.target),attribute:m.attributeName,oldValue:m.oldValue,added:[...m.addedNodes].map(describe),removed:[...m.removedNodes].map(describe)});});
+    observer.observe(root,{subtree:true,childList:true,attributes:true,characterData:true,attributeOldValue:true});
+    const timer=setInterval(sample,50);sample();
+    window.__sellerDiagStop=()=>{clearInterval(timer);observer.disconnect();sample();};
+  });
+  page.on("console", msg=>{if(msg.text().startsWith("SELLER_DIAG "))console.log(msg.text());});
+  try { await page.locator("#myProducts").click(); }
+  finally { await page.evaluate(()=>window.__sellerDiagStop?.()).catch(()=>{}); }
+
   await page.locator("#sellerProducts").getByText("منتج تجريبي").waitFor();
   await page.locator("#sellerProducts").getByRole("button", { name: "تعديل المنتج" }).click();
   await page.locator("#productName").fill("منتج بعد التعديل");
