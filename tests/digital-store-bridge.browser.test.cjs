@@ -4,7 +4,6 @@ const { chromium } = require("playwright");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  let samplingTimer;
   try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
   const errors = [];
@@ -17,19 +16,6 @@ const { chromium } = require("playwright");
   const versions = [], library = [], uploads = [], signedRequests = [], downloads = [], deletedUploads = [], deletedVersions = [];
   let failNextAppTouch = false;
   page.on("pageerror", error => errors.push(error.message));
-  // Diagnostic evidence only; do not log credentials, headers or request bodies.
-  const diagnostic = [];
-  let publishClicked = false;
-  const redact = value => String(value).replace(/Bearer\s+\S+/gi, "Bearer [redacted]").replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted JWT]").replace(/(access_token|refresh_token|apikey|token|password)(["'\s:=]+)[^\s,"'&]+/gi, "$1$2[redacted]");
-  const safeUrl = value => { try { const u = new URL(value); return u.origin + u.pathname; } catch (_) { return "[invalid URL]"; } };
-  const record = (kind, data) => { if (publishClicked) { const entry = { kind, ...data }; diagnostic.push(entry); console.log("STORE_LIVE " + JSON.stringify(entry)); } };
-  page.on("console", msg => record("console", { type: msg.type(), text: redact(msg.text()) }));
-  page.on("pageerror", error => record("pageerror", { text: redact(error.message) }));
-  page.on("request", req => record("request", { method: req.method(), url: safeUrl(req.url()) }));
-  page.on("requestfailed", req => record("requestfailed", { method: req.method(), url: safeUrl(req.url()), error: redact(req.failure()?.errorText || "") }));
-  page.on("response", res => { if (res.status() >= 400) record("failed-response", { method: res.request().method(), url: safeUrl(res.url()), status: res.status() }); });
-
-
   const json = (route, data, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
   const withVersions = () => app ? { ...app, digital_app_versions: [...versions] } : null;
 
@@ -155,31 +141,8 @@ const { chromium } = require("playwright");
   await page.locator("#appName").fill("حزمة اختبار حقيقية");
   await page.locator("#appDesc").fill("اختبار ربط المنتج ورفع الإصدار والتنزيل الآمن.");
   await page.locator("#appFile").setInputFiles({ name: "joker-app.zip", mimeType: "application/zip", buffer: Buffer.from("JOKER_UPLOAD_PACKAGE") });
-  publishClicked = true;
-  const snapshot = async () => {
-    const state = await page.evaluate(() => ({ devStatus: document.querySelector("#devStatus")?.textContent ?? null, publishDisabled: document.querySelector("#publish")?.disabled ?? null })).catch(e => ({ evaluationError: String(e) }));
-    console.log("STORE_STATE " + JSON.stringify(state));
-  };
   await page.locator("#publish").click();
-  let sampleCount = 0;
-  const sampling = new Promise(resolve => {
-    samplingTimer = setInterval(async () => {
-      await snapshot();
-      if (++sampleCount === 5) { clearInterval(samplingTimer); resolve(); }
-    }, 2000);
-  });
-  try {
-    await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
-  } catch (error) {
-    const state = await page.evaluate(() => ({
-      devStatus: document.querySelector("#devStatus")?.textContent ?? null,
-      publishDisabled: document.querySelector("#publish")?.disabled ?? null
-    })).catch(e => ({ evaluationError: String(e) }));
-    console.error("STORE_PUBLISH_DIAGNOSTIC " + JSON.stringify({ ...state, networkAndConsole: diagnostic }));
-    await sampling;
-    throw error;
-  }
-  await sampling;
+  await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
   assert.ok(product, "developer project did not create its linked store product");
   assert.equal(product.price, 0, "demo product must be free");
   assert.equal(product.is_published, true, "publishing app did not publish its product");
@@ -231,7 +194,6 @@ const { chromium } = require("playwright");
 
   console.log("PASS digital store bridge: linked demo product, binary upload, library purchase, 120-second signed download, version update, metadata/file rollback, and mobile layout.");
   } finally {
-    clearInterval(samplingTimer);
     await browser.close();
   }
 })().then(() => process.exit(0), error => { console.error(error); process.exit(1); });
