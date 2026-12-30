@@ -7,8 +7,16 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await page.getByRole("heading",{name:"مرحبًا بك في Joker AI"}).waitFor();
  assert.match(await page.locator("body").innerText(),/صانع البرامج/);
  assert.match(await page.locator("body").innerText(),/المحادثة/);
- assert.equal(await page.locator(".cards .card").count(),12,"ten public cards plus two owner-only cards");
- assert.equal(await page.locator(".cards .card:not([hidden])").count(),10,"only public feature cards are visible before owner verification");
+ const allCardNames=(await page.locator(".cards .card strong").allTextContents()).map(name=>name.trim()).sort();
+ const visibleCardNames=(await page.locator(".cards .card:not([hidden]) strong").allTextContents()).map(name=>name.trim()).sort();
+ const hiddenCardNames=(await page.locator(".cards .card[hidden] strong").allTextContents()).map(name=>name.trim()).sort();
+ assert.equal(await page.locator(".cards .card").count(),10,"homepage contains exactly eight public cards and two owner-only cards");
+ assert.equal(await page.locator(".cards .card:not([hidden])").count(),8,"exactly eight approved public feature cards are visible");
+ assert.equal(await page.locator(".cards .card[hidden]").count(),2,"exactly two owner-only cards remain hidden");
+ assert.deepEqual(visibleCardNames,["الأمان والاختبار","الحفظ والمزامنة","المجاني والمدفوع","المتجر","الوكلاء","صانع البرامج","مكتبة الكتب","مشاريعي"].sort(),"visible homepage cards must match the approved names");
+ assert.deepEqual(hiddenCardNames,["بيانات النظام","لوحة الإدارة"].sort(),"only system status and admin dashboard are owner-only");
+ assert.deepEqual(allCardNames,[...visibleCardNames,...hiddenCardNames].sort(),"all ten card names are accounted for");
+ assert.equal(await page.locator('.cards .card[href*="studio"],.cards .card[href*="video"]').count(),0,"paused studios, games, and video must not appear as cards");
  assert.equal(await page.locator("#ownerDataStatus").isVisible(),false,"system stats link must stay hidden until owner verification");
  assert.equal(await page.locator("#ownerAdminDashboard").isVisible(),false,"admin dashboard link must stay hidden until owner verification");
  assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
