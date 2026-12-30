@@ -1,0 +1,17 @@
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+const out='library/frozen-market'; await mkdir(out,{recursive:true});
+const server=createServer(async(req,res)=>{try{let p=resolve('.'+new URL(req.url,'http://localhost').pathname);if(p.endsWith('proof-frozen-market'))p+='/index.html';res.setHeader('Content-Type',extname(p)==='.mjs'?'text/javascript':'text/html');res.end(await readFile(p))}catch{res.writeHead(404).end()}}).listen(8765);
+const b=await chromium.launch(); const page=await b.newPage({viewport:{width:960,height:900}});let errors=[],attempts=0,interventions=[];
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));
+const start=Date.now();let loaded=false;for(let i=0;i<3;i++){attempts++;try{await page.goto('http://localhost:8765/games/proof-frozen-market?gate=1',{waitUntil:'load',timeout:10000});await page.locator('.tile img').first().waitFor({timeout:5000});loaded=true;break}catch(e){interventions.push('محاولة '+attempts+': '+e.message)}}
+const loadMs=Date.now()-start;
+let images=[],details=[],dead=[];if(loaded){images=await page.locator('img').evaluateAll(async imgs=>Promise.all(imgs.map(async i=>{try{await i.decode()}catch{}return {name:i.alt,width:i.naturalWidth,height:i.naturalHeight,loaded:i.complete&&i.naturalWidth>0}})));
+let ds=page.locator('details');for(let i=0;i<await ds.count();i++){try{await ds.nth(i).locator('summary').click({timeout:2000});let open=await ds.nth(i).evaluate(e=>e.open);details.push({name:await ds.nth(i).locator('summary').innerText(),open});if(!open)dead.push(i);await ds.nth(i).locator('summary').click()}catch(e){dead.push(i);interventions.push(e.message)}}
+}
+const report={gate:1,eye:{images,market:images.some(i=>i.name==='market.svg'&&i.loaded),hero:images.some(i=>i.name==='hero.svg'&&i.loaded),wolf:images.some(i=>i.name==='wolf.svg'&&i.loaded),transparency:'SVG transparent background by source; pixel alpha not measured'},taste:'مرفوض: الرسم هندسي مسطح، والبطل والذئب ضعاف؛ مش HD سينمائي.',leg:{details,dead},feeling:{loadMs,errors},memory:'البوابة 1 فقط؛ لا دمج ولا main أو Production أو Promote أو دفع؛ لا بطاقة ألعاب للهوم؛ موافقة الشكل قبل البوابة 2.',watchdog:{attempts,interventions},tongue:'العين شافت الأصول الحالية، الذوق رفض الفلات، الرجل فتحت التفاصيل، الإحساس قاس التحميل والأخطاء، الذاكرة سجلت الحدود، المراقب سجل المحاولات، والإيد أصلحت عرض الأصول بدل البطاقات الفاضية.',hand:'قبل: بطاقات انتظار بدل الأصول. بعد: عرض الأصول الحالية مع تفاصيلها. إصلاح واحد، مش اعتماد للشكل.',deferred:'الودن والتوقيت والتوازن للبوابة 2 بعد الموافقة.'};
+await writeFile(out+'/senses-report.json',JSON.stringify(report,null,2));
+await page.evaluate(r=>{let s=document.createElement('section');s.style.cssText='background:#20334b;padding:16px;border-radius:16px;margin:20px 0';let h=document.createElement('h2');h.textContent='تقرير حواس جوكر — البوابة 1';s.append(h);for(let [k,v] of Object.entries(r)){if(k==='gate')continue;let p=document.createElement('p');p.textContent=k+': '+(typeof v==='string'?v:JSON.stringify(v));p.style.overflowWrap='anywhere';s.append(p)}document.querySelector('main').append(s)},report);
+await page.screenshot({path:out+'/senses-full.png',fullPage:true});await b.close();server.close();
