@@ -1,26 +1,26 @@
 /* Joker AI Supabase bridge. Uses only the public anon/publishable key; RLS protects every row. */
 (function () {
   "use strict";
-  const CFG = "joker.supabase.config.v1";
   const SESSION = "joker.supabase.session.v1";
   const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k) || "null") || fallback; } catch (_) { return fallback; } };
   // This branch is development-only. Never fall back to the production Supabase project.
   const defaults = { url: "https://rkhyfpbmqjtoplomsmgt.supabase.co", anonKey: "sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA" };
-  const config = () => {
-    const saved = read(CFG, null);
-    if (saved && saved.url === defaults.url && saved.anonKey === defaults.anonKey) return saved;
-    try {
-      localStorage.setItem(CFG, JSON.stringify(defaults));
-      localStorage.removeItem(SESSION);
-      ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k));
-    } catch (_) {}
-    return defaults;
-  };
+  const config = () => ({ ...defaults });
   const session = () => read(SESSION, null);
   const saveSession = s => { if (s && s.access_token) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); };
   const base = () => String(config().url || "").replace(/\/$/, "");
   const key = () => String(config().anonKey || "");
   const isUuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  function localizeAuthError(error, status) {
+    const message = String(error?.message || error || "").toLowerCase();
+    if (/invalid login credentials|invalid credentials/.test(message)) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    if (/email not confirmed/.test(message)) return "يرجى تأكيد البريد الإلكتروني أولًا.";
+    if (/already registered|already exists/.test(message)) return "الحساب موجود بالفعل.";
+    if (/password/.test(message)) return "كلمة المرور غير مقبولة.";
+    if (/rate limit|too many/.test(message) || status === 429) return "محاولات كثيرة؛ حاول لاحقًا.";
+    if (/fetch|network/.test(message)) return "تعذر الاتصال بالخدمة.";
+    return "تعذر إتمام العملية. حاول مرة أخرى.";
+  }
   let refreshPromise = null;
   async function refreshSession(current) {
     const latest = session();
@@ -58,7 +58,7 @@
     }
     const raw = await response.text();
     let data = null; try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
-    if (!response.ok) throw new Error(data && (data.msg || data.message || data.error_description || data.error) || "Supabase HTTP " + response.status);
+    if (!response.ok) throw new Error(localizeAuthError(data && (data.msg || data.message || data.error_description || data.error), response.status));
     return data;
   }
   let sdkClient = null, sdkClientUrl = "";
@@ -152,7 +152,7 @@
       case "googleAuth": {
         const client = await prepareSdkSession(authSdk());
         const current = session();
-        const redirectTo = String(p.redirectTo || (typeof location !== "undefined" ? location.origin + "/chat.html?auth=google" : ""));
+        const redirectTo = String(window.location.origin + "/chat.html?auth=google");
         if (current && current.user && current.user.is_anonymous) {
           const linked = await client.auth.linkIdentity({ provider: "google", options: { redirectTo } });
           if (linked.error) throw linked.error;
@@ -482,19 +482,8 @@
     return true;
   }
   window.JokerSupabase = {
-    configure(value) {
-      if (!value || !/^https:\/\//.test(value.url || "") || !value.anonKey) throw new Error("تحقق من رابط المشروع والمفتاح العام.");
-      const next = { url: value.url.replace(/\/$/, ""), anonKey: value.anonKey.trim() };
-      if (next.url !== defaults.url || next.anonKey !== defaults.anonKey) throw new Error("نسخة التطوير مرتبطة بمشروع Joker AI Test فقط؛ تم منع الاتصال بمشروع Production.");
-      const previous = config();
-      if (previous.url !== next.url || previous.anonKey !== next.anonKey) {
-        saveSession(null);
-        ["joker.store.cart.v1", "joker.store.cart.owner.v1", "joker.store.cart.dirty.v1"].forEach(k => localStorage.removeItem(k));
-      }
-      localStorage.setItem(CFG, JSON.stringify(next));
-    },
-    getConfig: config, clearConfig() { localStorage.removeItem(CFG); saveSession(null); },
-    execute, request
+    getConfig: config,
+    async execute(...args) { try { return await execute(...args); } catch (error) { throw new Error(localizeAuthError(error)); } }, request
   };
   window.addEventListener("message", async event => {
     const frame = document.getElementById("creatorFrame");
