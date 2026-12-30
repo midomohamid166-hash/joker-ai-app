@@ -9,8 +9,7 @@ function response() {
 }
 
 for (const book of [
-  { id: 165, path: "knowledge/books/165.md", question: "من محتوى الكتاب 165 نفسه: ما أول خطوة عملية وما ترتيب أقسامه؟", expected: ["هندسة الأمن", "نمذجة التهديدات", "حدود الثقة"] },
-  { id: 200, path: "docs/books/200-real-time-audio-video-communication.md", question: "من محتوى الكتاب 200 نفسه: ما أول قسم وما الموضوعات الأساسية؟", expected: ["بنية الاتصال الفوري", "Audio Capture", "Jitter Buffer"] }
+  { id: 165, path: "knowledge/books/165.md", question: "من محتوى الكتاب 165 نفسه: ما أول خطوة عملية وما ترتيب أقسامه؟", expected: ["هندسة الأمن", "نمذجة التهديدات", "حدود الثقة"] }
 ]) {
   for (const persona of ["helpful", "mimo"]) {
     test("server injects actual book " + book.id + " file into " + persona + " provider prompt", async () => {
@@ -44,24 +43,13 @@ for (const book of [
   }
 }
 
-test("Arabic-Indic book and section numbers select book 180 section 13", async () => {
-  const oldFetch = global.fetch, oldKey = process.env.GROQ_API_KEY;
-  let sent;
-  process.env.GROQ_API_KEY = "gsk_test_book_context";
-  global.fetch = async (_url, options) => {
-    sent = JSON.parse(options.body);
-    return {ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"رد اختبار"}}]})};
-  };
-  try {
-    const res = response();
-    await handler({method:"POST",body:{persona:"mimo",messages:[{role:"user",content:"اشرح الكتاب ١٨٠ القسم ١٣"}]}},res);
-    assert.equal(res.statusCode,200);
-    assert.equal(res.body.learning_reference.id,180);
-    assert.equal(res.body.learning_reference.section.number,13);
-    assert.equal(res.body.learning_reference.section.found,true);
-    assert.ok(sent.messages[0].content.includes("محتوى الكتاب الأصلي"));
-  } finally {
-    global.fetch = oldFetch;
-    if(oldKey===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=oldKey;
-  }
+
+require("../knowledge/books/catalog.js");
+require("../joker-learning.js");
+test("Excluded books 180, 200 cannot be retrieved",()=>{
+ const learning=globalThis.JokerLearning;
+ for(const id of [180,200]){
+  assert.equal(learning.books().some(b=>b.id===id),false);
+  assert.equal(learning.bookFor("book "+id),null);
+ }
 });
