@@ -16,7 +16,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.deepEqual(visibleCardNames,["الأمان والاختبار","الحفظ والمزامنة","المجاني والمدفوع","المتجر","الوكلاء","صانع البرامج","مكتبة الكتب","مشاريعي"].sort(),"visible homepage cards must match the approved names");
  assert.deepEqual(hiddenCardNames,["بيانات النظام","لوحة الإدارة"].sort(),"only system status and admin dashboard are owner-only");
  assert.deepEqual(allCardNames,[...visibleCardNames,...hiddenCardNames].sort(),"all ten card names are accounted for");
- assert.equal(await page.locator('.cards .card[href*="studio"],.cards .card[href*="video"]').count(),0,"paused studios, games, and video must not appear as cards");
+ assert.equal(await page.locator('.cards .card[href="game-studio.html"],.cards .card[href*="video-studio"],.cards .card[href*="media-studio"],.cards .card[href*="design-studio"]').count(),0,"paused game, video, and media/design studio cards must not appear; the approved program maker remains");
  assert.equal(await page.locator("#ownerDataStatus").isVisible(),false,"system stats link must stay hidden until owner verification");
  assert.equal(await page.locator("#ownerAdminDashboard").isVisible(),false,"admin dashboard link must stay hidden until owner verification");
  assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
