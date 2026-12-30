@@ -7,6 +7,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test --test-name-pattern='^(?!(?:design studio is routed from home and requires explicit approval before generation|Video Studio inline JavaScript parses and export failures clean up|Video Studio keeps local editing and disables paid AI generation)$)' tests/*.test.* api/agent/task.test.js"
+    "test": "node --test --test-skip-pattern='^(design studio is routed from home and requires explicit approval before generation|Video Studio inline JavaScript parses and export failures clean up|Video Studio keeps local editing and disables paid AI generation)$' tests/*.test.* api/agent/task.test.js"
   }
 }
