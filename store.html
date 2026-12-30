@@ -115,6 +115,8 @@ button.primary{background:linear-gradient(115deg,#d7b4ff,#9871e8 58%,#7355c5);co
 #seller-center #myProducts{position:relative!important;z-index:50!important;display:inline-flex;margin-bottom:16px!important}
 #seller-center .seller-grid{position:relative!important;z-index:1!important;top:auto!important;transform:none!important;margin-top:16px!important;clear:both!important}
 #seller-center::before,#seller-center::after{pointer-events:none}
+#seller-center .seller-grid,#seller-center .row{pointer-events:none}
+#seller-center .seller-grid :is(button,input,select,textarea,a,label),#seller-center .row :is(button,input,select,textarea,a,label){pointer-events:auto!important}
 @media(max-width:560px){#seller-center .seller-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head><body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
