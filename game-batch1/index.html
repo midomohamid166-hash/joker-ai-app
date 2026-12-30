@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Joker — منصة الظلال</title>
+<style>*{box-sizing:border-box;touch-action:none}body{margin:0;background:#101127;color:white;font:16px system-ui;overflow:hidden}main{height:100dvh;display:flex;flex-direction:column;justify-content:center}header{display:flex;justify-content:space-between;padding:8px 14px;background:#1c2040}canvas{width:100%;height:auto;max-height:65vh;object-fit:contain;background:#151a38}nav{display:flex;direction:ltr;justify-content:space-between;padding:12px;gap:8px}section{display:flex;gap:8px}button{color:white;background:#303b67;border:1px solid #6476ae;border-radius:14px;min-width:48px;height:54px;font-size:21px;touch-action:none}button:active{background:#7656d6}#overlay{position:absolute;inset:0;background:#101127e8;display:grid;place-content:center;text-align:center;gap:12px}#overlay[hidden]{display:none}#overlay button{padding:0 25px}small{color:#c4c9e9}</style>
+<main><header><b id="hearts"></b><span id="status">المرحلة ١</span></header><canvas id="game" width="960" height="540"></canvas><nav><section><button data-key="left">◀</button><button data-key="right">▶</button></section><section><button data-key="dash">⚡</button><button data-key="attack">⚔</button><button data-key="jump">↑</button></section></nav><small style="text-align:center">الأسهم أو A D · قفز Space · ضرب J · داش K</small></main><div id="overlay" hidden><h1 id="result"></h1><button id="restart">إعادة اللعب</button></div>
+<script>
+'use strict';
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+const world={width:3100,ground:460,platforms:[{x:0,y:460,w:620},{x:700,y:460,w:480},{x:1260,y:460,w:560},{x:1900,y:460,w:510},{x:2490,y:460,w:610},{x:380,y:350,w:170},{x:950,y:325,w:170},{x:1490,y:340,w:160},{x:2150,y:320,w:160}],spikes:[{x:480,w:65},{x:1000,w:75},{x:1580,w:80},{x:2210,w:75},{x:2700,w:90}]};
+let p,keys={},state,elapsed,cam;
+function reset(){p={x:80,y:400,w:34,h:48,vx:0,vy:0,hp:3,jumps:0,ground:false,dash:0,cool:0,attack:0,face:1,inv:0};keys={};state='playing';elapsed=0;cam=0;document.querySelector('#overlay').hidden=true;hud()}
+function hud(){document.querySelector('#hearts').textContent='♥'.repeat(p.hp)+'♡'.repeat(3-p.hp);document.querySelector('#status').textContent=state==='playing'?'المرحلة ١':'النتيجة'}
+function finish(s){if(state!=='playing')return;state=s;keys={};document.querySelector('#result').textContent=s==='win'?'اكتملت المرحلة!':'خسرت الجولة';document.querySelector('#overlay').hidden=false;hud()}
+function action(k){if(state!=='playing')return;if(k==='jump'&&p.jumps<2){p.vy=-640;p.jumps++;p.ground=false}if(k==='dash'&&p.cool<=0){p.dash=.16;p.cool=1.1}if(k==='attack'&&p.attack<=0)p.attack=.22}
+function hurt(){if(p.inv>0)return;p.hp--;p.inv=1.2;hud();if(p.hp<=0)finish('lose')}
+function step(dt){if(state!=='playing')return;elapsed+=dt;p.cool=Math.max(0,p.cool-dt);p.dash=Math.max(0,p.dash-dt);p.attack=Math.max(0,p.attack-dt);p.inv=Math.max(0,p.inv-dt);
+let dir=(keys.right?1:0)-(keys.left?1:0);if(dir)p.face=dir;p.vx=p.dash>0?p.face*790:dir*260;p.x=Math.max(0,Math.min(world.width-p.w,p.x+p.vx*dt));let old=p.y+p.h;p.vy+=1550*dt;p.y+=p.vy*dt;p.ground=false;
+for(const a of world.platforms){if(p.x+p.w>a.x&&p.x<a.x+a.w&&old<=a.y&&p.y+p.h>=a.y&&p.vy>=0){p.y=a.y-p.h;p.vy=0;p.ground=true;p.jumps=0;break}}
+for(const a of world.spikes){if(p.x+p.w>a.x&&p.x<a.x+a.w&&p.y+p.h>a.y-16&&p.y<a.y)hurt()}
+if(p.y>580){p.hp=0;finish('lose')}else if(p.x>=3000&&p.ground)finish('win');cam=Math.max(0,Math.min(world.width-960,p.x-280));}
+function draw(){ctx.fillStyle='#151a38';ctx.fillRect(0,0,960,540);for(let i=0;i<24;i++){ctx.fillStyle='#8e9ad4';ctx.fillRect((i*137-cam*.2%960+960)%960,35+(i*71)%180,3,3)}ctx.save();ctx.translate(-cam,0);
+for(const a of world.platforms){ctx.fillStyle='#333c68';ctx.fillRect(a.x,a.y,a.w,540-a.y);ctx.fillStyle='#63c6cf';ctx.fillRect(a.x,a.y,a.w,6)}
+for(const a of world.spikes){ctx.fillStyle='#ff627d';for(let x=a.x;x<a.x+a.w;x+=16){ctx.beginPath();ctx.moveTo(x,a.y??460);ctx.lineTo(x+8,440);ctx.lineTo(x+16,460);ctx.fill()}}
+ctx.fillStyle='#f5d477';ctx.fillRect(3010,350,5,110);ctx.fillRect(3015,350,65,30);
+if(!p.inv||Math.floor(p.inv*12)%2===0){ctx.fillStyle='#a77aff';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#f5d477';ctx.fillRect(p.x+5,p.y-8,24,9);ctx.fillStyle='#a9e8ff';ctx.fillRect(p.x+(p.face>0?23:3),p.y+8,8,6);if(p.attack>0){ctx.strokeStyle='#fff0ad';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(p.x+17,p.y+22);ctx.lineTo(p.x+17+p.face*55,p.y+3);ctx.stroke()}}
+ctx.restore();ctx.fillStyle='#fff';ctx.font='18px system-ui';ctx.fillText('DASH '+(p.cool>0?p.cool.toFixed(1):'READY'),15,28)}
+const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyJ:'attack',KeyK:'dash'};
+addEventListener('keydown',e=>{let k=map[e.code];if(k){e.preventDefault();if(!e.repeat)action(k);keys[k]=true}});addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=false});addEventListener('blur',()=>keys={});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;action(k)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false)});
+document.querySelector('#restart').onclick=reset;
+window.gameTest={reset,step,action,setKeys:k=>{keys=k},snapshot:()=>({p:{...p},state,cam}),world};
+reset();let last=performance.now();function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>
