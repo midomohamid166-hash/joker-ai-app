@@ -9,7 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: node --test tests/approved-book-gate.test.cjs
+      - name: Book test history on development
+        run: git log -p -n 3 origin/feature/joker-full-upgrade -- tests/joker-books.test.cjs
