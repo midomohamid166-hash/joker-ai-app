@@ -12,7 +12,7 @@ const source=path.resolve('game-batch1/index.html');
   await page.goto(pathToFileURL(source).href+(fault?'?fault=jump':''));
   const c=await ctx.newCDPSession(page);
   const points={};let id=0;
-  async function key(k,on){if(on&&!points[k]){const b=await page.locator('[data-key="'+k+'"]').boundingBox();assert.ok(b,'missing '+k);points[k]={x:b.x+b.width/2,y:b.y+b.height/2,id:++id};await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:Object.values(points)})}else if(!on&&points[k]){delete points[k];const rest=Object.values(points);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});if(rest.length)await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:rest})}}
+  async function key(k,on){if(on&&!points[k]){const b=await page.locator('[data-key="'+k+'"]').boundingBox();assert.ok(b,'missing '+k);points[k]={x:b.x+b.width/2,y:b.y+b.height/2,id:({left:1,right:2,jump:3,attack:4,dash:5})[k]};await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:Object.values(points)})}else if(!on&&points[k]){delete points[k];const rest=Object.values(points);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});if(rest.length)await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:rest})}}
   const snap=()=>page.evaluate(()=>gameTest.snapshot());
   await page.screenshot({path:path.join(dir,label+'-start.png')});
   await key('right',true);await page.waitForTimeout(180);let a=await snap();
