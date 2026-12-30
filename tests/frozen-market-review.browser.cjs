@@ -12,10 +12,10 @@ const assert=require('node:assert/strict');
  assert.equal(manifest.length,5);
  for(const item of manifest){assert.equal(item.license,'procedural-original');assert.match(item.sha256,/^[a-f0-9]{64}$/);}
  await review.locator('#market-step').click();
- assert.equal(JSON.parse(await review.locator('#market-world').innerText()).tick,1);
- assert.ok(JSON.parse(await review.locator('#market-report').innerText()).senses);
+ assert.equal(JSON.parse(await review.locator('#market-world').textContent()).tick,1);
+ assert.ok(JSON.parse(await review.locator('#market-report').textContent()).senses);
  await review.locator('#market-reset').click();
- assert.equal(JSON.parse(await review.locator('#market-world').innerText()).tick,0);
+ assert.equal(JSON.parse(await review.locator('#market-world').textContent()).tick,0);
  assert.equal(await review.locator('#market-scene img').count(),5);
  console.log('PASS gate 1: 5 static WebP assets, hashes, mobile scene, step, reset and senses');
  }finally{await browser.close();}
