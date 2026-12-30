@@ -94,7 +94,7 @@
         if (book) bookContext = "\nمرجع كتاب مطابق من فهرس Joker: كتاب " + book.id + " — " + book.title + "؛ الموضوع: " + (book.topic || "") + "؛ المصدر: " + (book.path || "") + "؛ الملخص: " + (book.summaryPath || "غير متوفر") + "؛ الأقسام: " + (book.sections || []).join("، ");
         else if (learning && /كتب|كتاب|فهرس|مصادر المعرفة|books|catalog/i.test(String(query || "")) && typeof learning.books === "function") {
           const books = learning.books();
-          bookContext = "\nفهرس كتب Joker متاح بعد إعادة فتح الصفحة: " + books.length + " كتابًا. المعرّفات الموجودة: 1–165 و174–210؛ المعرّفات غير الموجودة: 166–173. لا تخترع عنوانًا أو محتوى لكتاب غير موجود.";
+          bookContext = "\nفهرس كتب Joker متاح بعد إعادة فتح الصفحة: " + books.length + " كتابًا. المعرّفات الموجودة: 1–165؛ المعرّفات خارج هذا النطاق غير متاحة. لا تخترع عنوانًا أو محتوى لكتاب غير موجود.";
         }
       } catch (_) {}
       if (!lines.length && !bookContext) return "";
