@@ -46,7 +46,7 @@ a{color:#e7c98f!important}
 </style></head>
 <body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
 <header class="top"><div class="brand">JOKER <span>GAME STUDIO</span></div><a href="./index.html">← العودة إلى Joker</a></header>
-<main class="wrap"><section class="panel" id="gate1-review"><h2>مراجعة البوابة 1 — حواس جوكر</h2><p class="muted">المشهد الحالي داخل صانع الألعاب. الشكل غير معتمد.</p><div id="gate1-scene"></div><button id="gate1-run" type="button">اختبر الحواس</button><button id="gate1-shot" type="button">عرض نتائج المراجعة</button><button id="gate1-reload" type="button">إعادة تشغيل لاختبار الذاكرة</button><div id="gate1-report" aria-live="polite"></div></section>
+<main class="wrap"><section class="panel" id="gate1-review"><h2>مراجعة البوابة 1 — حواس جوكر</h2><p class="muted">حالة البوابة 1: معلقة وغير مكتملة — بانتظار الأصول السينمائية وتوثيق حقوق البيع. لا بوابة 2.</p><div id="gate1-scene"></div><button id="gate1-run" type="button">اختبر الحواس</button><button id="gate1-shot" type="button">عرض نتائج المراجعة</button><button id="gate1-reload" type="button">إعادة تشغيل لاختبار الذاكرة</button><div id="gate1-report" aria-live="polite"></div></section>
 <section class="hero"><div class="muted">AI GAME PRODUCTION WORKSPACE</div><h1>صانع الألعاب الاحترافي</h1><p id="localProjectCount" role="status">جارٍ قراءة المشاريع المحلية</p><p class="muted">اكتب فكرة لعبتك بلغتك العادية. جوكر يبني مشروع لعبة كاملًا قابلًا للتجربة داخل المعاينة، مع أنظمة لعب وتحكم ومراحل وواجهة ونقاط وحفظ تقدم بحسب فكرتك. لا توجد لعبة تجريبية مفروضة عليك.</p><div class="row"><span class="pill">توليد من وصفك</span><span class="pill">معاينة داخلية آمنة</span><span class="pill">حفظ وتصدير HTML</span></div></section>
 <nav class="game-sections" aria-label="أقسام صانع الألعاب"><a href="#game-create">إنشاء اللعبة</a><a href="#saved-projects">مشاريعي</a><a href="#game-upgrade">تطوير اللعبة</a><a href="#game-preview">المعاينة والاختبار</a></nav>
 <div class="layout">
@@ -235,7 +235,14 @@ const d=node('details','',card);node('summary','بطاقة المصدر والب
 }
 function read(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
 function save(v){try{localStorage.setItem(key,JSON.stringify(v));return true}catch{return false}}
-let previous=read(), restored=!!previous&&JSON.stringify(previous.limits)===JSON.stringify(limits);
+let previous=read(), session=Number(previous?.session||0)+1, restored=!!previous&&JSON.stringify(previous.limits)===JSON.stringify(limits);
+const interventions=Array.isArray(previous?.interventions)?previous.interventions.slice(-19):[];
+const boot={limits,session,bootAt:new Date().toISOString(),interventions,decisions:previous?.decisions||[],manifest:assetManifest};
+save(boot);
+node('p','جلسة '+session+' — '+boot.bootAt,report);
+node('p',restored?'تم استرجاع حدود المشروع من التخزين المحلي.':'أول جلسة مسجلة؛ أعد التحميل لإثبات الاسترجاع.',report);
+if(restored){node('h3','القرارات والتدخلات المسترجعة',report);node('pre',JSON.stringify({decisions:boot.decisions,interventions,manifest:previous.manifest},null,2),report);}
+node('p','يا جوكر، البوابة 1 معلقة وغير مكتملة؛ مستنيين أصول سينمائية وحقوق بيع موثقة.',report);
 function pixels(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);const p=ctx.getImageData(0,0,c.width,c.height).data;let transparent=0,edges=0;for(let i=0;i<p.length;i+=4){if(p[i+3]<255)transparent++;if(i>=4&&Math.abs(p[i]-p[i-4])+Math.abs(p[i+1]-p[i-3])+Math.abs(p[i+2]-p[i-2])>90)edges++;}return {alpha:transparent/(p.length/4),detail:edges/(p.length/4),canvas:c}}
 let last=null;
 async function run(){const start=performance.now(), rows=[];report.replaceChildren();let failed=0;for(const x of images){try{if(!x.im)throw Error('missing');await x.im.decode();const p=pixels(x.im);const size=x.im.naturalWidth+'×'+x.im.naturalHeight;const ok=!x.flat&&x.im.naturalWidth>=x.req.w&&x.im.naturalHeight>=x.req.h&&(!x.req.alpha||p.alpha>0);if(!ok)failed++;rows.push(x.file+': '+size+'، شفافية '+(100*p.alpha).toFixed(1)+'%، تباين حواف '+(100*p.detail).toFixed(1)+'% — '+(ok?'اجتاز القياس':'مرفوض'));}catch{failed++;rows.push(x.file+': غير متاح')}}node('h3','العين — القياسات الفعلية',report);rows.forEach(t=>node('p',t,report));
@@ -248,7 +255,11 @@ node('p','الذاكرة: '+(restored?'استُرجعت الحدود بعد إع
 node('p','الإحساس: '+Math.round(performance.now()-start)+'ms لفحص الصور؛ Console غير مقاس.',report);
 const details=[...scene.querySelectorAll('details')];let opened=0;for(const d of details){d.open=true;if(d.open&&d.querySelector('summary')&&d.textContent.trim())opened++;d.open=false;}node('p','الرجل: فتح '+opened+' من '+details.length+' بطاقات تفاصيل؛ فحص الأزرار الكامل غير مثبت.',report);
 node('p','يا جوكر: البوابة لسه مقفولة، والأصول محتاجة اعتماد وإثبات حقوق. مفيش دمج ولا نشر ولا دفع.',report);
-last={limits,failed,detected,repaired,attempts,at:new Date().toISOString()};save(last);}
+const at=new Date().toISOString();
+interventions.push({at,session,kind:'synthetic-alpha-repair',detected,repaired,attempts,reason,scope:'synthetic test only'});
+last={limits,session,bootAt:boot.bootAt,failed,detected,repaired,attempts,at,interventions,manifest:assetManifest,decisions:[{at,decision:'rejected',reason:'الأصول السينمائية غير متاحة؛ الأبعاد والتفاصيل غير مثبتة وحقوق البيع غير موثقة'}]};save(last);
+node('p','جوكر: الأصول الحالية مرفوضة؛ الرسومات المسطحة صغيرة وتفاصيلها ضعيفة، والأصول السينمائية المطلوبة مش موجودة. مش هاقبلها لمجرد تغيير الامتداد.',report);
+node('p','الجلسة '+session+' — '+at+' — سجل التدخلات محفوظ محليًا.',report);}
 document.querySelector('#gate1-run').onclick=()=>run().catch(e=>node('p','فشل الفحص: '+e.message,report));
 document.querySelector('#gate1-reload').onclick=()=>{if(!last){node('p','شغّل الاختبار أولًا.',report);return}location.reload()};
 document.querySelector('#gate1-shot').onclick=()=>{report.scrollIntoView({behavior:'smooth'});node('p','هذه لوحة النتائج داخل الاستوديو؛ التقاط الشاشة الكامل غير متاح من هذا الزر.',report)};
