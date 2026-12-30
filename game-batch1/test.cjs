@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await page.goto('file://'+process.cwd()+'/game-batch1/index.html');
+await page.locator('[data-key="right"]').dispatchEvent('pointerdown',{pointerId:1}).catch(()=>{});
+await page.evaluate(()=>gameTest.reset());
+await page.screenshot({path:'game-batch1/mobile.png'});
+const result=await page.evaluate(()=>{let g=gameTest;g.reset();let used=0;for(let i=0;i<6000;i++){let {p,state}=g.snapshot();if(state!=='playing')break;g.setKeys({right:true});let hazards=[...g.world.spikes.map(s=>s.x),620,1180,1820,2410];let next=hazards.filter(x=>x>=p.x).sort((a,b)=>a-b)[0];if(next!==undefined&&next-p.x<85&&p.ground){g.action('jump');used++}g.step(1/60)}return {...g.snapshot(),used}});
+assert.equal(result.state,'win',JSON.stringify(result));assert.ok(result.used>0);await page.screenshot({path:'game-batch1/win.png'});
+const loss=await page.evaluate(()=>{let g=gameTest;g.reset();g.setKeys({right:true});for(let i=0;i<3000&&g.snapshot().state==='playing';i++)g.step(1/60);return g.snapshot()});assert.equal(loss.state,'lose');await page.screenshot({path:'game-batch1/lose.png'});
+await page.locator('#restart').click();assert.equal(await page.evaluate(()=>gameTest.snapshot().state),'playing');
+const moves=await page.evaluate(()=>{let g=gameTest;g.reset();g.action('jump');g.action('jump');let double=g.snapshot().p.jumps;g.action('dash');g.action('attack');return {double,p:g.snapshot().p}});assert.equal(moves.double,2);assert.ok(moves.p.cool>0&&moves.p.attack>0);await browser.close();console.log('PASS mobile viewport, full level, loss, restart, double jump, dash, attack');})().catch(e=>{console.error(e);process.exit(1)});
