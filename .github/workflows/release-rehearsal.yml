@@ -2,6 +2,8 @@ name: Joker release rehearsal (no deployment)
 on:
   push:
     branches: [feature/joker-full-upgrade]
+  pull_request:
+    branches: [feature/joker-full-upgrade]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,27 +11,39 @@ jobs:
   release-rehearsal:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch only
+      - name: Checkout tested revision
         uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Validate release source and local assets
+        env:
+          JOKER_OFFLINE_PR_REHEARSAL: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: node scripts/release-check.mjs
       - name: Run focused book and security tests
         run: node --test tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/release-check.test.cjs
+      - name: Test active homepage and paused studio isolation
+        run: node --test tests/homepage.test.cjs
       - name: Test digital store contracts
         run: node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
       - name: Test real private Storage uploads, two-account email isolation, and zero-inventory purchase
+        id: live_storage
         env:
           JOKER_TEST_OWNER_EMAIL: ${{ secrets.JOKER_TEST_OWNER_EMAIL }}
           JOKER_TEST_OWNER_PASSWORD: ${{ secrets.JOKER_TEST_OWNER_PASSWORD }}
           JOKER_TEST_READER_EMAIL: ${{ secrets.JOKER_TEST_READER_EMAIL }}
           JOKER_TEST_READER_PASSWORD: ${{ secrets.JOKER_TEST_READER_PASSWORD }}
-        run: node tests/digital-store-live-storage.test.cjs
+        run: |
+          if [ -z "$JOKER_TEST_OWNER_EMAIL" ] || [ -z "$JOKER_TEST_OWNER_PASSWORD" ] || [ -z "$JOKER_TEST_READER_EMAIL" ] || [ -z "$JOKER_TEST_READER_PASSWORD" ]; then
+            echo "::warning::Live storage integration NOT TESTED: test-account secrets unavailable"
+            echo "### Live storage integration: NOT TESTED" >> "$GITHUB_STEP_SUMMARY"
+            echo "status=NOT_TESTED" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node tests/digital-store-live-storage.test.cjs
+          echo "### Live storage integration: PASS" >> "$GITHUB_STEP_SUMMARY"
       - name: Package current and previous commits for review only
         run: |
           mkdir -p test-results/release-rehearsal

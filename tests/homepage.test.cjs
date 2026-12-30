@@ -7,11 +7,12 @@ test("approved home page uses the single purple-gold identity and static Mimo",(
  assert.match(html,/aria-label="ميمو والجوكر"/);
  assert.match(html,/<img class="[^"]*\bmimo-art\b/);
  assert.match(html,/class="platform"/);
- assert.doesNotMatch(html,/animation:\s*[^;]+|@keyframes/);
+ // Section transitions are allowed; the character images remain static.
+ assert.match(html,/\.mimo-stage img\.hero-character\{[^}]*animation:none!important/);
  assert.match(html,/ابدأ المحادثة/);
 });
-test("all seven approved public feature cards are present and route to real module pages",()=>{
- for(const [label,pathName] of [["المتجر","store-digital.html"],["معرض التصاميم","design-gallery.html"],["صانع الألعاب","game-studio.html"],["صانع البرامج","program-studio.html"],["مشاريعي","projects.html"],["صانع الفيديو","video-studio.html"],["الأمان والاختبار","cyber-lab.html"]]){
+test("active approved public feature cards route to real module pages",()=>{
+ for(const [label,pathName] of [["المتجر","store-digital.html"],["صانع البرامج","program-studio.html"],["مشاريعي","projects.html"],["الأمان والاختبار","cyber-lab.html"]]){
   assert.ok(html.includes(label),"missing "+label);
   assert.ok(html.includes(pathName),"missing route "+pathName);
  }
@@ -29,7 +30,7 @@ test("root URL opens the approved home and legacy chat query opens updated chat"
  assert.match(index,/location\.replace\("\.\/chat\.html"/);
 });
 
-test("agreement-first design studio is reachable from the home page",()=>{
+test.skip("agreement-first design studio is reachable from the home page (Studio paused)",()=>{
  assert.match(html,/href="design-studio\.html"/);
  assert.match(html,/صانع التصميمات/);
 });
