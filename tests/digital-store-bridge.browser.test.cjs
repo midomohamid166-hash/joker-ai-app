@@ -4,6 +4,8 @@ const { chromium } = require("playwright");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
+  let samplingTimer;
+  try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
   const errors = [];
   const userId = "123e4567-e89b-42d3-a456-426614174000";
@@ -159,7 +161,13 @@ const { chromium } = require("playwright");
     console.log("STORE_STATE " + JSON.stringify(state));
   };
   await page.locator("#publish").click();
-  const sampling = (async () => { for (let i = 0; i < 5; i++) { await page.waitForTimeout(2000); await snapshot(); } })();
+  let sampleCount = 0;
+  const sampling = new Promise(resolve => {
+    samplingTimer = setInterval(async () => {
+      await snapshot();
+      if (++sampleCount === 5) { clearInterval(samplingTimer); resolve(); }
+    }, 2000);
+  });
   try {
     await page.waitForFunction(() => document.querySelector("#devStatus")?.textContent.includes("تم رفع الإصدار ونشر المشروع"));
   } catch (error) {
@@ -187,7 +195,7 @@ const { chromium } = require("playwright");
   await page.locator("#catalogGrid").getByText("حزمة اختبار حقيقية").waitFor();
   await page.locator("#catalogGrid").getByRole("button", { name: "شراء تجريبي وإضافة للمكتبة" }).click();
   await page.waitForFunction(() => document.querySelector("#libraryList")?.innerText.includes("حزمة اختبار حقيقية") || document.querySelector("#catalogStatus")?.textContent.includes("تم الشراء"));
-  await page.locator('[data-tab="library"]').click();
+  await page.locator('nav.tabs [data-tab="library"]').click();
   const downloadPromise = page.waitForEvent("download");
   await page.locator("#libraryList").getByRole("button", { name: "تنزيل آخر إصدار" }).click();
   const download = await downloadPromise;
@@ -222,5 +230,8 @@ const { chromium } = require("playwright");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false, "digital store mobile layout overflowed");
 
   console.log("PASS digital store bridge: linked demo product, binary upload, library purchase, 120-second signed download, version update, metadata/file rollback, and mobile layout.");
-  await browser.close();
-})().catch(error => { console.error(error); process.exitCode = 1; });
+  } finally {
+    clearInterval(samplingTimer);
+    await browser.close();
+  }
+})().then(() => process.exit(0), error => { console.error(error); process.exit(1); });
