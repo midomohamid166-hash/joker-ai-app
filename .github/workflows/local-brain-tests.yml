@@ -48,3 +48,17 @@ jobs:
         run: node --test tests/evolution-cloud.test.cjs
       - name: Test browser evolution bridge syntax
         run: node --check joker-evolution-cloud.js
+
+  studio-isolation-proof:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run exact paused studio command
+        working-directory: server
+        run: >-
+          node --test --test-name-pattern='^(design studio is routed from home and requires explicit approval before generation|Video Studio inline JavaScript parses and export failures clean up|Video Studio keeps local editing and disables paid AI generation)$'
+          tests/entry-navigation.test.js tests/frontend.test.js
