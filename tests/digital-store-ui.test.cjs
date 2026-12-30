@@ -3,6 +3,7 @@ const { chromium } = require("playwright");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
+  try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const errors = [];
   const calls = [];
@@ -15,14 +16,16 @@ const { chromium } = require("playwright");
     contentType: "application/javascript",
     body: `
       (() => {
-        let app = null, version = null;
+        let app = null, version = null, library = [];
         window.JokerSupabase = { async execute(action, p={}) {
           window.__calls = window.__calls || [];
           window.__calls.push({action, hasFile: !!p.file, version: p.version});
-          if (action === "digitalEnsureSession") return {userId:"demo-user",isAnonymous:false};
+          if (action === "status") return {signedIn:true,userId:"demo-user",isAnonymous:false};
+          if (action === "digitalListUserLibrary") return library;
+          if (action === "digitalPurchaseProduct") { if(!app || p.productId!==app.product_id) throw Error("invalid product"); library=[{id:"library-demo",product_id:app.product_id,digital_apps:{...app,digital_app_versions:version?[version]:[]}}]; return {ok:true}; }
           if (action === "digitalListApps") return app && app.is_published ? [{...app,digital_app_versions:version?[version]:[]}] : [];
           if (action === "digitalListMyApps") return app ? [{...app,digital_app_versions:version?[version]:[]}] : [];
-          if (action === "digitalCreateApp") { app={id:"${appId}",owner_id:"demo-user",name:p.app.name,kind:p.app.kind,description:p.app.description,icon:p.app.icon,is_published:false}; return app; }
+          if (action === "digitalCreateApp") { app={id:"${appId}",product_id:"123e4567-e89b-42d3-a456-426614174001",owner_id:"demo-user",name:p.app.name,kind:p.app.kind,description:p.app.description,icon:p.app.icon,is_published:false}; return app; }
           if (action === "digitalUploadVersion") { if(!p.file || p.file.size<1) throw Error("missing file"); version={id:"version-demo",version:p.version,file_name:p.file.name,size_bytes:p.file.size}; return version; }
           if (action === "digitalSetPublished") { app.is_published=p.published; return app; }
           if (action === "digitalDownloadVersion") return {ok:true,fileName:version.file_name,sizeBytes:version.size_bytes};
@@ -32,7 +35,7 @@ const { chromium } = require("playwright");
     `
   }));
   await page.goto("http://127.0.0.1:8765/store-digital.html");
-  await page.waitForFunction(() => document.querySelector("#catalogGrid")?.innerText.includes("مفيش تطبيقات منشورة"));
+  await page.waitForFunction(() => document.querySelector("#catalogGrid")?.innerText.includes("لا توجد تطبيقات منشورة حاليًا."));
   await page.locator('[data-tab="plans"]').click();
   await page.locator('[data-plan="developer"]').click();
   await page.locator('[data-tab="developer"]').click();
@@ -47,7 +50,7 @@ const { chromium } = require("playwright");
   await page.locator('[data-tab="catalog"]').click();
   await page.locator("#catalogGrid").getByText("لعبة اختبار رقمية").waitFor();
   await page.screenshot({path:"test-results/digital-store-catalog-mobile.png",fullPage:true});
-  await page.locator("#catalogGrid").getByRole("button",{name:"أضف إلى مكتبتي"}).click();
+  await page.locator("#catalogGrid").getByRole("button",{name:"شراء تجريبي وإضافة للمكتبة"}).click();
   await page.locator('[data-tab="library"]').click();
   await page.locator("#libraryList").getByText("لعبة اختبار رقمية").waitFor();
   await page.screenshot({path:"test-results/digital-store-library-mobile.png",fullPage:true});
@@ -68,5 +71,7 @@ const { chromium } = require("playwright");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
   assert.equal(overflow,false,"digital store mobile layout overflowed");
   console.log("PASS digital store mobile: developer demo membership, app publish, binary upload, version update, catalog and download action.");
-  await browser.close();
+  } finally {
+    await browser.close();
+  }
 })().catch(error=>{console.error(error);process.exitCode=1;});
