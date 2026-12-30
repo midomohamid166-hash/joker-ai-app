@@ -1,0 +1,20 @@
+{
+  "gate": 1,
+  "world": "حي السوق المتجمد",
+  "assets": [
+    {
+      "file": "market.svg",
+      "type": "concept-board",
+      "source": "Original SVG authored for Joker AI in this session; no external assets",
+      "license": "Project-owned original; no third-party license required",
+      "size": [
+        960,
+        540
+      ]
+    }
+  ],
+  "documents": [
+    "world.md"
+  ],
+  "status": "awaiting-user-approval"
+}
