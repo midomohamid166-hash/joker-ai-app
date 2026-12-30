@@ -106,17 +106,12 @@ button.primary{background:linear-gradient(115deg,#d7b4ff,#9871e8 58%,#7355c5);co
 .store-hero{position:relative;overflow:hidden;padding:clamp(22px,5vw,42px);border:1px solid #57417e;border-radius:25px;background:radial-gradient(ellipse at 12% 8%,#14b8a644,transparent 36%),radial-gradient(ellipse at 90% 10%,#8b5cf655,transparent 40%),linear-gradient(135deg,#24183f,#101b30);box-shadow:0 22px 55px #0006}.store-kicker{font-size:11px;letter-spacing:2px;color:#9deaff;font-weight:900}.store-hero h1{font-size:clamp(27px,5vw,42px);margin:12px 0}.store-hero p{max-width:760px;line-height:1.9}.store-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.store-highlights span{padding:8px 12px;border:1px solid #64518a;border-radius:30px;background:#ffffff0b;color:#e9e0ff;font-size:12px}.store-nav{display:flex;gap:9px;overflow-x:auto;padding:16px 1px 5px;scrollbar-width:thin}.store-nav a{flex:none;text-decoration:none;padding:10px 14px;border:1px solid #574477;border-radius:13px;background:linear-gradient(135deg,#211936,#111a2d);color:#e8dcff;font-size:13px;font-weight:800}.store-nav a:hover,.store-nav a:focus-visible{border-color:#53ddff;outline:none}.store-section{scroll-margin-top:16px;margin-top:14px!important;border-color:#493b70;background:radial-gradient(ellipse at 100% 0%,#62429b20,transparent 48%),linear-gradient(150deg,#1b1734,#101a2c);box-shadow:0 12px 32px #0004}.store-section>strong,.store-section .row>strong{font-size:17px}.store-section .field input:focus,.store-section .field select:focus,.store-section .field textarea:focus{border-color:#53ddff;box-shadow:0 0 0 3px #53ddff20}
 @media(max-width:560px){.store-hero{padding:20px 15px;border-radius:19px}.store-highlights span{font-size:11px;padding:7px 9px}.store-nav a{font-size:12px;padding:9px 11px}}
 </style><style id="store-seller-controls-flow">
-/* Keep seller actions in the normal flow and above decorative panel layers. */
-#seller-center .seller-grid{position:relative;z-index:1;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;clear:both}
+#seller-center .seller-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 #seller-center .seller-grid .field{min-width:0}
 #seller-center .seller-grid input,#seller-center .seller-grid select{min-width:0;max-width:100%}
 #seller-center > .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#seller-center > .row button{flex:0 0 auto}
-
-#seller-center .seller-grid{position:relative!important;z-index:1!important;top:auto!important;transform:none!important;margin-top:16px!important;clear:both!important}
-#seller-center::before,#seller-center::after{pointer-events:none}
-#seller-center .seller-grid{pointer-events:none}
-#seller-center .seller-grid :is(button,input,select,textarea,a,label),#seller-center .row :is(button,input,select,textarea,a,label){pointer-events:auto!important}
+#seller-center > .row button{flex:0 0 auto;transform:none;transition:border-color .18s,background .18s}
+#seller-center > .row button:hover,#seller-center > .row button:active{transform:none}
 @media(max-width:560px){#seller-center .seller-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head><body><a class="joker-home-link" href="./home.html" style="margin:8px">⌂ الرئيسية</a>
