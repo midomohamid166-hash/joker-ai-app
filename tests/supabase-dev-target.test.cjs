@@ -23,10 +23,7 @@ assert.equal(config.url, "https://rkhyfpbmqjtoplomsmgt.supabase.co");
 assert.equal(config.anonKey, "sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA");
 assert.equal(values.has("joker.supabase.session.v1"), false, "old Production session must be cleared");
 assert.equal(values.has("joker.store.cart.v1"), false, "old Production cart must be cleared");
-assert.throws(
-  () => window.JokerSupabase.configure({ url: "https://ctwwrjpgijqtlcukhkde.supabase.co", anonKey: "old-production-key" }),
-  /نسخة التطوير مرتبطة بمشروع Joker AI Test فقط/
-);
+assert.equal(typeof window.JokerSupabase.configure, "undefined", "runtime configuration is intentionally unavailable");
 assert.equal(window.JokerSupabase.getConfig().url, "https://rkhyfpbmqjtoplomsmgt.supabase.co");
 
 console.log("PASS development Supabase pin: Production config/session/cart are discarded and Production reconfiguration is rejected.");
