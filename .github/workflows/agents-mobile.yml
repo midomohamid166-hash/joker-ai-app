@@ -39,10 +39,10 @@ jobs:
             theme=page.locator('#homeThemeSettings')
             theme.click()
             page.wait_for_function("document.documentElement.getAttribute('data-joker-theme')=='light'")
-            assert 'الوضع الليلي' in theme.inner_text()
+            page.wait_for_function("document.getElementById('homeThemeSettings').textContent.includes('الوضع الليلي')")
             theme.click()
             page.wait_for_function("document.documentElement.getAttribute('data-joker-theme')=='dark'")
-            assert 'الوضع الفاتح' in theme.inner_text()
+            page.wait_for_function("document.getElementById('homeThemeSettings').textContent.includes('الوضع الفاتح')")
             page.locator('#settingsClose').click()
             b.close()
           PY
