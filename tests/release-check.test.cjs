@@ -24,3 +24,14 @@ test("Excluded books 178 cannot be retrieved",()=>{
   assert.equal(learning.bookFor("book "+id),null);
  }
 });
+
+test("Excluded book requests do not expose a source context",()=>{
+ for(const id of [174,175,176,177,178,180]) assert.equal(globalThis.JokerLearning.contextFor("book "+id).includes("docs/books/"+id+"-"),false);
+});
+test("Excluded book requests do not return retrieval evidence",()=>{
+ for(const id of [174,175,176,177,178,180]) assert.equal(globalThis.JokerLearning.retrieve("book "+id,""),null);
+});
+test("Approved catalog contains no excluded practical book IDs",()=>{
+ const ids=new Set(globalThis.JokerLearning.books().map(b=>b.id));
+ for(const id of [174,175,176,177,178,180]) assert.equal(ids.has(id),false);
+});
