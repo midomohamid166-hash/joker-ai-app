@@ -49,6 +49,12 @@ jobs:
               assert.equal(await page.evaluate(()=>window.JokerCityTest.state().p.x),1050);
               await page.locator('#market-zoom-close').click();
               assert.equal(await page.locator('#market-scene #city-hud').count(),1);
+              await controls.getByRole('button',{name:'الصوت'}).click();
+              assert.equal(await controls.getByRole('button',{name:'الصوت'}).getAttribute('aria-pressed'),'true');
+              await controls.getByRole('button',{name:'رفع الصوت'}).click();
+              await controls.getByRole('button',{name:'خفض الصوت'}).click();
+              for(const name of ['قفز','تسلق','تزحلق','تفاعل']) await controls.getByRole('button',{name,exact:true}).click();
+              await controls.getByRole('button',{name:'الصوت'}).click();
               assert.deepEqual(errors,[]);
               await page.close();
             }
