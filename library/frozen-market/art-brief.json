@@ -1,0 +1,45 @@
+{
+  "status": "awaiting-visual-approval",
+  "style": "Cinematic hand-painted 2D HD, detailed materials, icy blue shadows and warm amber lanterns, consistent side-view, no geometric placeholders",
+  "assets": [
+    {
+      "id": "market",
+      "size": [
+        1920,
+        1080
+      ],
+      "placement": "background, full width; platforms aligned to level-grid",
+      "prompt": "Cinematic frozen medieval market at blue hour, detailed timber stalls, frost-covered canvas, snow, ice, warm lanterns, atmospheric depth, wide side-scrolling game environment, no characters, no text"
+    },
+    {
+      "id": "hero",
+      "size": [
+        768,
+        1024
+      ],
+      "placement": "player spawn; feet on ground",
+      "prompt": "Full body adventurer hero, detailed winter cloak and boots, readable silhouette, side view facing right, cinematic hand-painted 2D game sprite, transparent background, no text"
+    },
+    {
+      "id": "wolf",
+      "size": [
+        1024,
+        768
+      ],
+      "placement": "enemy patrol; feet on ground",
+      "prompt": "Full body arctic wolf, detailed silver fur, side view facing left, cinematic hand-painted 2D game sprite, transparent background, no text"
+    }
+  ],
+  "candidates": [
+    {
+      "url": "https://lazydev-oh.itch.io/pixel-village-pack",
+      "license": "CC0-1.0 per publisher",
+      "note": "Pixel art; candidate only, not cinematic HD; not imported"
+    },
+    {
+      "url": "https://github.com/zuujis-cc0/opengameart-2d-art-27",
+      "license": "CC0 per mirror; verify individual original",
+      "note": "Candidate library only; not imported"
+    }
+  ]
+}
