@@ -1,10 +1,10 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({headless:true});const page=await b.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});await page.goto('file://'+process.cwd()+'/game-batch1/index.html');await page.waitForTimeout(300);await page.screenshot({path:'game-batch1/start.png'});
-let result=await page.evaluate(()=>{let g=gameTest;g.reset();let start=g.snapshot().p.x;for(let i=0;i<700;i++){g.setKeys({right:true});g.step(1/60)}let far=g.snapshot().p.x;for(let i=0;i<700;i++){g.setKeys({left:true});g.step(1/60)}return {start,far,back:g.snapshot().p.x, hp:g.snapshot().p.hp,state:g.snapshot().state}});
+let result=await page.evaluate(()=>{let g=gameTest;g.reset();let start=g.snapshot().p.x;for(let i=0;i<220;i++){g.setKeys({right:true});g.step(1/60)}let far=g.snapshot().p.x;for(let i=0;i<220;i++){g.setKeys({left:true});g.step(1/60)}return {start,far,back:g.snapshot().p.x, hp:g.snapshot().p.hp,state:g.snapshot().state}});
 assert.ok(result.far>result.start+500);assert.ok(result.back<result.far-500);assert.ok(result.hp<5);console.log('movement and damage',result);
 await page.evaluate(()=>gameTest.reset());await page.screenshot({path:'game-batch1/market.png'});
 let fight=await page.evaluate(()=>{let g=gameTest;g.reset();for(let i=0;i<1800&&g.snapshot().state==='playing';i++){let s=g.snapshot(),f=s.foes.find(f=>f.hp>0);if(!f)break;let dx=f.x-s.p.x;if(Math.abs(dx)>65)g.setKeys(dx>0?{right:true}:{left:true});else{g.setKeys({});if((dx>0?1:-1)!==s.p.face){g.setKeys(dx>0?{right:true}:{left:true});}g.action('attack')}g.step(1/60)}return g.snapshot()});
 assert.ok(fight.foes.some(f=>f.hp===0),'enemy defeated');console.log('combat',fight.foes.map(f=>f.hp));
 let loss=await page.evaluate(()=>{let g=gameTest;g.reset();for(let i=0;i<12000&&g.snapshot().state==='playing';i++){g.setKeys({right:true});g.step(1/60)}return g.snapshot()});assert.equal(loss.state,'lose');await page.locator('#restart').click();assert.equal(await page.evaluate(()=>gameTest.snapshot().state),'playing');
-await page.evaluate(()=>{let g=gameTest;g.reset();for(let i=0;i<700;i++){g.setKeys({right:true});g.step(1/60)}});await page.screenshot({path:'game-batch1/district.png'});
+await page.evaluate(()=>{let g=gameTest;g.reset();for(let i=0;i<220;i++){g.setKeys({right:true});g.step(1/60)}});await page.screenshot({path:'game-batch1/district.png'});
 await b.close();console.log('PASS movement return combat damage loss restart');})().catch(e=>{console.error(e);process.exit(1)});
