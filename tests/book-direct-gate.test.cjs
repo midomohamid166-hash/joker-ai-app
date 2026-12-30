@@ -32,3 +32,16 @@ test("approved catalog and retrieval contain exactly 165 books",()=>{
  const result=require("../lib/joker-book-retrieval.js").retrieveForAgent("CSV ملف القيم غير رقمية","knowledge");
  assert.ok(result.sources.some(s=>s.bookId===3));
 });
+
+test("library rejects excluded books before fetching",async()=>{
+ const source=fs.readFileSync(path.join(__dirname,"../library.html"),"utf8");
+ const fn=source.slice(source.indexOf("async function openBook(b)"),source.indexOf("document.getElementById('backToBooks').onclick"));
+ const books=[{id:3,path:"knowledge/books/003.md"}];
+ let calls=0;
+ const ctx={books,fetch:()=>{calls++;throw Error("unexpected fetch")}};
+ const open=vm.runInNewContext(fn+";openBook",ctx);
+ for(const id of [166,176,210]) await open({id,path:"docs/books/"+id+".md"});
+ await open({id:3,path:"knowledge/books/003.md"});
+ assert.equal(calls,0);
+ assert.match(source,/Number\(b.id\)>=1&&Number\(b.id\)<=165/);
+});
