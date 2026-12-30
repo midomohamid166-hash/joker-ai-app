@@ -1,0 +1,47 @@
+name: Gate 1 articulated motion
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: [market-rig.js, game-studio.html, .github/workflows/market-rig-test.yml]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test articulated scene
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
+              const page=await browser.newPage({viewport});
+              const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.goto(pathToFileURL(process.cwd()+'/game-studio.html').href);
+              await page.locator('#market-zoom').click();
+              const controls=page.locator('#market-zoom-dialog #rig-controls');
+              assert.equal(await controls.count(),1);
+              await controls.getByRole('button',{name:'يمين →'}).click();
+              await page.waitForTimeout(400);
+              assert.equal(await controls.locator('span').textContent(),'مشي');
+              await controls.getByRole('button',{name:'جري'}).click();
+              await page.waitForTimeout(200);
+              assert.equal(await controls.locator('span').textContent(),'جري');
+              await controls.getByRole('button',{name:'التفاف'}).click();
+              await controls.getByRole('button',{name:'← شمال'}).click();
+              await controls.getByRole('button',{name:'وقوف'}).click();
+              assert.equal(await controls.locator('span').textContent(),'وقوف');
+              assert.equal(await page.locator('#rig-canvas').count(),1);
+              await page.locator('#market-zoom-close').click();
+              assert.equal(await page.locator('#frozen-market-review #rig-controls').count(),1);
+              assert.deepEqual(errors,[]);
+              await page.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
