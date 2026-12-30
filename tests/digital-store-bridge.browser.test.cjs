@@ -222,7 +222,7 @@ const { chromium } = require("playwright");
       return "";
     } catch (error) { return error.message; }
   }, appId);
-  assert.ok(rollbackError.includes("app metadata update failed"), "metadata finalization failure should surface cleanly");
+  assert.ok(rollbackError === "تعذر إتمام العملية. حاول مرة أخرى.", "metadata finalization failure should surface cleanly");
   assert.equal(deletedVersions.length, 1, "inserted version metadata was not removed after finalization failure");
   assert.equal(deletedUploads.length, 1, "orphaned uploaded object was not removed after finalization failure");
   assert.equal(versions.length, 2, "failed finalization should not leave an orphaned database version");
