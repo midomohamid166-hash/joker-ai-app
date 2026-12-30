@@ -1,0 +1,13 @@
+name: Session migration
+on:
+  pull_request:
+    branches: [feature/joker-full-upgrade]
+jobs:
+  session:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/supabase-session-migration.test.cjs tests/supabase-dev-target.test.cjs
