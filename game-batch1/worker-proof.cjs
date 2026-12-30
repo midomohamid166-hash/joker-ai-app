@@ -46,5 +46,5 @@ const source=path.resolve('game-batch1/index.html');
   assert.ok(after.jump&&after.attack&&after.dash&&!after.stuck&&after.state==='win'&&after.errors.length===0,'replay failed');
   report.pass=true;
  }catch(e){report.pass=false;report.error=String(e);process.exitCode=1}
- finally{fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));await browser.close()}
+ finally{console.log('WORKER_REPORT',JSON.stringify(report));fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
