@@ -33,26 +33,6 @@ const { chromium } = require("playwright");
   await page.goto("http://127.0.0.1:8765/store.html");
   await page.locator("#refresh").click();
   await page.locator("#products").getByText("منتج تجريبي").waitFor();
-  await page.locator("#myProducts").scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise(resolve => {
-    let last = "", stable = 0;
-    function tick() {
-      const r = document.querySelector("#myProducts").getBoundingClientRect();
-      const now = [scrollX, scrollY, r.x, r.y, r.width, r.height].join(",");
-      stable = now === last ? stable + 1 : 0; last = now;
-      if (stable >= 5) resolve(); else requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }));
-  console.log("MYPRODUCTS_DIAGNOSTIC " + JSON.stringify(await page.evaluate(() => {
-    const el = document.querySelector("#myProducts"), r = el.getBoundingClientRect();
-    const x = r.x + r.width/2, y = r.y + r.height/2;
-    const describe = n => { const s = getComputedStyle(n); return {tag:n.tagName,id:n.id, class:n.getAttribute("class"),position:s.position,zIndex:s.zIndex,pointerEvents:s.pointerEvents,rect:n.getBoundingClientRect().toJSON()}; };
-    const hit = document.elementFromPoint(x,y), ancestors = [];
-    for (let n=hit;n;n=n.parentElement) ancestors.push(describe(n));
-    const covering = [...document.querySelectorAll("*")].filter(n => {const s=getComputedStyle(n), b=n.getBoundingClientRect(); return (s.position==="fixed" || s.position==="sticky") && b.left<=x && b.right>=x && b.top<=y && b.bottom>=y && s.visibility!=="hidden" && s.display!=="none";}).map(describe);
-    return {button:describe(el),center:{x,y},viewport:{width:innerWidth,height:innerHeight,scrollX,scrollY},hit:hit?describe(hit):null,ancestors,covering};
-  })));
   await page.locator("#myProducts").click();
   await page.locator("#sellerProducts").getByText("منتج تجريبي").waitFor();
   await page.locator("#sellerProducts").getByRole("button", { name: "تعديل المنتج" }).click();
