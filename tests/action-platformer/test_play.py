@@ -21,7 +21,7 @@ async def main():
     else:
      # Multi-touch using CDP: retain all active contacts.
      button={'d':'right','a':'left','w':'jump','j':'attack','k':'dash'}[k]
-     loc=page.locator('[data-key="'+button+'"]'); box=await loc.bounding_box()
+     loc=page.locator('[data-key="'+button+'"]'); await loc.scroll_into_view_if_needed(); box=await loc.bounding_box()
      if down: contacts[k]={'x':box['x']+box['width']/2,'y':box['y']+box['height']/2,'id':{'d':1,'a':2,'w':3,'j':4,'k':5}[k]}
      else: contacts.pop(k,None)
      if down:
@@ -40,7 +40,9 @@ async def main():
    await key('d',True)
    # Jump before gaps, double jump while airborne.
    for x in [390,620,1070,1300]:
-    await wait('gameStatus().x >= '+str(x))
+    try: await wait('gameStatus().x >= '+str(x))
+    except Exception:
+     print('MOVEMENT FAILURE',mobile,x,await status(),flush=True); raise
     await tap('w'); await page.wait_for_timeout(220); await tap('w')
    try:
     await wait("gameStatus().mode === 'won'",20000)
