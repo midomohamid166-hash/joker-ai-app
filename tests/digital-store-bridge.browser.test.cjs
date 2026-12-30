@@ -183,7 +183,7 @@ const { chromium } = require("playwright");
 
   await page.locator('[data-tab="plans"]').click();
   await page.locator('[data-plan="user"]').click();
-  await page.locator('[data-tab="catalog"]').click();
+  await page.getByRole('button', { name: 'المتجر', exact: true }).click();
   await page.locator("#catalogGrid").getByText("حزمة اختبار حقيقية").waitFor();
   await page.locator("#catalogGrid").getByRole("button", { name: "شراء تجريبي وإضافة للمكتبة" }).click();
   await page.waitForFunction(() => document.querySelector("#libraryList")?.innerText.includes("حزمة اختبار حقيقية") || document.querySelector("#catalogStatus")?.textContent.includes("تم الشراء"));
