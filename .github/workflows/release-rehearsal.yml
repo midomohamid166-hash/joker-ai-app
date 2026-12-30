@@ -2,6 +2,8 @@ name: Joker release rehearsal (no deployment)
 on:
   push:
     branches: [feature/joker-full-upgrade]
+  pull_request:
+    branches: [feature/joker-full-upgrade]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,10 +11,9 @@ jobs:
   release-rehearsal:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch only
+      - name: Checkout tested revision
         uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
