@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
-const {createHandler}=require("../api/evolution.js");
+const {createHandler}=require("../lib/api-handlers/evolution.js");
 process.env.SUPABASE_URL = "https://unit.supabase.co";
 process.env.SUPABASE_ANON_KEY = "test-public-anon-key";
 const verifyOwnerPasswordConfirmation = async () => ({ ok: true, userId: "11111111-1111-4111-8111-111111111111" });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import handler from "../../api/dev-task.js";
+import handler from "../../lib/api-handlers/dev-task.js";
 
 function response() {
   return {

@@ -31,7 +31,7 @@ jobs:
       - name: Test Joker Evolution skill invention, persistence and reuse
         run: node --test tests/joker-evolution-engine.test.cjs
       - name: Check model-driven cloud evolution endpoint syntax
-        run: node --check api/evolution.js
+        run: node --check lib/api-handlers/evolution.js
       - name: Test model-generated skills and Supabase persistence contract
         run: node --test tests/evolution-cloud.test.cjs
 
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 22
       - name: Check cloud evolution endpoint syntax
-        run: node --check api/evolution.js
+        run: node --check lib/api-handlers/evolution.js
       - name: Test model skill generation contract and Supabase persistence
         run: node --test tests/evolution-cloud.test.cjs
       - name: Test browser evolution bridge syntax
