@@ -8,7 +8,7 @@ assert.match(studio,/engineEmbedded:true,artAssetsEmbedded:true,networkRequired:
 assert.match(studio,/connect-src 'none'/);
 assert.match(studio,/phaserSource\.replace\(/);
 assert.match(studio,/localStorage\.setItem\(KEY,JSON\.stringify\(\[item,/);
-assert.match(studio,/h=h\.replace\(\/<\\/head>\//);
+assert.match(studio,/window\.JokerOfflineRuntime=/);
 assert.match(bridge,/joker\.game\.lab\.bundle\.v1:/);
 assert.match(bridge,/readCachedLab\(idea\)/);
 assert.match(bridge,/saveCachedLab\(result\)/);
