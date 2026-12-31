@@ -4,14 +4,27 @@ document.addEventListener('DOMContentLoaded',()=>{
 const data=window.JokerSensoryRegistry?.getData(),host=document.getElementById('senseTests');if(!data||!host)return;
 const key='joker.horus.checks.v1', baseline=['القراءة','الإيد','الرجل','الذاكرة','الأخطاء','التجربة'];
 let results={},stop=false,running=false;try{results=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const commit=()=>document.getElementById('horusCommit')?.textContent||'غير معروف';
+let buildSha='غير معروف';
+const commit=()=>buildSha;
+const warning=document.getElementById('horusWarning');
+const runButton=document.getElementById('runAllSenses');
+if(warning)warning.textContent='جارٍ التحقق من حالة النشر الفعلية.';
+if(runButton)runButton.disabled=true;
+const buildReady=(async()=>{try{
+ const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();
+ if(!r.ok||!d.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error('تعذر التحقق من بصمة النشر');
+ buildSha=d.commitSha;
+ if(warning)warning.textContent='لا يُحتسب النجاح دون دليل فعلي. '+(d.deployment?.developmentPreview?'النشر الحالي Preview لفرع التطوير فقط؛ main وProduction خارج نطاق العمل.':'بيئة النشر: '+(d.branch||'غير معروفة')+' / '+(d.deployment?.environment||'غير معروفة')+'. حالة النشر التلقائي غير متحققة.');
+}catch(e){if(warning)warning.textContent='تعذر التحقق من النشر: '+e.message;}
+if(runButton)runButton.disabled=false;
+})();
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 const log=document.getElementById('senseLog'),progress=document.getElementById('senseProgress'),count=document.getElementById('senseCount');
 const all=data.agents.flatMap(a=>a.senses.map((s,i)=>({a,s,i,id:a.id+':'+i})));
 function save(){try{localStorage.setItem(key,JSON.stringify(results))}catch{const w=document.getElementById('horusWarning');if(w){w.hidden=false;w.textContent='تعذر حفظ النتائج محليًا؛ لا تغلق الصفحة قبل مراجعتها.'}}}
 function line(t){log.prepend(el('p',new Date().toLocaleTimeString()+' · '+t));while(log.children.length>150)log.lastChild.remove()}
-function status(x){return results[x.id]?.status||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
-function refresh(){count.dir='rtl';count.textContent='المثبتة: '+all.filter(x=>status(x)==='ناجحة').length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id];n.textContent=status(x)==='ناجحة'?'مثبتة':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(status(x)==='ناجحة'?'مثبتة':status(x))+(v?' — '+v.detail+' · '+v.at+' · '+v.commit:' — لا يوجد دليل محفوظ');if(v)n.title=v.detail+' · '+v.at}}}
+function status(x){return (results[x.id]?.commit===buildSha?results[x.id]?.status:null)||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
+function refresh(){count.dir='rtl';count.textContent='المثبتة: '+all.filter(x=>status(x)==='ناجحة').length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id]?.commit===buildSha?results[x.id]:null;n.textContent=status(x)==='ناجحة'?'مثبتة':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(status(x)==='ناجحة'?'مثبتة':status(x))+(v?' — '+v.detail+' · '+v.at+' · '+v.commit:' — لا يوجد دليل محفوظ');if(v)n.title=v.detail+' · '+v.at}}}
 async function check(x){
 const base={at:new Date().toISOString(),commit:commit()};let status='متعطلة',detail='لا يوجد موصل اختبار فعلي لهذه الوظيفة داخل التطبيق';
 try{
@@ -22,8 +35,9 @@ else if(x.a.id==='joker'&&[0,1,7].includes(x.i)){status='جزئية';detail='ي�
 }catch(e){status='متعطلة';detail=String(e.message||e)}
 results[x.id]={...base,status,detail};save();line(x.a.name+' / '+x.s.name+' : '+status+' — '+detail+' · '+base.commit);refresh();
 }
-async function run(items){if(running)return;running=true;stop=false;log.parentElement.open=true;progress.max=items.length;progress.value=0;for(const x of items){if(stop)break;await check(x);progress.value++;await new Promise(r=>setTimeout(r,30))}running=false;line(stop?'توقف الفحص':'انتهى الفحص')}
+async function run(items){await buildReady;if(running)return;running=true;stop=false;log.parentElement.open=true;progress.max=items.length;progress.value=0;for(const x of items){if(stop)break;await check(x);progress.value++;await new Promise(r=>setTimeout(r,30))}running=false;line(stop?'توقف الفحص':'انتهى الفحص')}
 document.getElementById('runAllSenses').onclick=()=>run(all);document.getElementById('stopSenses').onclick=()=>{stop=true};
 for(const a of data.agents){const section=el('section','');section.className='panel';section.append(el('h3',a.name));for(const x of all.filter(z=>z.a.id===a.id)){const d=el('details',''),s=el('summary',x.s.name);const badge=el('span','');badge.className='senseBadge';s.append(badge);d.append(s);for(const [label,v] of [['تحس',x.s.what],['المصدر',x.s.source],['تعمل',x.s.action],['الإثبات',x.s.proofTest]])d.append(el('p',label+': '+v));const state=el('p','');state.id='check-'+x.id;const b=el('button','اختبر');b.onclick=()=>run([x]);d.append(state,b);section.append(d)}host.append(section)}refresh();
+buildReady.then(refresh);
 });
 })();
