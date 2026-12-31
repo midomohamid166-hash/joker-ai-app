@@ -89,7 +89,6 @@ const fs=require('node:fs');
    {name:'رسام الخرائط',status:'PASS',input:'خريطة المدينة المصغرة من بيانات العالم الحية',action:'التقاط Canvas الخريطة من المشهد',output:{file:'test-results/joker-server-map.png',...map},review:'جوكر قبل وجود خريطة مرسومة من بيانات المدينة؛ لا يثبت اكتمال خرائط المستويات.'}
   );
   report.labAgents.push({name:'محرك الشخصيات',status:'PASS',input:'اختبار المشي والجري والقفز والتسلق والتزحلق والتفاعل والتصادم',action:'Playwright تفاعل مع أزرار اللعبة وقياس إحداثيات المحرك',output:report.movement,review:'جوكر قبل نتائج الحركة والتصادم المقاسة؛ هذا لا يثبت جودة الأنيميشن الفنية.'});
-  report.labAgents.push({name:'مهندس الصوت',status:'PASS',input:'مؤثرات الخطوات والذئب والرعد والمطر والتسلق',action:'تشغيل WebAudio وفحص سياق الصوت والعينة غير الصامتة',output:{sampleRate:audio.report.sampleRate,noiseRms:audio.report.noiseRms,events:audio.played.map(x=>x.kind)},review:'جوكر قبل وجود مولد صوت نشط وعينة غير صامتة؛ كلام التاجر يُفحص منفصلًا عبر اختبار TTS.'});
   report.labAgents.push({name:'المراجع والمختبر',status:'PASS',input:'فحص مشهد اللعبة وأزراره والحركة والتصادم والذاكرة والصوت',action:'تنفيذ مجموعة Playwright server-side',output:{eye:'screenshot+pixel metrics',hand:'pointer control',foot:'coordinates+camera',audio:'WebAudio',memory:'reload restore',collision},review:'جوكر قبل الاختبارات الآلية؛ رفض الاعتماد البصري النهائي حتى تحليل الرؤية الحقيقي.'});
   report.senses.weather={status:'PASS',toggle:'on/off/on',note:'تم اختبار حالة طبقة الطقس داخل محرك اللعبة؛ لم يتم اعتماد جودة المطر/الثلج/الضباب بصريًا.'};
   report.senses.map={status:'PASS',file:'test-results/joker-server-map.png',...map};
@@ -103,6 +102,7 @@ const fs=require('node:fs');
   assert.equal(audio.report.state,'running','WebAudio context must run after real sound-button gesture');
   assert.ok(audio.report.sampleRate>=8000&&audio.report.noiseRms>0.01&&audio.report.masterGain>0);
   report.senses.ear={status:'PASS',engine:'WebAudio generated effects',...audio};
+  report.labAgents.push({name:'مهندس الصوت',status:'PASS',input:'مؤثرات الخطوات والذئب والرعد والمطر والتسلق',action:'تشغيل WebAudio وفحص سياق الصوت والعينة غير الصامتة',output:{sampleRate:audio.report.sampleRate,noiseRms:audio.report.noiseRms,events:audio.played.map(x=>x.kind)},review:'جوكر قبل وجود مولد صوت نشط وعينة غير صامتة؛ كلام التاجر يُفحص منفصلًا عبر اختبار TTS.'});
 
   await page.evaluate(()=>{JokerCityTest.place(2300,1700);JokerCityTest.saveMemory();});
   const saved=await page.evaluate(()=>JokerCityTest.memory().value);
