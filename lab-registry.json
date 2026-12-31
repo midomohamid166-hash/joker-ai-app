@@ -14,9 +14,21 @@
     "decision": "reject if any threshold fails"
   },
   "coreArtAssetPolicy": {
-    "requiredFormats": ["image/png", "image/webp", "image/jpeg"],
-    "forbiddenFormats": ["image/svg+xml", "image/svg"],
-    "requiredFor": ["character", "house", "city", "wolf"],
+    "requiredFormats": [
+      "image/png",
+      "image/webp",
+      "image/jpeg"
+    ],
+    "forbiddenFormats": [
+      "image/svg+xml",
+      "image/svg"
+    ],
+    "requiredFor": [
+      "character",
+      "house",
+      "city",
+      "wolf"
+    ],
     "approval": "Joker must inspect the raster asset in the compiled game; SVG drafts are never approved or attached."
   },
   "renderOrder": [
@@ -81,5 +93,762 @@
     "mustRejectBlackOutlines": true,
     "mustRejectMisplacedReflections": true,
     "mustRejectFpsBelowMinimum": true
+  },
+  "sensoryAcceptance": {
+    "version": 1,
+    "policy": "لا تفعيل دون اختبار فعلي داخل المشهد الطبيعي؛ لا تكفي خطة أو محاكاة منفصلة. حفظ المدخلات والمخرجات وقرارات جوكر واختبار الاسترجاع بعد إعادة التحميل.",
+    "status": "not_tested",
+    "agents": [
+      {
+        "name": "رسام الشخصيات",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "فحص الملامح والملابس في المشهد",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص صوت الشخصية إن وجد",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل وضعية الشخصية",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "مطابقة موضع الشخصية بالخريطة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس اتجاه وسرعة الشخصية",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص القدم والتصادم والتوازن",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الرسم والقرارات بعد التحميل",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح قرارات التصميم",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "مزامنة الإطارات والصوت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الشخصية بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "رسام البيوت والمحلات",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "فحص الواجهات واللافتات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص إشارة الباب إن وجدت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل واجهة واختيارها",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "مطابقة المبنى بإحداثياته",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس حركة الأبواب",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص حدود المبنى والتصادم",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الواجهات والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح التصميم المعماري",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "فحص توقيت الأبواب والإضاءة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة المبنى بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "رسام المدينة والعوالم",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "مراجعة المدينة والأحياء",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص أصوات المدينة إن وجدت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل عنصر في العالم",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "تحديد الأحياء والإحداثيات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس حركة العناصر",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص التضاريس والتصادم",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع العالم والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح بناء العالم",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "فحص ترتيب وتوقيت الأحداث",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة العالم بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "رسام الحيوانات",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "فحص الحيوان والفرو",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص صوت الحيوان",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل وضعية الحيوان",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "تحديد موضع الحيوان",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس سرعة واتجاه الحيوان",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص المشي والتوازن",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الحيوان والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح تصميم الحيوان",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "مزامنة الصوت والحركة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الحيوان بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "فنان الخامات",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "فحص عينات الخامات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص إشارة الخامة إن وجدت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل عينة خامة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "تحديد موضع الخامة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس حركة الانعكاس",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص الاحتكاك والانزلاق",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الخامات والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح اختيار الخامات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "فحص توقيت المؤثرات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الخامات بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "فنان الطبيعة والجو",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "فحص الطقس في المشهد",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص الرعد والريح",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل مؤثر الطقس",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "تحديد منطقة الطقس",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس سرعة المطر والريح",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص الجاذبية والتأثير",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الطقس والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح المؤثرات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "مزامنة البرق والرعد",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الطقس بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "رسام الخرائط",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "فحص الخريطة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص إشارات الملاحة إن وجدت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل مسار على الخريطة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "التحقق من الإحداثيات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس حركة المؤشر",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص المسارات والارتفاع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الخريطة والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح المسارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "فحص ترتيب نقاط المسار",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الخريطة بالمدينة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "محرك الشخصيات",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "مراجعة الحركة السابقة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص إشارات الحركة والصوت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تجربة التحكم وتعديل الحركة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "تحديد موضع الشخصية",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس السرعة والاتجاه",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "اختبار التصادم والجاذبية والتسلق والانزلاق",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع الحركة والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح الحركة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "قياس مدة الحركة والمزامنة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الحركة بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "مهندس الصوت",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "مراجعة موضع مصدر الصوت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "الاستماع وتحليل الصوت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تعديل مستوى أو مقطع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "تحديد موضع مصدر الصوت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس تغير الصوت مع الحركة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "فحص أثر المسافة والبيئة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "استرجاع المقاطع والقرارات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "شرح المعالجة الصوتية",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "قياس المدة والمزامنة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "مقارنة الصوت بالمرجع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      },
+      {
+        "name": "المراجع والمختبر",
+        "senses": [
+          {
+            "sense": "عين",
+            "status": "not_tested",
+            "verification": "مراجعة المشهد وكل المخرجات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ودن",
+            "status": "not_tested",
+            "verification": "فحص الصوت الفعلي",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "لمس وتفاعل",
+            "status": "not_tested",
+            "verification": "تنفيذ التفاعلات",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "المكان",
+            "status": "not_tested",
+            "verification": "التحقق من إحداثيات الجميع",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الحركة",
+            "status": "not_tested",
+            "verification": "قياس الحركة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "التوازن والفيزياء",
+            "status": "not_tested",
+            "verification": "اختبار الفيزياء",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "ذاكرة",
+            "status": "not_tested",
+            "verification": "اختبار الاسترجاع بعد التحميل",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "كلام ولغة",
+            "status": "not_tested",
+            "verification": "تقرير الأسباب",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الوقت والإيقاع",
+            "status": "not_tested",
+            "verification": "قياس التوقيت",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          },
+          {
+            "sense": "الجودة",
+            "status": "not_tested",
+            "verification": "قبول أو رفض بالأدلة",
+            "evidence": null,
+            "reason": "لم ينفذ اختبار فعلي داخل المشهد بعد"
+          }
+        ]
+      }
+    ]
   }
 }
