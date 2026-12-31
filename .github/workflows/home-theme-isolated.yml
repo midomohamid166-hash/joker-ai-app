@@ -1,14 +1,6 @@
 name: Home theme isolated
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths:
-      - '.github/workflows/home-theme-isolated.yml'
-      - 'tests/home-theme-proof.cjs'
-      - 'home.html'
-      - 'joker-shared-theme.js'
-      - 'joker-shared-theme.css'
 permissions:
   contents: read
 jobs:
