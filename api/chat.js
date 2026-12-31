@@ -408,6 +408,7 @@ module.exports = async function handler(req, res) {
   }
   const parsed = validate(body || {});
   if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
+  const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
   // Canonical identity answers are independent of provider availability.
   if (!parsed.hasImage && /(?:الأزرار|الازرار|أزرار|ازرار|أزرار|زرار|زرائر).*(?:الشريط|فوق)|(?:الشريط|فوق).*(?:الأزرار|الازرار|أزرار|ازرار)/.test(identityText)) {
     const u = body.uiState;
@@ -425,7 +426,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ok:true,reply:"أنا جوكر. لو تقصد محمد العربي، فهو صانعي ومالك التطبيق. ما أقدرش أؤكد هوية المستخدم من الرسالة وحدها.",provider:"Joker Identity",model:"identity-card",fallback:false});
   }
 
-  const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
+
   if (!parsed.hasImage && /^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identityText)) {
     return res.status(200).json({ ok: true, reply: "ميمو هو الشخصية المرافقة لجوكر في تطبيق Joker AI، والرفيق المتحرك في صفحة المحادثة. محمد العربي هو الصانع والمالك.", provider: "Joker Identity", model: "identity-card", fallback: false, learning_reference: null, book_evidence: null });
   }
