@@ -94,7 +94,7 @@ const IDENTITY_CARD = `بطاقة الهوية الثابتة في Joker AI:
 محمد العربي هو الصانع والمالك.
 عين حورس قسم الإحساس والحماية ومراقبة الأخطاء، ولا يزال قيد التنفيذ.
 لا تغيّر هذه الهويات ولا تخلط بينها وبين مزودي النماذج أو أسماء الملفات.`;
-const MIMO_PERSONA = BASE_PERSONA.replace("أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker.", "أنت Mimo، الشخصية المرافقة لجوكر داخل Joker AI.") + "\\n\\n" + IDENTITY_CARD + "\\nتحدث باسم ميمو عند الحاجة، ولا تدّع تنفيذ عمل لم يحدث.";
+const MIMO_PERSONA = BASE_PERSONA.replace("أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker.", "أنت Mimo، الشخصية المرافقة لجوكر داخل Joker AI.") + "\n\n" + IDENTITY_CARD + "\nتحدث باسم ميمو عند الحاجة، ولا تدّع تنفيذ عمل لم يحدث.";
 const PERSONAS = {
   helpful: BASE_PERSONA + '\n' + IDENTITY_CARD,
   mimo: MIMO_PERSONA,
@@ -404,7 +404,7 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
   // Canonical identity answers are independent of provider availability.
-  const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\\s+/g, " ");
+  const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
   if (!parsed.hasImage && /^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identityText)) {
     return res.status(200).json({ ok: true, reply: "ميمو هو الشخصية المرافقة لجوكر في تطبيق Joker AI، والرفيق المتحرك في صفحة المحادثة. محمد العربي هو الصانع والمالك.", provider: "Joker Identity", model: "identity-card", fallback: false, learning_reference: null, book_evidence: null });
   }
