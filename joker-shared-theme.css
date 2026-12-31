@@ -87,7 +87,7 @@ html[data-joker-scene="37"]{--joker-scene-bg:linear-gradient(45deg,#061b34,#2813
 html[data-joker-scene="38"]{--joker-scene-bg:radial-gradient(ellipse at 50% 0%,#235c8d,#1b103c 50%,#090917);}
 html[data-joker-scene="39"]{--joker-scene-bg:repeating-linear-gradient(65deg,#0c1632 0 16px,#26305a 17px 19px,#0c1632 20px 35px);}
 html[data-joker-scene="40"]{--joker-scene-bg:radial-gradient(circle at 50% 50%,#3c1769,#09152c 45%,#090817);}
-html[data-joker-scene]:not([data-joker-theme="light"]) body{background:var(--joker-scene-bg,#10091d)!important;background-attachment:fixed!important}
+html[data-joker-scene]:not([data-joker-theme="light"]) body{background-color:var(--joker-scene-bg,#10091d)!important;background-attachment:fixed!important}
 
 html[data-joker-scene="41"]{--joker-scene-bg:radial-gradient(ellipse at 50% 90%,#075c78,#071a39 58%,#030c21)}
 html[data-joker-scene="42"]{--joker-scene-bg:conic-gradient(from 25deg at 50% 45%,#251048,#673ca0,#0b2746,#251048)}
