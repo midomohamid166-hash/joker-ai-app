@@ -849,6 +849,15 @@
           }
         ]
       }
-    ]
+    ],
+    "runtimeRunner": {
+      "file": "market-rig.js",
+      "commit": "3872e757468b5eb361f8dd872b35fa019c9112ea",
+      "entry": "زر فحص المعمل داخل المشهد",
+      "verification": "JavaScript syntax parse passed; browser execution not verified",
+      "status": "pending_browser",
+      "evidence": null,
+      "limitations": "قياسات المشهد لا تثبت تلقائيا حواس كل فرد؛ لا اعتماد دون اختبار تخصصي فعلي ومراجعة جوكر"
+    }
   }
 }
