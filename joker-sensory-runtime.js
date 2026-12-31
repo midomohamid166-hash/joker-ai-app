@@ -46,9 +46,11 @@ function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)retu
 function subscribe(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn);}
 function listen(target,type,fn,opts){if(!target?.addEventListener)return;target.addEventListener(type,fn,opts);state.cleanup.push(()=>target.removeEventListener(type,fn,opts));}
 function install(){
- if(state.installed||!root.document)return api;
- if(!registry()){const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();installObservers();};root.document.head.appendChild(script);return api;}
- refreshAgents();loadPersisted();state.installed=true;installObservers();return api;
+ if(state.installed)return api;
+ refreshAgents();loadPersisted();
+ if(!root.document)return api;
+ if(!registry()){const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();loadPersisted();state.installed=true;installObservers();};root.document.head.appendChild(script);return api;}
+ state.installed=true;installObservers();return api;
 }
 function installObservers(){
  if(state.observersInstalled)return;state.observersInstalled=true;
