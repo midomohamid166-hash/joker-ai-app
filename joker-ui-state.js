@@ -34,6 +34,6 @@ function init(){
  for(const [id,name] of [["menuBtn","القائمة"],["settingsTop","الإعدادات"],["newTop","محادثة جديدة"]]){const e=document.getElementById(id);if(e)e.dataset.uiName=name;}
  apply();const portrait=stage()?.querySelector('[data-mimo-portrait] img');if(portrait){portrait.addEventListener("error",()=>incident("MIMO_IMAGE_LOAD_FAILED"));if(portrait.complete&&!portrait.naturalWidth)incident("MIMO_IMAGE_LOAD_FAILED");}const feed=document.getElementById("feed");if(feed)new MutationObserver(()=>{const s=stage();if(s&&!s.querySelector(".mimo-controls")){apply();const img=s.querySelector("[data-mimo-portrait] img");if(img)img.addEventListener("error",()=>incident("MIMO_IMAGE_LOAD_FAILED"));}}).observe(feed,{childList:true});
 }
-window.JokerUIState={snapshot,incident,comment(prompt=""){if(!prefs.muted&&prefs.visible){speaking=true;const q=String(prompt);return /مين|من أنت|انت مين|تعرف/i.test(q)?"أنا معاك، وجوكر هو اللي بيرد.":/أزرار|ازرار|الشريط|ظاهر/i.test(q)?"أنا متابع حالة الواجهة معاك.":"أنا متابع معاك يا جوكر.";}return null;},end(){speaking=false;}};
+window.JokerUIState={snapshot,incident,comment(prompt=""){if(!prefs.muted&&prefs.visible){speaking=true;const q=String(prompt);return /مين|من أنت|انت مين|تعرف/i.test(q)?"أنا معاك، وجوكر هو اللي بيرد.":/أزرار|ازرار|الشريط|ظاهر/i.test(q)?"أنا متابع حالة الواجهة معاك.":"أنا متابع معاك.";}return null;},end(){speaking=false;}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
