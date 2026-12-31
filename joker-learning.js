@@ -94,57 +94,32 @@
     if(ranked[1]&&Math.abs(ranked[0].score-ranked[1].score)<0.0001)return null;
     return ranked[0].book;
   }
-  function bookFor(value){
-    const book = lookupBook(value);
-    return book && Number.isInteger(book.id) && book.id >= 1 && book.id <= 165 ? book : null;
+  function normalizeBookDigits(value){return String(value||"").replace(/[٠-٩۰-۹]/g,c=>String("٠١٢٣٤٥٦٧٨٩".includes(c)?"٠١٢٣٤٥٦٧٨٩".indexOf(c):"۰۱۲۳۴۵۶۷۸۹".indexOf(c)));}
+  function approvedBooks(){return LEGACY_BOOKS.filter(book=>Number.isInteger(book.id)&&book.id>=1&&book.id<=165);}
+  function bookRequest(value){
+    const text=String(value||"").trim(),normalized=normalizeBookDigits(text);
+    const explicit=/\bbook\b|كتاب|الكتاب/i.test(normalized);
+    const number=normalized.match(/(?:الكتاب|كتاب|\bbook\b)\s*(?:رقم\s*)?[:#-]?\s*(\d{1,4})(?!\d)/i);
+    if(number){const id=Number(number[1]);return {explicit:true,id,book:approvedBooks().find(b=>b.id===id)||null,query:text};}
+    const catalog=approvedBooks();
+    const normalizedQuery=legacyNormalize(text);
+    const named=catalog.find(book=>{
+      const title=legacyNormalize(book.title),topic=legacyNormalize(book.topic);
+      return (title.length>3&&normalizedQuery.includes(title))||(topic.length>5&&normalizedQuery.includes(topic));
+    });
+    if(named)return {explicit:true,id:named.id,book:named,query:text};
+    return {explicit, id:null, book:null, query:text};
   }
-  function lookupBook(value){
-    const text=String(value||"");
-    const explicit=text.match(/(?:كتاب|الكتاب|book)\s*[:#-]?\s*([0-9٠-٩۰-۹]+)/i);
-    if(explicit){const id=Number(explicit[1].replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c>='۰'?1776:1632))));return [...BOOKS,...LEGACY_BOOKS].find(b=>b.id===id)||null;}
-    const exactLegacy=matchLegacyExactBook(text);
-    if(exactLegacy)return exactLegacy;
-    const rules=[
-      [210,/production observability|SRE|incident management|مراقبة الإنتاج|إدارة الحوادث|error budget|SLI SLO SLA|postmortem|on-call rotation/i],
-      [209,/large-scale data processing|caching systems|معالجة البيانات واسعة النطاق|أنظمة التخزين المؤقت|cache stampede|OLTP OLAP|batch stream processing|cache invalidation/i],
-      [208,/cloud-native applications|container orchestration|تطبيقات سحابية|تنسيق الحاويات|Kubernetes|container images|readiness probe|liveness probe/i],
-      [207,/event-driven architecture|message streaming|الأنظمة المعتمدة على الأحداث|تدفق الرسائل|event sourcing|message broker|dead-letter queue|backpressure/i],
-      [206,/microservices|distributed application architecture|معمارية الخدمات المصغرة|بنية التطبيقات الموزعة|service boundaries|strangler pattern|service discovery/i],
-      [205,/high availability|fault-tolerant systems|التوفر العالي|مقاومة الأعطال|disaster recovery|RTO RPO|circuit breaker|failover strategy/i],
-      [204,/live broadcasting|recording video playback|بث مباشر وتسجيل|تسجيل البث|DVR|time-shift|VOD playback|معالجة التسجيل بعد البث/i],
-      [203,/video delivery|CDN delivery|CDN cache|adaptive bitrate streaming|توصيل الفيديو|توزيع الفيديو|HLS DASH delivery|rebuffering|signed video URL/i],
-      [202,/webrtc|real-time communication engineering|هندسة WebRTC|STUN|TURN server|ICE candidates|SDP offer|peer connection/i],
-      [201,/video encoding|transcoding|media processing|ترميز الفيديو|تحويل الفيديو|GOP keyframes|video codec|transcoding ladder/i],
-      [200,/real-time audio|video communication|اتصال صوت وفيديو فوري|jitter buffer|audio video synchronization|adaptive bitrate voice|مزامنة الصوت والصورة/i],
-      [199,/live streaming systems architecture|معمارية البث المباشر|streaming ingest|origin CDN player|live broadcast architecture|بث مباشر ingest/i],
-      [198,/software testing|quality assurance|automation testing|اختبار البرمجيات|ضمان الجودة|أتمتة الاختبارات|test pyramid|flaky tests|CI test report/i],
-      [197,/cross-platform development|native integration|تطوير متعدد المنصات|تكامل Android وiOS|native bridge|platform adapter|Flutter React Native Capacitor/i],
-      [196,/database architecture|high-performance data systems|هندسة قواعد البيانات|أداء قواعد البيانات|query optimization|indexes database|partitioning|replication lag|database transactions/i],
-      [195,/advanced backend development|api engineering|تطوير Backend المتقدم|هندسة واجهات API|backend architecture|API contracts|idempotency API/i],
-      [194,/advanced frontend engineering|ui systems|هندسة الواجهات الأمامية|نظام التصميم|design system|component architecture|frontend state management|accessibility frontend/i],
-      [193,/enterprise software engineering|هندسة البرمجيات المؤسسية|multi-tenancy|enterprise workflow|audit trail|RBAC enterprise|tenant isolation/i],
-      [192,/large-scale application architecture|هندسة التطبيقات الكبيرة|modular monolith|bounded contexts|data ownership|architecture decision record|ADR/i],
-      [191,/advanced mobile app development|تطوير تطبيقات الهاتف المتقدم|mobile lifecycle|تطبيقات الهاتف|background work mobile|mobile accessibility/i],
-      [190,/game network testing|network simulation|اختبار شبكات الألعاب|محاكاة اللاعبين|virtual clients|network impairment|game load test|deterministic replay/i],
-      [189,/real-time voice|chat social systems|أنظمة الدردشة الفورية|مكالمات صوتية|voice room|presence service|signaling service|SFU|social graph/i],
-      [188,/multiplayer game hosting|server operations|استضافة خوادم الألعاب|إدارة خوادم الألعاب|linux game server|server runbook|خوادم Linux/i],
-      [187,/distributed systems|real-time data synchronization|الأنظمة الموزعة|مزامنة البيانات الفورية|replication|consistency model|CRDT|outbox pattern|saga pattern/i],
-      [186,/network monitoring|performance reliability|مراقبة الشبكات|أداء الشبكة|server tick monitoring|jitter monitoring|incident response|SLO/i],
-      [185,/multiplayer game security|anti-cheat|منع الغش|حماية ألعاب الأونلاين|server authority|game integrity|game exploit detection/i],
-      [184,/game server scaling|cloud infrastructure|autoscaling|load balancing|توسيع خوادم الألعاب|بنية خوادم سحابية|allocator|worker capacity|server orchestration/i],
-      [183,/backend engineering for online games|game backend|خدمات الألعاب الخلفية|اقتصاد اللعبة|مخزون اللاعبين|leaderboard|game inventory|match results|progression service/i],
-      [182,/matchmaking|lobby|lobbies|party system|دعوات اللاعبين|مطابقة اللاعبين|غرف اللعب|جلسات اللعب|queue ticket|ready check/i],
-      [181,/computer networking|internet protocols|بروتوكولات الشبكات|شبكات الإنترنت|tcp|udp|quic|dns|websocket|tls|nat|routing/i],
-      [180,/netcode|game networking|شبكات الألعاب|مزامنة اللاعبين|prediction|interpolation|lag compensation|rollback networking|packet loss|jitter/i],
-      [179,/سيرفرات? ألعاب|خوادم ألعاب|لعبة جماعية|ألعاب جماعية|multiplayer|game server|dedicated server|authoritative|match server|خادم اللعبة/i],
-      [178,/نشر|إصدار|توزيع|CI\/CD|deployment|deploy|release|rollback|production operations/i],
-      [177,/إشعارات|تنبيه|push notification|event delivery|notification|fcm|web push/i],
-      [176,/دون اتصال|غير متصل|مزامنة|offline|sync|local-first|background sync/i],
-      [175,/لوحة الإدارة|صلاحيات|أدوار|RBAC|workflow|dashboard|admin|role|approval/i],
-      [174,/متجر|تجارة|مخزون|طلب|checkout|e-commerce|store|order/i]
-    ];
-    for(const [id,re] of rules) if(re.test(text)) return BOOKS.find(book=>book.id===id)||null;
-    return matchLegacyBook(text);
+  function bookFor(value){
+    const request=bookRequest(value);
+    return request.explicit&&request.book?request.book:null;
+  }
+  function suggestBooks(value,limit=3){
+    const catalog=approvedBooks(),text=normalizeBookDigits(value),number=text.match(/(?:الكتاب|كتاب|\\bbook\\b)\\s*(?:رقم\\s*)?[:#-]?\\s*(\\d{1,4})/i);
+    if(number){const id=Number(number[1]);return catalog.slice().sort((a,b)=>Math.abs(a.id-id)-Math.abs(b.id-id)||a.id-b.id).slice(0,Math.max(1,Math.min(5,limit)));}
+    const ranked=matchLegacyBook(value);
+    if(ranked)return [ranked,...catalog.filter(b=>b.id!==ranked.id)].slice(0,Math.max(1,Math.min(5,limit)));
+    return catalog.slice(0,Math.max(1,Math.min(5,limit)));
   }
   function retrieve(value,documentText){
     const book=bookFor(value);
@@ -157,13 +132,13 @@
     const ranked=paragraphs.map((paragraph,index)=>({paragraph,index,score:terms.reduce((n,term)=>n+(paragraph.toLowerCase().includes(term)?1:0),0)})).filter(x=>x.score>0||scoped!==documentText).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,8);
     return {book,summaryPath:book.summaryPath||"",evidence:ranked.map(x=>x.paragraph.slice(0,1800)),source:book.path};
   }
-    function books(){return [...BOOKS,...LEGACY_BOOKS].filter(book=>Number.isInteger(book.id)&&book.id>=1&&book.id<=165).map(book=>({...book,sections:book.sections.slice()}));}
+    function books(){return approvedBooks().map(book=>({...book,sections:book.sections.slice()}));}
   function contextFor(value){
     const item=select(value),book=bookFor(value);
     return "منهج Joker التعليمي — المسار الحالي: "+item.name+". الهدف: "+item.goal+" التدريب العملي: "+item.practice+(book?"\nالكتاب المرجعي: "+book.id+" — "+book.title+" — "+book.path+"\nملخص الكتاب: "+(book.summaryPath||"غير متوفر")+"\nأقسام الكتاب: "+book.sections.join("، "):"")+"\n"+UNIVERSAL.join("\n");
   }
   function curriculum(){return CURRICULUM.map(({id,name,goal})=>({id,name,goal}));}
   function knowledgeIndex(){return root.JokerKnowledgeIndex?.entries(books())||[];}
-  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,books,retrieve,knowledgeIndex,version:3});
+  root.JokerLearning=Object.freeze({select,contextFor,curriculum,bookFor,bookRequest,suggestBooks,books,retrieve,knowledgeIndex,version:4});
   if(typeof module!=="undefined"&&module.exports) module.exports=root.JokerLearning;
 })(globalThis);
