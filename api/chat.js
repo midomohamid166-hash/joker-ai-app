@@ -16,7 +16,7 @@ try { JokerBookRetrieval = require("../lib/joker-book-retrieval.js"); } catch (_
 // Only the current user's explicit book request may activate book routing.
 function explicitBookIntent(value) {
   const t = String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
-  const number = t.match(/(?:الكتاب|كتاب|\\bbook)\\s*(?:رقم\\s*)?#?\\s*(\\d+)(?!\\d)/i);
+  const number = t.match(/(?:الكتاب|كتاب|\bbook)\s*(?:رقم\s*)?#?\s*(\d+)(?!\d)/i);
   if (number) return { id: Number(number[1]) };
   const books = JokerLearning?.books?.() || [];
   const normalized = t.toLowerCase();
@@ -392,7 +392,7 @@ module.exports = async function handler(req, res) {
   const intent = explicitBookIntent(lastUser?.content || body?.message);
   if (intent && (intent.id < 1 || intent.id > 165)) return rejectChat(res, 400, "BOOK_NOT_AVAILABLE");
   // Stale client book context must not reject a general conversation.
-  if (!intent && /الكتاب المرجعي:\\s*\\d+/.test(String(body?.learning_context || ""))) {
+  if (!intent && /الكتاب المرجعي:\s*\d+/.test(String(body?.learning_context || ""))) {
     console.warn("[HORUS_EYE_ALERT]", JSON.stringify({ reason: "STALE_BOOK_CONTEXT_IGNORED", previousReason: "BOOK_NOT_AVAILABLE", previousStatus: 400, route: "general" }));
   }
   const parsed = validate(body || {});
