@@ -54,6 +54,13 @@ const assert=require("node:assert/strict");
   assert.ok(sensoryRuntime.snapshot&&sensoryRuntime.snapshot.agentCount===13&&sensoryRuntime.snapshot.senseCount===130,"the actual app must load all 13 agent profiles and 130 scoped senses");
   assert.ok(sensoryRuntime.snapshot.events>0,"real app interactions must reach sensory telemetry");
   report.sensoryRuntime={status:"PASS",evidence:"Live runtime loaded in the actual chat/home pages; browser UI actions were observed. Counts are telemetry only, not proof that every specialized sense passed.",...sensoryRuntime};
+  await page.goto("http://127.0.0.1:8765/horus-eye.html",{waitUntil:"domcontentloaded"});
+  await page.locator("#sensoryLivePanel").waitFor();
+  await page.waitForFunction(()=>document.getElementById("sensoryAgentsLive")?.textContent==="13"&&document.getElementById("sensorySensesLive")?.textContent==="130");
+  const horusBoard=await page.locator("#sensoryAgentLiveList .agent").count();
+  assert.equal(horusBoard,13,"Horus must display all 13 agents in its live sensory board");
+  report.horusDashboard={status:"PASS",evidence:"Opened the real Horus page and verified the live board renders all 13 agents and 130 sense channels.",agents:horusBoard,senses:130};
+
   const states=Object.values(report.senses).map(x=>x.status);
   report.summary={pass:states.filter(x=>x==="PASS").length,partial:states.filter(x=>x==="PARTIAL").length,blocked:states.filter(x=>x==="BLOCKED").length,fail:states.filter(x=>x==="FAIL"||x==="FAILED").length,total:10};
   fs.writeFileSync("test-results/joker-ten-senses-report.json",JSON.stringify(report,null,2));

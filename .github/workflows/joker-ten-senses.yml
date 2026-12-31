@@ -4,6 +4,7 @@ on:
     branches: [feature/joker-full-upgrade]
     paths:
       - 'chat.html'
+      - 'horus-eye.html'
       - 'home.html'
       - 'agents.html'
       - 'api/**'
