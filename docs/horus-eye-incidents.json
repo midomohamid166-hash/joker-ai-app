@@ -13,6 +13,18 @@
       "httpStatus": null,
       "reason": "UNVERIFIED_VISIBILITY_CLAIM",
       "next": "فحص واجهة المحادثة على الهاتف والتحقق بصريًا من ظهور ميمو"
+    },
+    {
+      "id": "mimo-identity-misclassification-725d4aa",
+      "source": "user_report",
+      "status": "reported_fix_pending_visual_verification",
+      "category": "identity_mismatch",
+      "reportedCommit": "725d4aa",
+      "description": "في محادثة جديدة سأل المستخدم ميمو مين؟ فعرّفه جوكر خطأ بأنه المنصة أو المشروع أو المنتج التقني.",
+      "expected": "ميمو الشخصية المرافقة لجوكر، وليس أداة أو ملفًا أو مشروعًا أو منصة أو منتجًا تقنيًا أو خاصية ملاحظات.",
+      "observed": "لم يحدث BOOK_NOT_AVAILABLE بحسب اختبار المستخدم؛ حدث خطأ في الهوية.",
+      "resolution": "تثبيت بطاقة الهوية ومسار إجابة مباشر لسؤال ميمو مين؟",
+      "verification": "بانتظار اختبار Preview جديد ولقطة فعلية من المحادثة."
     }
   ]
 }
