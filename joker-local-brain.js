@@ -36,10 +36,8 @@ const SENSES=["العين","الودن","اللمس والتفاعل","المك�
 function localFacts(user,input){
  const t=cleanQuestion(user);
  if(/(?:كام|كم|عدد).*(?:حاسة|حواس)|(?:حاسة|حواس).*(?:استخدمت|مستخدمة|شغالة|مفعلة|مخططة)|(?:استخدمت|مفعلة).*(?:حاسة|حواس)/i.test(t)){
-  const registry=root.JokerSenseRegistry||root.JokerLabRegistry||null;
-  const tested=new Set();
-  for(const a of registry?.sensoryAcceptance?.agents||[])for(const s of a.senses||[])if(["enabled","passed"].includes(s.status))tested.add(s.sense);
-  const names=[...tested];
+  const registry=root.JokerSenseStatus||null;
+  const names=Array.isArray(registry?.verified)?registry.verified:[];
   return "الحواس المخططة: 10 — "+SENSES.join("، ")+".\nالمثبتة باختبار فعلي: "+(names.length?names.join("، "):"ولا واحدة لسه؛ لم يثبت تفعيل أي حاسة باختبار فعلي في السجل المحلي المتاح.");
  }
  if(/(?:انت مين|مين انت|من أنت|من انت|انتوا مين|انت ايه).*(?:ميمو)?|(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو)/i.test(t))return "أنا جوكر، المساعد الذكي الأساسي وصاحب الرد الرئيسي في Joker AI. ميمو هي الشخصية المرافقة المستقلة لجوكر، وتظهر في فقاعة منفصلة؛ لا تحل محل جوكر.";
