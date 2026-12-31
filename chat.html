@@ -582,10 +582,12 @@ jokerMemory?.rememberProjectSnapshot({
 const jokerCentralBrain=window.JokerCentralBrain?.create({understanding:window.JokerUnderstanding,memory:jokerMemory,planning:window.JokerPlanning});
 const jokerEvolution=window.JokerEvolutionEngine?.create({memory:jokerMemory});
 const jokerSkills=window.JokerSkills;
-async function localGenerate({messages,persona,task}){
+async function localGenerate({messages,persona,task,uiState,cloudError}){
  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
   throw new Error("Joker Local Brain script is not loaded.");
- return await window.JokerLocalBrain.generate({messages,persona,task});
+ const result=await window.JokerLocalBrain.generate({messages,persona,task,uiState:uiState||window.JokerUIState?.snapshot?.(),cloudError});
+ if(cloudError){try{const key="joker.horus.incidents.v1",items=JSON.parse(localStorage.getItem(key)||"[]");items.push({type:"cloud_connection_failure",status:Number.isInteger(cloudError.status)?cloudError.status:0,code:cloudError.debug?.reason||"NETWORK_ERROR",commit:window.JOKER_BUILD_COMMIT||"unknown",at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(-100)));}catch(_){}}
+ return result;
 }
 window.localGenerate=localGenerate;
 window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
