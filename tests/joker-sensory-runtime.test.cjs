@@ -1,0 +1,42 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+function fixture(){
+ const data=JSON.parse(fs.readFileSync(path.join(__dirname,"..","joker-sensory-registry.js"),"utf8").match(/const DATA=(\{.*\});root\.JokerSensoryRegistry/s)[1]);
+ const store=new Map(),sandbox={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};
+ sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
+ sandbox.JokerSensoryRegistry={getData:()=>data};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-sensory-runtime.js"),"utf8"),sandbox);
+ return {api:sandbox.JokerSensoryRuntime,data,store};
+}
+test("runtime indexes every specialist and all 130 tailored senses without falsely verifying them",()=>{
+ const {api,data}=fixture();api.install();
+ const s=api.snapshot();assert.equal(s.agentCount,13);assert.equal(s.senseCount,130);
+ for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);assert.ok(row.senses.every(x=>x.status==="planned_not_tested"));}
+});
+test("real app observations update only matching agent sense channels and retain safe metadata",()=>{
+ const {api}=fixture();api.install();
+ api.observe("interaction",{source:"chat.send",result:"button"});
+ api.observe("network",{source:"fetch",route:"/api/chat",status:200,durationMs:42,authorization:"SECRET",body:"private message"});
+ api.observe("memory",{source:"storage",result:"conversation"});
+ const joker=api.forAgent("joker"),horus=api.forAgent("horus");
+ assert.ok(joker.senses.find(x=>x.name==="اللمس والتفاعل").count>0);
+ assert.ok(joker.senses.find(x=>x.name==="الذاكرة").count>0);
+ assert.ok(horus.senses.find(x=>x.name==="الشبكة والمزود").count>0);
+ const events=api.snapshot().events;assert.equal(events,3);
+ const raw=JSON.stringify(api.snapshot());assert.doesNotMatch(raw,/SECRET|private message|authorization/);
+});
+test("unsupported specialized channels remain visibly unobserved rather than being marked passed",()=>{
+ const {api}=fixture();api.install();
+ const before=api.forAgent("staff-8").senses.find(x=>x.name==="الفيزياء").count;
+ api.observe("interaction",{source:"button"});
+ const after=api.forAgent("staff-8").senses.find(x=>x.name==="الفيزياء").count;
+ assert.equal(before,0);assert.equal(after,0);
+ api.observe("physics",{source:"game.physics.collision",result:"collision_checked"});
+ assert.equal(api.forAgent("staff-8").senses.find(x=>x.name==="الفيزياء").count,1);
+});
+test("subscription and cleanup are deterministic",()=>{
+ const {api}=fixture();api.install();let seen=0;const off=api.subscribe(()=>seen++);
+ api.observe("timing",{source:"test"});off();api.observe("timing",{source:"test"});
+ assert.equal(seen,1);
+});

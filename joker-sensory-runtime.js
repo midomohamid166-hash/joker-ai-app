@@ -1,0 +1,73 @@
+(function(root,factory){
+"use strict";
+const api=factory(root);
+root.JokerSensoryRuntime=api;
+if(typeof module==="object"&&module.exports)module.exports=api;
+if(root.document)api.install();
+})(globalThis,function(root){
+"use strict";
+const CHANNELS=["visual","audio","interaction","spatial","motion","physics","memory","language","timing","quality","network","identity","privacy","deployment","environment","domain"];
+const MAX_EVENTS=300,KEY="joker.sensory.telemetry.v1";
+const SENSE_RULES=[
+["visual",/عين|رؤي|مشهد|لون|تفاصيل|فرو|تشريح|هيكل|واجهة|عيوب|إضاءة|سطح|لافت|خرائط|قراءة الخرائط/i],
+["audio",/ودن|صوت|سماع|نغم|تردد|ضوضاء|كلام|لغة|مزامنة الصوت/i],
+["interaction",/لمس|تفاعل|ضغط|سحب|اختبار التفاعل/i],
+["spatial",/مكان|موقع|إحداث|اتجاه|مساف|مسار|تضاريس|أبعاد/i],
+["motion",/حرك|توقيت الحركات|وضعيات|مفاصل|إيقاع|مطر والثلج/i],
+["physics",/فيزياء|توازن|انعكاس|قياس|تصادم|رياح/i],
+["memory",/ذاكرة|استرجاع|حفظ|مقاطع|أنواع|مناخ/i],
+["language",/فهم|تعليمات|تعبير|مواصفات|اللغة|قراءة الخرائط/i],
+["timing",/وقت|توقيت|إيقاع|زمن|قياس التوقيت/i],
+["quality",/جودة|فحص|اعتماد|اختبار|أداء|دقة|أخطاء|عيوب/i],
+["network",/شبكة|مزود|اتصال|مفاتيح|نشر/i],
+["identity",/هوية|موظفين|صلاحيات/i],
+["privacy",/خصوصية|بيانات|أسرار/i],
+["deployment",/نشر|إصدار|Production|deployment/i],
+["environment",/طقس|بيئة|فصول|مطر|ثلج|إضاءة|خامات|مواد/i]
+];
+const state={installed:false,agents:[],events:[],counts:Object.create(null),listeners:new Set(),cleanup:[],fetchWrapped:false};
+function registry(){return root.JokerSensoryRegistry?.getData?.()||null;}
+function loadPersisted(){try{const a=JSON.parse(root.localStorage?.getItem(KEY)||"[]");if(Array.isArray(a))state.events=a.slice(-MAX_EVENTS);}catch(_){}}
+function safeMeta(meta){meta=meta&&typeof meta==="object"?meta:{};const out={};for(const k of ["status","code","durationMs","route","task","source","result","count","agentId","sense","channel"]){const v=meta[k];if(["string","number","boolean"].includes(typeof v)){const s=typeof v==="string"?v.slice(0,100):v;if(k!=="route"||!/[?&#]/.test(String(s)))out[k]=s;}}return out;}
+function classify(sense){const name=String(sense?.name||"");for(const [channel,re] of SENSE_RULES)if(re.test(name))return channel;return "domain";}
+function refreshAgents(){const data=registry();state.agents=Array.isArray(data?.agents)?data.agents.map(a=>({id:a.id,name:a.name,role:a.role,senses:(a.senses||[]).map(s=>({name:s.name,channel:classify(s),status:s.status||"planned_not_tested"}))})):[];return state.agents;}
+function emit(event){for(const fn of state.listeners){try{fn(event);}catch(_){}}}
+function record(channel,meta){
+ if(!CHANNELS.includes(channel))return null;
+ const payload=safeMeta(meta),now=Date.now(),targets=[];
+ for(const agent of state.agents){for(const sense of agent.senses){if(sense.channel===channel||(channel==="quality"&&["quality","network","identity","privacy","deployment"].includes(sense.channel))){const id=agent.id+"::"+sense.name;state.counts[id]=(state.counts[id]||0)+1;targets.push({agentId:agent.id,sense:sense.name,count:state.counts[id]});}}}
+ const event={channel,at:now,meta:payload,targets};state.events.push(event);if(state.events.length>MAX_EVENTS)state.events.shift();
+ try{root.localStorage?.setItem(KEY,JSON.stringify(state.events));}catch(_){}
+ emit(event);return event;
+}
+function observe(type,meta){return record(type,meta);}
+function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,counts:{...state.counts},channels:CHANNELS.slice()});}
+function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:s.status}))};}
+function subscribe(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn);}
+function listen(target,type,fn,opts){if(!target?.addEventListener)return;target.addEventListener(type,fn,opts);state.cleanup.push(()=>target.removeEventListener(type,fn,opts));}
+function install(){
+ if(state.installed||!root.document)return api;
+ if(!registry()){const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();installObservers();};root.document.head.appendChild(script);return api;}
+ refreshAgents();loadPersisted();state.installed=true;installObservers();return api;
+}
+function installObservers(){
+ if(state.observersInstalled)return;state.observersInstalled=true;
+ listen(root,"error",e=>record("quality",{source:"window.error",code:e?.message?"runtime_error":"resource_error"}),true);
+ listen(root,"unhandledrejection",()=>record("quality",{source:"unhandledrejection",code:"promise_rejection"}));
+ listen(root,"online",()=>record("network",{source:"navigator",status:"online"}));
+ listen(root,"offline",()=>record("network",{source:"navigator",status:"offline"}));
+ listen(root.document,"visibilitychange",()=>record("timing",{source:"visibility",status:root.document.hidden?"hidden":"visible"}));
+ listen(root.document,"click",e=>record("interaction",{source:"dom.click",result:e?.target?.tagName||"element"}),true);
+ listen(root.document,"pointerup",e=>record("interaction",{source:"pointer",result:e?.pointerType||"pointer"}),true);
+ listen(root,"resize",()=>record("spatial",{source:"viewport.resize"}));
+ listen(root,"storage",e=>record("memory",{source:"storage",result:e?.key||"storage"}));
+ if(!state.fetchWrapped&&typeof root.fetch==="function"){
+  const original=root.fetch.bind(root);
+  root.fetch=function(...args){const started=Date.now();const url=typeof args[0]==="string"?args[0]:args[0]?.url||"";const route=String(url).split("?")[0].slice(0,100);return original(...args).then(response=>{record("network",{source:"fetch",route,status:response.status,durationMs:Date.now()-started});return response;},error=>{record("network",{source:"fetch",route,code:"network_error",durationMs:Date.now()-started});throw error;});};
+  state.cleanup.push(()=>{root.fetch=original;});state.fetchWrapped=true;
+ }
+}
+function destroy(){for(const fn of state.cleanup.splice(0)){try{fn();}catch(_){}}state.installed=false;state.observersInstalled=false;state.fetchWrapped=false;}
+const api={install,record,observe,snapshot,forAgent,subscribe,destroy,channels:CHANNELS.slice()};
+return Object.freeze(api);
+});

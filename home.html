@@ -258,3 +258,4 @@ html[data-joker-bg="dark"]:not([data-joker-scene]) body{background:linear-gradie
 </nav><footer aria-label="إصدار التطبيق" style="display:block;position:relative;text-align:center;padding:18px 12px 100px;clear:both"><p id="jokerBuildStamp" data-testid="commit-sha" dir="ltr" style="margin:0;font:14px ui-monospace,monospace;color:#e8d8ff">Commit: جاري التحقق من نسخة النشر…</p><script>
 (async()=>{const stamp=document.getElementById("jokerBuildStamp");if(!stamp)return;try{const r=await fetch("/api/health",{cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();if(!/^[a-f0-9]{7,40}$/i.test(d.commitSha||""))throw new Error("commit unavailable");stamp.textContent="Commit: "+d.commitSha;}catch(_){stamp.textContent="Commit: تعذر التحقق من نسخة النشر";}})();
 </script>
+<script src="./joker-sensory-registry.js" defer></script><script src="./joker-sensory-runtime.js" defer></script>
