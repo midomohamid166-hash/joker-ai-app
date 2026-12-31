@@ -20,6 +20,7 @@ main{padding-bottom:100px}header,.panel,.agent,.sense{background-color:rgba(18,1
 <header><div class="ai">Ai</div><h1>𓂀 عين حورس 𓂀</h1><div class="glyph">𓂀 𓅃 𓋹</div><hr><h2>الإحساس والحماية</h2></header>
 <div class="actions"><a href="./home.html">الرئيسية</a><button id="refresh">تحديث</button><button id="keyCheck">فحص آمن لحالة المزودات</button></div>
 <section class="panel"><h3>وظائف عين حورس</h3><ol><li>رصد HTTP 0 و400 و429 و500 وتبديل المزود.</li><li>حماية الخصوصية ومنع تسجيل المفاتيح أو نص المحادثة.</li><li>رصد تبديل هوية جوكر وميمو.</li><li>رصد خطف بوابة الكتب للأسئلة العامة وأخطاء العقل المحلي.</li><li>مراقبة زر ميمو وصورها وuiState.</li><li>متابعة حالة كل AI وحواسه وأدلتها.</li><li>عرض آخر 50 حادثة محليًا مع Commit وكود الحالة والوقت.</li><li>بوابة موافقة للإجراءات الحساسة: الحذف وتغيير المفاتيح والنشر والدمج.</li><li>تقرير صادق بالمخطط والمثبت والمتوقف.</li><li>عرض حالة المفاتيح دون كشفها.</li></ol><p id="keyState" class="muted">حالة المفاتيح: لم يتم فحصها.</p></section>
+<section class="panel" id="sensoryLivePanel"><h3>القياس الحي للحواس</h3><div class="stats"><div><b id="sensoryAgentsLive">—</b>وكلاء</div><div><b id="sensorySensesLive">—</b>قناة حاسة</div><div><b id="sensoryEventsLive">0</b>رصد حي</div></div><p class="muted">العداد يسجل أحداث التطبيق الفعلية فقط. الرصد لا يعني اجتياز اختبار الحاسة أو اعتمادها.</p><div id="sensoryAgentLiveList" class="agents"></div></section>
 <section class="panel"><h3>الحالة الإجمالية</h3><div class="stats"><div><b id="agentsN">—</b>ذكاء</div><div><b id="plannedN">—</b>مخططة</div><div><b id="verifiedN">0</b>مثبتة</div></div><p class="muted">كل الحواس تبدأ مخططة وغير مختبرة. لا اعتماد دون دليل اختبار فعلي وتجربة المستخدم.</p></section>
 <section class="panel"><h3>شاشة عرض الذكاءات</h3><p class="muted">اضغط على الشخصية لفتح صفحتها.</p><div id="agentBack"><a href="./horus-eye.html">← كل الذكاءات</a></div><div id="agentBoard"></div><div id="agents">تحميل السجل…</div></section>
 <section class="panel" id="themeShop"><h3>متجر السمات</h3><p>اختار خلفية مجانية للصفحة.</p><div id="themeChoices"></div><p id="themeStatus" role="status"></p></section>
@@ -71,4 +72,27 @@ themes.forEach(t=>{const b=document.createElement('button');b.type='button';b.da
 try{const id=localStorage.getItem(key);if(id)apply(id)}catch(_){}
 })();
 </script><script src="./joker-sensory-registry.js" defer></script><script src="./joker-sensory-runtime.js" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const runtime=window.JokerSensoryRuntime,host=document.getElementById("sensoryAgentLiveList");
+ if(!runtime||!host)return;
+ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function render(){
+  const snap=runtime.snapshot(),data=window.JokerSensoryRegistry?.getData?.();
+  document.getElementById("sensoryAgentsLive").textContent=snap.agentCount;
+  document.getElementById("sensorySensesLive").textContent=snap.senseCount;
+  document.getElementById("sensoryEventsLive").textContent=snap.events;
+  host.replaceChildren();
+  for(const agent of data?.agents||[]){
+   const row=runtime.forAgent(agent.id);if(!row)continue;
+   const card=document.createElement("article");card.className="agent";
+   const title=document.createElement("h3");title.textContent=agent.name+" · "+row.senses.filter(x=>x.count>0).length+"/10 حواس رُصدت";
+   const details=document.createElement("div");details.className="sense";
+   details.innerHTML=row.senses.map(x=>'<p><strong>'+esc(x.name)+'</strong> <span class="status">'+(x.count>0?"رُصد "+x.count:"بانتظار حدث")+'</span></p>').join("");
+   card.append(title,details);host.append(card);
+  }
+ }
+ render();runtime.subscribe(render);
+});
+</script>
 </body></html>
