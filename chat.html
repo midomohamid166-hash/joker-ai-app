@@ -545,6 +545,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script src="./joker-evolution-engine.js"></script>
 <script src="./joker-evolution-cloud.js"></script>
 <script src="./joker-sense-status.js"></script>
+<script src="./joker-sensory-registry.js"></script>
 <script src="./joker-local-brain.js"></script>
 <script src="./joker-brain-router.js"></script>
 <script src="./joker-skills.js"></script>
@@ -596,6 +597,7 @@ window.localGenerate=localGenerate;
 window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
 const brainRouter=window.JokerBrainRouter?.create({
  isOnline:()=>navigator.onLine!==false,
+ local:localGenerate,
  cloud:async({messages,persona,centralContext,userPrompt})=>{
   let learning_context="";
   // Use the original user turn for book routing. messages may already contain injected
