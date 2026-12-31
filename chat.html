@@ -556,7 +556,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script>
 const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";if(chip){chip.dataset.state=visibleLabel;chip.setAttribute("aria-label","ميمو — "+visibleLabel);}if(text)text.textContent="ميمو · "+visibleLabel;}});
 "use strict";
-window.JOKER_BUILD_COMMIT="PENDING_COMMIT_SHA";
+window.JOKER_BUILD_COMMIT="b17beb643039267b988e8241b90af80d4ef006f7";
 const API="/api/chat";
 const HEALTH="/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
