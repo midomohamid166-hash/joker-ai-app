@@ -1,0 +1,44 @@
+name: Joker ten senses browser evidence
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - 'chat.html'
+      - 'home.html'
+      - 'agents.html'
+      - 'tests/joker-ten-senses.browser.cjs'
+      - '.github/workflows/joker-ten-senses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install free browser test dependency
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve the actual app
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/chat.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/joker-http.log
+          exit 1
+      - name: Test all ten senses honestly in the app
+        run: node tests/joker-ten-senses.browser.cjs
+      - name: Upload screenshot and ten-senses report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-ten-senses-evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
