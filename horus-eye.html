@@ -16,7 +16,7 @@ main{padding-bottom:100px}header,.panel,.agent,.sense{background-color:rgba(18,1
 .horus-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:5px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#100c07f5;border-top:1px solid #98752e}
 .horus-nav a{font-size:13px;text-align:center;flex:1;max-width:160px;padding:8px 3px;border:0;background:transparent}.horus-nav a[aria-current]{background:#352811}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
-</style></head><body><script src="./joker-sensory-registry.js"></script><main>
+</style><style>body:not(.agent-detail) #sensoryLivePanel{display:block!important}</style></head><body><script src="./joker-sensory-registry.js"></script><main>
 <header><div class="ai">Ai</div><h1>𓂀 عين حورس 𓂀</h1><div class="glyph">𓂀 𓅃 𓋹</div><hr><h2>الإحساس والحماية</h2></header>
 <div class="actions"><a href="./home.html">الرئيسية</a><button id="refresh">تحديث</button><button id="keyCheck">فحص آمن لحالة المزودات</button></div>
 <section class="panel"><h3>وظائف عين حورس</h3><ol><li>رصد HTTP 0 و400 و429 و500 وتبديل المزود.</li><li>حماية الخصوصية ومنع تسجيل المفاتيح أو نص المحادثة.</li><li>رصد تبديل هوية جوكر وميمو.</li><li>رصد خطف بوابة الكتب للأسئلة العامة وأخطاء العقل المحلي.</li><li>مراقبة زر ميمو وصورها وuiState.</li><li>متابعة حالة كل AI وحواسه وأدلتها.</li><li>عرض آخر 50 حادثة محليًا مع Commit وكود الحالة والوقت.</li><li>بوابة موافقة للإجراءات الحساسة: الحذف وتغيير المفاتيح والنشر والدمج.</li><li>تقرير صادق بالمخطط والمثبت والمتوقف.</li><li>عرض حالة المفاتيح دون كشفها.</li></ol><p id="keyState" class="muted">حالة المفاتيح: لم يتم فحصها.</p></section>

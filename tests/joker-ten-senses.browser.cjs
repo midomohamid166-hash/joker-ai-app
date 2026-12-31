@@ -55,7 +55,7 @@ const assert=require("node:assert/strict");
   assert.ok(sensoryRuntime.snapshot.events>0,"real app interactions must reach sensory telemetry");
   report.sensoryRuntime={status:"PASS",evidence:"Live runtime loaded in the actual chat/home pages; browser UI actions were observed. Counts are telemetry only, not proof that every specialized sense passed.",...sensoryRuntime};
   await page.goto("http://127.0.0.1:8765/horus-eye.html",{waitUntil:"domcontentloaded"});
-  await page.locator("#sensoryLivePanel").waitFor();
+  await page.locator("#sensoryLivePanel").waitFor({state:"visible"});
   await page.waitForFunction(()=>document.getElementById("sensoryAgentsLive")?.textContent==="13"&&document.getElementById("sensorySensesLive")?.textContent==="130");
   const horusBoard=await page.locator("#sensoryAgentLiveList .agent").count();
   assert.equal(horusBoard,13,"Horus must display all 13 agents in its live sensory board");
