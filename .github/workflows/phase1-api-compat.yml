@@ -1,0 +1,30 @@
+name: Phase 1 API compatibility
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - 'api/**'
+      - 'lib/api-handlers/**'
+      - 'lib/book-section.js'
+      - 'home.html'
+      - 'vercel.json'
+      - 'tests/api-router-compat.test.cjs'
+      - 'tests/status.test.js'
+      - 'tests/mimo-joker-bridge.test.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install app dependencies
+        run: npm install --ignore-scripts
+      - name: Run API compatibility and authorization tests
+        run: node --test tests/api-router-compat.test.cjs tests/status.test.js tests/mimo-joker-bridge.test.js tests/mcp.test.js

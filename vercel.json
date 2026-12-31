@@ -53,6 +53,38 @@
   },
   "rewrites": [
     {
+      "source": "/api/dev-task",
+      "destination": "/api/owner?action=dev-task"
+    },
+    {
+      "source": "/api/evolution",
+      "destination": "/api/owner?action=evolution"
+    },
+    {
+      "source": "/api/mimo-status",
+      "destination": "/api/owner?action=mimo-status"
+    },
+    {
+      "source": "/api/self-development",
+      "destination": "/api/owner?action=self-development"
+    },
+    {
+      "source": "/api/status",
+      "destination": "/api/owner?action=status"
+    },
+    {
+      "source": "/api/cartoon-tts",
+      "destination": "/api/media?action=cartoon-tts"
+    },
+    {
+      "source": "/api/runway",
+      "destination": "/api/media?action=runway"
+    },
+    {
+      "source": "/api/discovery-search",
+      "destination": "/api/discovery?action=search"
+    },
+    {
       "source": "/",
       "destination": "/home.html"
     }

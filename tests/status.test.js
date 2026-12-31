@@ -1,5 +1,5 @@
 "use strict";
-const test=require("node:test"),assert=require("node:assert/strict"),handler=require("../api/status.js");
+const test=require("node:test"),assert=require("node:assert/strict"),handler=require("../lib/api-handlers/status.js");
 const names=["GROQ_API_KEY",...Array.from({length:12},(_,i)=>"GROQ_API_KEY_"+(i+1)),...Array.from({length:15},(_,i)=>"GEMINI_API_KEY_"+(i+1)),...Array.from({length:4},(_,i)=>"OPENROUTER_API_KEY_"+(i+1))];
 const auth=["SUPABASE_URL","SUPABASE_ANON_KEY","JOKER_OWNER_USER_ID"],all=[...names,...auth];
 function setup(t,env){const old=Object.fromEntries(all.map(k=>[k,process.env[k]]));all.forEach(k=>delete process.env[k]);Object.assign(process.env,env);t.after(()=>all.forEach(k=>old[k]===undefined?delete process.env[k]:process.env[k]=old[k]));}

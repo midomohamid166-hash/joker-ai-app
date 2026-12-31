@@ -1,6 +1,6 @@
 "use strict";
 const nodeTest=require("node:test"),assert=require("node:assert/strict");
-const handler=require("../api/mimo-status.js");
+const handler=require("../lib/api-handlers/mimo-status.js");
 const keyNames=["GROQ_API_KEY",...Array.from({length:12},(_,i)=>"GROQ_API_KEY_"+(i+1)),...Array.from({length:15},(_,i)=>"GEMINI_API_KEY_"+(i+1)),...Array.from({length:4},(_,i)=>"OPENROUTER_API_KEY_"+(i+1))];
 const envNames=[...keyNames,"SUPABASE_URL","SUPABASE_ANON_KEY","JOKER_OWNER_USER_ID"];
 function prepare(t,ownerId="owner-uuid",sessionUserId=ownerId){
