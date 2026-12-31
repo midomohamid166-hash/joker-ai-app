@@ -10,14 +10,19 @@ const stage=()=>document.querySelector(".chat-character-stage");
 function visible(el){if(!el||el.hidden)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=="none"&&s.visibility!=="hidden"&&r.width>0&&r.height>0;}
 function snapshot(){
  const buttons=[...document.querySelectorAll(".topbar button")].filter(visible).map(x=>x.dataset.uiName||x.getAttribute("aria-label")||x.title||x.textContent.trim()).filter(Boolean);
- const img=stage()?.querySelector('[data-mimo-portrait]');
- return {topButtons:buttons.slice(0,12),memoVisible:visible(img),memoSpeaking:!!speaking,memoMuted:!!prefs.muted,section:"المحادثة"};
+ const chip=document.getElementById("mimoChip"), btn=chip?.querySelector(".mimo-top-toggle");
+ const img=stage()?.querySelector('[data-mimo-portrait] img');
+ return {topButtons:buttons.slice(0,12),memoVisible:visible(img),memoSpeaking:!!speaking,memoMuted:!!prefs.muted,memoButtonPressed:btn?.getAttribute("aria-pressed")==="true",memoButtonAvailable:!!btn,section:"المحادثة"};
 }
 function apply(){
  const s=stage();if(!s)return;
  let fig=s.querySelector('[data-mimo-portrait]');
  if(!fig){fig=[...s.querySelectorAll("figure")].find(f=>f.textContent.trim()==="ميمو");if(fig)fig.dataset.mimoPortrait="1";}
  if(fig)fig.hidden=!prefs.visible;
+ const chip=document.getElementById("mimoChip"), btn=chip?.querySelector(".mimo-top-toggle");
+ const headerPortrait=chip?.querySelector('figure[data-mimo-header]');
+ if(headerPortrait)headerPortrait.hidden=!prefs.visible;
+ if(btn){btn.setAttribute("aria-pressed",String(prefs.visible));btn.setAttribute("aria-label",prefs.visible?"إخفاء ميمو":"إظهار ميمو");btn.title=prefs.visible?"إخفاء ميمو":"إظهار ميمو";btn.textContent=prefs.visible?"إخفاء ميمو":"إظهار ميمو";}
  let controls=s.querySelector(".mimo-controls");
  if(!controls){controls=document.createElement("div");controls.className="mimo-controls";
  const v=document.createElement("button"),m=document.createElement("button");
@@ -30,7 +35,9 @@ function apply(){
 function incident(code){try{const k="joker.horus.ui-incidents.v1";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push({code,commit,at:new Date().toISOString()});localStorage.setItem(k,JSON.stringify(a.slice(-50)));}catch{}}
 function init(){
  const chip=document.getElementById("mimoChip");
- if(chip){const btn=document.createElement("button");btn.type="button";btn.className="mimo-top-toggle";btn.textContent="ميمو";btn.dataset.uiName="ميمو";btn.setAttribute("aria-label","ميمو");btn.onclick=()=>{prefs.visible=!prefs.visible;save();apply();};chip.replaceChildren(btn);}
+ if(chip){const btn=document.createElement("button");btn.type="button";btn.className="mimo-top-toggle";btn.textContent="ميمو";btn.dataset.uiName="ميمو";btn.setAttribute("aria-label","ميمو");btn.onclick=()=>{prefs.visible=!prefs.visible;save();apply();};const portrait=[...chip.querySelectorAll("figure")].find(f=>f.querySelector('img[alt="ميمو"]'));
+ if(portrait)portrait.dataset.mimoHeader="1";
+ chip.append(btn);}
  for(const [id,name] of [["menuBtn","القائمة"],["settingsTop","الإعدادات"],["newTop","محادثة جديدة"]]){const e=document.getElementById(id);if(e)e.dataset.uiName=name;}
  apply();const portrait=stage()?.querySelector('[data-mimo-portrait] img');if(portrait){portrait.addEventListener("error",()=>incident("MIMO_IMAGE_LOAD_FAILED"));if(portrait.complete&&!portrait.naturalWidth)incident("MIMO_IMAGE_LOAD_FAILED");}const feed=document.getElementById("feed");if(feed)new MutationObserver(()=>{const s=stage();if(s&&!s.querySelector(".mimo-controls")){apply();const img=s.querySelector("[data-mimo-portrait] img");if(img)img.addEventListener("error",()=>incident("MIMO_IMAGE_LOAD_FAILED"));}}).observe(feed,{childList:true});
 }
