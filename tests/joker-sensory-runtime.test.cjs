@@ -47,3 +47,13 @@ test("agent-scoped observations never leak across specialist identities",()=>{
  assert.ok(api.forAgent("mimo").senses.some(x=>x.count===1));
  assert.ok(api.forAgent("joker").senses.every(x=>x.count===0));
 });
+
+test("speech and rhythm are classified separately from audio and movement",()=>{
+ const {api}=fixture();api.install();
+ api.observe("language",{agentId:"joker",source:"api.chat.intent"});
+ api.observe("timing",{agentId:"mimo",source:"mimo.clock"});
+ assert.ok(api.forAgent("joker").senses.find(x=>x.name==="الكلام واللغة").count===1);
+ assert.ok(api.forAgent("joker").senses.find(x=>x.name==="الودن").count===0);
+ assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="التوقيت").count===1);
+ assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="الحركة").count===0);
+});

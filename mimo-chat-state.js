@@ -19,7 +19,7 @@
       if (next === state) return;
       state = next;
       const senseEvent = next === "talk" ? "audio" : next === "think" ? "timing" : next === "sorry" ? "quality" : "visual";
-      try { root.JokerSensoryRuntime?.observe(senseEvent, { agentId: "mimo", source: "mimo.chat.state", status: next }); } catch (_) {}
+      try { root.JokerSensoryRuntime?.observe("domain", { agentId: "mimo", source: "mimo.chat.state", status: next }); root.JokerSensoryRuntime?.observe(senseEvent, { agentId: "mimo", source: "mimo.chat.state", status: next }); } catch (_) {}
       // A rendering bug must never break the chat request that reported the event.
       try { onState(next, LABELS[next]); } catch (error) { root.console?.warn("Mimo render failed:", error); }
     }
