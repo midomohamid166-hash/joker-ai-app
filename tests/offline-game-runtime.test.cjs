@@ -8,7 +8,9 @@ assert.match(studio,/engineEmbedded:true,artAssetsEmbedded:true,networkRequired:
 assert.match(studio,/connect-src 'none'/);
 assert.match(studio,/phaserSource\.replace\(/);
 assert.match(studio,/localStorage\.setItem\(KEY,JSON\.stringify\(\[item,/);
-assert.match(studio,/window\.JokerOfflineRuntime=/);
+assert.ok(studio.indexOf("window.JokerOfflineRuntime=")>studio.indexOf("async function compilePhaser"));
+assert.ok(studio.indexOf("window.JokerOfflineRuntime=")>studio.indexOf("function safeHtml(raw)"));
+assert.doesNotMatch(studio.slice(studio.indexOf("function safeHtml(raw)"),studio.indexOf("\nlet phaserSource")),/JokerOfflineRuntime/);
 assert.match(bridge,/joker\.game\.lab\.bundle\.v1:/);
 assert.match(bridge,/readCachedLab\(idea\)/);
 assert.match(bridge,/saveCachedLab\(result\)/);
