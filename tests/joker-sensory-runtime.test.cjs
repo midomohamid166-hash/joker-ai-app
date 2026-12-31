@@ -65,3 +65,20 @@ test("all ten lab specialists emit scoped task, language, and output-validation 
  assert.match(bridge,/joker-game-lab\.prompt/);
  assert.match(bridge,/joker-game-lab\.output\.validation/);
 });
+
+test("specialist sense names map to their actual disciplines rather than generic substring collisions",()=>{
+ const {api}=fixture();api.install();
+ const cases=[
+  ["staff-3","إدراك العمق","spatial"],
+  ["staff-5","إدراك الملمس","interaction"],
+  ["staff-7","قراءة الخرائط","spatial"],
+  ["staff-7","كشف العوائق","spatial"],
+  ["staff-8","ذاكرة الحركات","memory"],
+  ["staff-10","فحص الموقع","spatial"],
+  ["staff-10","فحص اللغة","language"],
+  ["staff-10","قياس التوقيت","timing"],
+  ["mimo","السلامة","quality"],
+  ["horus","النشر","deployment"]
+ ];
+ for(const [id,name,channel] of cases)assert.equal(api.forAgent(id).senses.find(x=>x.name===name).channel,channel,id+" "+name);
+});

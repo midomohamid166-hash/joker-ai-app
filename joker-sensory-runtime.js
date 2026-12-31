@@ -9,21 +9,21 @@ if(root.document)api.install();
 const CHANNELS=["visual","audio","interaction","spatial","motion","physics","memory","language","timing","quality","network","identity","privacy","deployment","environment","domain"];
 const MAX_EVENTS=300,KEY="joker.sensory.telemetry.v1";
 const SENSE_RULES=[
-["visual",/عين|رؤي|مشهد|لون|تفاصيل|فرو|تشريح|هيكل|واجهة|عيوب|إضاءة|سطح|لافت|خرائط|قراءة الخرائط/i],
-["audio",/ودن|صوت|سماع|نغم|تردد|ضوضاء|مزامنة الصوت/i],
-["interaction",/لمس|تفاعل|ضغط|سحب|اختبار التفاعل/i],
-["spatial",/مكان|موقع|إحداث|اتجاه|مساف|مسار|تضاريس|أبعاد/i],
-["motion",/حرك|توقيت الحركات|وضعيات|مفاصل|مطر والثلج/i],
-["physics",/فيزياء|توازن|انعكاس|قياس|تصادم|رياح/i],
 ["memory",/ذاكرة|استرجاع|حفظ|مقاطع|أنواع|مناخ/i],
-["language",/فهم|تعليمات|تعبير|مواصفات|اللغة|كلام|قراءة الخرائط/i],
-["timing",/وقت|توقيت|إيقاع|زمن|قياس التوقيت/i],
-["quality",/جودة|فحص|اعتماد|اختبار|أداء|دقة|أخطاء|عيوب/i],
-["network",/شبكة|مزود|اتصال|مفاتيح|نشر/i],
+["timing",/وقت|توقيت|إيقاع|زمن|قياس التوقيت|سماع التوقيت/i],
+["language",/فهم|تعليمات|تعبير|مواصفات|اللغة|كلام/i],
+["audio",/ودن|صوت|سماع|نغم|تردد|ضوضاء/i],
+["interaction",/لمس|ملمس|تفاعل|ضغط|سحب/i],
+["spatial",/مكان|موقع|إحداث|اتجاه|مساف|مسار|تضاريس|أبعاد|عمق|خرائط|عوائق/i],
+["visual",/عين|رؤي|مشهد|لون|تفاصيل|فرو|تشريح|هيكل|واجهة|عيوب|إضاءة|سطح|لافت/i],
+["environment",/طقس|بيئة|فصول|مطر|ثلج|رياح|خامات|مواد/i],
+["motion",/حرك|وضعيات|مفاصل/i],
+["physics",/فيزياء|توازن|انعكاس|تصادم/i],
+["deployment",/نشر|إصدار|Production|deployment/i],
+["network",/شبكة|مزود|اتصال|مفاتيح/i],
 ["identity",/هوية|موظفين|صلاحيات/i],
 ["privacy",/خصوصية|بيانات|أسرار/i],
-["deployment",/نشر|إصدار|Production|deployment/i],
-["environment",/طقس|بيئة|فصول|مطر|ثلج|إضاءة|خامات|مواد/i]
+["quality",/جودة|فحص|اعتماد|اختبار|أداء|دقة|أخطاء|سلامة/i]
 ];
 const state={installed:false,agents:[],events:[],counts:Object.create(null),listeners:new Set(),cleanup:[],fetchWrapped:false};
 function registry(){return root.JokerSensoryRegistry?.getData?.()||null;}
