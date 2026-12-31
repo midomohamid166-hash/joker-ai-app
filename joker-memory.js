@@ -85,12 +85,14 @@
       return scored.slice(0, Math.max(1, Math.min(10, Number(limit) || 5)));
     }
     function contextFor(query, limit) {
-      const matches = search(query, limit);
+      let learning = null, request = null;
+      try { learning = root.JokerLearning; request = learning && typeof learning.bookRequest === "function" ? learning.bookRequest(query) : null; } catch (_) {}
+      // Keep saved book-catalog memory intact, but never inject it into ordinary chat turns.
+      const matches = search(query, limit).filter(item => item.kind !== "book" || !!request?.explicit);
       const lines = matches.map((item, index) => (index + 1) + ". [" + (item.kind || "note") + "] " + item.text);
       let bookContext = "";
       try {
-        const learning = root.JokerLearning;
-        const book = learning && typeof learning.bookFor === "function" ? learning.bookFor(query) : null;
+        const book = request?.explicit && request.book ? request.book : null;
         if (book) bookContext = "\nمرجع كتاب مطابق من فهرس Joker: كتاب " + book.id + " — " + book.title + "؛ الموضوع: " + (book.topic || "") + "؛ المصدر: " + (book.path || "") + "؛ الملخص: " + (book.summaryPath || "غير متوفر") + "؛ الأقسام: " + (book.sections || []).join("، ");
         else if (learning && /كتب|كتاب|فهرس|مصادر المعرفة|books|catalog/i.test(String(query || "")) && typeof learning.books === "function") {
           const books = learning.books();
