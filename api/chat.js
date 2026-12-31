@@ -409,6 +409,15 @@ module.exports = async function handler(req, res) {
   const parsed = validate(body || {});
   if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
   // Canonical identity answers are independent of provider availability.
+  if (!parsed.hasImage && /(?:الأزرار|الازرار|أزرار|ازرار|أزرار|زرار|زرائر).*(?:الشريط|فوق)|(?:الشريط|فوق).*(?:الأزرار|الازرار|أزرار|ازرار)/.test(identityText)) {
+    const u = body.uiState;
+    const names = Array.isArray(u?.topButtons) ? u.topButtons.filter(x=>["القائمة","الإعدادات","محادثة جديدة","ميمو"].includes(x)) : null;
+    const reply = names && typeof u.memoVisible==="boolean" && typeof u.memoSpeaking==="boolean"
+      ? "أنا جوكر. الأزرار الظاهرة في الشريط العلوي: "+(names.join("، ")||"لا توجد أزرار مسجلة")+". ميمو "+(u.memoVisible?"ظاهر":"مخفي")+"، و"+(u.memoSpeaking?"بيتكلم":"صامت")+"."
+      : "أنا جوكر. حالة الواجهة مش متاحة عندي دلوقتي.";
+    return res.status(200).json({ok:true,reply,provider:"Joker Identity",model:"ui-state",fallback:false});
+  }
+
   if (!parsed.hasImage && /^(?:انت مين|أنت مين|انت من|أنت من|من انت|من أنت|مين انت|مين أنت)$/.test(String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g,"").replace(/\\s+/g," "))) {
     return res.status(200).json({ok:true,reply:"أنا جوكر، المساعد الأساسي في Joker AI.",provider:"Joker Identity",model:"identity-card",fallback:false});
   }
