@@ -12,6 +12,9 @@ on:
       - 'tests/api-router-compat.test.cjs'
       - 'tests/status.test.js'
       - 'tests/mimo-joker-bridge.test.js'
+      - 'server/tests/**'
+      - 'tests/storefront-ui.test.cjs'
+      - 'tests/project-library-navigation.browser.test.cjs'
       - '.github/workflows/phase1-api-compat.yml'
   workflow_dispatch:
 permissions:
@@ -28,5 +31,19 @@ jobs:
           node-version: 24
       - name: Install app dependencies
         run: npm install --ignore-scripts
-      - name: Run API compatibility and authorization tests
-        run: node --test tests/api-router-compat.test.cjs tests/status.test.js tests/mimo-joker-bridge.test.js tests/mcp.test.js
+      - name: Install free browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local app server
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/joker-http.log 2>&1 &
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/home.html >/dev/null && exit 0; sleep 0.5; done
+          cat /tmp/joker-http.log
+          exit 1
+      - name: Run API, authorization, store and library tests
+        run: |
+          node --test tests/api-router-compat.test.cjs tests/status.test.js tests/mimo-joker-bridge.test.js tests/mcp.test.js
+          node --test server/tests/storefront-security.test.js server/tests/book-section.test.js
+          node tests/storefront-ui.test.cjs
+          node tests/project-library-navigation.browser.test.cjs
