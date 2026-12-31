@@ -12,6 +12,7 @@ on:
       - 'tests/api-router-compat.test.cjs'
       - 'tests/status.test.js'
       - 'tests/mimo-joker-bridge.test.js'
+      - '.github/workflows/phase1-api-compat.yml'
   workflow_dispatch:
 permissions:
   contents: read
