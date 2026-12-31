@@ -114,8 +114,10 @@ test("browser routes book retrieval only through current-turn explicit intent",(
  assert.match(source,/bookRequest\?\.explicit/);
  assert.doesNotMatch(source,/localStorage\.getItem|messages\.slice|previous|history/);
  const gate=vm.runInNewContext("(Learning,text)=>{const bookRequest=Learning.bookRequest(text);const book=bookRequest?.explicit?bookRequest.book:null;return {explicit:!!bookRequest?.explicit,id:book?.id||null};}");
- assert.deepEqual(gate(Learning,"ازيك يا جوكر؟"),{explicit:false,id:null});
- assert.deepEqual(gate(Learning,"كتاب 3"),{explicit:true,id:3});
+ const ordinary=gate(Learning,"ازيك يا جوكر؟");
+ assert.equal(ordinary.explicit,false);assert.equal(ordinary.id,null);
+ const explicit=gate(Learning,"كتاب 3");
+ assert.equal(explicit.explicit,true);assert.equal(explicit.id,3);
 });
 
 test("legacy local chat storage is not deleted or reset by the book gate",()=>{
