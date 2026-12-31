@@ -29,6 +29,25 @@ test("ordinary current message never inherits a previous book request or stale c
  assert.equal(Learning.bookRequest("ازيك يا جوكر؟").explicit,false);
 });
 
+test("server treats an ordinary question after an old book turn as normal chat",async()=>{
+ const originalWarn=console.warn;
+ const warnings=[];
+ console.warn=(...args)=>warnings.push(args.join(" "));
+ try{
+  let status=0,payload;
+  const res={setHeader(){},status(n){status=n;return this;},json(value){payload=value;return this;}};
+  await handler({method:"POST",body:{messages:[
+   {role:"user",content:"كتاب 166"},
+   {role:"assistant",content:"الكتاب غير موجود"},
+   {role:"user",content:"انت مين"}
+  ],learning_context:"الكتاب المرجعي: 166 — stale context"}},res);
+  assert.equal(status,200);
+  assert.equal(payload.provider,"Joker Identity");
+  assert.doesNotMatch(payload.reply,/الكتاب المطلوب|BOOK_NOT_AVAILABLE/);
+  assert.ok(!warnings.some(line=>line.includes("BOOK_GATE_REJECTED")));
+ }finally{console.warn=originalWarn;}
+});
+
 test("approved numbered book resolves from the trusted source",()=>{
  const request=Learning.bookRequest("عايز أتعلم من كتاب 3");
  assert.equal(request.explicit,true);
