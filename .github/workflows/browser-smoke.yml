@@ -432,7 +432,7 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
       - name: Enforce Joker visual acceptance gate after completing browser coverage
-        if: always() && env.JOKER_VISUAL_GATE == 'REJECT'
+        if: ${{ always() && env.JOKER_VISUAL_GATE == 'REJECT' }}
         run: |
           echo "Joker visually rejected the scene. All remaining browser pages were still exercised and their evidence uploaded."
           exit 1
