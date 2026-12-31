@@ -94,5 +94,5 @@ async function generate(input){
  if(/من أنت|انت مين|مين انت/.test(t))return {provider:"Joker Local",model:"identity-card",reply:"أنا جوكر، المساعد الذكي الأساسي في Joker AI. ميمو رفيقتي المستقلة وتظهر في فقاعة منفصلة. أنا صاحب الرد الأساسي، وميمو لا تحل محلي."};
  return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا شغال محليًا من غير مفتاح أو إنترنت. لا أملك إجابة محلية موثوقة عن السؤال ده في الملفات المتاحة؛ لو المعلومة تحتاج السحابة فهي غير متاحة حاليًا."};
 }
-root.JokerLocalBrain=Object.freeze({generate,buildProject,version:1});
+root.JokerLocalBrain=Object.freeze({generate,buildProject,canAnswer(input){return !!localFacts(lastUser(input?.messages||[]),input||{});},version:2});
 })(globalThis);
