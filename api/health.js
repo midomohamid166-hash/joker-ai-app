@@ -17,7 +17,7 @@ module.exports = function handler(req, res) {
   const cloudConfigured = groq || gemini || openrouter;
   const totalConfigured = groqKeys.length + geminiKeys.length + openrouterKeys.length;
   return res.status(200).json({
-    ok: true, commitSha: process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || null,
+    ok: true, commitSha: process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || null, branch: process.env.VERCEL_GIT_COMMIT_REF || null,
     provider: groq ? "Groq" : (gemini ? "Gemini" : (openrouter ? "OpenRouter" : "Joker Local")),
     configured: cloudConfigured || localReady, localReady,
     keyCounts: {
