@@ -2,113 +2,59 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090714"><title>استوديو خلفيات AI Neon | Joker AI</title>
+<meta name="theme-color" content="#080713"><title>خلفيات Joker AI | Neon Kingdom</title>
 <link rel="stylesheet" href="./joker-shared-theme.css"><script defer src="./joker-shared-theme.js"></script>
 <style>
-:root{color-scheme:dark;--a:#9c4dff;--b:#28d9ff;--c:#ff4fc8}
-*{box-sizing:border-box}body{margin:0;background:#080713;color:#fff;font:15px system-ui,Arial,sans-serif}
-main{width:min(1180px,100%);margin:auto;padding:16px 14px 110px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-a{color:#bdefff}h1{font-size:clamp(23px,5vw,36px);margin:18px 0 6px}p{color:#c9c2dd;margin:6px 0 16px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tools button,.tools a{border:1px solid #6c4b92;background:#1b1530;color:#fff;border-radius:12px;padding:10px 13px;text-decoration:none}
-.preview{--a:#a34dff;--b:#26d9ff;--c:#ff4ec8;position:relative;isolation:isolate;overflow:hidden;min-height:280px;height:clamp(280px,52vw,450px);border:1px solid #7854a5;border-radius:22px;background:#0b1026;box-shadow:0 0 30px color-mix(in srgb,var(--a),transparent 65%);touch-action:pan-y}
-.preview:before,.preview:after{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none}
-.preview:before{background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--a),transparent 45%),transparent 27%),radial-gradient(ellipse at 20% 20%,var(--b),transparent 24%),radial-gradient(ellipse at 80% 75%,var(--c),transparent 25%)}
-.preview:after{inset:0;background:repeating-linear-gradient(115deg,transparent 0 34px,color-mix(in srgb,var(--b),transparent 86%) 35px 37px);mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
-.preview[data-scene="1"]{background:radial-gradient(circle at 50% 50%,#30105b,#090719 65%)}
-.preview[data-scene="2"]{background:repeating-radial-gradient(circle at 50% 50%,#1c1748 0 7px,#080b1d 9px 22px)}
-.preview[data-scene="3"]{background:linear-gradient(180deg,#090d2d,#260c3d 55%,#070b18)}
-.preview[data-scene="4"]{background:repeating-linear-gradient(0deg,#10152e 0 2px,#090b19 2px 24px),repeating-linear-gradient(90deg,transparent 0 22px,#16cfff33 23px 24px)}
-.preview[data-scene="5"]{background:radial-gradient(ellipse at 50% 110%,#4c176f,#0a0b20 60%)}
-.preview[data-scene="6"]{background:repeating-conic-gradient(from 15deg at 50% 50%,#26124a 0 8deg,#0a1026 8deg 16deg)}
-.preview[data-scene="7"]{background:linear-gradient(135deg,#071d35,#321047,#071321)}
-.preview[data-scene="8"]{background:radial-gradient(circle at 50% 45%,#164e71,#091329 58%,#220b38)}
-.preview[data-scene="9"]{background:repeating-linear-gradient(45deg,#10102b 0 18px,#30205a 19px 20px,#0a1020 21px 38px)}
-.preview[data-scene="10"]{background:radial-gradient(ellipse at 50% 30%,#64235f,#10102b 60%)}
-.preview[data-scene="11"]{background:linear-gradient(90deg,#071b34,#19204d 48%,#071b34)}
-.preview[data-scene="12"]{background:repeating-radial-gradient(ellipse at 50% 50%,#25124c 0 3px,#090b1e 4px 18px)}
-.preview[data-scene="13"]{background:linear-gradient(160deg,#041e31,#17204a 50%,#2d0c3c)}
-.preview[data-scene="14"]{background:radial-gradient(ellipse at 50% 100%,#0d6680,#10102a 65%)}
-.preview[data-scene="15"]{background:repeating-linear-gradient(120deg,#170c2d 0 13px,#27104b 14px 16px,#090b1c 17px 31px)}
-.preview[data-scene="16"]{background:radial-gradient(circle at 20% 20%,#6330a4,#10102a 42%,#061b32)}
-.preview[data-scene="17"]{background:linear-gradient(0deg,#070a20,#17143d 55%,#32104b)}
-.preview[data-scene="18"]{background:repeating-conic-gradient(at 50% 45%,#1b2454 0 5deg,#0a1023 6deg 15deg)}
-.preview[data-scene="19"]{background:radial-gradient(ellipse at 80% 20%,#075c72,#161038 48%,#090a1c)}
-.preview[data-scene="20"]{background:linear-gradient(135deg,#251044,#071b32 48%,#421044)}
-.preview[data-scene="21"]{background:repeating-linear-gradient(90deg,#0b142a 0 30px,#233c68 31px 33px,#0b142a 34px 60px)}
-.preview[data-scene="22"]{background:radial-gradient(circle at 50% 50%,#5b194f,#11102a 42%,#08182a)}
-.preview[data-scene="23"]{background:linear-gradient(180deg,#071326,#172b56 45%,#2c1048)}
-.preview[data-scene="24"]{background:repeating-radial-gradient(circle at 15% 15%,#34205a 0 2px,#0a0e20 3px 20px)}
-.preview[data-scene="25"]{background:linear-gradient(120deg,#052a36,#18133c 45%,#43103c)}
-.preview[data-scene="26"]{background:radial-gradient(ellipse at 50% 50%,#234b83,#100d2c 52%,#090917)}
-.preview[data-scene="27"]{background:repeating-linear-gradient(35deg,#1b103c 0 3px,#090b1b 4px 28px)}
-.preview[data-scene="28"]{background:linear-gradient(90deg,#090b20,#342052 50%,#071c31)}
-.preview[data-scene="29"]{background:radial-gradient(circle at 50% 15%,#73418e,#12102a 50%,#071a2c)}
-.preview[data-scene="30"]{background:repeating-conic-gradient(from 45deg at 50% 50%,#21154a 0 12deg,#0a1024 12deg 24deg)}
-.preview[data-scene="31"]{background:linear-gradient(145deg,#081a37,#173a58 50%,#29103d)}
-.preview[data-scene="32"]{background:radial-gradient(ellipse at 10% 80%,#087c8b,#151038 50%,#09091b)}
-.preview[data-scene="33"]{background:repeating-linear-gradient(150deg,#211044 0 2px,#0a0b1d 3px 19px)}
-.preview[data-scene="34"]{background:linear-gradient(180deg,#130d32,#09263b 52%,#35103d)}
-.preview[data-scene="35"]{background:radial-gradient(circle at 80% 20%,#6b245f,#10112b 45%,#071a30)}
-.preview[data-scene="36"]{background:repeating-radial-gradient(ellipse at 50% 100%,#2d1b59 0 4px,#090b1b 5px 22px)}
-.preview[data-scene="37"]{background:linear-gradient(45deg,#061b34,#28134c 50%,#073347)}
-.preview[data-scene="38"]{background:radial-gradient(ellipse at 50% 0%,#235c8d,#1b103c 50%,#090917)}
-.preview[data-scene="39"]{background:repeating-linear-gradient(65deg,#0c1632 0 16px,#26305a 17px 19px,#0c1632 20px 35px)}
-.preview[data-scene="40"]{background:radial-gradient(circle at 50% 50%,#3c1769,#09152c 45%,#090817)}
-.character{position:absolute;bottom:4%;height:82%;width:34%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 0 22px #c28cff88);z-index:2}.character.joker{left:22%;transform:translateX(-50%)}.character.mimo{left:78%;transform:translateX(-50%);mix-blend-mode:screen;filter:drop-shadow(0 0 20px #45dfff88)}
-.float-icon{position:absolute;z-index:4;display:grid;place-items:center;width:48px;height:48px;border:1px solid #b9eaffaa;border-radius:15px;background:#10172bbd;color:#fff;font-size:25px;box-shadow:0 0 18px #38d9ff88;touch-action:none;cursor:grab;user-select:none}
-.float-icon:active{cursor:grabbing}.float-icon:nth-of-type(2){left:9%;top:18%}.float-icon:nth-of-type(3){right:9%;top:22%}.float-icon:nth-of-type(4){left:17%;bottom:12%}.float-icon:nth-of-type(5){right:17%;bottom:13%}
-.scene-glow{position:absolute;inset:12%;border:1px solid #b48aff55;border-radius:50%;box-shadow:0 0 35px var(--a),inset 0 0 30px #27cfff22;z-index:1;pointer-events:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:16px}
-.tile{min-width:0;padding:8px;border:1px solid #4d3a69;border-radius:15px;background:#171329;color:#fff;text-align:right}
-.tile[aria-pressed=true]{border-color:#54eaff;box-shadow:0 0 0 2px #54eaff33,0 0 20px #37cfff33}
-.thumb{aspect-ratio:16/9;height:auto;border-radius:10px;margin-bottom:9px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1025,#171039);box-shadow:inset 0 0 22px #0009}
-.thumb:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 20%,var(--b),transparent 28%),radial-gradient(ellipse at 82% 78%,var(--c),transparent 32%),radial-gradient(ellipse at 50% 48%,var(--a),transparent 48%);opacity:.9}
-.thumb:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 18px,#ffffff0b 19px 20px);border:1px solid color-mix(in srgb,var(--b),transparent 40%);box-shadow:inset 0 0 22px var(--a);pointer-events:none}.thumb .mini-char{position:absolute;z-index:2;bottom:-4%;height:96%;width:42%;object-fit:contain;filter:drop-shadow(0 0 7px var(--b))}.thumb .mini-char.j{left:8%}.thumb .mini-char.m{right:8%;mix-blend-mode:screen;filter:drop-shadow(0 0 7px var(--c))}
-.thumb[data-scene="2n"]{background:repeating-radial-gradient(circle at 50% 50%,#26144c 0 4px,#090b1e 5px 18px)}
-.tile b{font-size:13px}.tile small{display:block;color:#aaa2c0;margin-top:3px}
-@media(max-width:480px){.preview{height:300px}.character{width:48%;height:78%}.character.joker{left:28%}.character.mimo{left:72%;width:43%;height:72%}.float-icon{width:42px;height:42px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb .mini-char{height:90%;width:38%}.thumb .mini-char.j{left:5%}.thumb .mini-char.m{right:5%;height:82%;width:36%}}
-.preview[data-scene="41"]{background:radial-gradient(ellipse at 50% 90%,#075c78,#071a39 58%,#030c21)}
-.preview[data-scene="42"]{background:conic-gradient(from 25deg at 50% 45%,#251048,#673ca0,#0b2746,#251048)}
-.preview[data-scene="43"]{background:repeating-linear-gradient(105deg,#071b20 0 24px,#16483d 25px 28px,#0a202d 29px 48px)}
-.preview[data-scene="44"]{background:linear-gradient(160deg,#392018,#79501d 48%,#10172e)}
-.preview[data-scene="45"]{background:repeating-radial-gradient(circle at 50% 50%,#332369 0 5px,#0a1433 6px 20px)}
-.preview[data-scene="46"]{background:radial-gradient(ellipse at 30% 70%,#24594e,#161b46 48%,#100c28)}
-.preview[data-scene="47"]{background:radial-gradient(circle at 65% 25%,#b7c5e0 0 9%,#39466e 10% 17%,#0b1028 35%,#080b1b)}
-.preview[data-scene="48"]{background:repeating-linear-gradient(135deg,#35101e 0 20px,#8a3021 21px 24px,#170d20 25px 43px)}
-.preview[data-scene="49"]{background:linear-gradient(180deg,#153d61,#215f80 38%,#0b2446 75%,#06142a)}
-.preview[data-scene="50"]{background:conic-gradient(from 45deg at 50% 55%,#1b103c,#53306b,#0a2545,#1b103c)}
+:root{color-scheme:dark;--violet:#8d43ff;--cyan:#25ddff;--pink:#ff43c8;--gold:#ffc65c}
+*{box-sizing:border-box}body{margin:0;background:#080713;color:#fff;font-family:system-ui,Arial,sans-serif}
+main{width:min(1100px,100%);margin:auto;padding:14px 14px 100px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top a,.action{color:#fff;text-decoration:none;border:1px solid #62478b;background:#17132b;padding:10px 14px;border-radius:13px}
+h1{font-size:clamp(24px,5vw,36px);margin:22px 0 5px}.sub{color:#bcb4d1;margin:0 0 16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.action{font:inherit;cursor:pointer}
+.stage{--c1:#8d43ff;--c2:#25ddff;--c3:#ff43c8;position:relative;isolation:isolate;overflow:hidden;height:clamp(320px,62vw,560px);border-radius:28px;border:1px solid #7256a5;background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--c1),transparent 12%),transparent 48%),radial-gradient(ellipse at 12% 20%,var(--c2),transparent 38%),radial-gradient(ellipse at 88% 80%,var(--c3),transparent 40%),#080b20;box-shadow:0 0 34px color-mix(in srgb,var(--c1),transparent 55%),inset 0 0 40px #080713}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(120deg,transparent 0 45px,#fff1 46px 48px),radial-gradient(ellipse at center,transparent 30%,#08071399 100%)}
+.stage:after{content:"";position:absolute;inset:9% 13%;z-index:-1;border:1px solid #d9b4ff66;border-radius:48%;box-shadow:0 0 35px var(--c2),inset 0 0 35px var(--c1);transform:rotate(-8deg)}
+.cast{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:2% 3% 0}
+.hero{height:94%;width:49%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 18px #b77aff99);position:relative;z-index:2}
+.hero.boy{height:83%;width:39%;margin-inline-start:-3%;mix-blend-mode:screen;filter:brightness(1.18) drop-shadow(0 0 16px #4bdfff99)}
+.brand{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-weight:900;letter-spacing:4px;color:#fff;text-shadow:0 0 10px var(--c2),0 0 25px var(--c1);font-size:clamp(12px,2.5vw,19px);white-space:nowrap}
+.drag{position:absolute;z-index:5;width:46px;height:46px;border-radius:15px;border:1px solid #b8eeff;background:#10172bdc;display:grid;place-items:center;font-size:23px;box-shadow:0 0 16px var(--c2);touch-action:none;user-select:none}
+.drag:nth-of-type(1){top:20%;right:5%}.drag:nth-of-type(2){top:42%;right:5%}.drag:nth-of-type(3){top:20%;left:5%}.drag:nth-of-type(4){top:42%;left:5%}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.gallery-head strong{font-size:18px}.gallery-head span{color:#aaa1c2;font-size:12px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.theme{border:1px solid #51416e;border-radius:17px;background:#151226;color:#fff;padding:8px;text-align:right;min-width:0;cursor:pointer}
+.theme[aria-pressed=true]{border-color:#3de4ff;box-shadow:0 0 0 2px #3de4ff35,0 0 22px #24cfff55}
+.swatch{height:106px;border-radius:11px;position:relative;overflow:hidden;border:1px solid #ffffff26;background:var(--swatch)}
+.swatch:before{content:"";position:absolute;inset:15% 13%;border-radius:50%;border:2px solid var(--glow);box-shadow:0 0 18px var(--glow),inset 0 0 22px var(--glow);filter:drop-shadow(0 0 9px var(--glow))}
+.swatch:after{content:"✧  ◇  ✦";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:25px;text-shadow:0 0 12px var(--glow)}
+.theme b{display:block;font-size:14px;margin:9px 3px 2px}.theme small{color:#aaa1c2;margin:0 3px}
+.status{min-height:24px;color:#8cecff;font-size:13px}
+@media(min-width:760px){.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.swatch{height:125px}}
+@media(max-width:420px){main{padding-inline:10px}.stage{height:310px;border-radius:20px}.hero{width:54%;height:88%}.hero.boy{width:43%;height:75%;margin-inline-start:-7%}.drag{width:39px;height:39px}.swatch{height:88px}}
 </style></head>
 <body><main>
-<header><a href="./home.html">← الرئيسية</a><strong>JOKER AI · NEON LAB</strong></header>
-<h1>خلفيات AI Neon</h1><p>50 خلفية نيون متنوعة، مع الجوكر وميمو في المعاينة وعلى بطاقات الاختيار. اختر خلفية ثم حرّك الأيقونات.</p>
-<div class="tools"><button id="save">حفظ الخلفية</button><button id="reset">إرجاع الأيقونات</button><button id="random">تصميم عشوائي</button><a href="./home.html">العودة للتطبيق</a></div>
-<section class="preview" id="preview" data-scene="1" aria-label="معاينة الخلفية">
-<div class="scene-glow"></div>
-<img class="character joker" src="./joker-character.webp" alt="الجوكر" onerror="this.style.display='none'"><img class="character mimo" src="./mimo-character.webp" alt="الطفل ميمو" onerror="this.style.display='none'">
-<div class="float-icon" data-icon="apps" style="left:9%;top:18%" role="button" tabindex="0" aria-label="أيقونة التطبيقات">▦</div>
-<div class="float-icon" data-icon="chat" style="right:9%;top:22%" role="button" tabindex="0" aria-label="أيقونة المحادثة">✧</div>
-<div class="float-icon" data-icon="games" style="left:17%;bottom:12%" role="button" tabindex="0" aria-label="أيقونة الألعاب">♜</div>
-<div class="float-icon" data-icon="store" style="right:17%;bottom:13%" role="button" tabindex="0" aria-label="أيقونة المتجر">◈</div>
+<div class="top"><a href="./home.html">← الرئيسية</a><b>JOKER AI · NEON KINGDOM</b></div>
+<h1>مملكة الخلفيات</h1><p class="sub">50 عالماً نيونياً مختلفاً — اختر عالماً وشاهد الجوكر وميمو داخله.</p>
+<div class="actions"><button class="action" id="save">حفظ الثيم</button><button class="action" id="random">ثيم عشوائي</button><button class="action" id="reset">إرجاع الأيقونات</button><a class="action" href="./home.html">العودة للتطبيق</a></div>
+<section class="stage" id="stage" aria-label="معاينة الثيم">
+<div class="brand">JOKER × MIMO</div>
+<div class="cast"><img class="hero joker" src="./joker-character.webp" alt="الجوكر"><img class="hero boy" src="./mimo-character.webp" alt="ميمو"></div>
+<div class="drag" style="top:20%;right:5%" aria-label="أيقونة القائمة">☷</div><div class="drag" style="top:42%;right:5%" aria-label="أيقونة المتجر">◇</div><div class="drag" style="top:20%;left:5%" aria-label="أيقونة التطبيقات">▦</div><div class="drag" style="top:42%;left:5%" aria-label="أيقونة الألعاب">♜</div>
 </section>
-<div class="grid" id="grid" aria-label="معرض الخلفيات"></div>
-<p id="status" role="status" aria-live="polite"></p>
+<div class="gallery-head"><strong>معرض 50 ثيم</strong><span>اضغط على أي بطاقة للتبديل</span></div>
+<div class="gallery" id="gallery"></div><p class="status" id="status" role="status" aria-live="polite"></p>
 </main>
 <script>
-(()=>{"use strict";
-const names=["بوابة الطاقة","مجرة بنفسجية","مدينة سايبربانك","شبكة الليزر","سديم كوني","مفاعل دائري","أفق نيون","كريستالات زرقاء","متاهة ضوئية","هالة وردية","أنفاق مستقبلية","موجات كونية","بوابة مجرية","بحر ضوئي","شيفرات متوهجة","شفق بنفسجي","سماء إلكترونية","نبضات هندسية","دوامة فيروزية","أبعاد متداخلة","أبراج رقمية","قلب المجرة","مدينة عائمة","نجوم سديمية","طاقة متعددة","كوكب أزرق","مسارات ضوئية","بوابة ثنائية","تاج مجري","شعاع منشوري","ممر مستقبلي","أعماق نيون","بلورات طيفية","شفق قطبي","قمر وردي","مدارات متوهجة","كون بنفسجي","شمس زرقاء","شبكة هولوغرافية","عرش النيون","مملكة أعماق البحار","قصر الكريستال","غابة النيون","مدينة الذهب","بوابة الزمن","حدائق الفضاء","قمر فضي","حمم متوهجة","محيط لؤلؤي","عرش المجرات"];
-const colors=[["#a34dff","#26d9ff","#ff4ec8"],["#7b4dff","#47baff","#e6a2ff"],["#ff3dc8","#27d9ff","#8c6bff"],["#16d9ff","#5b7cff","#ff4fc8"],["#9c4dff","#ff4fc8","#27d9ff"],["#ff9a3d","#9c4dff","#28d9ff"],["#24d9ff","#a34dff","#ff4fc8"],["#32c8ff","#a3f7ff","#9b4dff"],["#a34dff","#ff4fc8","#28d9ff"],["#ff4fc8","#a34dff","#28d9ff"]];
-colors.push(["#087eae","#22e1f5","#e8bc65"],["#bd6dff","#56dfff","#f8c75c"],["#36e8ad","#68e8ff","#ba76ff"],["#f7c15d","#ff8851","#58baff"],["#b29aff","#4cceff","#ff6bba"],["#8bf2a2","#f17dff","#70cfff"],["#c9d9ff","#7c91ff","#a67cff"],["#ff7143","#ffc357","#ff4b85"],["#a7f2ff","#b99dff","#ffe1a6"],["#e9bc63","#ab73ff","#4edcff"]);
-const grid=document.getElementById("grid"),preview=document.getElementById("preview"),status=document.getElementById("status"),icons=[...preview.querySelectorAll(".float-icon")];
-let active=1;
-function setScene(n){active=n;preview.dataset.scene=String(n);const c=colors[(n-1)%colors.length];preview.style.setProperty("--a",c[0]);preview.style.setProperty("--b",c[1]);preview.style.setProperty("--c",c[2]);grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.id===n)));try{localStorage.setItem("joker.neon.scene",String(n))}catch{}}
-names.forEach((name,i)=>{const n=i+1,c=colors[i%colors.length],b=document.createElement("button");b.className="tile";b.type="button";b.dataset.id=n;b.setAttribute("aria-pressed","false");const thumb=document.createElement("div");thumb.className="thumb";thumb.dataset.scene=n;thumb.style.background=`radial-gradient(ellipse at ${15+(n*17)%70}% ${20+(n*23)%60}%, ${c[1]}99, transparent 34%), radial-gradient(ellipse at ${80-(n*11)%60}% ${75-(n*13)%50}%, ${c[2]}88, transparent 38%), linear-gradient(${(n*37)%360}deg, #080b1b, ${c[0]}55, #10152d)`;thumb.style.setProperty("--a",c[0]);thumb.style.setProperty("--b",c[1]);thumb.style.setProperty("--c",c[2]);const jimg=document.createElement("img");jimg.className="mini-char j";jimg.src="./joker-character.webp";jimg.alt="";jimg.loading="lazy";const mimg=document.createElement("img");mimg.className="mini-char m";mimg.src="./mimo-character.webp";mimg.alt="";mimg.loading="lazy";thumb.append(jimg,mimg);const title=document.createElement("b");title.textContent=String(n).padStart(2,"0")+" · "+name;const desc=document.createElement("small");desc.textContent=["هندسة ضوئية","فضاء وخيال علمي","طاقة وألوان متوهجة","شبكات مستقبلية"][i%4];b.append(thumb,title,desc);b.addEventListener("click",()=>setScene(n));grid.append(b)});
-function resetIcons(){const positions=[["9%","18%"],["82%","22%"],["17%","78%"],["75%","78%"]];icons.forEach((el,i)=>{el.style.left=positions[i][0];el.style.top=positions[i][1];el.style.right="auto";el.style.bottom="auto";});try{localStorage.removeItem("joker.neon.iconPositions")}catch{}}
-function loadPositions(){try{const p=JSON.parse(localStorage.getItem("joker.neon.iconPositions")||"null");if(Array.isArray(p))icons.forEach((el,i)=>{if(p[i]){el.style.left=p[i].x;el.style.top=p[i].y;el.style.right="auto";el.style.bottom="auto"}})}catch{}}
-icons.forEach(el=>{let drag=null;el.addEventListener("pointerdown",e=>{const r=preview.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,w:r.width,h:r.height};el.setPointerCapture(e.pointerId)});el.addEventListener("pointermove",e=>{if(!drag)return;const r=preview.getBoundingClientRect(),x=Math.max(0,Math.min(r.width-el.offsetWidth,drag.left+e.clientX-drag.x)),y=Math.max(0,Math.min(r.height-el.offsetHeight,drag.top+e.clientY-drag.y));el.style.left=(x/r.width*100)+"%";el.style.top=(y/r.height*100)+"%";el.style.right="auto";el.style.bottom="auto"});el.addEventListener("pointerup",()=>{if(!drag)return;drag=null;try{localStorage.setItem("joker.neon.iconPositions",JSON.stringify(icons.map(x=>({x:x.style.left,y:x.style.top}))))}catch{}});el.addEventListener("pointercancel",()=>drag=null)});
-document.getElementById("reset").onclick=()=>{resetIcons();status.textContent="تمت إعادة أماكن الأيقونات."};
-document.getElementById("random").onclick=()=>setScene(1+Math.floor(Math.random()*50));
-document.getElementById("save").onclick=()=>{try{localStorage.setItem("joker.background.v1",JSON.stringify({name:names[active-1],scene:active,colors:colors[(active-1)%colors.length],iconPositions:icons.map(x=>({x:x.style.left,y:x.style.top}))}));status.textContent="تم حفظ الخلفية والأيقونات على هذا الجهاز."}catch{status.textContent="تعذر الحفظ على هذا الجهاز."}};
-let initial=1;try{initial=Number(localStorage.getItem("joker.neon.scene"))||1}catch{}setScene(Math.max(1,Math.min(50,initial)));loadPositions();
+(()=>{'use strict';
+const names=['بوابة الطاقة','مجرة بنفسجية','مدينة سايبربانك','شبكة الليزر','سديم كوني','مفاعل دائري','أفق نيون','كريستالات زرقاء','متاهة ضوئية','هالة وردية','أنفاق مستقبلية','موجات كونية','بوابة مجرية','بحر ضوئي','شيفرات متوهجة','شفق بنفسجي','سماء إلكترونية','نبضات هندسية','دوامة فيروزية','أبعاد متداخلة','أبراج رقمية','قلب المجرة','مدينة عائمة','نجوم سديمية','طاقة متعددة','كوكب أزرق','مسارات ضوئية','بوابة ثنائية','تاج مجري','شعاع منشوري','ممر مستقبلي','أعماق نيون','بلورات طيفية','شفق قطبي','قمر وردي','مدارات متوهجة','كون بنفسجي','شمس زرقاء','شبكة هولوغرافية','عرش النيون','مملكة أعماق البحار','قصر الكريستال','غابة النيون','مدينة الذهب','بوابة الزمن','حدائق الفضاء','قمر فضي','حمم متوهجة','محيط لؤلؤي','عرش المجرات'];
+const palettes=[['#8d43ff','#25ddff','#ff43c8'],['#703bdb','#52aaff','#e6a2ff'],['#ff36b8','#24e1ff','#866bff'],['#11cde8','#5d78ff','#ff4fc8'],['#9d48ff','#ff4fc8','#27d9ff'],['#ff9a3d','#9c4dff','#28d9ff'],['#24d9ff','#a34dff','#ff4fc8'],['#32c8ff','#a3f7ff','#9b4dff'],['#a34dff','#ff4fc8','#28d9ff'],['#ff4fc8','#a34dff','#28d9ff'],['#087eae','#22e1f5','#e8bc65'],['#bd6dff','#56dfff','#f8c75c'],['#36e8ad','#68e8ff','#ba76ff'],['#f7c15d','#ff8851','#58baff'],['#b29aff','#4cceff','#ff6bba'],['#8bf2a2','#f17dff','#70cfff'],['#c9d9ff','#7c91ff','#a67cff'],['#ff7143','#ffc357','#ff4b85'],['#a7f2ff','#b99dff','#ffe1a6'],['#e9bc63','#ab73ff','#4edcff']];
+const stage=document.getElementById('stage'),gallery=document.getElementById('gallery'),status=document.getElementById('status'),icons=[...stage.querySelectorAll('.drag')];let active=1;
+function apply(n){active=n;const c=palettes[(n-1)%palettes.length];stage.style.setProperty('--c1',c[0]);stage.style.setProperty('--c2',c[1]);stage.style.setProperty('--c3',c[2]);stage.style.setProperty('--gold',c[1]);gallery.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.id===n)));try{localStorage.setItem('joker.neon.scene',String(n))}catch{}}
+names.forEach((name,i)=>{const n=i+1,c=palettes[i%palettes.length],b=document.createElement('button');b.className='theme';b.type='button';b.dataset.id=n;b.setAttribute('aria-pressed','false');b.style.setProperty('--glow',c[1]);b.style.setProperty('--swatch',`radial-gradient(ellipse at 18% 18%,${c[1]},transparent 36%),radial-gradient(ellipse at 82% 80%,${c[2]},transparent 42%),linear-gradient(${n*31}deg,#090b20,${c[0]},#10152d)`);const sw=document.createElement('div');sw.className='swatch';const title=document.createElement('b');title.textContent=String(n).padStart(2,'0')+' · '+name;const desc=document.createElement('small');desc.textContent=['هندسة ضوئية','فضاء وخيال علمي','ألوان نيون متوهجة','عوالم مستقبلية'][i%4];b.append(sw,title,desc);b.onclick=()=>apply(n);gallery.append(b)});
+icons.forEach(el=>{let drag=null;el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,l:el.offsetLeft,t:el.offsetTop};el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect();el.style.left=Math.max(0,Math.min(r.width-el.offsetWidth,drag.l+e.clientX-drag.x))+'px';el.style.top=Math.max(0,Math.min(r.height-el.offsetHeight,drag.t+e.clientY-drag.y))+'px';el.style.right='auto'});el.addEventListener('pointerup',()=>drag=null);el.addEventListener('pointercancel',()=>drag=null)});
+document.getElementById('save').onclick=()=>{try{localStorage.setItem('joker.background.v1',JSON.stringify({scene:active,icons:icons.map(x=>({left:x.style.left,top:x.style.top}))}));status.textContent='اتحفظ الثيم على جهازك.'}catch{status.textContent='تعذر الحفظ.'}};
+document.getElementById('random').onclick=()=>apply(1+Math.floor(Math.random()*50));
+document.getElementById('reset').onclick=()=>{icons.forEach((el,i)=>{el.style.left=['5%','5%','auto','auto'][i];el.style.right=['auto','auto','5%','5%'][i];el.style.top=i%2?'42%':'20%'});status.textContent='تمت إعادة الأيقونات.'};
+let initial=1;try{initial=Number(localStorage.getItem('joker.neon.scene'))||1}catch{}apply(Math.max(1,Math.min(50,initial)));
 })();
 </script></body></html>
