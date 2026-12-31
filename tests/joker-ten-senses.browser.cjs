@@ -28,10 +28,12 @@ const assert=require("node:assert/strict");
   assert.equal(await prompt.inputValue(),"اختبار الإيد داخل واجهة المحادثة");
   await page.screenshot({path:"test-results/joker-senses-hand.png"});
   report.senses.hand={status:"PASS",evidence:"Playwright filled the actual chat composer and verified its value."};
-  const homeLink=page.locator('a[href*="home.html"],a.joker-home-link').first();
-  let nav="NOT_FOUND";
-  if(await homeLink.count()){await homeLink.click();await page.waitForLoadState("domcontentloaded");nav=page.url().endsWith("/home.html")?"PASS":"FAILED";}
-  else {await page.goto("http://127.0.0.1:8765/home.html");nav=page.url().endsWith("/home.html")?"PASS":"FAILED";}
+  await page.locator("#menuBtn").click();
+  const homeLink=page.locator(".drawer .joker-home-link");
+  await homeLink.waitFor({state:"visible"});
+  await homeLink.click();
+  await page.waitForLoadState("domcontentloaded");
+  const nav=page.url().endsWith("/home.html")?"PASS":"FAILED";
   report.senses.foot={status:nav,evidence:"Opened the real home page from the app navigation flow.",url:page.url()};
   const storage=await page.evaluate(()=>{localStorage.setItem("joker.senses.probe","persisted");return localStorage.getItem("joker.senses.probe")});
   await page.reload();
