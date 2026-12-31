@@ -18,6 +18,7 @@ module.exports = function handler(req, res) {
   const totalConfigured = groqKeys.length + geminiKeys.length + openrouterKeys.length;
   return res.status(200).json({
     ok: true, commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local-dev", branch: process.env.VERCEL_GIT_COMMIT_REF || null,
+    deployment: { environment: process.env.VERCEL_ENV || null, developmentPreview: process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feature/joker-full-upgrade" },
     provider: groq ? "Groq" : (gemini ? "Gemini" : (openrouter ? "OpenRouter" : "Joker Local")),
     configured: cloudConfigured || localReady, localReady,
     keyCounts: {
