@@ -265,6 +265,7 @@ html[data-joker-bg="dark"] body{background:linear-gradient(145deg,#090714,#15132
 <button class="settings-fab" id="settingsBtn" type="button" aria-label="تخصيص الواجهة" title="تخصيص الواجهة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="8" cy="6" r="2" fill="#e8c8ff"/><circle cx="15" cy="12" r="2" fill="#e8c8ff"/></svg></button>
 <div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="false" aria-labelledby="settingsTitle">
  <div class="settings-card"><div class="settings-heading"><h2 id="settingsTitle">تخصيص الواجهة</h2><button class="settings-x" id="settingsClose" type="button" aria-label="إغلاق">×</button></div>
+  <p id="jokerBuildStamp" dir="ltr" style="margin:10px 0 0;text-align:center;font:12px ui-monospace,monospace;color:#bca9d5">Build: loading…</p>
   <section class="setting-group"><h3>المظهر</h3><button class="settings-action" id="homeThemeSettings" type="button">☀ الوضع الفاتح</button><button class="settings-action" id="textSizeToggle" type="button">تكبير النصوص</button></section>
   <section class="setting-group"><h3>أشكال التحميل</h3><button class="settings-action" id="loaderPicker" type="button">اختيار شكل شريط التحميل</button></section>
   <section class="setting-group"><h3>شكل الأزرار</h3><div class="choice-row" id="buttonShapeChoices"><button type="button" data-button-shape="rounded">دائري</button><button type="button" data-button-shape="soft">ناعم</button><button type="button" data-button-shape="square">مربع</button><button type="button" data-button-shape="pill">بيضاوي</button></div></section>
@@ -313,4 +314,4 @@ $("sectionFrame").addEventListener("load",()=>{window.JokerLoader?.setProgress(1
 }catch{}});
 
 })();
-</script></body></html>
+</script><script>fetch("/api/build-info",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const e=document.getElementById("jokerBuildStamp");if(e)e.textContent="Build: "+(d.commit||"unknown").slice(0,7)+" · "+(d.branch||"preview");}).catch(()=>{const e=document.getElementById("jokerBuildStamp");if(e)e.textContent="Build: preview";});</script></body></html>
