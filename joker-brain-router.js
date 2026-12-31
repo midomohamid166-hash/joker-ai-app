@@ -50,6 +50,13 @@
           return {provider:result.provider||"cloud",model:result.model||null,result};
         }catch(error){
           cloudError=error instanceof Error?error:new Error(String(error));
+          // A rejected request is not a provider outage. Do not replace it with an unrelated local answer.
+          if([400,413,422].includes(cloudError.status)){
+            const reason=cloudError.debug?.reason;
+            const reply=reason==="BOOK_NOT_AVAILABLE"?"الكتاب المطلوب غير متاح في مكتبة جوكر الحالية.":"تعذر معالجة الطلب. راجع الرسالة وحاول مرة أخرى.";
+            lastRoute={provider:"Joker Server",reason:"request_rejected",at:now()};
+            return {provider:"Joker Server",model:"request-rejected",result:{reply,provider:"Joker Server",fallback:false,code:reason||"INVALID_FIELD"}};
+          }
           cloudBlockedUntil=now()+cooldownMs;
         }
       }
