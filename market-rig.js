@@ -253,27 +253,25 @@ async function runLab(){
  const rules=Array.isArray(registry.visualStandards)&&registry.visualStandards.length===5;
  const perf=performanceReport();
  const checks=[
- [pixelOK,{canvas:a,second:b}],
- [soundInfo.state==="running"&&soundInfo.noiseRms>0?true:null,soundInfo],
- [!!scene&&!!hud&&canvas.parentElement===scene,{scene:scene.id,canvas:canvas.id,controls:tools.children.length}],
- [worldOK,{position:before,world:{W,H},camera:beforeCam}],
- [Number.isFinite(vx)&&Number.isFinite(vy),{vx,vy,phase,wp}],
- [geometry,{obstacles:obstacles.length,altitude,jump,slide,collisionAtOrigin:blocked(p.x,p.y)}],
- [memoryOK,{key:memoryKey,roundTrip:memoryOK,restoredOnLoad:memoryRestored}],
- [rules,{ruleCount:registry.visualStandards?.length,description:"قواعد القبول محملة؛ لا يثبت فهمًا لغويًا"}],
- [clock>=beforeClock,{clockBefore:beforeClock,clockAfter:clock,frame:perf}],
- [null,{reason:"يلزم مقارنة بصرية وسمعية بالمرجع واعتماد جوكر",performance:perf}]
+ [null,{canvas:a,second:b,reason:"وجود بكسلات لا يثبت مطابقة المرجع"}],
+ [null,soundInfo],
+ [null,{scene:scene.id,controls:tools.children.length,reason:"يلزم تنفيذ تفاعل والتحقق من أثره"}],
+ [null,{position:before,world:{W,H},camera:beforeCam}],
+ [null,{vx,vy,phase,wp}],
+ [null,{obstacles:obstacles.length,altitude,jump,slide,geometry}],
+ [null,{key:memoryKey,roundTrip:memoryOK,restoredOnLoad:memoryRestored,reason:"حفظ حالة المشهد فقط؛ يلزم اختبار ذاكرة كل فرد وقراراته بعد إعادة التحميل"}],
+ [null,{ruleCount:registry.visualStandards?.length,reason:"تحميل القواعد ليس اختبار فهم اللغة"}],
+ [null,{clockBefore:beforeClock,clockAfter:clock,frame:perf}],
+ [null,{reason:"يلزم مقارنة المرجع واعتماد جوكر",performance:perf}]
  ];
  for(let i=0;i<names.length;i++){
   const agent=names[i];
   for(let k=0;k<10;k++){
    let [ok,e]=checks[k];
    if(i>=5){ok=null;e={reason:"يلزم ربط أصل هذا الفنان وفحصه داخل المشهد؛ القياس العام لا يثبت اختصاصه",available:checks[k][1]};}
-   if(i===3&&k===1){ok=soundInfo.state==="running"&&soundInfo.noiseRms>0?true:null;e={...soundInfo,reason:"فحص توليد الصوت؛ السماع الفعلي يحتاج مراجعة بشرية"};}
-   if(i===2&&k===5){ok=null;e={...e,reason:"يلزم اختبار تصادم وقفز فعلي بالتفاعل"};}
-   if(k===2){ok=null;e={...e,reason:"يلزم تفاعل المستخدم وإثبات نتيجته"};}
-   if(k===7){ok=null;e={...e,reason:"يلزم اختبار فهم المهمة وشرح القرار"};}
-   if(k===8){ok=clock>beforeClock;e={...e,clockAfter:clock};}
+   if(i===1&&k===3){ok=worldOK&&geometry;e={position:before,world:{W,H},obstacles:obstacles.length,geometry,scope:"إحداثيات وحدود الخريطة في المشهد الحالي فقط"};}
+   if(i===2&&k===4){ok=Number.isFinite(vx)&&Number.isFinite(vy);e={vx,vy,phase,wp,scope:"قياس السرعة الحالية فقط؛ لا يثبت كل الحركات"};}
+   if(i===3&&k===1){ok=null;e={...soundInfo,reason:"حالة مولد الصوت لا تثبت الاستماع أو جودة الصوت؛ يلزم تشغيل وفحص فعلي"};}
    record(agent,["عين","ودن","لمس وتفاعل","المكان","الحركة","التوازن والفيزياء","ذاكرة","كلام ولغة","الوقت والإيقاع","الجودة"][k],ok,e);
   }
  }
