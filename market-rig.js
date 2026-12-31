@@ -224,4 +224,64 @@ mc.clearRect(0,0,200,130);mc.fillStyle="#728ca0";for(const o of obstacles)mc.fil
 const frameSamples=[];let priorFrame=0;function performanceReport(){const gaps=frameSamples.map(x=>x.gap).filter(x=>x>0).sort((a,b)=>a-b),costs=frameSamples.map(x=>x.draw).sort((a,b)=>a-b),p95=a=>a.length?a[Math.min(a.length-1,Math.floor((a.length-1)*.95))]:0;return {samples:frameSamples.length,averageFps:gaps.length?Number(((gaps.length*1000)/gaps.reduce((a,b)=>a+b,0)).toFixed(1)):0,p95FrameMs:Number(p95(gaps).toFixed(2)),p95DrawMs:Number(p95(costs).toFixed(2)),droppedFrames:gaps.filter(x=>x>20).length,droppedFrameRatio:gaps.length?Number((gaps.filter(x=>x>20).length/gaps.length).toFixed(3)):0};}
 function frame(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(dialog.open){clock+=dt;step(dt);if(now-lastMemoryWrite>1000){saveMemory();lastMemoryWrite=now;}const started=performance.now();draw();const drawMs=performance.now()-started;if(priorFrame)frameSamples.push({gap:now-priorFrame,draw:drawMs});if(frameSamples.length>600)frameSamples.shift();priorFrame=now;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 window.JokerCityTest={actMove,reset,step,blocked,saveMemory,restoreMemory,memory:()=>({key:memoryKey,restored:memoryRestored,value:JSON.parse(localStorage.getItem(memoryKey)||"null")}),playSound:(kind)=>{effect(kind);return {kind,...(window.JokerCityTest.audioReport())};},audioReport:()=>({supported:!!(window.AudioContext||window.webkitAudioContext),state:audio?.state||"not-started",sampleRate:audio?.sampleRate||0,noiseRms:noise?(()=>{const d=noise.getChannelData(0);let q=0;for(let i=0;i<d.length;i++)q+=d[i]*d[i];return Math.sqrt(q/d.length);})():0,masterGain:master?.gain.value??0}),performance:performanceReport,state:()=>({p:{...p},w:{...w},jump,slide,altitude,action,inside:!!inside,trade:!!tradePanel,found,money,quest,armed,stun,weather,sound,flash,performance:performanceReport()}),setKey:(k,v)=>keys[k]=v,place:(x,y)=>{p={x,y};vx=vy=0;},placeWolf:(x,y)=>{w={x,y};},camera:()=>({...cam}),lightning:()=>{thunder=0;},interact:()=>{if(Math.hypot(p.x-merchant.x,p.y-merchant.y)<95)quest=true;},trap:()=>{armed=true;}};
+
+/* In-scene evidence runner. No remote calls; results are measurements, not visual approval. */
+const labButton=btn(tools,"فحص المعمل",()=>runLab(),"اختبار حواس المعمل داخل المشهد");
+labButton.style.cssText="width:auto!important;border-radius:8px!important;font-size:11px!important";
+let labPanel=null,labBusy=false;
+async function runLab(){
+ if(labBusy)return;labBusy=true;
+ if(labPanel)labPanel.remove();
+ labPanel=document.createElement("section");labPanel.style.cssText="position:absolute;z-index:40;inset:8% 5%;overflow:auto;background:#10243c;color:white;padding:12px;border:1px solid #86c7e9;border-radius:12px;direction:rtl;font:13px system-ui";
+ hud.append(labPanel);labPanel.style.pointerEvents="auto";
+ const title=document.createElement("strong");title.textContent="إثبات المعمل داخل المشهد";labPanel.append(title);
+ const closeLab=btn(labPanel,"إغلاق",()=>labPanel.remove());
+ const report={version:1,at:new Date().toISOString(),scene:"market-scene",scope:"runtime measurements; visual and auditory human approval still required",results:[]};
+ const record=(agent,sense,ok,evidence)=>report.results.push({agent,sense,status:ok===null?"blocked":ok?"passed":"failed",evidence,repair:ok===true?null:"راجع السبب وأعد الاختبار داخل المشهد"});
+ const names=["فنان الطبيعة والجو","رسام الخرائط","محرك الشخصيات","مهندس الصوت","المراجع والمختبر","رسام الشخصيات","رسام البيوت والمحلات","رسام المدينة والعوالم","رسام الحيوانات","فنان الخامات"];
+ try{
+ const registry=await fetch("./lab-registry.json",{cache:"no-store"}).then(x=>{if(!x.ok)throw Error("registry");return x.json();});
+ const before={x:p.x,y:p.y},beforeCam={...cam},beforeClock=clock;
+ const pixels=()=>{try{const a=c.getImageData(0,0,canvas.width,canvas.height).data;let n=0,sum=0;for(let i=0;i<a.length;i+=400){sum+=a[i]+a[i+1]+a[i+2];n++;}return {samples:n,mean:n?sum/n:0};}catch(e){return {error:String(e)};}};
+ const a=pixels();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const b=pixels();
+ const pixelOK=!!a.samples&&a.mean>0&&!!b.samples&&b.mean>0;
+ const worldOK=Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H;
+ const geometry=obstacles.every(o=>[o.x,o.y,o.w,o.h].every(Number.isFinite)&&o.w>0&&o.h>0);
+ const mem=saveMemory();let stored=null;try{stored=JSON.parse(localStorage.getItem(memoryKey)||"null");}catch{}
+ const memoryOK=!!mem&&!!stored&&stored.p.x===p.x&&stored.p.y===p.y;
+ const soundInfo=window.JokerCityTest.audioReport();
+ const rules=Array.isArray(registry.visualStandards)&&registry.visualStandards.length===5;
+ const perf=performanceReport();
+ const checks=[
+ [pixelOK,{canvas:a,second:b}],
+ [soundInfo.state==="running"&&soundInfo.noiseRms>0?true:null,soundInfo],
+ [!!scene&&!!hud&&canvas.parentElement===scene,{scene:scene.id,canvas:canvas.id,controls:tools.children.length}],
+ [worldOK,{position:before,world:{W,H},camera:beforeCam}],
+ [Number.isFinite(vx)&&Number.isFinite(vy),{vx,vy,phase,wp}],
+ [geometry,{obstacles:obstacles.length,altitude,jump,slide,collisionAtOrigin:blocked(p.x,p.y)}],
+ [memoryOK,{key:memoryKey,roundTrip:memoryOK,restoredOnLoad:memoryRestored}],
+ [rules,{ruleCount:registry.visualStandards?.length,description:"قواعد القبول محملة؛ لا يثبت فهمًا لغويًا"}],
+ [clock>=beforeClock,{clockBefore:beforeClock,clockAfter:clock,frame:perf}],
+ [null,{reason:"يلزم مقارنة بصرية وسمعية بالمرجع واعتماد جوكر",performance:perf}]
+ ];
+ for(let i=0;i<names.length;i++){
+  const agent=names[i];
+  for(let k=0;k<10;k++){
+   let [ok,e]=checks[k];
+   if(i>=5){ok=null;e={reason:"يلزم ربط أصل هذا الفنان وفحصه داخل المشهد؛ القياس العام لا يثبت اختصاصه",available:checks[k][1]};}
+   if(i===3&&k===1){ok=soundInfo.state==="running"&&soundInfo.noiseRms>0?true:null;e={...soundInfo,reason:"فحص توليد الصوت؛ السماع الفعلي يحتاج مراجعة بشرية"};}
+   if(i===2&&k===5){ok=null;e={...e,reason:"يلزم اختبار تصادم وقفز فعلي بالتفاعل"};}
+   if(k===2){ok=null;e={...e,reason:"يلزم تفاعل المستخدم وإثبات نتيجته"};}
+   if(k===7){ok=null;e={...e,reason:"يلزم اختبار فهم المهمة وشرح القرار"};}
+   if(k===8){ok=clock>beforeClock;e={...e,clockAfter:clock};}
+   record(agent,["عين","ودن","لمس وتفاعل","المكان","الحركة","التوازن والفيزياء","ذاكرة","كلام ولغة","الوقت والإيقاع","الجودة"][k],ok,e);
+  }
+ }
+ }catch(e){report.error=String(e);}
+ const summary=document.createElement("pre");summary.style.cssText="white-space:pre-wrap;font:12px system-ui";summary.textContent=names.map(n=>{const a=report.results.filter(x=>x.agent===n);return n+" "+a.filter(x=>x.status==="passed").length+"/10";}).join("\n")+"\nالقياسات الآلية ليست اعتمادًا بصريًا.";labPanel.append(summary);
+ const details=document.createElement("details"),head=document.createElement("summary");head.textContent="نتائج الحواس والأسباب";details.append(head);const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;font:11px system-ui";pre.textContent=JSON.stringify(report,null,2);details.append(pre);labPanel.append(details);
+ try{localStorage.setItem("joker.lab.sensory.evidence.v1",JSON.stringify(report));}catch(e){summary.textContent+="\nفشل حفظ الدليل: "+e.message;}
+ btn(labPanel,"تصدير دليل الاختبار",()=>{const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="joker-lab-evidence.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);});
+ labBusy=false;
+}
 })();
