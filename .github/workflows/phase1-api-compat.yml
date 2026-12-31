@@ -15,6 +15,7 @@ on:
       - 'server/tests/**'
       - 'tests/storefront-ui.test.cjs'
       - 'tests/project-library-navigation.browser.test.cjs'
+      - 'tests/phase1-preview-smoke.cjs'
       - '.github/workflows/phase1-api-compat.yml'
   workflow_dispatch:
 permissions:
@@ -47,3 +48,15 @@ jobs:
           node --test server/tests/storefront-security.test.js server/tests/book-section.test.js
           node tests/storefront-ui.test.cjs
           node tests/project-library-navigation.browser.test.cjs
+      - name: Verify live Preview routes and capture the commit screenshot
+        env:
+          JOKER_PREVIEW_URL: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
+        run: node tests/phase1-preview-smoke.cjs
+      - name: Upload real Preview screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-phase1-preview-screenshot
+          path: test-results/phase1-preview-commit.png
+          if-no-files-found: warn
+          retention-days: 7
