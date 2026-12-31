@@ -6,6 +6,7 @@ on:
       - 'chat.html'
       - 'home.html'
       - 'agents.html'
+      - 'api/**'
       - 'tests/joker-ten-senses.browser.cjs'
       - '.github/workflows/joker-ten-senses.yml'
   workflow_dispatch:
