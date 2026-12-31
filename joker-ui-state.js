@@ -3,7 +3,8 @@
 "use strict";
 const key="joker.mimo.controls.v1";
 let prefs={visible:true,muted:false};try{Object.assign(prefs,JSON.parse(localStorage.getItem(key)||"{}"));}catch{}
-let speaking=false;
+let speaking=false,commit="unknown";
+fetch("/api/health",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&/^[0-9a-f]{7,40}$/i.test(d.commitSha||""))commit=d.commitSha.slice(0,7);}).catch(()=>{});
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}};
 const stage=()=>document.querySelector(".chat-character-stage");
 function visible(el){if(!el||el.hidden)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=="none"&&s.visibility!=="hidden"&&r.width>0&&r.height>0;}
@@ -26,12 +27,12 @@ function apply(){
  v.textContent=prefs.visible?"إخفاء ميمو":"إظهار ميمو";m.textContent=prefs.muted?"تفعيل تعليق ميمو":"كتم تعليق ميمو";
  v.setAttribute("aria-pressed",String(!prefs.visible));m.setAttribute("aria-pressed",String(prefs.muted));
 }
-function incident(code){try{const k="joker.horus.ui-incidents.v1";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push({code,commit:document.documentElement.dataset.commit||"see-footer",at:new Date().toISOString()});localStorage.setItem(k,JSON.stringify(a.slice(-50)));}catch{}}
+function incident(code){try{const k="joker.horus.ui-incidents.v1";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push({code,commit,at:new Date().toISOString()});localStorage.setItem(k,JSON.stringify(a.slice(-50)));}catch{}}
 function init(){
  const chip=document.getElementById("mimoChip");
  if(chip){const btn=document.createElement("button");btn.type="button";btn.className="mimo-top-toggle";btn.textContent="ميمو";btn.dataset.uiName="ميمو";btn.setAttribute("aria-label","ميمو");btn.onclick=()=>{prefs.visible=!prefs.visible;save();apply();};chip.replaceChildren(btn);}
  for(const [id,name] of [["menuBtn","القائمة"],["settingsTop","الإعدادات"],["newTop","محادثة جديدة"]]){const e=document.getElementById(id);if(e)e.dataset.uiName=name;}
- apply();const feed=document.getElementById("feed");if(feed)new MutationObserver(()=>{const s=stage();if(s&&!s.querySelector(".mimo-controls"))apply();}).observe(feed,{childList:true});
+ apply();const portrait=stage()?.querySelector('[data-mimo-portrait] img');if(portrait){portrait.addEventListener("error",()=>incident("MIMO_IMAGE_LOAD_FAILED"));if(portrait.complete&&!portrait.naturalWidth)incident("MIMO_IMAGE_LOAD_FAILED");}const feed=document.getElementById("feed");if(feed)new MutationObserver(()=>{const s=stage();if(s&&!s.querySelector(".mimo-controls")){apply();const img=s.querySelector("[data-mimo-portrait] img");if(img)img.addEventListener("error",()=>incident("MIMO_IMAGE_LOAD_FAILED"));}}).observe(feed,{childList:true});
 }
 window.JokerUIState={snapshot,incident,comment(){if(!prefs.muted&&prefs.visible){speaking=true;return "أنا ميمو، رفيق جوكر في المحادثة.";}return null;},end(){speaking=false;}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
