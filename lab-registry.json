@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "title": "Joker Game Lab — Mandatory Visual Acceptance Registry",
+  "mobileMinimumFps": 50,
+  "mobileBenchmark": {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "durationSeconds": 5,
+    "minimumAverageFps": 50,
+    "maximumP95FrameMs": 20,
+    "maximumDroppedFrameRatio": 0.1,
+    "decision": "reject if any threshold fails"
+  },
+  "renderOrder": [
+    "ground",
+    "reflections",
+    "soft-shadows",
+    "buildings-and-entities",
+    "atmospheric-fog",
+    "dynamic-glow",
+    "rain-snow-lightning-smoke",
+    "interface"
+  ],
+  "visualStandards": [
+    {
+      "id": "soft-shadows",
+      "title": "أصول بلا خطوط سوداء خارجية وظلال ناعمة",
+      "requirement": "ممنوع الخط الأسود الخارجي حول الشخصية والذئب والعربات والبيوت. ظلال ناعمة شفافة ومتدرجة أسفل الشخصية والذئب والعربات والبيوت، دون مستطيلات ظل حادة."
+    },
+    {
+      "id": "dynamic-glow",
+      "title": "إضاءة ديناميكية متوهجة",
+      "requirement": "هالات ضوئية متدرجة حول الفوانيس وفاترينات المحلات، تتغير شدتها بسلاسة. وميض البرق يغير إضاءة المشهد كله لحظيا ثم يخفت تدريجيا."
+    },
+    {
+      "id": "inverted-reflections",
+      "title": "انعكاسات مقلوبة شفافة",
+      "requirement": "انعكاسات مقلوبة شفافة ومموهة ومثبتة مكانيا على النهر المتجمد والأسفلت المبلول. يجب أن تتبع الكاميرا والعالم، وألا تطفو فوق المباني أو خارج السطح."
+    },
+    {
+      "id": "atmospheric-depth",
+      "title": "ضباب وعمق جوي",
+      "requirement": "ضباب أزرق رمادي شفاف يزيد تدريجيا مع بعد المباني عن اللاعب والكاميرا، ويخفف التباين والوضوح للمباني البعيدة مع الحفاظ على وضوح القريب."
+    },
+    {
+      "id": "layered-weather",
+      "title": "مطر وثلج متعدد الطبقات ودخان متحرك",
+      "requirement": "ثلاث طبقات على الأقل للمطر والثلج باختلاف الحجم والسرعة والعمق، مرتبطة بمقاس العرض والكاميرا، ودخان مداخن متحرك يصعد ويتلاشى."
+    }
+  ],
+  "agentAssignments": {
+    "رسام البيوت والمحلات": [
+      "soft-shadows",
+      "dynamic-glow",
+      "atmospheric-depth"
+    ],
+    "فنان الخامات": [
+      "soft-shadows",
+      "dynamic-glow",
+      "inverted-reflections",
+      "atmospheric-depth"
+    ],
+    "فنان الطبيعة والجو": [
+      "dynamic-glow",
+      "inverted-reflections",
+      "atmospheric-depth",
+      "layered-weather"
+    ]
+  },
+  "managerReview": {
+    "reviewer": "جوكر",
+    "mustCompareBeforeAfter": true,
+    "mustRejectBlackOutlines": true,
+    "mustRejectMisplacedReflections": true,
+    "mustRejectFpsBelowMinimum": true
+  }
+}

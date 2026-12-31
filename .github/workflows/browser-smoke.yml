@@ -31,10 +31,11 @@ jobs:
           mkdir -p test-results/videos
           python3 -m http.server 8765 &
           node tests/frozen-market-review.browser.cjs
-          test -s test-results/joker-eye-market.png
-          IMAGE_B64="$(base64 -w0 test-results/joker-eye-market.png)"
+          node tests/market-visual-performance.browser.cjs
+          test -s test-results/joker-market-after.png
+          IMAGE_B64="$(base64 -w0 test-results/joker-market-after.png)"
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY missing; server vision proof cannot run"; exit 1; fi
-          jq -n --arg image "$IMAGE_B64" '{model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:"راجع لقطة شاشة لعبة Joker. صف العناصر المرئية والعيوب الواضحة أو اكتب لا توجد عيوب واضحة. لا تخمن عناصر غير ظاهرة."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:220,temperature:0}' > /tmp/joker-eye-request.json
+          jq -n --arg image "$IMAGE_B64" '{model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:"أنت عين جوكر ومراجع قبول صارم. حلل لقطة اللعبة الفعلية على 844x390. أخرج JSON فقط بالمفاتيح decision وreasons وvisibleEvidence. decision يجب أن تكون ACCEPT أو REJECT. ارفض إذا ظهر حد أسود خارجي حول الشخصية أو الذئب أو البيوت، أو غابت الظلال الناعمة، أو الوهج غائب، أو الانعكاس خارج سطح النهر أو الطريق أو موضعه غير صحيح، أو الضباب أو طبقات الطقس أو دخان المداخن غير ظاهر. لا تعتبر مجرد وجود ألوان دليلا. إذا لم تستطع رؤية شرط بوضوح فارفضه واذكر السبب."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:220,temperature:0}' > /tmp/joker-eye-request.json
           HTTP_CODE="$(curl -sS -o /tmp/joker-eye-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/joker-eye-request.json)"
           echo "JOKER_EYE_HTTP=$HTTP_CODE"
           python3 - <<'PY'
@@ -44,10 +45,18 @@ jobs:
           choices=data.get('choices') or []
           if not choices:
               raise SystemExit('Qwen vision returned no analysis: '+json.dumps(data.get('error',data),ensure_ascii=False)[:2000])
-          report={'model':data.get('model'),'analysis':choices[0].get('message',{}).get('content',''),'finish_reason':choices[0].get('finish_reason')}
+          raw=choices[0].get('message',{}).get('content','')
+try:
+ parsed=json.loads(raw)
+except Exception:
+ raise SystemExit('Joker eye returned invalid JSON: '+raw[:2000])
+if parsed.get('decision') not in ('ACCEPT','REJECT'):
+ raise SystemExit('Joker eye must explicitly ACCEPT or REJECT: '+raw[:2000])
+report={'model':data.get('model'),'analysis':raw,'decision':parsed.get('decision'),'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence'),'finish_reason':choices[0].get('finish_reason')}
           if not report['analysis'].strip(): raise SystemExit('Qwen vision analysis was empty')
           os.makedirs('test-results',exist_ok=True)
           open('test-results/joker-eye-vision-analysis.json','w',encoding='utf-8').write(json.dumps(report,ensure_ascii=False,indent=2))
+if report['decision']!='ACCEPT': raise SystemExit('Joker visual gate REJECTED scene: '+json.dumps(report,ensure_ascii=False))
           print('JOKER_EYE_ANALYSIS='+report['analysis'])
           PY
           case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
@@ -412,6 +421,9 @@ jobs:
           name: joker-admin-dashboard-evidence-and-mobile-walkthrough
           path: |
             test-results/videos/*.webm
+            test-results/joker-market-before.png
+            test-results/joker-market-after.png
+            test-results/joker-market-visual-performance.json
             test-results/joker-eye-market.png
             test-results/joker-eye-market-analysis.json
             test-results/joker-eye-vision-analysis.json
