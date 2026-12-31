@@ -61,6 +61,8 @@ function buildProject(){
 }
 async function generate(input){
  const messages=input?.messages||[], user=lastUser(messages), task=input?.task||"general";
+ const facts=localFacts(user,input);
+ if(facts)return {provider:"Joker Local",model:"offline-project-facts-v1",reply:facts};
  if(messages.some(m=>m?.image)&&task==="vision")return {provider:"Joker Local",model:"offline-rules-v1",reply:"وصلتني الصورة، لكن إصدار العقل المحلي الحالي لا يحتوي على نموذج رؤية يعمل دون إنترنت؛ أقدر أساعدك في النصوص والإنشاء المحلي، أما تحليل محتوى الصورة فيحتاج نموذج رؤية مثبتًا على الجهاز."};
  if(task==="program-spec"){
   const match=user.match(/(?:فكرة التطبيق المطلوب تنفيذها|فكرة التطبيق|الفكرة|التعديل المطلوب|التعديل):\s*([^\n]+)/i);
@@ -76,21 +78,21 @@ async function generate(input){
   const spec={name:idea||"تطبيقي",pages,fields,login:false};
   return {provider:"Joker Local Builder",model:"local-spec-v2",reply:JSON.stringify(spec)};
  }
- if(task==="creator"||task==="game-html"||/<!doctype html|أنشئ.*(?:لعبة|تطبيق)|اصنع.*(?:لعبة|تطبيق)/i.test(user)){
+ if(explicitCreatorRequest(user)&&(task==="creator"||task==="game-html"||task==="general")){
   return {provider:"Joker Local",model:"offline-builder-unavailable",reply:"محرك البناء المحلي لا يستطيع تنفيذ تطبيق أو لعبة كاملة بمواصفاتك. لن أنشئ نموذجًا صغيرًا بديلًا. أعد المحاولة عند توفر مولّد متصل قادر على تنفيذ النطاق المتفق عليه."};
  }
  const t=user.trim();
  // No personal profile data is exposed by the offline engine.
  const identity=t.replace(/[؟?!.،,]/g,"").trim().replace(/\s+/g," ");
- if(/^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:"ميمو هي الشخصية المرافقة لجوكر في تطبيق Joker AI."};
+ if(/^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:"أنا جوكر، المساعد الأساسي في Joker AI. ميمو هي الشخصية المرافقة المستقلة وتظهر في فقاعة منفصلة."};
  if(/^(?:مين صانعك|من صانعك|من هو صانعك|مين صنعك|مين عملك|من صنعك|مين مالكك)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:"محمد العربي هو صانعي ومالك تطبيق Joker AI. أنا جوكر، المساعد الأساسي."};
  const math=calculate(t);
  if(math!==null)return {provider:"Joker Local",model:"offline-math-v1",reply:"الناتج: "+math};
  if(!t)return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا جوكر المحلي. اكتب طلبك وسأساعدك بالوظائف المتاحة دون اتصال."};
  if(/اعرض.*ذاكرة|ذاكرة جوكر/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"الذاكرة المحلية تُدار داخل التطبيق وتظل مستقلة عن مزود الذكاء. استخدم: احفظ في ذاكرة جوكر: ثم المعلومة، أو اعرض ذاكرة جوكر."};
  if(/مرحبا|السلام عليكم|اهلا|أهلا|هاي|hello/i.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"أهلًا بيك! أنا جوكر في وضع التشغيل المحلي. أقدر أكمل المهام الأساسية وأحفظ محادثتك على الجهاز، لكن قدراتي هنا أبسط من نموذج لغوي كبير."};
- if(/من أنت|انت مين|مين انت/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا Joker Local، وضع احتياطي مدمج داخل التطبيق. أعمل دون مفاتيح أو إنترنت للمهام الأساسية فقط. لا أستطيع إنشاء تطبيقات أو ألعاب كاملة محليًا، ولن أستبدل طلبك بنموذج صغير."};
- return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا شغال محليًا من غير مفتاح أو إنترنت. أقدر أساعدك بالمهام الأساسية، لكن لا أستطيع بناء تطبيق أو لعبة كاملة دون مولّد متصل، ولن أقدّم نموذجًا صغيرًا بدلًا من طلبك. طلبك: «"+t.slice(0,700)+"». لو عايز تنفيذًا، اكتب «اصنع تطبيق» أو «اصنع لعبة» وافتح الاستوديو."};
+ if(/من أنت|انت مين|مين انت/.test(t))return {provider:"Joker Local",model:"identity-card",reply:"أنا جوكر، المساعد الذكي الأساسي في Joker AI. ميمو رفيقتي المستقلة وتظهر في فقاعة منفصلة. أنا صاحب الرد الأساسي، وميمو لا تحل محلي."};
+ return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا شغال محليًا من غير مفتاح أو إنترنت. لا أملك إجابة محلية موثوقة عن السؤال ده في الملفات المتاحة؛ لو المعلومة تحتاج السحابة فهي غير متاحة حاليًا."};
 }
 root.JokerLocalBrain=Object.freeze({generate,buildProject,version:1});
 })(globalThis);
