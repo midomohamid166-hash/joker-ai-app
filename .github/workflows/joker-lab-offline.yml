@@ -31,6 +31,7 @@ jobs:
         run: node --test tests/joker-lab-team.test.cjs tests/offline-game-runtime.test.cjs
       - name: Run lab browser test
         run: |
+          mkdir -p evidence
           python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID' EXIT
@@ -39,3 +40,9 @@ jobs:
             sleep 1
           done
           node tests/joker-lab-team.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: joker-lab-browser-evidence
+          path: evidence/
+          retention-days: 7
