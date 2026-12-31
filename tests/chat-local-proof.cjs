@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{
  await page.goto('http://127.0.0.1:8765/chat.html');await page.locator('#prompt').waitFor();
  await page.screenshot({path:'evidence/chat-before.png'});
  await page.locator('#prompt').fill('اختبار الشات المحلي 7319');await page.locator('#sendBtn').click();
- await page.getByText('رد محلي تجريبي 7319',{exact:true}).waitFor({timeout:20000});
+ try{await page.getByText('رد محلي تجريبي 7319',{exact:true}).waitFor({timeout:20000});}catch(e){console.log('CHAT DEBUG',await page.locator('body').innerText(),JSON.stringify({calls,errors}));throw e;}
  results.send=await page.getByText('اختبار الشات المحلي 7319',{exact:true}).count()>0;
  results.payload=calls.some(c=>c.messages?.some(m=>m.role==='user'&&m.content.includes('اختبار الشات المحلي 7319')));
  await page.screenshot({path:'evidence/chat-reply.png'});
