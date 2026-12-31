@@ -351,7 +351,7 @@ function validationReason(body) {
     if (item.image !== undefined) {
       if (item.role !== "user" || typeof item.image !== "string") return "INVALID_FIELD";
       if (item.image.length > 3500000) return "PAYLOAD_TOO_LARGE";
-      if (!/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) return "INVALID_FIELD";
+      if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) return "INVALID_FIELD";
       imageCount++; imageTotal += item.image.length;
       if (imageCount > 3 || imageTotal > 3500000) return "PAYLOAD_TOO_LARGE";
     }
