@@ -1,3 +1,4 @@
+// Temporary isolated push trigger: evidence-only local test; no live providers.
 const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const root=process.cwd();fs.mkdirSync('evidence',{recursive:true});

@@ -1,3 +1,4 @@
+// Temporary isolated push trigger: evidence-only local test; no live providers.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const { spawn } = require('node:child_process');
