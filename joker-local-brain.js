@@ -30,8 +30,8 @@ function calculate(input){
  function add(){let v=product();while(tokens[i]==="+"||tokens[i]==="-"){const op=tokens[i++],r=product();v=op==="+"?v+r:v-r;}return v;}
  try{const value=add();if(i!==tokens.length||!Number.isFinite(value)||Math.abs(value)>1e15)return null;return Number(value.toPrecision(12));}catch(_){return null;}
 }
-function cleanQuestion(value){return String(value||"").trim().replace(/[؟?!.،,]/g,"").replace(/\\s+/g," ");}
-function explicitCreatorRequest(value){const t=cleanQuestion(value);return /^(?:اصنع|أنشئ|انشئ|ابن[يِ]|نفذ|صمم)\\s+(?:لي\\s+)?(?:تطبيق|برنامج|موقع|لعبة|game|app|application)(?:\\b|$)/i.test(t)||/^(?:اصنع|أنشئ|انشئ)\\s+(?:لي\\s+)?(?:تطبيق|برنامج|موقع|لعبة)/i.test(t);}
+function cleanQuestion(value){return String(value||"").trim().replace(/[؟?!.،,]/g,"").replace(/\s+/g," ");}
+function explicitCreatorRequest(value){const t=cleanQuestion(value);return /^(?:اصنع|أنشئ|انشئ|ابن[يِ]|نفذ|صمم)\s+(?:لي\s+)?(?:تطبيق|برنامج|موقع|لعبة|game|app|application)(?:\b|$)/i.test(t)||/^(?:اصنع|أنشئ|انشئ)\s+(?:لي\s+)?(?:تطبيق|برنامج|موقع|لعبة)/i.test(t);}
 const SENSES=["العين","الودن","اللمس والتفاعل","المكان","الحركة","التوازن والفيزياء","الذاكرة","الكلام واللغة","الوقت والإيقاع","الجودة"];
 function localFacts(user,input){
  const t=cleanQuestion(user);
@@ -40,7 +40,7 @@ function localFacts(user,input){
   const tested=new Set();
   for(const a of registry?.sensoryAcceptance?.agents||[])for(const s of a.senses||[])if(["enabled","passed"].includes(s.status))tested.add(s.sense);
   const names=[...tested];
-  return "الحواس المخططة: 10 — "+SENSES.join("، ")+".\\nالمثبتة باختبار فعلي: "+(names.length?names.join("، "):"ولا واحدة لسه؛ لم يثبت تفعيل أي حاسة باختبار فعلي في السجل المحلي المتاح.");
+  return "الحواس المخططة: 10 — "+SENSES.join("، ")+".\nالمثبتة باختبار فعلي: "+(names.length?names.join("، "):"ولا واحدة لسه؛ لم يثبت تفعيل أي حاسة باختبار فعلي في السجل المحلي المتاح.");
  }
  if(/(?:انت مين|مين انت|من أنت|من انت|انتوا مين|انت ايه).*(?:ميمو)?|(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو)/i.test(t))return "أنا جوكر، المساعد الذكي الأساسي وصاحب الرد الرئيسي في Joker AI. ميمو هي الشخصية المرافقة المستقلة لجوكر، وتظهر في فقاعة منفصلة؛ لا تحل محل جوكر.";
  if(/ميمو.*(?:ظاهر|مخفي)|(?:هل|هو).*(?:ميمو).*(?:ظاهر|مخفي)|ميمو فين/i.test(t)){
