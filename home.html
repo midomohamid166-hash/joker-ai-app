@@ -258,4 +258,17 @@ html[data-joker-bg="dark"]:not([data-joker-scene]) body{background:linear-gradie
 </nav><footer aria-label="إصدار التطبيق" style="display:block;position:relative;text-align:center;padding:18px 12px 100px;clear:both"><p id="jokerBuildStamp" data-testid="commit-sha" dir="ltr" style="margin:0;font:14px ui-monospace,monospace;color:#e8d8ff">Commit: جاري التحقق من نسخة النشر…</p><script>
 (async()=>{const stamp=document.getElementById("jokerBuildStamp");if(!stamp)return;try{const r=await fetch("/api/health",{cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();if(!/^[a-f0-9]{7,40}$/i.test(d.commitSha||""))throw new Error("commit unavailable");stamp.textContent="Commit: "+d.commitSha;}catch(_){stamp.textContent="Commit: تعذر التحقق من نسخة النشر";}})();
 </script>
+<script>
+(async()=>{
+ const admin=document.getElementById("ownerAdminDashboard"),status=document.getElementById("ownerDataStatus");
+ if(!admin||!status)return;
+ try{
+  let t=null;
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==="joker.supabase.session.v1"||/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v?.access_token){t=v.access_token;break;}}}
+  if(!t)return;
+  const r=await fetch("./api/status",{headers:{Authorization:"Bearer "+t},cache:"no-store"}),d=await r.json();
+  if(r.ok&&d.owner===true){admin.hidden=false;status.hidden=false;}
+ }catch(_){}
+})();
+</script>
 <script src="./joker-sensory-registry.js" defer></script><script src="./joker-sensory-runtime.js" defer></script>
