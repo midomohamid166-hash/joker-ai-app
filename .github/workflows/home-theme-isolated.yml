@@ -1,6 +1,10 @@
 name: Home theme isolated
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - '.github/workflows/home-theme-isolated.yml'
 permissions:
   contents: read
 jobs:
