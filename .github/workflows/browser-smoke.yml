@@ -46,17 +46,17 @@ jobs:
           if not choices:
               raise SystemExit('Qwen vision returned no analysis: '+json.dumps(data.get('error',data),ensure_ascii=False)[:2000])
           raw=choices[0].get('message',{}).get('content','')
-try:
- parsed=json.loads(raw)
-except Exception:
- raise SystemExit('Joker eye returned invalid JSON: '+raw[:2000])
-if parsed.get('decision') not in ('ACCEPT','REJECT'):
- raise SystemExit('Joker eye must explicitly ACCEPT or REJECT: '+raw[:2000])
-report={'model':data.get('model'),'analysis':raw,'decision':parsed.get('decision'),'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence'),'finish_reason':choices[0].get('finish_reason')}
+          try:
+              parsed=json.loads(raw)
+          except Exception:
+              raise SystemExit('Joker eye returned invalid JSON: '+raw[:2000])
+          if parsed.get('decision') not in ('ACCEPT','REJECT'):
+              raise SystemExit('Joker eye must explicitly ACCEPT or REJECT: '+raw[:2000])
+          report={'model':data.get('model'),'analysis':raw,'decision':parsed.get('decision'),'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence'),'finish_reason':choices[0].get('finish_reason')}
           if not report['analysis'].strip(): raise SystemExit('Qwen vision analysis was empty')
           os.makedirs('test-results',exist_ok=True)
           open('test-results/joker-eye-vision-analysis.json','w',encoding='utf-8').write(json.dumps(report,ensure_ascii=False,indent=2))
-if report['decision']!='ACCEPT': raise SystemExit('Joker visual gate REJECTED scene: '+json.dumps(report,ensure_ascii=False))
+          if report['decision']!='ACCEPT': raise SystemExit('Joker visual gate REJECTED scene: '+json.dumps(report,ensure_ascii=False))
           print('JOKER_EYE_ANALYSIS='+report['analysis'])
           PY
           case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
