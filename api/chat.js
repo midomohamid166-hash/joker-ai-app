@@ -15,15 +15,18 @@ try { JokerBookRetrieval = require("../lib/joker-book-retrieval.js"); } catch (_
 
 // Only the current user's explicit book request may activate book routing.
 function explicitBookIntent(value) {
-  const t = String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
-  const number = t.match(/(?:الكتاب|كتاب|\bbook)\s*(?:رقم\s*)?#?\s*(\d+)(?!\d)/i);
-  if (number) return { id: Number(number[1]) };
-  const books = JokerLearning?.books?.() || [];
-  const normalized = t.toLowerCase();
-  const named = /(?:كتاب|الكتاب|book|مرجع|مصدر)/i.test(t) && books.find(b => typeof b.title === "string" && b.title.trim().length > 3 && normalized.includes(b.title.trim().toLowerCase()));
-  return named ? { id: Number(named.id) } : null;
+  return JokerLearning?.bookRequest?.(String(value || "")) || null;
 }
 
+function bookGateIncident(res, intent, text) {
+  const commit = /^[a-f0-9]{7,40}$/i.test(process.env.VERCEL_GIT_COMMIT_SHA || "") ? process.env.VERCEL_GIT_COMMIT_SHA : "unknown";
+  const bookId = Number.isInteger(intent?.id) ? intent.id : null;
+  const suggestions = JokerLearning?.suggestBooks?.(text, 3) || [];
+  console.warn("[HORUS_EYE_ALERT]", JSON.stringify({ reason: "BOOK_GATE_REJECTED", explicitBookRequest: !!intent?.explicit, bookId, commit }));
+  const options = suggestions.map(book => "كتاب " + book.id + " — " + book.title);
+  const reply = "الكتاب المطلوب مش موجود ضمن المكتبة المعتمدة (1–165)." + (options.length ? "\nأقرب الكتب المتاحة:\n• " + options.join("\n• ") : "");
+  return res.status(200).json({ ok: true, reply, provider: "Joker Library", model: "approved-catalog", fallback: false, code: "BOOK_NOT_AVAILABLE", book_suggestions: suggestions.map(book => ({ id: book.id, title: book.title })) });
+}
 function resolveBookFromMessages(messages, preferredBookId = null) {
   const userText = [...messages].reverse().find(item => item.role === "user")?.content || "";
   const normalizedBookText = userText.replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
@@ -402,17 +405,11 @@ module.exports = async function handler(req, res) {
     try { body = JSON.parse(body); }
     catch { return rejectChat(res, 400, "INVALID_JSON"); }
   }
-  // Reject explicit excluded book requests before any book or provider access.
-  const normalizeDigits = value => String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
+  // Only the latest user message may activate the approved-book gate.
   const lastUser = Array.isArray(body?.messages) ? [...body.messages].reverse().find(m => m?.role === "user") : null;
-  const intent = explicitBookIntent(lastUser?.content || body?.message);
-  if (intent && (intent.id < 1 || intent.id > 165)) {
-    return res.status(200).json({ ok: true, reply: "الكتاب المطلوب غير متاح في مكتبة جوكر الحالية. اختار كتابًا من المكتبة المتاحة.", provider: "Joker Library", model: "catalog", fallback: false, code: "BOOK_NOT_AVAILABLE" });
-  }
-  // Stale client book context must not reject a general conversation.
-  if (!intent && /الكتاب المرجعي:\s*\d+/.test(String(body?.learning_context || ""))) {
-    console.warn("[HORUS_EYE_ALERT]", JSON.stringify({ reason: "STALE_BOOK_CONTEXT_IGNORED", previousReason: "BOOK_NOT_AVAILABLE", previousStatus: 400, route: "general" }));
-  }
+  const latestText = String(lastUser?.content || body?.message || "");
+  const intent = explicitBookIntent(latestText);
+  if (intent?.explicit && !intent.book) return bookGateIncident(res, intent, latestText);
   const parsed = validate(body || {});
   if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
   const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
