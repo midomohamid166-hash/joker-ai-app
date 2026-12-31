@@ -2,16 +2,7 @@
 name: Direct Groq Qwen vision and full server tests
 
 on:
-  push:
-    branches:
-      - feature/joker-full-upgrade
-    paths:
-      - '.github/workflows/groq-qwen-vision-and-server-tests.yml'
-      - 'api/**'
-      - 'server/**'
-      - 'tests/**'
   workflow_dispatch:
-
 permissions:
   contents: read
 

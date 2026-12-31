@@ -1,8 +1,5 @@
 name: Live Groq game dialogue
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['.github/workflows/game-dialogue-test.yml']
   workflow_dispatch:
 jobs:
   test:

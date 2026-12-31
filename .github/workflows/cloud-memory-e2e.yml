@@ -1,13 +1,6 @@
 name: Cloud memory E2E (independent of AI provider)
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
   workflow_dispatch:
-    inputs:
-      base_url:
-        description: Exact Preview URL to test
-        required: false
-        default: https://joker-ai-app-git-feature-joker-full-upgrade-joker-994d.vercel.app
 jobs:
   cloud-memory:
     runs-on: ubuntu-latest

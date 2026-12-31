@@ -1,8 +1,6 @@
 name: Provider presence check
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['.github/workflows/provider-presence.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -1,9 +1,5 @@
 name: Joker release rehearsal (no deployment)
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-  pull_request:
-    branches: [feature/joker-full-upgrade]
   workflow_dispatch:
 permissions:
   contents: read

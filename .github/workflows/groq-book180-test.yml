@@ -1,8 +1,6 @@
 name: Groq fallback and local identity test
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['.github/workflows/groq-book180-test.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

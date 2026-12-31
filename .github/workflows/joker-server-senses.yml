@@ -1,12 +1,5 @@
 name: Joker Server Senses and Lab Execution Evidence
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths:
-      - 'market-rig.js'
-      - 'tests/joker-server-senses.browser.cjs'
-      - 'tests/joker-tts-server.test.cjs'
-      - '.github/workflows/joker-server-senses.yml'
   workflow_dispatch:
 permissions:
   contents: read

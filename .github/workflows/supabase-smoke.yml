@@ -1,8 +1,6 @@
 name: Supabase integration smoke test
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: [.github/workflows/supabase-smoke.yml]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

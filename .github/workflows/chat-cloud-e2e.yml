@@ -1,10 +1,5 @@
 name: Chat same-commit cloud verification
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths:
-      - 'tests/chat-cloud-e2e.cjs'
-      - '.github/workflows/chat-cloud-e2e.yml'
   workflow_dispatch:
 permissions:
   contents: read

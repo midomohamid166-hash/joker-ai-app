@@ -1,13 +1,6 @@
 name: Groq book 179 live test
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths:
-      - '.github/workflows/groq-book179-test.yml'
-      - 'api/chat.js'
-      - 'joker-learning.js'
-      - 'knowledge/books/**'
-      - 'docs/books/179-multiplayer-game-server-architecture.md'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

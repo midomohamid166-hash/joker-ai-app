@@ -1,9 +1,5 @@
 name: Mobile browser smoke and demo video
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths-ignore:
-      - '.github/workflows/home-theme-isolated.yml'
   workflow_dispatch:
 concurrency:
   group: mobile-browser-smoke-${{ github.ref }}

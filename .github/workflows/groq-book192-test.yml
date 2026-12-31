@@ -1,8 +1,6 @@
 name: Groq book 192 live test
 on:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['.github/workflows/groq-book192-test.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

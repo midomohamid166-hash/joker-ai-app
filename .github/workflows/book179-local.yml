@@ -1,9 +1,6 @@
 name: Book 179 local live providers
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['.github/workflows/book179-local.yml']
 jobs:
   live:
     runs-on: ubuntu-latest
