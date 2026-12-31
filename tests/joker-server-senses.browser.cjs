@@ -87,11 +87,12 @@ const fs=require('node:fs');
   const map=await page.locator('#city-hud .mini').evaluate(el=>({width:el.width,height:el.height,drawn:!!el.getContext('2d').getImageData(0,0,el.width,el.height).data.some(v=>v!==0)}));
   assert.ok(map.width===200&&map.height===130&&map.drawn);
   report.labAgents.push(
-   {name:'فنان الطبيعة والجو',status:'PASS',input:'تشغيل طبقة المطر/الطقس داخل مشهد اللعبة',action:'تبديل زر الطقس الحقيقي والتحقق من الحالة داخل المحرك',output:{weatherOn:true,weatherOff:true},review:'جوكر قبل اختبار التبديل البرمجي فقط؛ جودة المؤثرات بصريًا لم تعتمد.'},
-   {name:'رسام الخرائط',status:'PASS',input:'خريطة المدينة المصغرة من بيانات العالم الحية',action:'التقاط Canvas الخريطة من المشهد',output:{file:'test-results/joker-server-map.png',...map},review:'جوكر قبل وجود خريطة مرسومة من بيانات المدينة؛ لا يثبت اكتمال خرائط المستويات.'}
+   {name:'فنان الطبيعة والجو',status:'PASS',input:'تشغيل طبقة المطر/الطقس داخل مشهد اللعبة',action:'تبديل زر الطقس الحقيقي والتحقق من الحالة داخل المحرك',output:{weatherOn:true,weatherOff:true},review:'اختبار آلي ناجح لحالة التشغيل فقط؛ لم يصدر قبول فني من مدير Joker.'},
+   {name:'رسام الخرائط',status:'PASS',input:'خريطة المدينة المصغرة من بيانات العالم الحية',action:'التقاط Canvas الخريطة من المشهد',output:{file:'test-results/joker-server-map.png',...map},review:'اختبار آلي ناجح لرسم الميني ماب من بيانات العالم؛ لم يصدر قبول فني من مدير Joker.'}
   );
-  report.labAgents.push({name:'محرك الشخصيات',status:'PASS',input:'اختبار المشي والجري والقفز والتسلق والتزحلق والتفاعل والتصادم',action:'Playwright تفاعل مع أزرار اللعبة وقياس إحداثيات المحرك',output:report.movement,review:'جوكر قبل نتائج الحركة والتصادم المقاسة؛ هذا لا يثبت جودة الأنيميشن الفنية.'});
-  report.labAgents.push({name:'المراجع والمختبر',status:'PASS',input:'فحص مشهد اللعبة وأزراره والحركة والتصادم والذاكرة والصوت',action:'تنفيذ مجموعة Playwright server-side',output:{eye:'screenshot+pixel metrics',hand:'pointer control',foot:'coordinates+camera',audio:'WebAudio',memory:'reload restore',collision},review:'جوكر قبل الاختبارات الآلية؛ رفض الاعتماد البصري النهائي حتى تحليل الرؤية الحقيقي.'});
+  report.labAgents.push({name:'محرك الشخصيات',status:'PASS',input:'اختبار المشي والجري والقفز والتسلق والتزحلق والتفاعل والتصادم',action:'Playwright تفاعل مع أزرار اللعبة وقياس إحداثيات المحرك',output:report.movement,review:'اختبار آلي ناجح لقياسات الحركة والتصادم؛ لم يصدر قبول فني من مدير Joker.'});
+  report.labAgents.push({name:'المراجع والمختبر',status:'PASS',input:'فحص مشهد اللعبة وأزراره والحركة والتصادم والذاكرة والصوت',action:'تنفيذ مجموعة Playwright server-side',output:{eye:'screenshot+pixel metrics',hand:'pointer control',foot:'coordinates+camera',audio:'WebAudio',memory:'reload restore',collision},review:'اختبارات QA الآلية ناجحة؛ لا تمثل مراجعة AI مستقلة أو اعتمادًا بصريًا نهائيًا.'});
+  report.managerReview={status:'NOT_IMPLEMENTED',reason:'لا يوجد حتى الآن مراجع Joker مستقل متصل بسجل مهام الأفراد لإصدار قبول/رفض فني لكل مخرج؛ لا تُفسّر نتائج CI على أنها اعتماد مدير.'};
   report.senses.weather={status:'PASS',toggle:'on/off/on',note:'تم اختبار حالة طبقة الطقس داخل محرك اللعبة؛ لم يتم اعتماد جودة المطر/الثلج/الضباب بصريًا.'};
   report.senses.map={status:'PASS',file:'test-results/joker-server-map.png',...map};
 
@@ -104,7 +105,7 @@ const fs=require('node:fs');
   assert.equal(audio.report.state,'running','WebAudio context must run after real sound-button gesture');
   assert.ok(audio.report.sampleRate>=8000&&audio.report.noiseRms>0.01&&audio.report.masterGain>0);
   report.senses.ear={status:'PASS',engine:'WebAudio generated effects',...audio};
-  report.labAgents.push({name:'مهندس الصوت',status:'PASS',input:'مؤثرات الخطوات والذئب والرعد والمطر والتسلق',action:'تشغيل WebAudio وفحص سياق الصوت والعينة غير الصامتة',output:{sampleRate:audio.report.sampleRate,noiseRms:audio.report.noiseRms,events:audio.played.map(x=>x.kind)},review:'جوكر قبل وجود مولد صوت نشط وعينة غير صامتة؛ كلام التاجر يُفحص منفصلًا عبر اختبار TTS.'});
+  report.labAgents.push({name:'مهندس الصوت',status:'PASS',input:'مؤثرات الخطوات والذئب والرعد والمطر والتسلق',action:'تشغيل WebAudio وفحص سياق الصوت والعينة غير الصامتة',output:{sampleRate:audio.report.sampleRate,noiseRms:audio.report.noiseRms,events:audio.played.map(x=>x.kind)},review:'اختبار آلي ناجح لتوليد مؤثرات غير صامتة؛ لم يصدر قبول فني من مدير Joker.'});
 
   await page.evaluate(()=>{JokerCityTest.place(2300,1700);JokerCityTest.saveMemory();});
   const saved=await page.evaluate(()=>JokerCityTest.memory().value);
