@@ -1,0 +1,26 @@
+"use strict";
+const assert=require("node:assert/strict");
+globalThis.JokerUIState={snapshot:()=>({memoVisible:true})};
+globalThis.JokerLearning={books:()=>Array.from({length:165},(_,i)=>({id:i+1,title:"Book "+(i+1)}))};
+const brain=require("../joker-local-brain.js");
+(async()=>{
+ const ask=async(text,extra={})=>(await brain.generate({messages:[{role:"user",content:text}],...extra})).reply;
+ const senses=await ask("ليك كام حاسة واستخدمت إيه منها؟");
+ assert.match(senses,/المخططة: 10/);
+ assert.match(senses,/ولا واحدة لسه/);
+ const identity=await ask("انت مين وميمو مين؟");
+ assert.match(identity,/أنا جوكر/);assert.match(identity,/ميمو/);
+ const visible=await ask("ميمو ظاهر؟",{uiState:{memoVisible:true}});
+ assert.match(visible,/ميمو ظاهر/);
+ const hidden=await ask("ميمو ظاهر؟",{uiState:{memoVisible:false}});
+ assert.match(hidden,/ميمو مخفي/);
+ const unknown=await ask("إيه حالة ميمو؟",{uiState:{}});
+ assert.match(unknown,/غير متاحة/);
+ const generic=await ask("تعرف تقولى ليك كام حاسه واستخدمتها؟");
+ assert.doesNotMatch(generic,/افتح الاستوديو|اصنع تطبيق|اصنع لعبة/);
+ const build=await ask("اصنع تطبيق لإدارة مدرسة");
+ assert.match(build,/لا يستطيع تنفيذ تطبيق أو لعبة كاملة|محرك البناء المحلي/);
+ const catalog=await ask("اعرض فهرس الكتب المعتمدة");
+ assert.match(catalog,/165 كتابًا/);
+ console.log("PASS local facts, truthful senses, identity, uiState, catalog and explicit-only creator routing");
+})().catch(error=>{console.error(error);process.exitCode=1;});
