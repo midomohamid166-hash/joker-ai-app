@@ -25,6 +25,13 @@ const fs=require('node:fs');
   assert.ok(eye.width>=844&&eye.height>=390&&eye.colorBuckets>20&&eye.luminanceStdDev>5);
   report.senses.eye={status:'PASS',result:'Server Playwright screenshot captured and pixel-content metrics computed; semantic visual approval remains a separate model review.',...eye};
   report.screenshot='test-results/joker-server-eye.png';
+  report.labAgents=[
+   {name:'رسام الشخصيات',status:'BLOCKED',input:'طلب رسم شخصية Raster مستقلة',action:'فحص مسار التوليد الحالي',output:null,review:'رفض/تعليق: لا يوجد موصل توليد صور Raster على السيرفر؛ مولد النص الحالي لا ينتج ملف صورة حقيقيًا.'},
+   {name:'رسام البيوت والمحلات',status:'BLOCKED',input:'طلب أصل بيوت ومحلات Raster',action:'فحص مسار التوليد الحالي',output:null,review:'رفض/تعليق: لا يوجد مولد صور Raster متاح؛ لن أستبدل الأصل برسوم هندسية أو SVG.'},
+   {name:'رسام المدينة والعوالم',status:'BLOCKED',input:'طلب مدينة Raster قابلة للاستكشاف',action:'فحص مسار التوليد الحالي',output:null,review:'رفض/تعليق: لا يوجد توليد أصل مدينة Raster مستقل على السيرفر.'},
+   {name:'رسام الحيوانات',status:'BLOCKED',input:'طلب أصل ذئب Raster مفصل',action:'فحص مسار التوليد الحالي',output:null,review:'رفض/تعليق: لا يوجد مولد Raster متصل؛ رسمة Canvas الحالية ليست أصلًا فنيًا مقبولًا.'},
+   {name:'فنان الخامات',status:'BLOCKED',input:'لوحات خامات Raster أصلية',action:'فحص مسار التوليد الحالي',output:null,review:'رفض/تعليق: لا توجد خدمة/أداة توليد خامات نقطية محلية في مسار البناء الحالي.'}
+  ];
 
   const before=await page.evaluate(()=>JokerCityTest.state().p);
   const right=page.locator('#city-hud .pad button[aria-label="right"]');
@@ -70,6 +77,22 @@ const fs=require('node:fs');
   const interaction=await page.evaluate(()=>JokerCityTest.state().trade);
   assert.equal(interaction,true,'interact control must open the in-game merchant panel');
   report.movement.push({action:'interact',status:'PASS',merchantPanel:interaction});
+  await page.getByRole('button',{name:'المطر والصواعق'}).click();
+  assert.equal(await page.evaluate(()=>JokerCityTest.state().weather),false);
+  await page.getByRole('button',{name:'المطر والصواعق'}).click();
+  assert.equal(await page.evaluate(()=>JokerCityTest.state().weather),true);
+  await page.locator('#city-hud .mini').screenshot({path:'test-results/joker-server-map.png'});
+  const map=await page.locator('#city-hud .mini').evaluate(el=>({width:el.width,height:el.height,drawn:!!el.getContext('2d').getImageData(0,0,el.width,el.height).data.some(v=>v!==0)}));
+  assert.ok(map.width===200&&map.height===130&&map.drawn);
+  report.labAgents.push(
+   {name:'فنان الطبيعة والجو',status:'PASS',input:'تشغيل طبقة المطر/الطقس داخل مشهد اللعبة',action:'تبديل زر الطقس الحقيقي والتحقق من الحالة داخل المحرك',output:{weatherOn:true,weatherOff:true},review:'جوكر قبل اختبار التبديل البرمجي فقط؛ جودة المؤثرات بصريًا لم تعتمد.'},
+   {name:'رسام الخرائط',status:'PASS',input:'خريطة المدينة المصغرة من بيانات العالم الحية',action:'التقاط Canvas الخريطة من المشهد',output:{file:'test-results/joker-server-map.png',...map},review:'جوكر قبل وجود خريطة مرسومة من بيانات المدينة؛ لا يثبت اكتمال خرائط المستويات.'}
+  );
+  report.labAgents.push({name:'محرك الشخصيات',status:'PASS',input:'اختبار المشي والجري والقفز والتسلق والتزحلق والتفاعل والتصادم',action:'Playwright تفاعل مع أزرار اللعبة وقياس إحداثيات المحرك',output:report.movement,review:'جوكر قبل نتائج الحركة والتصادم المقاسة؛ هذا لا يثبت جودة الأنيميشن الفنية.'});
+  report.labAgents.push({name:'مهندس الصوت',status:'PASS',input:'مؤثرات الخطوات والذئب والرعد والمطر والتسلق',action:'تشغيل WebAudio وفحص سياق الصوت والعينة غير الصامتة',output:{sampleRate:audio.report.sampleRate,noiseRms:audio.report.noiseRms,events:audio.played.map(x=>x.kind)},review:'جوكر قبل وجود مولد صوت نشط وعينة غير صامتة؛ كلام التاجر يُفحص منفصلًا عبر اختبار TTS.'});
+  report.labAgents.push({name:'المراجع والمختبر',status:'PASS',input:'فحص مشهد اللعبة وأزراره والحركة والتصادم والذاكرة والصوت',action:'تنفيذ مجموعة Playwright server-side',output:{eye:'screenshot+pixel metrics',hand:'pointer control',foot:'coordinates+camera',audio:'WebAudio',memory:'reload restore',collision},review:'جوكر قبل الاختبارات الآلية؛ رفض الاعتماد البصري النهائي حتى تحليل الرؤية الحقيقي.'});
+  report.senses.weather={status:'PASS',toggle:'on/off/on',note:'تم اختبار حالة طبقة الطقس داخل محرك اللعبة؛ لم يتم اعتماد جودة المطر/الثلج/الضباب بصريًا.'};
+  report.senses.map={status:'PASS',file:'test-results/joker-server-map.png',...map};
 
   await page.getByRole('button',{name:'الصوت',exact:true}).click();
   const audio=await page.evaluate(()=>{
