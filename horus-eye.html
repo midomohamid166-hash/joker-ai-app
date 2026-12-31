@@ -95,4 +95,44 @@ document.addEventListener("DOMContentLoaded",()=>{
  render();runtime.subscribe(render);
 });
 </script>
-<script src="./joker-task-ledger.js"></script><script src="./joker-horus-evidence.js"></script><style>body:before{opacity:.22!important}header{background:radial-gradient(ellipse at center,#80601f55,#101923ee 75%)!important;border:1px solid #cba34b;box-shadow:0 0 32px #e6bd5844!important}header h1,header .glyph{color:#ffe4a0;text-shadow:0 0 12px #d9a43c99}#taskLedgerList p,#baselineReport p{padding:7px;border-bottom:1px solid #8b713a55;overflow-wrap:anywhere}</style><section class="panel" id="senseTests"><h2>اختبار الحواس</h2><p id="senseCount"></p><button id="runAllSenses">تشغيل الكل</button> <button id="stopSenses">إيقاف</button><progress id="senseProgress" max="130" value="0" style="width:100%"></progress><details><summary>السجل الحي</summary><div id="senseLog" style="max-height:260px;overflow:auto"></div></details></section><footer><p id="horusCommit">Commit: جاري التحقق</p></footer><script src="./joker-horus-checks.js"></script><script>(async()=>{const e=document.getElementById('horusCommit');try{const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();if(!r.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error();e.textContent='Commit: '+d.commitSha}catch{e.textContent='Commit: غير متحقق'}})();</script></body></html>
+<script src="./joker-task-ledger.js"></script><script src="./joker-horus-evidence.js"></script><style>body:before{opacity:.22!important}header{background:radial-gradient(ellipse at center,#80601f55,#101923ee 75%)!important;border:1px solid #cba34b;box-shadow:0 0 32px #e6bd5844!important}header h1,header .glyph{color:#ffe4a0;text-shadow:0 0 12px #d9a43c99}#taskLedgerList p,#baselineReport p{padding:7px;border-bottom:1px solid #8b713a55;overflow-wrap:anywhere}</style><section class="panel" id="senseTests"><h2>اختبار الحواس</h2><p id="senseCount"></p><button id="runAllSenses">تشغيل الكل</button> <button id="stopSenses">إيقاف</button><progress id="senseProgress" max="130" value="0" style="width:100%"></progress><details><summary>السجل الحي</summary><div id="senseLog" style="max-height:260px;overflow:auto"></div></details></section><footer><p id="horusCommit">Commit: جاري التحقق</p></footer><script src="./joker-horus-checks.js"></script><script>(async()=>{const e=document.getElementById('horusCommit');try{const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();if(!r.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error();e.textContent='Commit: '+d.commitSha}catch{e.textContent='Commit: غير متحقق'}})();</script><style>
+html,body{background:#090704!important;color:#fff2d2}body.horus-theme{background-image:var(--theme-art)!important}
+header{background:linear-gradient(145deg,#30220d,#100d08)!important}
+#senseTests{direction:rtl;--gold:#e8b94e;accent-color:var(--gold)}
+#senseProgress{appearance:none;height:12px;border:1px solid #a77b30;border-radius:9px;background:#21190c;overflow:hidden}
+#senseProgress::-webkit-progress-bar{background:#21190c}#senseProgress::-webkit-progress-value{background:linear-gradient(90deg,#976318,#f4d67c)}
+#senseProgress::-moz-progress-bar{background:#e8b94e}
+#senseCount{direction:rtl;unicode-bidi:plaintext}
+#senseTests details{border-bottom:1px solid #71582d;padding:8px 0}
+#senseTests summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#senseTests summary::after{content:"⌄";color:#e8b94e}
+#senseTests summary .senseBadge{margin-inline-start:auto;font-size:12px;color:#ffe4a3}
+#senseTests #senseLog{max-height:240px;overflow:auto}
+#senseTests details:has(#senseLog){display:block}
+#senseTests details:has(#senseLog) summary{display:list-item}
+body:before{background-size:min(58vw,300px)!important;opacity:.12!important}
+#themeChoices button{background:#171108;color:#fff2d2;border:1px solid #927039}
+#themeChoices button:focus-visible{outline:2px solid #ffe4a3}
+body.horus-theme main>.panel{background:#141008f2!important;color:#fff2d2}
+body.horus-theme header{background:#181108f5!important}
+body.horus-theme:before,body.horus-theme:after{display:none}
+</style>
+<script>
+(function(){
+const themes=[
+['horus','حورس الذهبي','#100c06','#e8b94e','eye'],
+['nile','ليل النيل','#071b21','#6ed8d0','river'],
+['desert','رمل الصحراء','#28190e','#f0bd73','dune'],
+['stone','حجر المعبد','#191711','#d2c093','stone']];
+const host=document.getElementById('themeChoices'),key='joker.horus.theme.v1';
+function art(t){const [id,name,bg,fg,shape]=t;let motif='';
+if(shape==='eye')motif='<path d="M30 70 Q90 20 150 70 Q90 115 30 70Z M90 90v25l-17-13" fill="none" stroke="'+fg+'" stroke-width="4"/><circle cx="90" cy="70" r="19" fill="none" stroke="'+fg+'" stroke-width="4"/>';
+if(shape==='river')motif='<circle cx="90" cy="32" r="17" fill="'+fg+'"/><path d="M0 76Q45 50 90 76T180 76M0 98Q45 72 90 98T180 98" fill="none" stroke="'+fg+'" stroke-width="4"/>';
+if(shape==='dune')motif='<circle cx="130" cy="30" r="18" fill="'+fg+'"/><path d="M0 95Q50 30 100 80T180 70V120H0Z" fill="'+fg+'" opacity=".65"/><path d="M0 108Q60 55 120 100T180 94" fill="none" stroke="'+fg+'" stroke-width="3"/>';
+if(shape==='stone')motif='<path d="M18 110V28h25v82M137 110V28h25v82M10 28h42V16H10zM128 28h43V16h-43zM43 40h94" fill="none" stroke="'+fg+'" stroke-width="5"/><path d="M62 105V60h56v45" fill="none" stroke="'+fg+'" stroke-width="3"/>';
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120"><rect width="180" height="120" fill="'+bg+'"/>'+motif+'</svg>'}
+function apply(id){const t=themes.find(x=>x[0]===id)||themes[0];document.body.style.setProperty('--theme-art','url("data:image/svg+xml,'+encodeURIComponent(art(t))+'")');document.body.classList.add('horus-theme');host.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===t[0])));document.getElementById('themeStatus').textContent='السمة الحالية: '+t[1];try{localStorage.setItem(key,t[0])}catch(_){}}
+host.replaceChildren();themes.forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.id=t[0];b.innerHTML=art(t)+'<span>'+t[1]+'</span>';b.onclick=()=>apply(t[0]);host.append(b)});let id='horus';try{id=localStorage.getItem(key)||id}catch(_){}apply(id);
+const log=document.getElementById('senseLog');if(log)log.parentElement.open=true;
+})();
+</script></body></html>
