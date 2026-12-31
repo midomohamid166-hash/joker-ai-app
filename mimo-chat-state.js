@@ -18,6 +18,8 @@
     function set(next) {
       if (next === state) return;
       state = next;
+      const senseEvent = next === "talk" ? "audio" : next === "think" ? "timing" : next === "sorry" ? "quality" : "visual";
+      try { root.JokerSensoryRuntime?.observe(senseEvent, { agentId: "mimo", source: "mimo.chat.state", status: next }); } catch (_) {}
       // A rendering bug must never break the chat request that reported the event.
       try { onState(next, LABELS[next]); } catch (error) { root.console?.warn("Mimo render failed:", error); }
     }
@@ -40,6 +42,7 @@
       const id = ++latest;
       let settled = false;
       stopTimer();
+      try { root.JokerSensoryRuntime?.observe("interaction", { agentId: "mimo", source: "mimo.chat.request", status: "started" }); } catch (_) {}
       set("think");
       const settle = action => {
         if (settled || id !== latest) return;

@@ -3,6 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { requestedSection, sectionFromText } = require("../lib/book-section.js");
 const { getProviderKeys } = require("../lib/provider-keys.js");
+require("../joker-sensory-registry.js");
+const JokerSensoryRuntime = require("../joker-sensory-runtime.js");
 const JokerAgentRouter = require("../lib/joker-agent-router.js");
 const DeterministicIntentRouter = require("../lib/deterministic-intent-router.js");
 const JokerCentralBrain = require("../joker-central-brain.js");
@@ -175,6 +177,8 @@ function validate(body) {
     : "";
   const trustedContent = trustedBook ? "\n\nمحتوى الكتاب الأصلي المسترجع من ملف المشروع (" + trustedBook.path + "):\n" + (trustedBook.section ? JSON.stringify(trustedBook.section) + "\n" : "") + (trustedBook.content || "القسم المطلوب غير موجود في الملف المسترجع.") : "";
   const agentSelection = JokerAgentRouter.route(messages[messages.length - 1].content);
+  JokerSensoryRuntime.observe("language", { agentId: "joker", source: "api.chat.intent", task: agentSelection.id, status: "routed" });
+  JokerSensoryRuntime.observe("quality", { agentId: "horus", source: "api.chat.route_guard", task: agentSelection.id, status: "checked" });
   const bookEvidence = explicitReference ? (JokerBookRetrieval?.retrieveForAgent(messages[messages.length - 1].content, agentSelection.id, { limit: 5 }) || null) : null;
   const verifiedEvidenceContext = bookEvidence?.status === "evidence_found"
     ? "\n\nفقرات موثقة من ملفات كتب Joker الموجودة فعليًا. استخدمها عند صلتها بالمهمة، ولا تنسب أي معلومة أخرى لهذه الكتب:\n" + bookEvidence.sources.map(source =>

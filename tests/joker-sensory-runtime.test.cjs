@@ -40,3 +40,10 @@ test("subscription and cleanup are deterministic",()=>{
  api.observe("timing",{source:"test"});off();api.observe("timing",{source:"test"});
  assert.equal(seen,1);
 });
+
+test("agent-scoped observations never leak across specialist identities",()=>{
+ const {api}=fixture();api.install();
+ api.observe("visual",{agentId:"mimo",source:"mimo.expression"});
+ assert.ok(api.forAgent("mimo").senses.some(x=>x.count===1));
+ assert.ok(api.forAgent("joker").senses.every(x=>x.count===0));
+});

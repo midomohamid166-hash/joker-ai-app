@@ -1,0 +1,42 @@
+name: Joker sensory runtime tests
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+    paths:
+      - 'joker-sensory-runtime.js'
+      - 'joker-sensory-registry.js'
+      - 'joker-game-art-bridge.js'
+      - 'mimo-chat-state.js'
+      - 'api/chat.js'
+      - 'tests/joker-sensory-runtime.test.cjs'
+      - '.github/workflows/joker-sensory-runtime-tests.yml'
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+    paths:
+      - 'joker-sensory-runtime.js'
+      - 'joker-sensory-registry.js'
+      - 'joker-game-art-bridge.js'
+      - 'mimo-chat-state.js'
+      - 'api/chat.js'
+      - 'tests/joker-sensory-runtime.test.cjs'
+      - '.github/workflows/joker-sensory-runtime-tests.yml'
+permissions:
+  contents: read
+jobs:
+  sensory-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: |
+          node --check joker-sensory-runtime.js
+          node --check joker-game-art-bridge.js
+          node --check mimo-chat-state.js
+          node --check api/chat.js
+      - name: Test 13 agents and 130 scoped sense channels
+        run: node --test tests/joker-sensory-runtime.test.cjs
