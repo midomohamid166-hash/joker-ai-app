@@ -26,6 +26,14 @@
       if(onlineNow&&!wasOnline)cloudBlockedUntil=0;
       wasOnline=onlineNow;
       let cloudError=null,localError=null;
+      if(local&&typeof local.canAnswer==="function"&&local.canAnswer(input)){
+        const result=await local({...input,task:input.task||(image?"vision":"general")});
+        const normalized=typeof result==="string"?{reply:result}:result;
+        if(normalized&&(typeof normalized.reply==="string"&&normalized.reply.trim()||typeof normalized.text==="string"&&normalized.text.trim())){
+          lastRoute={provider:normalized.provider||"Joker Local",reason:"offline_knowledge_first",at:now()};
+          return {provider:normalized.provider||"Joker Local",model:normalized.model||"offline-knowledge",result:normalized,cloudError:null};
+        }
+      }
       if(onlineNow&&cloud&&now()>=cloudBlockedUntil){
         try{
           const result=await cloud({...input,task:input.task||(image?"vision":"general")});
