@@ -101,3 +101,15 @@ html[data-joker-scene="49"]{--joker-scene-bg:linear-gradient(180deg,#153d61,#215
 html[data-joker-scene="50"]{--joker-scene-bg:conic-gradient(from 45deg at 50% 55%,#1b103c,#53306b,#0a2545,#1b103c)}
 
 .joker-theme-switch{display:none!important}
+
+
+/* Accessible light theme for the shell and embedded sections. */
+html[data-joker-theme="light"] body{color:#1d1830}
+html[data-joker-theme="light"] :is(.card,.settings-card,.sidebar,.main,.composer,.modal,.creator-panel,.project,.product-card,.stage){background-color:#f5f1ff!important;color:#211a36;border-color:#c7b4e5!important;box-shadow:0 8px 24px #37205b18,inset 0 1px #fff!important}
+html[data-joker-theme="light"] :is(.card strong,.brand,h1,h2,.section-title,.top-title,.nav-btn){color:#31204e}
+html[data-joker-theme="light"] .bottom-nav{background:#f8f5ffed!important;border-top-color:#c8b8df!important}
+html[data-joker-theme="light"] .nav-btn[aria-current="page"]{background:#e8dcff!important;border-color:#a58acb!important;color:#38245d!important}
+html[data-joker-theme="light"] :is(.settings-action,.button,.act){background:#e9e0f8!important;color:#2a1b43!important;border-color:#bba6dc!important}
+html[data-joker-theme="light"] .bubble{background:#fff!important;color:#1c2436;border-color:#d8dcec}
+html[data-joker-theme="light"] .user .bubble{background:#e7edff!important}
+html[data-joker-theme="light"] :is(.muted,.sub,.hint,.status){color:#5e5672}
