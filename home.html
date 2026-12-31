@@ -314,4 +314,4 @@ $("sectionFrame").addEventListener("load",()=>{window.JokerLoader?.setProgress(1
 }catch{}});
 
 })();
-</script><script>fetch("/api/build-info",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const e=document.getElementById("jokerBuildStamp");if(e)e.textContent="Build: "+(d.commit||"unknown").slice(0,7)+" · "+(d.branch||"preview");}).catch(()=>{const e=document.getElementById("jokerBuildStamp");if(e)e.textContent="Build: preview";});</script></body></html>
+</script><script>fetch("/api/health",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const e=document.getElementById("jokerBuildStamp");if(e)e.textContent="Build: "+(d.commitSha||"unknown").slice(0,7)+" · "+(d.branch||"preview");}).catch(()=>{const e=document.getElementById("jokerBuildStamp");if(e)e.textContent="Build: preview";});</script></body></html>
