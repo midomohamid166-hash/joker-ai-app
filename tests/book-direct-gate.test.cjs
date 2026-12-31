@@ -120,6 +120,12 @@ test("browser routes book retrieval only through current-turn explicit intent",(
  assert.equal(explicit.explicit,true);assert.equal(explicit.id,3);
 });
 
+test("chat footer displays the deployed commit reported by the same-origin health endpoint",()=>{
+ assert.match(html,/chatBuildStamp/);
+ assert.match(html,/d\.commitSha\.slice\(0,7\)/);
+ assert.match(html,/buildStamp\.textContent="Commit: "/);
+});
+
 test("legacy local chat storage is not deleted or reset by the book gate",()=>{
  assert.match(html,/const STORE_KEY="joker\.local\.v1"/);
  assert.doesNotMatch(html,/localStorage\.removeItem\(\s*STORE_KEY/);
