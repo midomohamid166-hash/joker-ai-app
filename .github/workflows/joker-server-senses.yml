@@ -37,6 +37,35 @@ jobs:
           exit 1
       - name: Run real server-side Playwright sensory and specialist tasks
         run: node tests/joker-server-senses.browser.cjs
+      - name: Joker server vision review of the captured game scene
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY missing; semantic eye review unavailable"; exit 1; fi
+          python3 - <<'PY'
+          import base64,json
+          with open('test-results/joker-server-eye.png','rb') as f:
+              image=base64.b64encode(f.read()).decode('ascii')
+          prompt="أنت عين جوكر ومراجع بصري صارم. حلل لقطة لعبة فعلية 844x390. أخرج JSON فقط بالمفاتيح decision وreasons وvisibleEvidence. decision يجب أن تكون ACCEPT أو REJECT. ارفض إذا ظهر حد أسود خارجي حول الشخصية أو الذئب أو البيوت، أو غابت الظلال الناعمة، أو كان الوهج غائبًا، أو الانعكاس خارج سطحه أو موضعه غير صحيح، أو الضباب أو طبقات الطقس أو دخان المداخن غير ظاهر. لا تعتبر مجرد ألوان أو أشكال هندسية أصلًا فنيًا واقعيًا. إذا لم تستطع رؤية شرط بوضوح فارفضه واكتب السبب."
+          payload={"model":"qwen/qwen3.8-27b","messages":[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":"data:image/png;base64,"+image}}]}],"max_tokens":520,"temperature":0}
+          with open('/tmp/joker-eye-request.json','w',encoding='utf-8') as f: json.dump(payload,f,ensure_ascii=False)
+          PY
+          HTTP_CODE="$(curl -sS -o /tmp/joker-eye-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/joker-eye-request.json)"
+          python3 - <<'PY'
+          import json,os
+          data=json.load(open('/tmp/joker-eye-response.json',encoding='utf-8'))
+          choices=data.get('choices') or []
+          raw=choices[0].get('message',{}).get('content','') if choices else ''
+          candidate=raw.strip().replace(chr(96)*3+'json','').replace(chr(96)*3,'').strip()
+          try: parsed=json.loads(candidate)
+          except Exception: parsed={'decision':'REJECT','reasons':['تحليل الرؤية لم يرجع JSON صالحًا.'],'visibleEvidence':[]}
+          decision=parsed.get('decision')
+          if decision not in ('ACCEPT','REJECT'): decision='REJECT'
+          report={'model':data.get('model'),'analysis':raw,'decision':decision,'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence')}
+          open('test-results/joker-server-eye-vision.json','w',encoding='utf-8').write(json.dumps(report,ensure_ascii=False,indent=2))
+          print('JOKER_SERVER_EYE='+json.dumps(report,ensure_ascii=False))
+          PY
+          case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
       - name: Run server speech synthesis and non-silence analysis
         run: node --test tests/joker-tts-server.test.cjs
       - name: Upload sensory screenshots, map, and detailed results
