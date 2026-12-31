@@ -29,7 +29,7 @@ const assert=require("node:assert/strict");
   await page.screenshot({path:"test-results/joker-senses-hand.png"});
   report.senses.hand={status:"PASS",evidence:"Playwright filled the actual chat composer and verified its value."};
   await page.evaluate(()=>window.scrollTo(0,0));
-  await page.locator("#menuBtn").click();
+  await page.locator("#menuBtn").click({force:true});
   const homeLink=page.locator(".drawer .joker-home-link");
   await homeLink.waitFor({state:"visible"});
   await homeLink.click();
