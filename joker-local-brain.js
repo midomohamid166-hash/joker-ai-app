@@ -35,23 +35,23 @@ function explicitCreatorRequest(value){const t=cleanQuestion(value);return /^(?:
 const SENSES=["العين","الودن","اللمس والتفاعل","المكان","الحركة","التوازن والفيزياء","الذاكرة","الكلام واللغة","الوقت والإيقاع","الجودة"];
 function localFacts(user,input){
  const t=cleanQuestion(user);
- if(/(?:كام|كم|عدد).*(?:حاسة|حواس)|(?:حاسة|حواس).*(?:استخدمت|مستخدمة|شغالة|مفعلة|مخططة)|(?:استخدمت|مفعلة).*(?:حاسة|حواس)/i.test(t)){
-  const registry=root.JokerSenseStatus||null;
-  const names=Array.isArray(registry?.verified)?registry.verified:[];
-  return "الحواس المخططة: 10 — "+SENSES.join("، ")+".\nالمثبتة باختبار فعلي: "+(names.length?names.join("، "):"ولا واحدة لسه؛ لم يثبت تفعيل أي حاسة باختبار فعلي في السجل المحلي المتاح.");
+ const reg=root.JokerSensoryRegistry?.getData?.()||null;
+ if(/(?:كام|كم|عدد).*(?:حاسة|حواس)|(?:حاسة|حواس).*(?:استخدمت|مستخدمة|شغالة|مفعلة|مخططة)/i.test(t)){
+  const a=reg?.agents?.find(x=>x.id==="joker");
+  const senses=a?.senses||SENSES.map(name=>({name,status:"planned_not_tested"}));
+  const ok=senses.filter(x=>x.status==="verified"&&x.evidence);
+  return "أنا جوكر، عندي 10 حواس: "+senses.map(x=>x.name).join("، ")+". المثبتة بدليل: "+(ok.length?ok.map(x=>x.name).join("، "):"صفر؛ كلها مخططة وغير مختبرة حتى الآن.");
  }
- if(/(?:انت مين|مين انت|من أنت|من انت|انتوا مين|انت ايه).*(?:ميمو)?|(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو)/i.test(t))return "أنا جوكر، المساعد الذكي الأساسي وصاحب الرد الرئيسي في Joker AI. ميمو هي الشخصية المرافقة المستقلة لجوكر، وتظهر في فقاعة منفصلة؛ لا تحل محل جوكر.";
  if(/ميمو.*(?:ظاهر|مخفي)|(?:هل|هو).*(?:ميمو).*(?:ظاهر|مخفي)|ميمو فين/i.test(t)){
-  const ui=input?.uiState||root.JokerUIState?.snapshot?.();
-  if(typeof ui?.memoVisible!=="boolean")return "حالة ميمو غير متاحة في uiState المحلي الآن؛ مش هخمن إذا كانت ظاهرة أو مخفية.";
-  return "ميمو "+(ui.memoVisible?"ظاهر":"مخفي")+" حسب uiState الحالي.";
+  const u=input?.uiState||root.JokerUIState?.snapshot?.();
+  return typeof u?.memoVisible==="boolean"?"ميمو "+(u.memoVisible?"ظاهر":"مخفي")+" حسب uiState الحالي.":"حالة ميمو غير متاحة محليًا الآن، ولن أخمن.";
  }
- if(/(?:فهرس|قائمة).*(?:الكتب|الكتاب)|(?:الكتب|الكتاب).*(?:المعتمدة|المكتبة)/i.test(t)){
-  const books=root.JokerLearning?.books?.()||[];
-  const approved=books.filter(b=>Number.isInteger(Number(b.id))&&b.id>=1&&b.id<=165).sort((a,b)=>a.id-b.id);
-  if(approved.length!==165)return "فهرس الكتب المعتمدة نطاقه 1–165، لكن السجل المحلي المتاح يحتوي على "+approved.length+" سجلًا فقط؛ لا أقدر أؤكد اكتمال الفهرس.";
-  return "فهرس الكتب المعتمدة 1–165 محمّل محليًا وعدده 165 كتابًا. اطلب رقم كتاب محدد لعرض بياناته.";
+ if(/(?:فهرس|قائمة).*(?:الكتب|الكتاب)|(?:الكتب|الكتاب).*(?:المعتمدة|المكتبة)|(?:ايه|إيه|ما).*(?:الكتب).*(?:المتاحة|عندك)/i.test(t)){
+  const books=root.JokerLearning?.books?.()||[],list=books.filter(b=>Number(b.id)>=1&&Number(b.id)<=165).sort((a,b)=>Number(a.id)-Number(b.id));
+  if(list.length!==165)return "الفهرس المعتمد نطاقه 1–165، والمتاح محليًا "+list.length+" سجلًا فقط؛ لن أخترع بقية القائمة.";
+  return "الكتب المتاحة في المكتبة المحلية:\\n"+list.map(b=>b.id+". "+(b.title||b.topic||"عنوان غير مسجل")).join("\\n");
  }
+ if(/(?:انت مين|مين انت|من أنت|من انت)/i.test(t))return "أنا جوكر، المساعد الأساسي والمدير في Joker AI. ميمو شخصية مرافقة مستقلة، وعين حورس مسؤولة عن الإحساس والحماية.";
  return null;
 }
 function buildProject(){
