@@ -76,7 +76,7 @@
     return request.explicit&&request.book?request.book:null;
   }
   function suggestBooks(value,limit=3){
-    const catalog=approvedBooks(),text=normalizeBookDigits(value),number=text.match(/(?:الكتاب|كتاب|\\bbook\\b)\\s*(?:رقم\\s*)?[:#-]?\\s*(\\d{1,4})/i);
+    const catalog=approvedBooks(),text=normalizeBookDigits(value),number=text.match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?[:#-]?\s*(\d{1,4})/i);
     if(number){const id=Number(number[1]);return catalog.slice().sort((a,b)=>Math.abs(a.id-id)-Math.abs(b.id-id)||a.id-b.id).slice(0,Math.max(1,Math.min(5,limit)));}
     const ranked=matchLegacyBook(value);
     if(ranked)return [ranked,...catalog.filter(b=>b.id!==ranked.id)].slice(0,Math.max(1,Math.min(5,limit)));
