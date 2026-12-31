@@ -14,7 +14,8 @@ assert.doesNotMatch(studio.slice(studio.indexOf("function safeHtml(raw)"),studio
 assert.match(bridge,/joker\.game\.lab\.bundle\.v1:/);
 assert.match(bridge,/readCachedLab\(idea\)/);
 assert.match(bridge,/saveCachedLab\(result\)/);
-assert.match(bridge,/data:image\/svg\+xml;charset=utf-8,/);
+assert.ok(bridge.includes("data:image/(?:png|webp|jpeg);base64,"));
+assert.match(bridge,/SVG ممنوعة/);
 assert.match(rig,/document\.createElement\("canvas"\)/);
 assert.match(rig,/AudioContext|webkitAudioContext/);
 assert.doesNotMatch(rig,/fetch\s*\(|XMLHttpRequest|WebSocket/);

@@ -13,6 +13,12 @@
     "maximumDroppedFrameRatio": 0.1,
     "decision": "reject if any threshold fails"
   },
+  "coreArtAssetPolicy": {
+    "requiredFormats": ["image/png", "image/webp", "image/jpeg"],
+    "forbiddenFormats": ["image/svg+xml", "image/svg"],
+    "requiredFor": ["character", "house", "city", "wolf"],
+    "approval": "Joker must inspect the raster asset in the compiled game; SVG drafts are never approved or attached."
+  },
   "renderOrder": [
     "ground",
     "reflections",
