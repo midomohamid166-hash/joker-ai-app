@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import sectionModule from "../../api/book-section.js";
+import sectionModule from "../../lib/book-section.js";
 const { requestedSection, sectionFromText } = sectionModule;
 const book = readFileSync(new URL("../../docs/books/180-game-networking-netcode-engineering.md", import.meta.url), "utf8");
 test("explicit section 13 includes its acceptance criteria", () => {
