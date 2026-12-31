@@ -178,7 +178,6 @@ function validate(body) {
   const trustedContent = trustedBook ? "\n\nمحتوى الكتاب الأصلي المسترجع من ملف المشروع (" + trustedBook.path + "):\n" + (trustedBook.section ? JSON.stringify(trustedBook.section) + "\n" : "") + (trustedBook.content || "القسم المطلوب غير موجود في الملف المسترجع.") : "";
   const agentSelection = JokerAgentRouter.route(messages[messages.length - 1].content);
   JokerSensoryRuntime.observe("language", { agentId: "joker", source: "api.chat.intent", task: agentSelection.id, status: "routed" });
-  JokerSensoryRuntime.observe("domain", { agentId: "horus", source: "api.chat.router", task: agentSelection.id, status: "routed" });
   JokerSensoryRuntime.observe("quality", { agentId: "horus", source: "api.chat.route_guard", task: agentSelection.id, status: "checked" });
   const bookEvidence = explicitReference ? (JokerBookRetrieval?.retrieveForAgent(messages[messages.length - 1].content, agentSelection.id, { limit: 5 }) || null) : null;
   const verifiedEvidenceContext = bookEvidence?.status === "evidence_found"
@@ -228,15 +227,7 @@ function retrySeconds(response, data) {
 async function providerFetch(url, options, deadline) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Provider deadline reached");
-  const startedAt = Date.now();
-  let response;
-  try {
-    response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
-    JokerSensoryRuntime.observe("network", { agentId: "horus", source: "api.provider.request", status: response.status, durationMs: Date.now() - startedAt });
-  } catch (error) {
-    JokerSensoryRuntime.observe("network", { agentId: "horus", source: "api.provider.request", status: "failed", code: error?.name || "network_error", durationMs: Date.now() - startedAt });
-    throw error;
-  }
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
   let responseText = "";
   let data = {};
   if (typeof response.text === "function") {

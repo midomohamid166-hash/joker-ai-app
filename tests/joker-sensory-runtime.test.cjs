@@ -57,3 +57,11 @@ test("speech and rhythm are classified separately from audio and movement",()=>{
  assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="التوقيت").count===1);
  assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="الحركة").count===0);
 });
+
+test("all ten lab specialists emit scoped task, language, and output-validation observations",()=>{
+ const bridge=fs.readFileSync(path.join(__dirname,"..","joker-game-art-bridge.js"),"utf8");
+ for(const id of ["staff-1","staff-2","staff-3","staff-4","staff-5","staff-6","staff-7","staff-8","staff-9","staff-10"])assert.ok(bridge.includes(id),id);
+ assert.match(bridge,/joker-game-lab\.task\.started/);
+ assert.match(bridge,/joker-game-lab\.prompt/);
+ assert.match(bridge,/joker-game-lab\.output\.validation/);
+});
