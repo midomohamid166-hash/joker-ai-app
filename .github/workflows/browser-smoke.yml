@@ -32,6 +32,9 @@ jobs:
           python3 -m http.server 8765 &
           node tests/frozen-market-review.browser.cjs
           node tests/market-visual-performance.browser.cjs
+          node tests/joker-server-senses.browser.cjs
+          test -s test-results/joker-server-eye.png
+          test -s test-results/joker-server-senses.json
           test -s test-results/joker-market-after.png
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY missing; server vision proof cannot run"; exit 1; fi
           python3 - <<'PY'
@@ -731,6 +734,8 @@ jobs:
             test-results/joker-eye-market.png
             test-results/joker-eye-market-analysis.json
             test-results/joker-eye-vision-analysis.json
+            test-results/joker-server-eye.png
+            test-results/joker-server-senses.json
             test-results/mimo-preview.png
             test-results/joker-chat-mobile.png
             test-results/admin-manager-mobile.png
