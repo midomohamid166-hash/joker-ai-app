@@ -22,6 +22,7 @@ main{padding-bottom:100px}header,.panel,.agent,.sense{background-color:rgba(18,1
 <section class="panel"><h3>وظائف عين حورس</h3><ol><li>رصد HTTP 0 و400 و429 و500 وتبديل المزود.</li><li>حماية الخصوصية ومنع تسجيل المفاتيح أو نص المحادثة.</li><li>رصد تبديل هوية جوكر وميمو.</li><li>رصد خطف بوابة الكتب للأسئلة العامة وأخطاء العقل المحلي.</li><li>مراقبة زر ميمو وصورها وuiState.</li><li>متابعة حالة كل AI وحواسه وأدلتها.</li><li>عرض آخر 50 حادثة محليًا مع Commit وكود الحالة والوقت.</li><li>بوابة موافقة للإجراءات الحساسة: الحذف وتغيير المفاتيح والنشر والدمج.</li><li>تقرير صادق بالمخطط والمثبت والمتوقف.</li><li>عرض حالة المفاتيح دون كشفها.</li></ol><p id="keyState" class="muted">حالة المفاتيح: لم يتم فحصها.</p></section>
 <section class="panel"><h3>الحالة الإجمالية</h3><div class="stats"><div><b id="agentsN">—</b>ذكاء</div><div><b id="plannedN">—</b>مخططة</div><div><b id="verifiedN">0</b>مثبتة</div></div><p class="muted">كل الحواس تبدأ مخططة وغير مختبرة. لا اعتماد دون دليل اختبار فعلي وتجربة المستخدم.</p></section>
 <section class="panel"><h3>شاشة عرض الذكاءات</h3><p class="muted">اضغط على الشخصية لفتح صفحتها.</p><div id="agentBack"><a href="./horus-eye.html">← كل الذكاءات</a></div><div id="agentBoard"></div><div id="agents">تحميل السجل…</div></section>
+<section class="panel" id="themeShop"><h3>متجر السمات</h3><p>اختار خلفية مجانية للصفحة.</p><div id="themeChoices"></div><p id="themeStatus" role="status"></p></section>
 <section class="panel"><h3>آخر 50 حادثة</h3><div id="incidents">لا توجد حوادث مسجلة.</div></section>
 <section class="panel"><h3>بوابة الموافقة</h3><p>لا ينفذ هذا التقرير حذفًا أو تغيير مفاتيح أو نشرًا أو دمجًا. أي إجراء من هذه الإجراءات يحتاج موافقة صريحة مستقلة قبل التنفيذ.</p><p class="muted">الحالة الحالية: لا يوجد إجراء حساس قيد التنفيذ.</p></section>
 </main><nav class="horus-nav" aria-label="التنقل"><a href="./home.html">الرئيسية</a><a href="./chat.html">المحادثة</a><a href="./horus-eye.html" aria-current="page">عين حورس</a><a href="./index.html?settings">الإعدادات</a></nav><script>
@@ -45,5 +46,27 @@ board.addEventListener('pointerdown',e=>{const a=e.target.closest('a');if(!a||e.
 board.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;drag.a.classList.add('dragging');const x=drag.ox+dx,y=drag.oy+dy;positions[drag.k]={x,y};drag.a.style.transform='translate('+x+'px,'+y+'px)'});
 function end(e){if(!drag||e.pointerId!==drag.id)return;drag.a.classList.remove('dragging');if(drag.moved){suppress=true;try{localStorage.setItem(key,JSON.stringify(positions))}catch(_){}setTimeout(()=>suppress=false,400)}drag=null}
 board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);board.addEventListener('click',e=>{if(suppress){e.preventDefault();suppress=false}},true);
+})();
+</script><style>
+#themeChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#themeChoices button{padding:5px;cursor:pointer}#themeChoices svg{width:100%;height:auto;display:block;border-radius:8px}#themeChoices button[aria-pressed=true]{outline:2px solid #f7df9b}
+body.horus-theme{background-image:var(--theme-art)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+body.horus-theme main>.panel{background:#100e13e8}
+</style><script>
+(function(){
+const themes=[
+['horus','حورس الذهبي','#092b43','#e5b854','eye'],
+['desert','صحراء الفراعنة','#5b2817','#ffce80','pyramid'],
+['nile','النيل الليلي','#063d42','#58e6dc','river'],
+['amethyst','بنفسج الملوك','#25123d','#d49bff','eye'],
+['sun','شمس المعابد','#522015','#ff9c43','pyramid'],
+['ice','نجوم الجليد','#12234c','#a3dfff','river']
+];
+function art(t){const [id,name,bg,fg,shape]=t;let motif=shape==='eye'?'<path d="M30 66 Q90 12 150 66 Q90 112 30 66Z" fill="none" stroke="'+fg+'" stroke-width="5"/><circle cx="90" cy="65" r="19" fill="'+fg+'"/><path d="M90 83v22l-18 12" fill="none" stroke="'+fg+'" stroke-width="4"/>':shape==='pyramid'?'<circle cx="130" cy="32" r="18" fill="'+fg+'"/><path d="M5 105L72 24l64 81Z" fill="'+fg+'"/><path d="M72 24l15 81h49Z" fill="#38231e"/><path d="M100 105l36-48 40 48Z" fill="'+fg+'"/>':'<path d="M0 70Q45 35 90 70T180 70V120H0Z" fill="'+fg+'" opacity=".5"/><path d="M0 94Q45 60 90 94T180 94" fill="none" stroke="'+fg+'" stroke-width="4"/><circle cx="90" cy="30" r="15" fill="'+fg+'"/>';
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120"><rect width="180" height="120" fill="'+bg+'"/>'+motif+'</svg>'}
+const host=document.getElementById('themeChoices'),status=document.getElementById('themeStatus'),key='joker.horus.theme.v1';
+function apply(id){const t=themes.find(x=>x[0]===id);if(!t)return;const svg=art(t).replace('viewBox="0 0 180 120"','viewBox="0 0 180 120" preserveAspectRatio="xMidYMid slice"');document.body.style.setProperty('--theme-art','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');document.body.classList.add('horus-theme');host.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));status.textContent='السمة الحالية: '+t[1];try{localStorage.setItem(key,id)}catch(_){}}
+themes.forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.id=t[0];b.innerHTML=art(t)+'<span>'+t[1]+'</span>';b.onclick=()=>apply(t[0]);host.appendChild(b)});
+try{const id=localStorage.getItem(key);if(id)apply(id)}catch(_){}
 })();
 </script></body></html>
