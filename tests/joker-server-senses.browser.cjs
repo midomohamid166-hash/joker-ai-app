@@ -42,13 +42,15 @@ const fs=require('node:fs');
   assert.notDeepEqual(after,before,'Playwright hand must move the player with the real control');
   report.senses.hand={status:'PASS',method:'Playwright pointerdown/pointerup on the actual right control',before,after};
 
-  const nav=await page.evaluate(()=>{
+  const navStart=await page.evaluate(()=>{
    const t=JokerCityTest;t.reset();const start={p:t.state().p,camera:t.camera()};
    t.setKey('right',true);for(let i=0;i<35;i++)t.step(.05);t.setKey('right',false);
-   return {start,end:{p:t.state().p,camera:t.camera()}};
+   return {start,end:{p:t.state().p}};
   });
+  await page.waitForTimeout(120);
+  const nav={...navStart,end:{...navStart.end,camera:await page.evaluate(()=>JokerCityTest.camera())}};
   assert.ok(nav.end.p.x>nav.start.p.x+100,'player coordinates must advance');
-  assert.ok(nav.end.camera.x>nav.start.camera.x,'camera must follow across the city');
+  assert.ok(nav.end.camera.x>nav.start.camera.x,'camera must follow across the city after the next render frame');
   report.senses.foot={status:'PASS',route:'35 server-browser simulation steps east across the city',...nav};
   report.movement.push({action:'walk',before:nav.start.p,after:nav.end.p});
   report.movement.push({action:'camera-follow',before:nav.start.camera,after:nav.end.camera});
