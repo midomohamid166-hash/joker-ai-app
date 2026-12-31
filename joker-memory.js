@@ -94,7 +94,7 @@
       try {
         const book = request?.explicit && request.book ? request.book : null;
         if (book) bookContext = "\nمرجع كتاب مطابق من فهرس Joker: كتاب " + book.id + " — " + book.title + "؛ الموضوع: " + (book.topic || "") + "؛ المصدر: " + (book.path || "") + "؛ الملخص: " + (book.summaryPath || "غير متوفر") + "؛ الأقسام: " + (book.sections || []).join("، ");
-        else if (request?.explicit && learning && /كتب|كتاب|فهرس|مصادر المعرفة|books|catalog/i.test(String(query || "")) && typeof learning.books === "function") {
+        else if (learning && /فهرس\s*(?:ال)?كتب|(?:قائمة|مكتبة)\s*(?:ال)?كتب|book\s*catalog|catalog\s*of\s*books/i.test(String(query || "")) && typeof learning.books === "function") {
           const books = learning.books();
           bookContext = "\nفهرس كتب Joker متاح بعد إعادة فتح الصفحة: " + books.length + " كتابًا. المعرّفات الموجودة: 1–165؛ المعرّفات خارج هذا النطاق غير متاحة. لا تخترع عنوانًا أو محتوى لكتاب غير موجود.";
         }
