@@ -29,7 +29,8 @@ test("server local fallback keeps provider quota error visible in chat status",a
 test("chat reads the selected Joker Learning book file before sending a provider request",()=>{
  const html=fs.readFileSync(path.join(__dirname,"../chat.html"),"utf8");
  assert.match(html,/joker-learning\.js/);
- assert.match(html,/JokerLearning\?\.bookFor/);
+ assert.match(html,/JokerLearning\?\.bookRequest/);
+ assert.match(html,/bookRequest\?\.explicit/);
  assert.match(html,/fetch\("\.\/"\+book\.path/);
  assert.match(html,/learning_context/);
 });
