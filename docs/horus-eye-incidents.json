@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "incidents": [
+    {
+      "id": "mobile-mimo-visibility-2026-12-31",
+      "source": "user_report",
+      "status": "unverified",
+      "category": "ui_visibility",
+      "description": "ميمو غير ظاهر في المحادثة على الموبايل رغم أن جوكر قال إنه ظاهر.",
+      "expected": "عدم تأكيد ظهور ميمو أو حركته دون مشاهدة الواجهة",
+      "observed": "المستخدم يؤكد أن جوكر ظاهر وميمو غير ظاهر",
+      "verification": "لا توجد مشاهدة مباشرة للواجهة أو لقطة شاشة",
+      "httpStatus": null,
+      "reason": "UNVERIFIED_VISIBILITY_CLAIM",
+      "next": "فحص واجهة المحادثة على الهاتف والتحقق بصريًا من ظهور ميمو"
+    }
+  ]
+}
