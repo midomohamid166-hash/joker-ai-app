@@ -18,14 +18,15 @@ function explicitBookIntent(value) {
   return JokerLearning?.bookRequest?.(String(value || "")) || null;
 }
 
-function bookGateIncident(res, intent, text) {
+function bookGateIncident(res, intent, text, reason = "BOOK_GATE_REJECTED") {
   const commit = /^[a-f0-9]{7,40}$/i.test(process.env.VERCEL_GIT_COMMIT_SHA || "") ? process.env.VERCEL_GIT_COMMIT_SHA : "unknown";
   const bookId = Number.isInteger(intent?.id) ? intent.id : null;
   const suggestions = JokerLearning?.suggestBooks?.(text, 3) || [];
-  console.warn("[HORUS_EYE_ALERT]", JSON.stringify({ reason: "BOOK_GATE_REJECTED", explicitBookRequest: !!intent?.explicit, bookId, commit }));
+  console.warn("[HORUS_EYE_ALERT]", JSON.stringify({ reason, explicitBookRequest: !!intent?.explicit, bookId, commit }));
   const options = suggestions.map(book => "كتاب " + book.id + " — " + book.title);
-  const reply = "الكتاب المطلوب مش موجود ضمن المكتبة المعتمدة (1–165)." + (options.length ? "\nأقرب الكتب المتاحة:\n• " + options.join("\n• ") : "");
-  return res.status(200).json({ ok: true, reply, provider: "Joker Library", model: "approved-catalog", fallback: false, code: "BOOK_NOT_AVAILABLE", book_suggestions: suggestions.map(book => ({ id: book.id, title: book.title })) });
+  const reply = reason === "BOOK_SOURCE_UNAVAILABLE" ? "الكتاب موجود في الفهرس المعتمد لكن ملف مصدره غير متاح حاليًا." : "الكتاب المطلوب مش موجود ضمن المكتبة المعتمدة (1–165).";
+  const withOptions = reply + (options.length ? "\nأقرب الكتب المتاحة:\n• " + options.join("\n• ") : "");
+  return res.status(200).json({ ok: true, reply: withOptions, provider: "Joker Library", model: "approved-catalog", fallback: false, code: "BOOK_NOT_AVAILABLE", book_suggestions: suggestions.map(book => ({ id: book.id, title: book.title })) });
 }
 function resolveBookFromMessages(messages, preferredBookId = null) {
   const userText = [...messages].reverse().find(item => item.role === "user")?.content || "";
@@ -412,6 +413,7 @@ module.exports = async function handler(req, res) {
   if (intent?.explicit && !intent.book) return bookGateIncident(res, intent, latestText);
   const parsed = validate(body || {});
   if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
+  if (intent?.explicit && intent.book && !parsed.trustedBook) return bookGateIncident(res, intent, latestText, "BOOK_SOURCE_UNAVAILABLE");
   const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
   // Canonical identity answers are independent of provider availability.
   if (!parsed.hasImage && /(?:الأزرار|الازرار|أزرار|ازرار|أزرار|زرار|زرائر).*(?:الشريط|فوق)|(?:الشريط|فوق).*(?:الأزرار|الازرار|أزرار|ازرار)/.test(identityText)) {
