@@ -54,19 +54,10 @@ async function generate(input){
   return {provider:"Joker Local",model:"offline-builder-unavailable",reply:"محرك البناء المحلي لا يستطيع تنفيذ تطبيق أو لعبة كاملة بمواصفاتك. لن أنشئ نموذجًا صغيرًا بديلًا. أعد المحاولة عند توفر مولّد متصل قادر على تنفيذ النطاق المتفق عليه."};
  }
  const t=user.trim();
- // Explicitly configured project-owner facts; not facts about arbitrary chat users.
- if(/(?:عند[يى]|عندى|عمري|عمرى|سني|سنى|سن[هة]|مواليد|اتولدت|ولدت|منين|من اي[نـ]|من أي|محافظة)/i.test(t) && !/كتاب|قسم|لعبة|لعبه|تطبيق|احسب/.test(t)){
-   const ownerName="محمد العربي", governorate="الغربية", dob="7/4/1996";
-   const now=new Date(), birthdayPassed=(now.getMonth()>3 || (now.getMonth()===3 && now.getDate()>=7));
-   const age=now.getFullYear()-1996-(birthdayPassed?0:1);
-   const ageAsked=/عمر|سن[يىه]|سنه|سنة|سنوات/.test(t), originAsked=/منين|من اي|من أي|محافظة/.test(t), birthAsked=/مواليد|اتولدت|ولدت/.test(t);
-   const parts=[];
-   if(ageAsked)parts.push("عمرك "+age+" سنة");
-   if(originAsked)parts.push("أنت من محافظة "+governorate);
-   if(birthAsked)parts.push("تاريخ ميلادك "+dob);
-   if(parts.length)return {provider:"Joker Local",model:"offline-rules-v1",reply:"بحسب بيانات صاحب المشروع المحفوظة محليًا: "+ownerName+"، "+parts.join("، ")+". في حالة إن المتحدث مش صاحب المشروع، البيانات دي تخص صاحب المشروع فقط."};
- }
- if(/اسمي ايه|اسمى ايه|انا مين|أنا مين/.test(t))return {provider:"Joker Local",model:"offline-rules-v1",reply:"اسم صاحب المشروع محمد العربي. البيانات دي تخص صاحب المشروع فقط."};
+ // No personal profile data is exposed by the offline engine.
+ const identity=t.replace(/[؟?!.،,]/g,"").trim().replace(/\s+/g," ");
+ if(/^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:"ميمو هي الشخصية المرافقة لجوكر في تطبيق Joker AI."};
+ if(/^(?:مين صانعك|من صانعك|من هو صانعك|مين صنعك|مين عملك|من صنعك|مين مالكك)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:"محمد العربي هو صانعي ومالك تطبيق Joker AI. أنا جوكر، المساعد الأساسي."};
  const math=calculate(t);
  if(math!==null)return {provider:"Joker Local",model:"offline-math-v1",reply:"الناتج: "+math};
  if(!t)return {provider:"Joker Local",model:"offline-rules-v1",reply:"أنا جوكر المحلي. اكتب طلبك وسأساعدك بالوظائف المتاحة دون اتصال."};
