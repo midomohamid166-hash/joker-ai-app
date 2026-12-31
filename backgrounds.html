@@ -67,6 +67,16 @@ a{color:#bdefff}h1{font-size:clamp(23px,5vw,36px);margin:18px 0 6px}p{color:#c9c
 .thumb:after{content:"✦  ◈  ✧";position:absolute;inset:0;display:grid;place-items:center;color:white;text-shadow:0 0 10px var(--c)}
 .tile b{font-size:13px}.tile small{display:block;color:#aaa2c0;margin-top:3px}
 @media(max-width:480px){.preview{height:300px}.character{width:58%;height:78%}.float-icon{width:42px;height:42px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.preview[data-scene="41"]{background:radial-gradient(ellipse at 50% 90%,#075c78,#071a39 58%,#030c21)}
+.preview[data-scene="42"]{background:conic-gradient(from 25deg at 50% 45%,#251048,#673ca0,#0b2746,#251048)}
+.preview[data-scene="43"]{background:repeating-linear-gradient(105deg,#071b20 0 24px,#16483d 25px 28px,#0a202d 29px 48px)}
+.preview[data-scene="44"]{background:linear-gradient(160deg,#392018,#79501d 48%,#10172e)}
+.preview[data-scene="45"]{background:repeating-radial-gradient(circle at 50% 50%,#332369 0 5px,#0a1433 6px 20px)}
+.preview[data-scene="46"]{background:radial-gradient(ellipse at 30% 70%,#24594e,#161b46 48%,#100c28)}
+.preview[data-scene="47"]{background:radial-gradient(circle at 65% 25%,#b7c5e0 0 9%,#39466e 10% 17%,#0b1028 35%,#080b1b)}
+.preview[data-scene="48"]{background:repeating-linear-gradient(135deg,#35101e 0 20px,#8a3021 21px 24px,#170d20 25px 43px)}
+.preview[data-scene="49"]{background:linear-gradient(180deg,#153d61,#215f80 38%,#0b2446 75%,#06142a)}
+.preview[data-scene="50"]{background:conic-gradient(from 45deg at 50% 55%,#1b103c,#53306b,#0a2545,#1b103c)}
 </style></head>
 <body><main>
 <header><a href="./home.html">← الرئيسية</a><strong>JOKER AI · NEON LAB</strong></header>
@@ -85,8 +95,9 @@ a{color:#bdefff}h1{font-size:clamp(23px,5vw,36px);margin:18px 0 6px}p{color:#c9c
 </main>
 <script>
 (()=>{"use strict";
-const names=["بوابة الطاقة","مجرة بنفسجية","مدينة سايبربانك","شبكة الليزر","سديم كوني","مفاعل دائري","أفق نيون","كريستالات زرقاء","متاهة ضوئية","هالة وردية","أنفاق مستقبلية","موجات كونية","بوابة مجرية","بحر ضوئي","شيفرات متوهجة","شفق بنفسجي","سماء إلكترونية","نبضات هندسية","دوامة فيروزية","أبعاد متداخلة","أبراج رقمية","قلب المجرة","مدينة عائمة","نجوم سديمية","طاقة متعددة","كوكب أزرق","مسارات ضوئية","بوابة ثنائية","تاج مجري","شعاع منشوري","ممر مستقبلي","أعماق نيون","بلورات طيفية","شفق قطبي","قمر وردي","مدارات متوهجة","كون بنفسجي","شمس زرقاء","شبكة هولوغرافية","عرش النيون"];
+const names=["بوابة الطاقة","مجرة بنفسجية","مدينة سايبربانك","شبكة الليزر","سديم كوني","مفاعل دائري","أفق نيون","كريستالات زرقاء","متاهة ضوئية","هالة وردية","أنفاق مستقبلية","موجات كونية","بوابة مجرية","بحر ضوئي","شيفرات متوهجة","شفق بنفسجي","سماء إلكترونية","نبضات هندسية","دوامة فيروزية","أبعاد متداخلة","أبراج رقمية","قلب المجرة","مدينة عائمة","نجوم سديمية","طاقة متعددة","كوكب أزرق","مسارات ضوئية","بوابة ثنائية","تاج مجري","شعاع منشوري","ممر مستقبلي","أعماق نيون","بلورات طيفية","شفق قطبي","قمر وردي","مدارات متوهجة","كون بنفسجي","شمس زرقاء","شبكة هولوغرافية","عرش النيون","مملكة أعماق البحار","قصر الكريستال","غابة النيون","مدينة الذهب","بوابة الزمن","حدائق الفضاء","قمر فضي","حمم متوهجة","محيط لؤلؤي","عرش المجرات"];
 const colors=[["#a34dff","#26d9ff","#ff4ec8"],["#7b4dff","#47baff","#e6a2ff"],["#ff3dc8","#27d9ff","#8c6bff"],["#16d9ff","#5b7cff","#ff4fc8"],["#9c4dff","#ff4fc8","#27d9ff"],["#ff9a3d","#9c4dff","#28d9ff"],["#24d9ff","#a34dff","#ff4fc8"],["#32c8ff","#a3f7ff","#9b4dff"],["#a34dff","#ff4fc8","#28d9ff"],["#ff4fc8","#a34dff","#28d9ff"]];
+colors.push(["#087eae","#22e1f5","#e8bc65"],["#bd6dff","#56dfff","#f8c75c"],["#36e8ad","#68e8ff","#ba76ff"],["#f7c15d","#ff8851","#58baff"],["#b29aff","#4cceff","#ff6bba"],["#8bf2a2","#f17dff","#70cfff"],["#c9d9ff","#7c91ff","#a67cff"],["#ff7143","#ffc357","#ff4b85"],["#a7f2ff","#b99dff","#ffe1a6"],["#e9bc63","#ab73ff","#4edcff"]);
 const grid=document.getElementById("grid"),preview=document.getElementById("preview"),status=document.getElementById("status"),icons=[...preview.querySelectorAll(".float-icon")];
 let active=1;
 function setScene(n){active=n;preview.dataset.scene=String(n);const c=colors[(n-1)%colors.length];preview.style.setProperty("--a",c[0]);preview.style.setProperty("--b",c[1]);preview.style.setProperty("--c",c[2]);grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.id===n)));try{localStorage.setItem("joker.neon.scene",String(n))}catch{}}
@@ -95,8 +106,8 @@ function resetIcons(){const positions=[["9%","18%"],["82%","22%"],["17%","78%"],
 function loadPositions(){try{const p=JSON.parse(localStorage.getItem("joker.neon.iconPositions")||"null");if(Array.isArray(p))icons.forEach((el,i)=>{if(p[i]){el.style.left=p[i].x;el.style.top=p[i].y;el.style.right="auto";el.style.bottom="auto"}})}catch{}}
 icons.forEach(el=>{let drag=null;el.addEventListener("pointerdown",e=>{const r=preview.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,w:r.width,h:r.height};el.setPointerCapture(e.pointerId)});el.addEventListener("pointermove",e=>{if(!drag)return;const r=preview.getBoundingClientRect(),x=Math.max(0,Math.min(r.width-el.offsetWidth,drag.left+e.clientX-drag.x)),y=Math.max(0,Math.min(r.height-el.offsetHeight,drag.top+e.clientY-drag.y));el.style.left=(x/r.width*100)+"%";el.style.top=(y/r.height*100)+"%";el.style.right="auto";el.style.bottom="auto"});el.addEventListener("pointerup",()=>{if(!drag)return;drag=null;try{localStorage.setItem("joker.neon.iconPositions",JSON.stringify(icons.map(x=>({x:x.style.left,y:x.style.top}))))}catch{}});el.addEventListener("pointercancel",()=>drag=null)});
 document.getElementById("reset").onclick=()=>{resetIcons();status.textContent="تمت إعادة أماكن الأيقونات."};
-document.getElementById("random").onclick=()=>setScene(1+Math.floor(Math.random()*40));
+document.getElementById("random").onclick=()=>setScene(1+Math.floor(Math.random()*50));
 document.getElementById("save").onclick=()=>{try{localStorage.setItem("joker.background.v1",JSON.stringify({name:names[active-1],scene:active,colors:colors[(active-1)%colors.length],iconPositions:icons.map(x=>({x:x.style.left,y:x.style.top}))}));status.textContent="تم حفظ الخلفية والأيقونات على هذا الجهاز."}catch{status.textContent="تعذر الحفظ على هذا الجهاز."}};
-let initial=1;try{initial=Number(localStorage.getItem("joker.neon.scene"))||1}catch{}setScene(Math.max(1,Math.min(40,initial)));loadPositions();
+let initial=1;try{initial=Number(localStorage.getItem("joker.neon.scene"))||1}catch{}setScene(Math.max(1,Math.min(50,initial)));loadPositions();
 })();
 </script></body></html>
