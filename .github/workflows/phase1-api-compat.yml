@@ -6,6 +6,7 @@ on:
       - 'api/**'
       - 'lib/api-handlers/**'
       - 'lib/book-section.js'
+      - 'lib/mimo-joker-bridge.js'
       - 'home.html'
       - 'vercel.json'
       - 'tests/api-router-compat.test.cjs'
