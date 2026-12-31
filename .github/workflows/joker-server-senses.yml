@@ -1,0 +1,52 @@
+name: Joker Server Senses and Lab Execution Evidence
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - 'market-rig.js'
+      - 'tests/joker-server-senses.browser.cjs'
+      - 'tests/joker-tts-server.test.cjs'
+      - '.github/workflows/joker-server-senses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server-senses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local game server
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-senses-http.log 2>&1 &
+          echo $! > /tmp/joker-senses-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/game-studio.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/joker-senses-http.log
+          exit 1
+      - name: Run real server-side Playwright sensory and specialist tasks
+        run: node tests/joker-server-senses.browser.cjs
+      - name: Run server speech synthesis and non-silence analysis
+        run: node --test tests/joker-tts-server.test.cjs
+      - name: Upload sensory screenshots, map, and detailed results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-server-senses-evidence
+          path: |
+            test-results/joker-server-eye.png
+            test-results/joker-server-map.png
+            test-results/joker-server-senses.json
+          if-no-files-found: warn
+          retention-days: 7
