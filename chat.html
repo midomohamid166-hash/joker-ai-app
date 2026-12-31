@@ -597,13 +597,11 @@ const brainRouter=window.JokerBrainRouter?.create({
   // memory/brain context, which must never be interpreted as a book number request.
   const latestBookUser=[...messages].reverse().find(item=>item&&item.role==="user");
   const originalUserText=String(userPrompt??latestBookUser?.content??"");
-  const normalizedBookQuery=originalUserText.replace(/[٠-٩۰-۹]/g,c=>String("٠١٢٣٤٥٦٧٨٩".includes(c)?"٠١٢٣٤٥٦٧٨٩".indexOf(c):"۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
-  const requestedBook=normalizedBookQuery.match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d+)(?!\d)/i);
-  if(requestedBook&&(Number(requestedBook[1])<1||Number(requestedBook[1])>165))
-   throw new Error("الكتاب غير متاح. الكتب المعتمدة من 1 إلى 165 فقط.");
+  const bookRequest=window.JokerLearning?.bookRequest?.(originalUserText);
+  // Only an explicit book request in this exact user turn may load book context.
+  const book=bookRequest?.explicit ? bookRequest.book : null;
   try{
    const userText=originalUserText;
-   const book=window.JokerLearning?.bookFor(userText);
    if(book?.path && Number.isInteger(Number(book.id)) && Number(book.id)>=1 && Number(book.id)<=165){
     const reference=await fetch("./"+book.path,{cache:"force-cache"});
     if(reference.ok){
