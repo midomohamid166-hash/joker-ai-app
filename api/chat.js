@@ -15,7 +15,8 @@ try { JokerBookRetrieval = require("../lib/joker-book-retrieval.js"); } catch (_
 
 // Only the current user's explicit book request may activate book routing.
 function explicitBookIntent(value) {
-  return JokerLearning?.bookRequest?.(String(value || "")) || null;
+  const request = JokerLearning?.bookRequest?.(String(value || "")) || null;
+  return request?.explicit ? request : null;
 }
 
 function bookGateIncident(res, intent, text, reason = "BOOK_GATE_REJECTED") {
