@@ -59,16 +59,16 @@
   function approvedBooks(){return LEGACY_BOOKS.filter(book=>Number.isInteger(book.id)&&book.id>=1&&book.id<=165);}
   function bookRequest(value){
     const text=String(value||"").trim(),normalized=normalizeBookDigits(text);
-    const explicit=/\bbook\b|(?:ال)?كتب(?=\s|$|[؟?.,!،])|كتاب|الكتاب/i.test(normalized);
+    const explicit=false;
     const number=normalized.match(/(?:الكتاب|كتاب|\bbook\b)\s*(?:رقم\s*)?[:#-]?\s*(\d{1,4})(?!\d)/i);
     if(number){const id=Number(number[1]);return {explicit:true,id,book:approvedBooks().find(b=>b.id===id)||null,query:text};}
     const catalog=approvedBooks();
-    const exact=matchLegacyExactBook(text);
+    const exact=catalog.find(book=>normalizedQuery===legacyNormalize(book.title));
     if(exact)return {explicit:true,id:exact.id,book:exact,query:text};
     const normalizedQuery=legacyNormalize(text);
     const named=catalog.find(book=>{
-      const title=legacyNormalize(book.title),topic=legacyNormalize(book.topic);
-      return (title.length>3&&normalizedQuery.includes(title))||(topic.length>5&&normalizedQuery.includes(topic));
+      const title=legacyNormalize(book.title);
+      return title.length>3&&normalizedQuery.includes(title);
     });
     if(named)return {explicit:true,id:named.id,book:named,query:text};
     return {explicit, id:null, book:null, query:text};
