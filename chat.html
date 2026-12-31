@@ -555,7 +555,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script>
 const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";if(chip){chip.dataset.state=visibleLabel;chip.setAttribute("aria-label","ميمو — "+visibleLabel);}if(text)text.textContent="ميمو · "+visibleLabel;}});
 "use strict";
-window.JOKER_BUILD_COMMIT="38939967d9db16b9dfa05f17d14cfc48642c1b17";
+window.JOKER_BUILD_COMMIT="PENDING_COMMIT_SHA";
 const API="/api/chat";
 const HEALTH="/api/health";
 const STORE_KEY="joker.local.v1",SET_KEY="joker.settings.v1";
@@ -588,7 +588,7 @@ async function localGenerate({messages,persona,task,uiState,cloudError}){
  if(!window.JokerLocalBrain||typeof window.JokerLocalBrain.generate!=="function")
   throw new Error("Joker Local Brain script is not loaded.");
  const result=await window.JokerLocalBrain.generate({messages,persona,task,uiState:uiState||window.JokerUIState?.snapshot?.(),cloudError});
- if(cloudError){try{const key="joker.horus.incidents.v1",items=JSON.parse(localStorage.getItem(key)||"[]");items.push({type:"cloud_connection_failure",status:Number.isInteger(cloudError.status)?cloudError.status:0,code:cloudError.debug?.reason||"NETWORK_ERROR",commit:window.JOKER_BUILD_COMMIT||"unknown",at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(-100)));}catch(_){}}
+ if(cloudError){try{const key="joker.horus.incidents.v1",items=JSON.parse(localStorage.getItem(key)||"[]");items.push({type:"cloud_connection_failure",status:Number.isInteger(cloudError.status)?cloudError.status:0,code:cloudError.debug?.reason||"NETWORK_ERROR",commit:window.JOKER_BUILD_COMMIT||"unknown",at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(-50)));}catch(_){}}
  return result;
 }
 localGenerate.canAnswer=input=>!!window.JokerLocalBrain?.canAnswer?.(input);
