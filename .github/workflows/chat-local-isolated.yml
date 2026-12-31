@@ -1,9 +1,6 @@
 name: Local chat isolated
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['tests/chat-local-proof.cjs']
 permissions:
   contents: read
 jobs:

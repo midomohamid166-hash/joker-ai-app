@@ -1,9 +1,6 @@
 name: Home theme isolated
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths: ['tests/home-theme-proof.cjs']
 permissions:
   contents: read
 jobs:
