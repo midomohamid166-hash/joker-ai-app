@@ -8,14 +8,14 @@ let buildSha='غير معروف';
 const commit=()=>buildSha;
 const warning=document.getElementById('horusWarning');
 const runButton=document.getElementById('runAllSenses');
-if(warning)warning.textContent='جارٍ التحقق من حالة النشر الفعلية.';
+if(warning)warning.textContent='جاري التحقق';
 if(runButton)runButton.disabled=true;
 const buildReady=(async()=>{try{
  const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();
  if(!r.ok||!d.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error('تعذر التحقق من بصمة النشر');
  buildSha=d.commitSha;
- if(warning)warning.textContent='لا يُحتسب النجاح دون دليل فعلي. '+(d.deployment?.developmentPreview?'النشر الحالي Preview لفرع التطوير فقط؛ main وProduction خارج نطاق العمل.':'بيئة النشر: '+(d.branch||'غير معروفة')+' / '+(d.deployment?.environment||'غير معروفة')+'. حالة النشر التلقائي غير متحققة.');
-}catch(e){if(warning)warning.textContent='تعذر التحقق من النشر: '+e.message;}
+ if(warning)warning.textContent='لا يُحتسب النجاح دون دليل فعلي. البيئة: '+(d.deployment?.environment||'غير معروفة')+' · الفرع: '+(d.branch||'غير معروف')+' · Commit: '+buildSha+' · حالة النشر التلقائي غير متحققة.';
+}catch(e){if(warning)warning.textContent='تعذر التحقق من بيانات النشر';}
 if(runButton)runButton.disabled=false;
 })();
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
