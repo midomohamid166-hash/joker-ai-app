@@ -157,7 +157,7 @@ function validate(body) {
     if (total > MAX_TOTAL_CHARS) return null;
   }
   if (messages[messages.length - 1].role !== "user") return null;
-  const personaId = typeof body.persona === "string" && body.persona !== "mimo" && Object.hasOwn(PERSONAS, body.persona)
+  const personaId = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona)
     ? body.persona : "helpful";
   const learningContext = typeof body.learning_context === "string" ? body.learning_context.trim().slice(0, 12000) : "";
   const referenceMatch = learningContext.match(/الكتاب المرجعي:\s*(\d+)\s*—\s*([^\n]+)/);
