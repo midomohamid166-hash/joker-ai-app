@@ -38,7 +38,7 @@ jobs:
           sudo unshare --net -- bash -c '
             set -eu
             ip link set lo up
-            NODE_PATH=/tmp/home-test/node_modules node tests/home-theme-proof.cjs
+            PLAYWRIGHT_BROWSERS_PATH=/home/runner/.cache/ms-playwright NODE_PATH=/tmp/home-test/node_modules node tests/home-theme-proof.cjs
           '
           sudo chown -R "$(id -u):$(id -g)" evidence
       - name: Publish evidence
