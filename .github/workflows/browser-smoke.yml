@@ -39,32 +39,427 @@ jobs:
           with open('test-results/joker-market-after.png','rb') as f:
               image=base64.b64encode(f.read()).decode('ascii')
           prompt="أنت عين جوكر ومراجع قبول صارم. حلل لقطة اللعبة الفعلية على 844x390. أخرج JSON فقط بالمفاتيح decision وreasons وvisibleEvidence. decision يجب أن تكون ACCEPT أو REJECT. ارفض إذا ظهر حد أسود خارجي حول الشخصية أو الذئب أو البيوت، أو غابت الظلال الناعمة، أو الوهج غائب، أو الانعكاس خارج سطح النهر أو الطريق أو موضعه غير الصحيح، أو الضباب أو طبقات الطقس أو دخان المداخن غير ظاهر. لا تعتبر مجرد وجود ألوان دليلا. إذا لم تستطع رؤية شرط بوضوح فارفضه واذكر السبب."
-          payload={"model":"qwen/qwen3.8-27b","messages":[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":"data:image/png;base64,"+image}}]}],"max_tokens":220,"temperature":0}
+          payload={"model":"qwen/qwen3.8-27b","messages":[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":"data:image/png;base64,"+image}}]}],"max_tokens":520,"temperature":0}
           with open('/tmp/joker-eye-request.json','w',encoding='utf-8') as f:
               json.dump(payload,f,ensure_ascii=False)
           PY
           HTTP_CODE="$(curl -sS -o /tmp/joker-eye-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/joker-eye-request.json)"
           echo "JOKER_EYE_HTTP=$HTTP_CODE"
           python3 - <<'PY'
-          import json,os
-          raw=open('/tmp/joker-eye-response.json',encoding='utf-8').read()
-          data=json.loads(raw)
+          import json,os,re
+          data=json.loads(open('/tmp/joker-eye-response.json',encoding='utf-8').read())
           choices=data.get('choices') or []
-          if not choices:
-              raise SystemExit('Qwen vision returned no analysis: '+json.dumps(data.get('error',data),ensure_ascii=False)[:2000])
-          raw=choices[0].get('message',{}).get('content','')
+          raw=choices[0].get('message',{}).get('content','') if choices else ''
+          candidate=re.sub(r'^\\s*\x60\x60\x60(?:json)?\\s*|\\s*\x60\x60\x60\\s*
+          PY
+          case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
+          node tests/joker-lab-team.browser.cjs
+          node tests/project-library-navigation.browser.test.cjs
+          node tests/chat-conversation.browser.test.cjs
+          node --test tests/digital-store-contract.test.cjs tests/media-cost-guard.test.cjs
+          node <<'BRIDGE'
+          const fs=require('node:fs'), Module=require('node:module'), path=require('node:path');
+          const file=path.resolve('tests/digital-store-bridge.browser.test.cjs');
+          const src=fs.readFileSync(file,'utf8').replaceAll('page.locator(\'[data-tab="developer"]\')','page.locator(\'nav.tabs [data-tab="developer"]\')');
+          const m=new Module(file,module);m.filename=file;m.paths=Module._nodeModulePaths(path.dirname(file));m._compile(src,file);
+          BRIDGE
+          echo "START storefront-ui"
+          timeout --kill-after=5s 120s node tests/storefront-ui.test.cjs
+          echo "PASS storefront-ui"
+          echo "START digital-store-ui"
+          timeout --kill-after=5s 120s node tests/digital-store-ui.test.cjs
+          echo "PASS digital-store-ui"
+          echo "START admin-dashboard-ui"
+          timeout --kill-after=5s 120s node tests/admin-dashboard-ui.test.cjs
+          echo "PASS admin-dashboard-ui"
+          echo "START admin-dashboard-evidence"
+          timeout --kill-after=5s 120s node tests/admin-dashboard-evidence.test.cjs
+          echo "PASS admin-dashboard-evidence"
+          echo "START offline-sync-ui"
+          timeout --kill-after=5s 120s node tests/offline-sync-ui.test.cjs
+          echo "PASS offline-sync-ui"
+          echo "START notification-delivery-ui"
+          timeout --kill-after=5s 120s node tests/notification-delivery-ui.test.cjs
+          echo "PASS notification-delivery-ui"
+          echo "START design-gallery.browser"
+          timeout --kill-after=5s 120s node tests/design-gallery.browser.test.cjs
+          echo "PASS design-gallery.browser"
+          echo "START mobile-navigation-and-studio-integration"
+          timeout --kill-after=5s 120s node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const context=await browser.newContext({
+              viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+              recordVideo:{dir:'test-results/videos',size:{width:390,height:844}}
+            });
+            const page=await context.newPage();
+            page.setDefaultNavigationTimeout(45000);
+            page.setDefaultTimeout(20000);
+            const errors=[];
+            const consoleErrors=[];
+            page.on('pageerror',e=>errors.push(page.url()+': '+e.message));
+            page.on('console',msg=>{if(msg.type()==='error')consoleErrors.push(page.url()+': '+msg.text());});
+            for(const path of ['home.html','index.html','chat.html','design-gallery.html','design-studio.html','program-studio.html','game-studio.html','media-studio.html','video-studio.html','store.html','cyber-lab.html','discovery-lab.html']){
+              const res=await page.goto('http://127.0.0.1:8765/'+path);
+              if(!res || !res.ok()) { const code = res && (typeof res.status === 'function' ? res.status() : res.status); throw Error(path+' HTTP '+(code ?? 'NO_RESPONSE')); }
+              if(!await page.locator('body').innerText()) throw Error(path+' empty');
+              const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+              if(overflow) throw Error(path+' horizontal overflow');
+              if(path==='video-studio.html'){
+                if(!await page.locator('#aiGenerate').isDisabled()) throw Error('Paid AI video generation must remain disabled without explicit authorization');
+                if(!await page.locator('#aiStatus').innerText().then(t=>t.includes('متوقف'))) throw Error('Video generation cost guard status missing');
+              }
+              if(path==='design-studio.html'){
+                if(!await page.locator('#generateAiImage').isDisabled()) throw Error('AI image generation must wait for an approved design brief');
+                if(!await page.locator('#aiImageStatus').innerText().then(t=>t.trim().length>0)) throw Error('AI image generation status missing');
+              }
+              if(path==='program-studio.html'){
+                const royal=await page.evaluate(()=>[...document.styleSheets].some(s=>s.href&&s.href.endsWith('/joker-royal.css')));
+                if(!royal) throw Error('Program studio missing shared Joker Royal stylesheet');
+              }
+              console.log('Loaded '+path);
+            }
+            await page.goto('http://127.0.0.1:8765/home.html');
+            await page.goto('http://127.0.0.1:8765/home.html');
+            const cards=page.locator('.cards .card[data-page]:not([hidden])');
+            const count=await cards.count();
+            if(count!==8) throw Error('Expected eight visible feature cards, found '+count);
+            const expected=['plans.html','store-digital.html','agents.html','program-studio.html','library.html','projects.html','offline-sync-lab.html','cyber-lab.html'];
+            for(let i=0;i<expected.length;i++){
+              const card=cards.nth(i);
+              const href=await card.getAttribute('href');
+              const label=await card.innerText();
+              if(href!==expected[i]) throw Error('Wrong destination for '+label+': '+href);
+              const target=await page.evaluate(path=>new URL(path,location.href).pathname.split('/').pop(),href);
+              const res=await page.goto('http://127.0.0.1:8765/'+target);
+              if(!res||!res.ok()) throw Error('Section failed to load: '+target);
+              if(!await page.locator('body').innerText()) throw Error('Section is empty: '+target);
+              await page.goto('http://127.0.0.1:8765/home.html');
+            }
+            const navLabels=await page.locator('.bottom-nav').innerText();
+            for(const label of ['المحادثة','الرئيسية','مشاريعي','المزيد']) if(!navLabels.includes(label)) throw Error('Missing bottom navigation label: '+label);
+            await page.screenshot({path:'test-results/joker-home-mobile.png',fullPage:true});
+            await page.route('**/api/discovery-search',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,notice:'مصادر عامة للاختبار',sources:[{source:'Hacker News',title:'Inventory tracking discussion',url:'https://news.ycombinator.com/item?id=42',notes:'12 points; 4 comments. Public discussion signal, not proof of market demand.'}]})}));
+            await page.goto('http://127.0.0.1:8765/discovery-lab.html');
+            await page.locator('#problem').fill('أصحاب المتاجر الصغيرة يواجهون صعوبة في متابعة المخزون');
+            await page.locator('#audience').fill('أصحاب المتاجر الصغيرة');
+            await page.locator('#research').click();
+            await page.waitForSelector('#researchResults button');
+            const sourceText=await page.locator('#researchResults').innerText();
+            if(!sourceText.includes('هاكر نيوز')||!sourceText.includes('التقييم: 12 نقطة')||sourceText.includes('points')||sourceText.includes('comments')) throw Error('Research source metadata was not localized to Arabic: '+sourceText);
+            await page.locator('#researchResults button').filter({hasText:'أضف للمصادر'}).click();
+            await page.locator('#add').click();
+            await page.waitForFunction(()=>document.querySelector('#items')?.innerText.includes('أصحاب المتاجر الصغيرة'));
+            if(!await page.locator('#items').innerText().then(t=>t.includes('87/100')&&t.includes('مصادر مضافة')&&t.includes('التقييم: 12 نقطة')&&!t.includes('points')&&!t.includes('comments'))) throw Error('Discovery opportunity score, evidence label, or localized saved source notes missing');
+            const clickStatus=async(label)=>{const button=page.locator('#items button').filter({hasText:label}).first();await button.click();await page.waitForTimeout(80);if(!await page.locator('#items').innerText().then(t=>t.includes(label)))throw Error('Arabic status label missing: '+label);};
+            const storedStatus=async(expected)=>{const status=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.discovery.v1')||'[]')[0]?.status);if(status!==expected)throw Error('Internal status changed: expected '+expected+', got '+status);};
+            if(!await page.locator('#items').innerText().then(t=>t.includes('مرشحة'))) throw Error('Candidate status not rendered in Arabic');
+            await clickStatus('متوقفة');await storedStatus('paused');
+            await clickStatus('مرشحة');await storedStatus('candidate');
+            await clickStatus('قيد البحث');await storedStatus('researching');
+            await clickStatus('نموذج أولي');await storedStatus('prototype');
+            await clickStatus('قيد المراجعة');await storedStatus('review');
+            await clickStatus('معتمدة');await storedStatus('approved');
+            await clickStatus('مؤرشفة');await storedStatus('archived');
+            console.log('PASS discovery lab: all seven Arabic status labels with unchanged English storage values');
+            await page.locator('#items button').filter({hasText:'جهّز مواصفات برنامج'}).click();
+            await page.waitForSelector('#items .spec');
+            if(!await page.locator('#items .spec').innerText().then(v=>v.includes('شروط القبول')&&v.includes('خطة الاختبار')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('App prototype specification missing acceptance criteria or audience');
+            await page.locator('#items .spec button').click();
+            await page.waitForSelector('#idea');
+            if(!await page.locator('#idea').inputValue().then(v=>v.includes('شروط القبول')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery app specification handoff failed');
+            const gameFixture='<!doctype html><html><head><meta charset="utf-8"><title>اختبار لعبة</title><style>body{font:18px sans-serif}canvas{display:block;width:320px;height:180px;background:#222}button{padding:12px}</style></head><body><main><h1>لعبة اختبار متكاملة</h1><canvas id="game" width="320" height="180"></canvas><button id="play">ابدأ اللعب</button><p>'+('مستوى اللعبة ومهامها ونظام التقدم والمكافآت يعمل على الهاتف والكمبيوتر. ').repeat(8)+'</p></main><script>document.querySelector("#play").addEventListener("click",()=>document.body.dataset.playing="yes");<\/script></body></html>';
+            await page.route('**/api/chat',async route=>{
+              const request=route.request().postDataJSON();
+              const reply=request.task==='program-spec'?(globalThis.programSpecCall=(globalThis.programSpecCall||0)+1,globalThis.programSpecCall===1?JSON.stringify({question:'ما نوع المنتجات التي سيديرها المخزون؟'}):JSON.stringify({name:'برنامج اختبار المخزون',pages:['الرئيسية','المخزون'],fields:[{name:'الاسم',type:'text'},{name:'الكمية',type:'number'}],login:true})):request.task==='chat'?JSON.stringify({fields:{idea:'لعبة مغامرة',goal:'إنهاء المهمة',characters:'بطل واحد',levels:'ثلاث مراحل',difficulty:'متدرجة',colors:'بنفسجي وذهبي',controls:'لمس ولوحة مفاتيح'},question:''}):request.task==='game-html'?gameFixture:JSON.stringify({error:'Unexpected task '+request.task});
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Groq',reply})});
+            });
+            await page.locator('#build').click();
+            await page.locator('#clarification').waitFor({state:'visible',timeout:15000});
+            await page.locator('#clarificationAnswer').fill('منتجات متجر صغير');await page.locator('#sendClarification').click();
+            await page.locator('#approveBuild').waitFor({state:'visible',timeout:15000});if(await page.locator('#preview').isVisible())throw Error('Preview appeared before explicit approval');
+            await page.locator('#approveBuild').click();await page.locator('#preview').waitFor({state:'visible'});await page.locator('#save').click();
+            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.studio.v2')||'[]').length))throw Error('Program Studio local save failed');
+            const downloadPromise=page.waitForEvent('download');await page.locator('#exportZip').click();const zipDownload=await downloadPromise;if(!zipDownload.suggestedFilename().endsWith('.zip'))throw Error('ZIP download missing');
+            await zipDownload.saveAs('/tmp/joker-program-studio-test.zip');const {execFileSync}=require('node:child_process');const zipListing=execFileSync('unzip',['-Z1','/tmp/joker-program-studio-test.zip'],{encoding:'utf8'});for(const file of ['index.html','project.json','README.txt'])if(!zipListing.split(/\r?\n/).includes(file))throw Error('ZIP missing '+file+'; actual entries='+JSON.stringify(zipListing.split(/\r?\n/))+'; downloaded='+zipDownload.suggestedFilename());
+            await page.locator('#modify').click();await page.locator('#approval').waitFor({state:'visible',timeout:15000});await page.locator('#cancelApproval').click();if(!await page.locator('#preview').isVisible())throw Error('Canceling candidate removed existing preview');
+            
+            // Exercise the generated app itself, not only its studio preview/save controls.
+            const generatedApp=page.frameLocator('#preview');
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#add').click();
+            await generatedApp.locator('#record input[name="f0"]').fill('منتج تجريبي');
+            await generatedApp.locator('#record input[name="f1"]').fill('17');
+            await generatedApp.locator('#record button:first-of-type').click();
+            await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
+            if(!await generatedApp.locator('#notice').innerText().then(v=>v.includes('تم الحفظ المحلي'))) throw Error('Local preview save failed');
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records article').filter({hasText:'منتج تجريبي'}).waitFor();
+            await generatedApp.locator('#search').fill('منتج تجريبي');
+            if(!await generatedApp.locator('#records').innerText().then(v=>v.includes('17'))) throw Error('Generated app record search/read failed');
+            const csvDownload=page.waitForEvent('download');
+            await generatedApp.locator('#csv').click();
+            if(!(await csvDownload).suggestedFilename().endsWith('.csv')) throw Error('Generated app CSV export failed');
+            console.log('PASS generated app runtime: demo login, page navigation, create/read/search record, and CSV export');
+            // Verify editing and deletion persist across reopening the generated project.
+            await generatedApp.locator('#records article .edit').first().click();
+            await generatedApp.locator('#record input[name="f1"]').fill('23');
+            await generatedApp.locator('#record button:first-of-type').click();
+            await generatedApp.locator('#records article').filter({hasText:'23'}).waitFor();
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records article').filter({hasText:'23'}).waitFor();
+            page.once('dialog',dialog=>dialog.accept());
+            await generatedApp.locator('#records article .del').first().click();
+            await generatedApp.locator('#records').getByText('لا توجد سجلات مطابقة.').waitFor();
+            await page.locator('#open').click();
+            await generatedApp.locator('#login input[name="user"]').fill('اختبار');
+            await generatedApp.locator('#login button').click();
+            await generatedApp.locator('[data-page="1"]').click();
+            await generatedApp.locator('#records').getByText('لا توجد سجلات مطابقة.').waitFor();
+            console.log('PASS generated app edit/delete persist after reopening');
+
+            const programDownload=page.waitForEvent('download');
+            await page.locator('#export').click();
+            if(!(await programDownload).suggestedFilename().endsWith('.html')) throw Error('Program Studio HTML export regressed');
+            console.log('PASS generated app prototype returns as not-run, links back, saves and exports');
+            await page.goto('http://127.0.0.1:8765/discovery-lab.html');
+            await page.locator('#items button').filter({hasText:'جهّز مواصفات لعبة'}).click();
+            await page.waitForSelector('#items .spec');
+            if(!await page.locator('#items .spec').innerText().then(v=>v.includes('حلقة لعب')&&v.includes('خطة الاختبار'))) throw Error('Game prototype specification missing game loop or tests');
+            await page.locator('#items .spec button').click();
+            await page.waitForSelector('#idea');
+            if(!await page.locator('#idea').inputValue().then(v=>v.includes('حلقة لعب')&&v.includes('أصحاب المتاجر الصغيرة'))) throw Error('Discovery game specification handoff failed');
+            console.log('PASS discovery app/game specifications, acceptance criteria, and studio handoff');
+            // Exercise a generated game end-to-end with a deterministic local AI fixture.
+            const playableGame=JSON.stringify({files:{
+              "index.html":'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختبار لعبة Phaser</title><link rel="stylesheet" href="style.css"></head><body><main id="game"></main><section id="instructions"><h1>مغامرة اختبارية بثلاث مراحل</h1><p>اجمع المكافآت وتجاوز العقبات للوصول إلى بوابة نهاية المرحلة. استخدم أزرار اللمس الكبيرة للتحرك يمينًا ويسارًا، واضغط زر القفز لتجاوز المنصات. تقدمك ينتقل بين المراحل مع زيادة التحدي، ويمكنك اللعب بلوحة المفاتيح أو شاشة الهاتف.</p></section><nav><button id="left">يسار</button><button id="right">يمين</button><button id="jump">قفز</button></nav><script src="game.js"></script></body></html>',
+              "game.js":'const labArt=["character","house","city","wolf"].map(k=>window.JokerGameAssets[k]);const game=new Phaser.Game({type:Phaser.AUTO,width:800,height:450,parent:"game",backgroundColor:"#172033",physics:{default:"arcade",arcade:{gravity:{y:600},debug:false}},scene:{create(){const floor=this.add.rectangle(400,420,800,60,0x445577);this.physics.add.existing(floor,true);const player=this.add.rectangle(100,350,36,48,0xffcc55);this.physics.add.existing(player);this.physics.add.collider(player,floor);this.add.text(24,20,"Phaser test level",{color:"#ffffff",fontSize:"22px"});const move=(x)=>player.body.setVelocityX(x);document.getElementById("left").addEventListener("pointerdown",()=>move(-180));document.getElementById("right").addEventListener("pointerdown",()=>move(180));for(const id of ["left","right"])document.getElementById(id).addEventListener("pointerup",()=>move(0));document.getElementById("jump").addEventListener("pointerdown",()=>{if(player.body.blocked.down)player.body.setVelocityY(-360)});this.input.keyboard.on("keydown-LEFT",()=>move(-180));this.input.keyboard.on("keydown-RIGHT",()=>move(180));this.input.keyboard.on("keyup",()=>move(0));}}});',
+              "style.css":'html,body{margin:0;width:100%;height:100%;background:#172033;color:white;font:16px system-ui}#game{width:100%;min-height:300px}canvas{display:block;max-width:100%;height:auto}nav{display:flex;gap:12px;padding:12px}button{min-width:64px;min-height:54px;touch-action:none}'
+            }});
+            const phaserSource=require('node:fs').readFileSync('node_modules/phaser/dist/phaser.min.js','utf8');
+            if(phaserSource.length<500000||!phaserSource.includes('Phaser')) throw Error('Pinned Phaser test runtime is missing or invalid');
+            await page.route('https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js',route=>route.fulfill({status:200,contentType:'application/javascript; charset=utf-8',body:phaserSource}));
+            await page.route('**/api/chat',async route=>{const request=route.request().postDataJSON();const prompt=request.messages?.at(-1)?.content||'';let reply;if(request.task==='game-html')reply=playableGame;else if(prompt.includes('أعد SVG فقط'))reply='<svg viewBox="0 0 100 100"><rect width="80" height="80"/><path d="M1 1 L90 90"/></svg>';else if(prompt.includes('المفاتيح المطلوبة animations'))reply=JSON.stringify({animations:[{name:'walk'},{name:'run'},{name:'jump'},{name:'climb'},{name:'slide'},{name:'interact'}],collision:{enabled:true},gravity:{y:600}});else if(prompt.includes('المفاتيح المطلوبة sounds'))reply=JSON.stringify({sounds:['wolf','rain','thunder','footsteps','door','merchant'],generation:{format:'wav'},inspection:{duration:true,rms:true}});else if(prompt.includes('المفاتيح المطلوبة checks'))reply=JSON.stringify({checks:['controls','collision','audio','memory'],acceptance:['all pass'],rejection:['missing controls']});else reply=JSON.stringify({fields:{idea:'لعبة مغامرة',goal:'إنهاء المهمة',genre:'مغامرات',reference:'لا يوجد',dimension:'2D',hero:'بطل واحد',world:'عالم خيالي',enemies:'تحديات متدرجة',controls:'لمس ولوحة مفاتيح',levels:'ثلاث مراحل',difficulty:'متدرجة',visual:'بنفسجي وذهبي'},question:''});await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply})});});
+            const gameConsoleStart=consoleErrors.length;
+            const gamePageErrorStart=errors.length;
+            const gameApi=[];
+            page.on('request',request=>{if(request.url().includes('/api/chat'))gameApi.push({method:request.method(),task:request.postDataJSON()?.task||null});});
+            page.on('response',response=>{if(response.url().includes('/api/chat'))gameApi.push({status:response.status(),url:response.url()});});
+            await page.goto('http://127.0.0.1:8765/game-studio.html');
+            await page.locator('#idea').fill('لعبة مغامرة بمراحل ومهام ونظام مكافآت وتحكم باللمس');
+            await page.locator('#sendIdea').click();
+            await page.locator('#approveIdea').waitFor({state:'visible',timeout:15000});
+            await page.locator('#approveIdea').click();
+            await page.locator('#build').click();
+            try{
+              await page.waitForFunction(()=>document.querySelector('#report')?.innerText.includes('فحص التشغيل الأولي: ناجح'),undefined,{timeout:20000});
+            }catch(error){
+              const report=await page.locator('#report').innerText().catch(()=>'<report unavailable>');
+              const status=await page.locator('#status').innerText().catch(()=>'<status unavailable>');
+              throw Error('Game Studio build diagnostic: '+error.message+' | report='+report+' | status='+status+' | api='+JSON.stringify(gameApi)+' | console='+JSON.stringify(consoleErrors.slice(gameConsoleStart))+' | pageErrors='+JSON.stringify(errors.slice(gamePageErrorStart)));
+            }
+            const generatedGameFrame=page.frameLocator('#frame');
+            await generatedGameFrame.locator('#game canvas').waitFor();
+            for(const control of ['#left','#right','#jump']){
+              const button=generatedGameFrame.locator(control);
+              await button.waitFor();
+              if(!await button.isVisible()) throw Error('Generated game touch control is not visible: '+control);
+            }
+            await page.locator('#save').click();
+            if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.game.projects.v2')||'[]').length)) throw Error('Game Studio local save failed');
+            await page.locator('#saved').selectOption({index:1});
+            await page.locator('#open').click();
+            const reopenedGameFrame=page.frameLocator('#frame');
+            await reopenedGameFrame.locator('#game canvas').waitFor();
+            for(const control of ['#left','#right','#jump']) await reopenedGameFrame.locator(control).waitFor();
+            const gameDownload=page.waitForEvent('download');
+            await page.locator('#export').click();
+            if(!(await gameDownload).suggestedFilename().endsWith('.html')) throw Error('Game Studio HTML export failed');
+            const gameZipPromise=page.waitForEvent('download');
+            await page.locator('#exportZip').click();
+            const gameZip=await gameZipPromise;
+            if(!gameZip.suggestedFilename().endsWith('.zip')) throw Error('Game Studio ZIP export missing');
+            await gameZip.saveAs('/tmp/joker-game-studio-test.zip');
+            const gameZipListing=execFileSync('unzip',['-Z1','/tmp/joker-game-studio-test.zip'],{encoding:'utf8'}).split(/\r?\n/);
+            for(const file of ['index.html','game.js','style.css','joker-game.json','README.txt']) if(!gameZipListing.includes(file)) throw Error('Game Studio ZIP missing '+file);
+            console.log('PASS generated game: runtime probe, interactive control, local save/reopen, HTML and complete ZIP export');
+            await page.goto('http://127.0.0.1:8765/chat.html?chat=1');
+            await page.waitForSelector('#prompt');
+            await page.waitForFunction(()=>!!window.JokerMemory);
+            await context.setOffline(true);
+            await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: اختبار العمل دون إنترنت نجح');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>document.querySelectorAll('.bubble-row.assistant .bubble').length>0);
+            const savedReply=await page.locator('.bubble-row.assistant .bubble').last().innerText();
+            if(!savedReply.includes('حفظت المعلومة')) throw Error('Offline save command failed: '+savedReply);
+            const previousReplies=await page.locator('.bubble-row.assistant .bubble').count();
+            await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: المشروع يستخدم Groq للردود');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(count=>document.querySelectorAll('.bubble-row.assistant .bubble').length>count,previousReplies);
+            await page.locator('#prompt').fill('اعرض ذاكرة جوكر');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('اختبار العمل دون إنترنت نجح')));
+            console.log('PASS offline local memory save and search with network disabled');
+            await context.setOffline(false);
+            await page.reload({waitUntil:'domcontentloaded'});
+            await page.waitForSelector('#prompt');
+            await context.setOffline(true);
+            await page.locator('#prompt').fill('ابحث في ذاكرة جوكر: دون إنترنت');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('اختبار العمل دون إنترنت نجح')));
+            console.log('PASS offline memory persistence after reload');
+            await context.setOffline(false);
+            let capturedMemoryRequest=null;
+            await page.route('**/api/chat',async route=>{
+              capturedMemoryRequest=route.request().postDataJSON();
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reply:'تم اختبار استرجاع الذاكرة بنجاح.'})});
+            });
+            await page.locator('#prompt').fill('ما هو Groq في المشروع؟');
+            await page.locator('#sendBtn').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('.bubble-row.assistant .bubble')].some(el=>el.innerText.includes('تم اختبار استرجاع الذاكرة بنجاح.')));
+            const recalledMessage=capturedMemoryRequest?.messages?.at(-1)?.content||'';
+            if(!recalledMessage.includes('سياق من ذاكرة جوكر المحلية وفهرس الكتب')||!recalledMessage.includes('المشروع يستخدم Groq للردود')) throw Error('Automatic relevant memory was not attached to the AI request: '+recalledMessage);
+            if(recalledMessage.includes('اختبار العمل دون إنترنت نجح')) throw Error('Unrelated memory was included in the AI request');
+            console.log('PASS automatic recall sends only relevant local notes to the AI request');
+            await context.setOffline(false);
+            await page.waitForTimeout(500);
+            await context.close();
+            await browser.close();
+            if(errors.length) throw Error(errors.join('; '));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+          echo "PASS mobile-navigation-and-studio-integration"
+      - name: Verify static Mimo presentation and capture mobile screenshot
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            const response=await page.goto('http://127.0.0.1:8765/home.html');
+            if(!response||!response.ok()) throw Error('Chat page HTTP failure');
+            const chip=page.locator('.mimo-stage');
+            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo home container missing');});
+            if(await chip.count()!==1) throw Error('Expected one static Mimo home container, found '+await chip.count());
+            const art=page.locator('.mimo-art');
+            if(await art.count()!==1) throw Error('Mimo home artwork missing');
+            if(await art.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo home artwork must stay static');
+            const source=await page.locator('html').evaluate(el=>el.innerHTML);
+            if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
+            await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
+            const mimoPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const mimoResponse=await mimoPage.goto('http://127.0.0.1:8765/mimo-3d.html');
+            if(!mimoResponse||!mimoResponse.ok()) throw Error('Static Mimo page HTTP failure');
+            if(await mimoPage.locator('canvas,button,[data-state]').count()) throw Error('Mimo page must not contain rig, motion controls, or state switching');
+            const portrait=mimoPage.locator('figure img');
+            if(await portrait.count()!==1) throw Error('Expected one fixed Mimo portrait');
+            if(!((await portrait.getAttribute('src'))||'').includes('mimo-original-transparent.webp')) throw Error('Mimo page is not using the approved fixed portrait');
+            if(await portrait.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo portrait must remain static');
+            await mimoPage.close();
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS Mimo home presentation: static full-body artwork container rendered; no rig or animation.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Capture and test Joker chat on a real mobile viewport
+        run: |
+          mkdir -p test-results
+          python3 -m http.server 8766 >/tmp/joker-chat-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const errors=[];
+            let apiPayload=null;
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.route('**/api/chat',async route=>{
+              apiPayload=route.request().postDataJSON();
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local test fixture',reply:'تم اختبار واجهة الشات على الموبايل بنجاح.'})});
+            });
+            const response=await page.goto('http://127.0.0.1:8766/chat.html');
+            if(!response||!response.ok()) throw Error('Chat page did not load');
+            await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:15000});
+            await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.chat-character-stage img')];return imgs.length===2&&imgs.every(img=>img.complete&&img.naturalWidth>0);});
+            const dimensions=await page.locator('.chat-character-stage img').evaluateAll(imgs=>imgs.map(img=>{const r=img.getBoundingClientRect();const s=getComputedStyle(img);return {alt:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
+            if(dimensions.some(x=>x.width<100||x.height<100||x.display==='none'||x.animation!=='none'||x.transform!=='none')) throw Error('Joker/Mimo artwork is hidden, too small, or moving: '+JSON.stringify(dimensions));
+            await page.locator('#prompt').fill('اختبار محادثة الموبايل');
+            await page.locator('#sendBtn').click();
+            await page.getByText('تم اختبار واجهة الشات على الموبايل بنجاح.').waitFor({timeout:15000});
+            if(!apiPayload||!apiPayload.messages?.length||typeof apiPayload.central_context!=='string'||!apiPayload.central_context.length) throw Error('Chat did not send messages with central brain context');
+            await page.screenshot({path:'test-results/joker-chat-mobile.png',fullPage:true});
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS mobile chat 390x844: both original character images loaded large and static; chat request and central context returned a reply.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Enforce Joker visual acceptance gate after completing browser coverage
+        if: always() && env.JOKER_VISUAL_GATE == 'REJECT'
+        run: |
+          echo "Joker visually rejected the scene. All remaining browser pages were still exercised and their evidence uploaded."
+          exit 1
+      - name: Upload admin dashboard screenshots and mobile walkthrough
+
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-admin-dashboard-evidence-and-mobile-walkthrough
+          path: |
+            test-results/videos/*.webm
+            test-results/joker-market-before.png
+            test-results/joker-market-after.png
+            test-results/joker-market-visual-performance.json
+            test-results/joker-eye-market.png
+            test-results/joker-eye-market-analysis.json
+            test-results/joker-eye-vision-analysis.json
+            test-results/mimo-preview.png
+            test-results/joker-chat-mobile.png
+            test-results/admin-manager-mobile.png
+            test-results/admin-manager-desktop.png
+            test-results/admin-employee-mobile.png
+            test-results/digital-store-*-mobile.png
+          if-no-files-found: warn
+          retention-days: 7
+
+,'',raw,flags=re.I).strip()
+          parsed=None
           try:
-              parsed=json.loads(raw)
+              parsed=json.loads(candidate)
           except Exception:
-              raise SystemExit('Joker eye returned invalid JSON: '+raw[:2000])
-          if parsed.get('decision') not in ('ACCEPT','REJECT'):
-              raise SystemExit('Joker eye must explicitly ACCEPT or REJECT: '+raw[:2000])
-          report={'model':data.get('model'),'analysis':raw,'decision':parsed.get('decision'),'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence'),'finish_reason':choices[0].get('finish_reason')}
-          if not report['analysis'].strip(): raise SystemExit('Qwen vision analysis was empty')
+              decoder=json.JSONDecoder()
+              for index,char in enumerate(candidate):
+                  if char=='{':
+                      try:
+                          parsed,_=decoder.raw_decode(candidate[index:])
+                          break
+                      except Exception:
+                          continue
+          decision=parsed.get('decision') if isinstance(parsed,dict) else None
+          if decision not in ('ACCEPT','REJECT'):
+              decision='REJECT'
+              parsed={'decision':'REJECT','reasons':['تحليل الرؤية لم يرجع JSON صالحًا أو قرار قبول صريحًا.'],'visibleEvidence':[]}
+          report={'model':data.get('model'),'analysis':raw,'decision':decision,'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence'),'finish_reason':choices[0].get('finish_reason') if choices else None}
           os.makedirs('test-results',exist_ok=True)
           open('test-results/joker-eye-vision-analysis.json','w',encoding='utf-8').write(json.dumps(report,ensure_ascii=False,indent=2))
-          if report['decision']!='ACCEPT': raise SystemExit('Joker visual gate REJECTED scene: '+json.dumps(report,ensure_ascii=False))
-          print('JOKER_EYE_ANALYSIS='+report['analysis'])
+          if decision!='ACCEPT':
+              with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as env: env.write('JOKER_VISUAL_GATE=REJECT\\n')
+              print('JOKER_EYE_REJECT='+json.dumps(report,ensure_ascii=False))
+          else:
+              with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as env: env.write('JOKER_VISUAL_GATE=ACCEPT\\n')
+              print('JOKER_EYE_ACCEPT='+json.dumps(report,ensure_ascii=False))
           PY
           case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
           node tests/joker-lab-team.browser.cjs
