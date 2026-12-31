@@ -1,0 +1,1 @@
+(function(root){"use strict";let data=null;async function load(){try{const r=await fetch("./lab-registry.json",{cache:"no-store"});if(r.ok)data=await r.json();}catch(_){}return data;}root.JokerSensoryRegistry={load,getData(){return data;}};load();})(globalThis);
