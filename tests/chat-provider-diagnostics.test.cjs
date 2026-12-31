@@ -30,11 +30,11 @@ test("Groq organization daily quota stops numbered-key retries and preserves the
  finally{global.fetch=oldFetch;for(const [i,k] of ["GROQ_API_KEY","GROQ_API_KEY_1","GROQ_API_KEY_2","GEMINI_API_KEY_1","OPENAI_API_KEY"].entries()){if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}}
 });;
 
-test("chat endpoint injects bounded learning references into the system prompt",async()=>{
+test("chat endpoint ignores stale client book context for ordinary messages",async()=>{
  const oldFetch=global.fetch,oldGroq=process.env.GROQ_API_KEY,oldGemini=process.env.GEMINI_API_KEY_1,oldOpenAI=process.env.OPENAI_API_KEY;let sent=null;
  process.env.GROQ_API_KEY="gsk_test_LEARNING";delete process.env.GEMINI_API_KEY_1;delete process.env.OPENAI_API_KEY;
  global.fetch=async(_url,options)=>{sent=JSON.parse(options.body);return{ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({choices:[{message:{content:"مرجع مقروء"}}]})}};
- try{const res=response();await handler({method:"POST",body:{messages:[{role:"user",content:"اشرح لوحة الإدارة"}],learning_context:"BOOK_REFERENCE_TEST"}},res);assert.equal(res.statusCode,200);assert.ok(sent.messages[0].content.includes("BOOK_REFERENCE_TEST"));assert.ok(sent.messages[0].content.includes("مرجع Joker Learning"));assert.ok(sent.messages[0].content.length<15000);}
+ try{const res=response();await handler({method:"POST",body:{messages:[{role:"user",content:"اشرح لوحة الإدارة"}],learning_context:"BOOK_REFERENCE_TEST"}},res);assert.equal(res.statusCode,200);assert.ok(!sent.messages[0].content.includes("BOOK_REFERENCE_TEST"));assert.ok(!sent.messages[0].content.includes("مرجع Joker Learning"));assert.ok(sent.messages[0].content.length<15000);}
  finally{global.fetch=oldFetch;if(oldGroq===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldGroq;if(oldGemini===undefined)delete process.env.GEMINI_API_KEY_1;else process.env.GEMINI_API_KEY_1=oldGemini;if(oldOpenAI===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldOpenAI;}
 });
 
