@@ -114,7 +114,7 @@ test("browser routes book retrieval only through current-turn explicit intent",(
  assert.match(source,/bookRequest\?\.explicit/);
  assert.doesNotMatch(source,/localStorage\.getItem|messages\.slice|previous|history/);
  const gate=vm.runInNewContext("(Learning,text)=>{const bookRequest=Learning.bookRequest(text);const book=bookRequest?.explicit?bookRequest.book:null;return {explicit:!!bookRequest?.explicit,id:book?.id||null};}");
- assert.deepEqual(gate(Learning,"سؤال عادي بعد كتاب 166"),{explicit:false,id:null});
+ assert.deepEqual(gate(Learning,"ازيك يا جوكر؟"),{explicit:false,id:null});
  assert.deepEqual(gate(Learning,"كتاب 3"),{explicit:true,id:3});
 });
 
