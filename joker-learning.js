@@ -59,7 +59,7 @@
   function approvedBooks(){return LEGACY_BOOKS.filter(book=>Number.isInteger(book.id)&&book.id>=1&&book.id<=165);}
   function bookRequest(value){
     const text=String(value||"").trim(),normalized=normalizeBookDigits(text);
-    const explicit=false;
+    const explicit=/(?:الكتاب|كتاب|\bbook\b)/i.test(normalized);
     const number=normalized.match(/(?:الكتاب|كتاب|\bbook\b)\s*(?:رقم\s*)?[:#-]?\s*(\d{1,4})(?!\d)/i);
     if(number){const id=Number(number[1]);return {explicit:true,id,book:approvedBooks().find(b=>b.id===id)||null,query:text};}
     const catalog=approvedBooks();
