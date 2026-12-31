@@ -349,6 +349,9 @@ async function localFallback(parsed, res, reason, attempts = []) {
       : await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
     const reply = typeof result === "string" ? result : (result?.reply || result?.text);
     if (typeof reply !== "string" || !reply.trim()) return false;
+    const diagnostic = localDiagnostics(reason, attempts);
+    const commit = /^[a-f0-9]{7,40}$/i.test(process.env.VERCEL_GIT_COMMIT_SHA || "") ? process.env.VERCEL_GIT_COMMIT_SHA : "unknown";
+    console.warn("[HORUS_EYE_ALERT]", JSON.stringify({reason:"CLOUD_FALLBACK",commit,providers:diagnostic.providers.map(p=>({provider:p.provider,tried:p.tried,status:p.lastStatus}))}));
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
     res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostic: localDiagnostics(reason, attempts), notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
