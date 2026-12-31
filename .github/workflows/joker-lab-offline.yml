@@ -1,0 +1,41 @@
+name: Joker Lab Raster and Offline Contracts
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - 'joker-game-art-bridge.js'
+      - 'lab-registry.json'
+      - 'game-studio.html'
+      - 'tests/joker-lab-team.test.cjs'
+      - 'tests/joker-lab-team.browser.cjs'
+      - 'tests/offline-game-runtime.test.cjs'
+      - '.github/workflows/joker-lab-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab-offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/joker-full-upgrade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run lab and offline contracts
+        run: node --test tests/joker-lab-team.test.cjs tests/offline-game-runtime.test.cjs
+      - name: Run lab browser test
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/game-studio.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/joker-lab-team.browser.cjs
