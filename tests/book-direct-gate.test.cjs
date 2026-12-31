@@ -1,50 +1,105 @@
 "use strict";
-const test=require("node:test"), assert=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm");
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
 const path=require("node:path");
+const vm=require("node:vm");
 const handler=require("../api/chat.js");
+const Learning=require("../joker-learning.js");
 const html=fs.readFileSync(path.join(__dirname,"../chat.html"),"utf8");
-const start=html.indexOf("  const latestBookUser=");
-const end=html.indexOf("  try{",start);
-assert.ok(start>=0&&end>start);
-const browserGuard=vm.runInNewContext("(messages,userPrompt)=>{"+html.slice(start,end)+";return true;}");
-async function request(id){
- let code,body;
- const res={setHeader(){},status(n){code=n;return this;},json(x){body=x;return this;}};
- await handler({method:"POST",body:{messages:[{role:"user",content:"كتاب "+id}]}},res);
- return {code,body};
-}
-for(const id of [166,176,210]){
- test("API rejects excluded book "+id,async()=>{
-  const {code,body}=await request(id);
-  assert.equal(code,400);assert.equal(body.ok,false);assert.match(body.error,/1 إلى 165/);
- });
- test("browser rejects excluded book "+id,()=>{
-  assert.throws(()=>browserGuard([{role:"user",content:"كتاب "+id}],"كتاب "+id),/الكتاب غير متاح/);
- });
-}
-test("browser accepts approved book 3",()=>{
- assert.equal(browserGuard([{role:"user",content:"كتاب 3"}],"كتاب 3"),true);
-});
-test("injected brain context cannot turn a normal prompt into an excluded-book request",()=>{
- const content="اختبار محادثة عادي\\n\\nملاحظات من ذاكرة جوكر المحلية: الفهرس المعتمد 1 إلى 165؛ مثال كتاب 210 غير متاح.";
- assert.equal(browserGuard([{role:"user",content}],"اختبار محادثة عادي"),true);
-});
-test("approved catalog and retrieval contain exactly 165 books",()=>{
- const books=require("../joker-learning.js").books();
+
+test("approved catalog is the sole source and contains exactly IDs 1..165",()=>{
+ const books=Learning.books();
  assert.equal(books.length,165);
- assert.ok(books.every(b=>Number.isInteger(b.id)&&b.id>=1&&b.id<=165));
- const result=require("../lib/joker-book-retrieval.js").retrieveForAgent("CSV ملف القيم غير رقمية","knowledge");
- assert.ok(result.sources.some(s=>s.bookId===3));
+ assert.ok(books.every((b,i)=>b.id===i+1));
+ assert.ok(!books.some(b=>b.id>=166));
 });
 
-test("library rejects excluded books before fetching",async()=>{
- const source=fs.readFileSync(path.join(__dirname,"../library.html"),"utf8");
- const fn=source.slice(source.indexOf("async function openBook(b)"),source.indexOf("document.getElementById('backToBooks').onclick"));
- const books=[{id:3,path:"knowledge/books/003.md"}];
- let calls=0;
- const ctx={books,fetch:()=>{calls++;throw Error("unexpected fetch")}};
- const open=vm.runInNewContext(fn+";openBook",ctx);
- for(const id of [166,176,210]) await open({id,path:"docs/books/"+id+".md"});
- assert.equal(calls,0);
- assert.match(source,/Number\(b.id\)>=1&&Number\(b.id\)<=165/);
+test("ordinary current message never inherits a previous book request or stale client context",()=>{
+ const body={messages:[
+  {role:"user",content:"كتاب 166"},
+  {role:"assistant",content:"الكتاب غير متاح"},
+  {role:"user",content:"ازيك يا جوكر؟"}
+ ],learning_context:"الكتاب المرجعي: 166 — old stale book\nمصدر المعرفة: 166 — docs/books/166.md"};
+ const parsed=handler.validateChatRequest(body);
+ assert.ok(parsed);
+ assert.equal(parsed.learningReference,null);
+ assert.equal(parsed.trustedBook,null);
+ assert.equal(parsed.bookEvidence,null);
+ assert.equal(Learning.bookRequest("ازيك يا جوكر؟").explicit,false);
+});
+
+test("approved numbered book resolves from the trusted source",()=>{
+ const request=Learning.bookRequest("عايز أتعلم من كتاب 3");
+ assert.equal(request.explicit,true);
+ assert.equal(request.id,3);
+ assert.equal(request.book.title,"Python Programming Guide");
+ const parsed=handler.validateChatRequest({messages:[{role:"user",content:"عايز أتعلم من كتاب 3"}]});
+ assert.ok(parsed);
+ assert.equal(parsed.learningReference.id,3);
+ assert.equal(parsed.trustedBook.id,3);
+ assert.ok(parsed.trustedBook.content.length>0);
+});
+
+test("approved exact book title is explicit even without the word book",()=>{
+ const request=Learning.bookRequest("Kotlin Programming Guide");
+ assert.equal(request.explicit,true);
+ assert.equal(request.book.id,1);
+ const parsed=handler.validateChatRequest({messages:[{role:"user",content:"Kotlin Programming Guide"}]});
+ assert.equal(parsed.learningReference.id,1);
+});
+
+test("book 166 is not active and suggests the nearest approved books",()=>{
+ const request=Learning.bookRequest("كتاب 166");
+ assert.equal(request.explicit,true);
+ assert.equal(request.book,null);
+ assert.deepEqual(Learning.suggestBooks("كتاب 166",3).map(b=>b.id),[165,164,163]);
+});
+
+test("unknown explicit book name returns suggestions without inventing a book",()=>{
+ const request=Learning.bookRequest("كتاب عن الحوسبة الكمومية");
+ assert.equal(request.explicit,true);
+ assert.equal(request.book,null);
+ assert.equal(Learning.suggestBooks("كتاب عن الحوسبة الكمومية",3).length,3);
+});
+
+test("book gate audit emits only intent, id, and commit metadata",async()=>{
+ const originalWarn=console.warn,originalCommit=process.env.VERCEL_GIT_COMMIT_SHA;
+ let line="";
+ console.warn=(...args)=>{line=args.join(" ");};
+ process.env.VERCEL_GIT_COMMIT_SHA="a".repeat(40);
+ try{
+  let status=0,payload;
+  const res={setHeader(){},status(n){status=n;return this;},json(value){payload=value;return this;}};
+  await handler({method:"POST",body:{messages:[{role:"user",content:"كتاب 166"}]}},res);
+  assert.equal(status,200);
+  assert.equal(payload.code,"BOOK_NOT_AVAILABLE");
+  assert.equal(payload.provider,"Joker Library");
+  assert.equal(payload.fallback,false);
+  assert.deepEqual(payload.book_suggestions.map(b=>b.id),[165,164,163]);
+  assert.match(line,/"explicitBookRequest":true/);
+  assert.match(line,/"bookId":166/);
+  assert.match(line,/"commit":"a{40}"/);
+  assert.ok(!line.includes("كتاب 166"));
+ }finally{
+  console.warn=originalWarn;
+  if(originalCommit===undefined)delete process.env.VERCEL_GIT_COMMIT_SHA;else process.env.VERCEL_GIT_COMMIT_SHA=originalCommit;
+ }
+});
+
+test("browser routes book retrieval only through current-turn explicit intent",()=>{
+ const start=html.indexOf("  const bookRequest=window.JokerLearning?.bookRequest?.(originalUserText);");
+ const end=html.indexOf("    const reference=await fetch",start);
+ assert.ok(start>=0&&end>start);
+ const source=html.slice(start,end);
+ assert.match(source,/bookRequest\?\.explicit/);
+ assert.doesNotMatch(source,/localStorage\.getItem|messages\.slice|previous|history/);
+ const gate=vm.runInNewContext("(Learning,text)=>{const bookRequest=Learning.bookRequest(text);const book=bookRequest?.explicit?bookRequest.book:null;return {explicit:!!bookRequest?.explicit,id:book?.id||null};}");
+ assert.deepEqual(gate(Learning,"سؤال عادي بعد كتاب 166"),{explicit:false,id:null});
+ assert.deepEqual(gate(Learning,"كتاب 3"),{explicit:true,id:3});
+});
+
+test("legacy local chat storage is not deleted or reset by the book gate",()=>{
+ assert.match(html,/const STORE_KEY="joker\.local\.v1"/);
+ assert.doesNotMatch(html,/localStorage\.removeItem\(\s*STORE_KEY/);
 });
