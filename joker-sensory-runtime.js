@@ -70,6 +70,7 @@ function installObservers(){
  }
 }
 function destroy(){for(const fn of state.cleanup.splice(0)){try{fn();}catch(_){}}state.installed=false;state.observersInstalled=false;state.fetchWrapped=false;}
+refreshAgents();
 const api={install,record,observe,snapshot,forAgent,subscribe,destroy,channels:CHANNELS.slice()};
 return Object.freeze(api);
 });

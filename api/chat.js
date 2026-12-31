@@ -5,6 +5,7 @@ const { requestedSection, sectionFromText } = require("../lib/book-section.js");
 const { getProviderKeys } = require("../lib/provider-keys.js");
 require("../joker-sensory-registry.js");
 const JokerSensoryRuntime = require("../joker-sensory-runtime.js");
+JokerSensoryRuntime.install();
 const JokerAgentRouter = require("../lib/joker-agent-router.js");
 const DeterministicIntentRouter = require("../lib/deterministic-intent-router.js");
 const JokerCentralBrain = require("../joker-central-brain.js");
