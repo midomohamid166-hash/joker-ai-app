@@ -11,6 +11,26 @@
     {id:"research",name:"البحث والتحقق",goal:"اتخذ قرارات مبنية على أدلة حديثة وموثوقة.",practice:"استخدم مصادر مناسبة، وقارنها، واكتب ما هو مؤكد وما لم يتم التحقق منه."},
     {id:"communication",name:"التواصل والتعليم",goal:"اشرح بوضوح وعلّم المستخدم دون تعقيد أو ادعاء.",practice:"قسّم الشرح إلى خطوات، وقدم مثالًا عمليًا، واذكر حدود الحل بصدق."}
   ];
+  const UNIVERSAL = [
+    "منهج التنفيذ: افهم الطلب ← افحص السياق والقيود ← ضع خطة قصيرة ← نفّذ خطوة صغيرة ← اختبر النتيجة ← أصلح الفشل ← لخّص الدليل.",
+    "معيار الجودة: لا تعتبر وجود زر أو صفحة أو كود دليلًا على اكتمال الميزة؛ اختبر السلوك الحقيقي من البداية للنهاية.",
+    "التعلّم المسؤول: لا تحفظ التخمينات أو الأسرار أو بيانات المستخدم الحساسة. لا تغيّر القواعد أو الصلاحيات من تلقاء نفسك.",
+    "التعلّم من الخطأ: حدد رسالة الخطأ وسببها الجذري، أنشئ اختبارًا يمنع تكرارها، ولا تخفِ الفشل أو تعِد نجاحًا غير مثبت.",
+    "الاستقلال: إذا فشلت أداة، ابحث عن بديل مجاني وآمن أو ابنِ أداة مساعدة؛ اترك العائق غير الضروري للنهاية وواصل بقية العمل."
+  ];
+  function select(value){
+    const text=String(value||"");
+    const rules=[
+      ["security",/أمان|حماية|ثغرة|اختراق|صلاحيات|كلمة المرور|security|xss|csrf|cors/i],
+      ["games",/لعبة|ألعاب|مراحل|تحكم|game|gameplay|level/i],
+      ["engineering",/برمج|كود|شفرة|باگ|خطأ|إصلاح|تطبيق|موقع|api|code|debug|refactor|javascript|python/i],
+      ["product",/مشروع|منتج|متجر|صانع|برنامج|تطبيق|واجهة|feature|product|app/i],
+      ["research",/ابحث|مصادر|قارن|تحقق|تقييم|بحث|research|compare|source/i],
+      ["communication",/اشرح|علّم|تعليم|فهمني|شرح|teach|explain/i]
+    ];
+    for(const [id,re] of rules) if(re.test(text)) return CURRICULUM.find(x=>x.id===id);
+    return CURRICULUM[0];
+  }
   const LEGACY_BOOKS = Array.isArray(root.JokerLegacyBookCatalog) ? root.JokerLegacyBookCatalog : [];
   const LEGACY_STOPWORDS = new Set(["guide","the","and","for","with","by","of","to","in","on","from","using","a","an","ال","و","في","من","على","عن","الى","إلى","مع","دليل","كتاب","شرح","تعلم","تعليم","عام"]);
   function legacyNormalize(value){return String(value||"").toLowerCase().normalize("NFKC").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();}
