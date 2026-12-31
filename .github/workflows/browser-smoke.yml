@@ -33,9 +33,16 @@ jobs:
           node tests/frozen-market-review.browser.cjs
           node tests/market-visual-performance.browser.cjs
           test -s test-results/joker-market-after.png
-          IMAGE_B64="$(base64 -w0 test-results/joker-market-after.png)"
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY missing; server vision proof cannot run"; exit 1; fi
-          jq -n --arg image "$IMAGE_B64" '{model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:"أنت عين جوكر ومراجع قبول صارم. حلل لقطة اللعبة الفعلية على 844x390. أخرج JSON فقط بالمفاتيح decision وreasons وvisibleEvidence. decision يجب أن تكون ACCEPT أو REJECT. ارفض إذا ظهر حد أسود خارجي حول الشخصية أو الذئب أو البيوت، أو غابت الظلال الناعمة، أو الوهج غائب، أو الانعكاس خارج سطح النهر أو الطريق أو موضعه غير صحيح، أو الضباب أو طبقات الطقس أو دخان المداخن غير ظاهر. لا تعتبر مجرد وجود ألوان دليلا. إذا لم تستطع رؤية شرط بوضوح فارفضه واذكر السبب."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:220,temperature:0}' > /tmp/joker-eye-request.json
+          python3 - <<'PY'
+          import base64,json
+          with open('test-results/joker-market-after.png','rb') as f:
+              image=base64.b64encode(f.read()).decode('ascii')
+          prompt="أنت عين جوكر ومراجع قبول صارم. حلل لقطة اللعبة الفعلية على 844x390. أخرج JSON فقط بالمفاتيح decision وreasons وvisibleEvidence. decision يجب أن تكون ACCEPT أو REJECT. ارفض إذا ظهر حد أسود خارجي حول الشخصية أو الذئب أو البيوت، أو غابت الظلال الناعمة، أو الوهج غائب، أو الانعكاس خارج سطح النهر أو الطريق أو موضعه غير الصحيح، أو الضباب أو طبقات الطقس أو دخان المداخن غير ظاهر. لا تعتبر مجرد وجود ألوان دليلا. إذا لم تستطع رؤية شرط بوضوح فارفضه واذكر السبب."
+          payload={"model":"qwen/qwen3.8-27b","messages":[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":"data:image/png;base64,"+image}}]}],"max_tokens":220,"temperature":0}
+          with open('/tmp/joker-eye-request.json','w',encoding='utf-8') as f:
+              json.dump(payload,f,ensure_ascii=False)
+          PY
           HTTP_CODE="$(curl -sS -o /tmp/joker-eye-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/joker-eye-request.json)"
           echo "JOKER_EYE_HTTP=$HTTP_CODE"
           python3 - <<'PY'
