@@ -52,6 +52,7 @@ const fs = require("node:fs");
     await browserPage.locator("#settingsBtn").click();
     const stamp = browserPage.locator('[data-testid="commit-sha"]');
     await stamp.waitFor({ state: "visible" });
+    await browserPage.waitForFunction(value => document.querySelector('[data-testid="commit-sha"]')?.textContent.trim() === "Commit: " + value, expected, { timeout: 15000 });
     assert.equal((await stamp.innerText()).trim(), "Commit: " + expected);
     fs.mkdirSync("test-results", { recursive: true });
     await browserPage.screenshot({ path: "test-results/phase1-preview-commit.png", fullPage: true });
