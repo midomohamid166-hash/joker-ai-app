@@ -363,102 +363,6 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
           echo "PASS mobile-navigation-and-studio-integration"
-      - name: Verify static Mimo presentation and capture mobile screenshot
-        run: |
-          node <<'NODE'
-          const {chromium}=require('playwright');
-          (async()=>{
-            const browser=await chromium.launch({headless:true});
-            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-            const errors=[];
-            page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto('http://127.0.0.1:8765/home.html');
-            if(!response||!response.ok()) throw Error('Chat page HTTP failure');
-            const chip=page.locator('.mimo-stage');
-            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo home container missing');});
-            if(await chip.count()!==1) throw Error('Expected one static Mimo home container, found '+await chip.count());
-            const art=page.locator('.mimo-art');
-            if(await art.count()!==1) throw Error('Mimo home artwork missing');
-            if(await art.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo home artwork must stay static');
-            const source=await page.locator('html').evaluate(el=>el.innerHTML);
-            if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
-            await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
-            const mimoPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-            const mimoResponse=await mimoPage.goto('http://127.0.0.1:8765/mimo-3d.html');
-            if(!mimoResponse||!mimoResponse.ok()) throw Error('Static Mimo page HTTP failure');
-            if(await mimoPage.locator('canvas,button,[data-state]').count()) throw Error('Mimo page must not contain rig, motion controls, or state switching');
-            const portrait=mimoPage.locator('figure img');
-            if(await portrait.count()!==1) throw Error('Expected one fixed Mimo portrait');
-            if(!((await portrait.getAttribute('src'))||'').includes('mimo-original-transparent.webp')) throw Error('Mimo page is not using the approved fixed portrait');
-            if(await portrait.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo portrait must remain static');
-            await mimoPage.close();
-            if(errors.length) throw Error(errors.join('; '));
-            console.log('PASS Mimo home presentation: static full-body artwork container rendered; no rig or animation.');
-            await browser.close();
-          })().catch(e=>{console.error(e);process.exit(1)});
-          NODE
-      - name: Capture and test Joker chat on a real mobile viewport
-        run: |
-          mkdir -p test-results
-          python3 -m http.server 8766 >/tmp/joker-chat-http.log 2>&1 &
-          SERVER_PID=$!
-          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
-          node <<'NODE'
-          const {chromium}=require('playwright');
-          (async()=>{
-            const browser=await chromium.launch({headless:true});
-            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-            const errors=[];
-            let apiPayload=null;
-            page.on('pageerror',e=>errors.push(e.message));
-            await page.route('**/api/chat',async route=>{
-              apiPayload=route.request().postDataJSON();
-              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local test fixture',reply:'تم اختبار واجهة الشات على الموبايل بنجاح.'})});
-            });
-            const response=await page.goto('http://127.0.0.1:8766/chat.html');
-            if(!response||!response.ok()) throw Error('Chat page did not load');
-            await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:15000});
-            await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.chat-character-stage img')];return imgs.length===2&&imgs.every(img=>img.complete&&img.naturalWidth>0);});
-            const dimensions=await page.locator('.chat-character-stage img').evaluateAll(imgs=>imgs.map(img=>{const r=img.getBoundingClientRect();const s=getComputedStyle(img);return {alt:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
-            if(dimensions.some(x=>x.width<100||x.height<100||x.display==='none'||x.animation!=='none'||x.transform!=='none')) throw Error('Joker/Mimo artwork is hidden, too small, or moving: '+JSON.stringify(dimensions));
-            await page.locator('#prompt').fill('اختبار محادثة الموبايل');
-            await page.locator('#sendBtn').click();
-            await page.getByText('تم اختبار واجهة الشات على الموبايل بنجاح.').waitFor({timeout:15000});
-            if(!apiPayload||!apiPayload.messages?.length||typeof apiPayload.central_context!=='string'||!apiPayload.central_context.length) throw Error('Chat did not send messages with central brain context');
-            await page.screenshot({path:'test-results/joker-chat-mobile.png',fullPage:true});
-            if(errors.length) throw Error(errors.join('; '));
-            console.log('PASS mobile chat 390x844: both original character images loaded large and static; chat request and central context returned a reply.');
-            await browser.close();
-          })().catch(e=>{console.error(e);process.exit(1)});
-          NODE
-      - name: Enforce Joker visual acceptance gate after completing browser coverage
-        if: ${{ always() && env.JOKER_VISUAL_GATE == 'REJECT' }}
-        run: |
-          echo "Joker visually rejected the scene. All remaining browser pages were still exercised and their evidence uploaded."
-          exit 1
-      - name: Upload admin dashboard screenshots and mobile walkthrough
-
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: joker-admin-dashboard-evidence-and-mobile-walkthrough
-          path: |
-            test-results/videos/*.webm
-            test-results/joker-market-before.png
-            test-results/joker-market-after.png
-            test-results/joker-market-visual-performance.json
-            test-results/joker-eye-market.png
-            test-results/joker-eye-market-analysis.json
-            test-results/joker-eye-vision-analysis.json
-            test-results/mimo-preview.png
-            test-results/joker-chat-mobile.png
-            test-results/admin-manager-mobile.png
-            test-results/admin-manager-desktop.png
-            test-results/admin-employee-mobile.png
-            test-results/digital-store-*-mobile.png
-          if-no-files-found: warn
-          retention-days: 7
-
           case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
           node tests/joker-lab-team.browser.cjs
           node tests/project-library-navigation.browser.test.cjs
@@ -835,4 +739,98 @@ jobs:
             test-results/digital-store-*-mobile.png
           if-no-files-found: warn
           retention-days: 7
+      - name: Verify static Mimo presentation and capture mobile screenshot
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            const response=await page.goto('http://127.0.0.1:8765/home.html');
+            if(!response||!response.ok()) throw Error('Chat page HTTP failure');
+            const chip=page.locator('.mimo-stage');
+            await chip.waitFor({state:'attached',timeout:10000}).catch(()=>{throw Error('Static Mimo home container missing');});
+            if(await chip.count()!==1) throw Error('Expected one static Mimo home container, found '+await chip.count());
+            const art=page.locator('.mimo-art');
+            if(await art.count()!==1) throw Error('Mimo home artwork missing');
+            if(await art.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo home artwork must stay static');
+            const source=await page.locator('html').evaluate(el=>el.innerHTML);
+            if(source.includes('mimo-3d.html')||source.includes('syncMimoRig')) throw Error('Animated Mimo rig must remain disabled');
+            await page.screenshot({path:'test-results/mimo-preview.png',fullPage:true});
+            const mimoPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const mimoResponse=await mimoPage.goto('http://127.0.0.1:8765/mimo-3d.html');
+            if(!mimoResponse||!mimoResponse.ok()) throw Error('Static Mimo page HTTP failure');
+            if(await mimoPage.locator('canvas,button,[data-state]').count()) throw Error('Mimo page must not contain rig, motion controls, or state switching');
+            const portrait=mimoPage.locator('figure img');
+            if(await portrait.count()!==1) throw Error('Expected one fixed Mimo portrait');
+            if(!((await portrait.getAttribute('src'))||'').includes('mimo-original-transparent.webp')) throw Error('Mimo page is not using the approved fixed portrait');
+            if(await portrait.evaluate(el=>getComputedStyle(el).animationName)!=='none') throw Error('Mimo portrait must remain static');
+            await mimoPage.close();
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS Mimo home presentation: static full-body artwork container rendered; no rig or animation.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Capture and test Joker chat on a real mobile viewport
+        run: |
+          mkdir -p test-results
+          python3 -m http.server 8766 >/tmp/joker-chat-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const errors=[];
+            let apiPayload=null;
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.route('**/api/chat',async route=>{
+              apiPayload=route.request().postDataJSON();
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,provider:'Local test fixture',reply:'تم اختبار واجهة الشات على الموبايل بنجاح.'})});
+            });
+            const response=await page.goto('http://127.0.0.1:8766/chat.html');
+            if(!response||!response.ok()) throw Error('Chat page did not load');
+            await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:15000});
+            await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.chat-character-stage img')];return imgs.length===2&&imgs.every(img=>img.complete&&img.naturalWidth>0);});
+            const dimensions=await page.locator('.chat-character-stage img').evaluateAll(imgs=>imgs.map(img=>{const r=img.getBoundingClientRect();const s=getComputedStyle(img);return {alt:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
+            if(dimensions.some(x=>x.width<100||x.height<100||x.display==='none'||x.animation!=='none'||x.transform!=='none')) throw Error('Joker/Mimo artwork is hidden, too small, or moving: '+JSON.stringify(dimensions));
+            await page.locator('#prompt').fill('اختبار محادثة الموبايل');
+            await page.locator('#sendBtn').click();
+            await page.getByText('تم اختبار واجهة الشات على الموبايل بنجاح.').waitFor({timeout:15000});
+            if(!apiPayload||!apiPayload.messages?.length||typeof apiPayload.central_context!=='string'||!apiPayload.central_context.length) throw Error('Chat did not send messages with central brain context');
+            await page.screenshot({path:'test-results/joker-chat-mobile.png',fullPage:true});
+            if(errors.length) throw Error(errors.join('; '));
+            console.log('PASS mobile chat 390x844: both original character images loaded large and static; chat request and central context returned a reply.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Enforce Joker visual acceptance gate after completing browser coverage
+        if: ${{ always() && env.JOKER_VISUAL_GATE == 'REJECT' }}
+        run: |
+          echo "Joker visually rejected the scene. All remaining browser pages were still exercised and their evidence uploaded."
+          exit 1
+      - name: Upload admin dashboard screenshots and mobile walkthrough
 
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-admin-dashboard-evidence-and-mobile-walkthrough
+          path: |
+            test-results/videos/*.webm
+            test-results/joker-market-before.png
+            test-results/joker-market-after.png
+            test-results/joker-market-visual-performance.json
+            test-results/joker-eye-market.png
+            test-results/joker-eye-market-analysis.json
+            test-results/joker-eye-vision-analysis.json
+            test-results/mimo-preview.png
+            test-results/joker-chat-mobile.png
+            test-results/admin-manager-mobile.png
+            test-results/admin-manager-desktop.png
+            test-results/admin-employee-mobile.png
+            test-results/digital-store-*-mobile.png
+          if-no-files-found: warn
+          retention-days: 7
