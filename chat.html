@@ -590,6 +590,7 @@ async function localGenerate({messages,persona,task,uiState,cloudError}){
  if(cloudError){try{const key="joker.horus.incidents.v1",items=JSON.parse(localStorage.getItem(key)||"[]");items.push({type:"cloud_connection_failure",status:Number.isInteger(cloudError.status)?cloudError.status:0,code:cloudError.debug?.reason||"NETWORK_ERROR",commit:window.JOKER_BUILD_COMMIT||"unknown",at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(-100)));}catch(_){}}
  return result;
 }
+localGenerate.canAnswer=input=>!!window.JokerLocalBrain?.canAnswer?.(input);
 window.localGenerate=localGenerate;
 window.JOKER_LOCAL_BRAIN_BUILD="local-brain-regex-fix-20261226";
 const brainRouter=window.JokerBrainRouter?.create({
