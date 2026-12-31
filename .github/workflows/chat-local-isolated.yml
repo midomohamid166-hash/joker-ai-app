@@ -1,14 +1,6 @@
 name: Local chat isolated
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/joker-full-upgrade]
-    paths:
-      - '.github/workflows/chat-local-isolated.yml'
-      - 'tests/chat-local-proof.cjs'
-      - 'chat.html'
-      - 'joker-shared-theme.js'
-      - 'joker-shared-theme.css'
 permissions:
   contents: read
 jobs:
