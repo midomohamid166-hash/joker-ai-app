@@ -59,7 +59,7 @@
           const normalized=typeof result==="string"?{reply:result}:result;
           if(!normalized||(!(typeof normalized.reply==="string"&&normalized.reply.trim())&&!(typeof normalized.text==="string"&&normalized.text.trim())))throw new Error("Local model returned an empty response");
           lastRoute={provider:normalized.provider||"Local",reason:onlineNow?"cloud_fallback":"offline_local",at:now()};
-          return {provider:normalized.provider||"Local",model:normalized.model||"on-device",result:normalized,cloudError:cloudError?{message:cloudError.message,status:cloudError.status||null}:null};
+          return {provider:normalized.provider||"Local",model:normalized.model||"on-device",result:normalized,cloudError:cloudError?{message:cloudError.message,status:Number.isInteger(cloudError.status)?cloudError.status:0,debug:cloudError.debug||null}:null};
         }catch(error){localError=error instanceof Error?error:new Error(String(error));}
       }
       const reason=!onlineNow?"Internet is unavailable":cloudError?cloudError.message:"No cloud provider is configured";
