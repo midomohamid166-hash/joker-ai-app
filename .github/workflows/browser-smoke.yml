@@ -22,7 +22,7 @@ jobs:
         if: contains(github.event.head_commit.message, '[live-storage-test]')
         run: node tests/digital-store-live-storage.test.cjs
       - name: Test local memory, identity, game approval, and provider routing
-        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/provider-key-centralization.test.cjs tests/chat-identity-ui.test.cjs tests/mimo-status-dashboard.test.cjs tests/data-status-provider-pools.test.cjs tests/game-studio.test.cjs tests/supabase-dev-target.test.cjs tests/joker-lab-team.test.cjs tests/joker-tts-server.test.cjs
+        run: node --test tests/joker-memory.test.cjs tests/joker-skills.test.cjs tests/studio-engine.test.cjs tests/joker-discovery.test.cjs tests/discovery-search.test.cjs api/mcp.test.js tests/cyber-lab.test.cjs tests/joker-books.test.cjs tests/admin-rbac.test.cjs tests/offline-sync.test.cjs tests/offline-sync-security.test.cjs tests/notification-delivery.test.cjs tests/notification-delivery-security.test.cjs tests/provider-key-centralization.test.cjs tests/chat-identity-ui.test.cjs tests/mimo-status-dashboard.test.cjs tests/data-status-provider-pools.test.cjs tests/game-studio.test.cjs tests/supabase-dev-target.test.cjs tests/joker-lab-team.test.cjs tests/joker-tts-server.test.cjs tests/offline-game-runtime.test.cjs
       - name: Check studio pages and record mobile navigation
         timeout-minutes: 25
         env:
