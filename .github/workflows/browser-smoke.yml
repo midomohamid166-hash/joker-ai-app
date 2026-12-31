@@ -459,33 +459,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-,'',raw,flags=re.I).strip()
-          parsed=None
-          try:
-              parsed=json.loads(candidate)
-          except Exception:
-              decoder=json.JSONDecoder()
-              for index,char in enumerate(candidate):
-                  if char=='{':
-                      try:
-                          parsed,_=decoder.raw_decode(candidate[index:])
-                          break
-                      except Exception:
-                          continue
-          decision=parsed.get('decision') if isinstance(parsed,dict) else None
-          if decision not in ('ACCEPT','REJECT'):
-              decision='REJECT'
-              parsed={'decision':'REJECT','reasons':['تحليل الرؤية لم يرجع JSON صالحًا أو قرار قبول صريحًا.'],'visibleEvidence':[]}
-          report={'model':data.get('model'),'analysis':raw,'decision':decision,'reasons':parsed.get('reasons'),'visibleEvidence':parsed.get('visibleEvidence'),'finish_reason':choices[0].get('finish_reason') if choices else None}
-          os.makedirs('test-results',exist_ok=True)
-          open('test-results/joker-eye-vision-analysis.json','w',encoding='utf-8').write(json.dumps(report,ensure_ascii=False,indent=2))
-          if decision!='ACCEPT':
-              with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as env: env.write('JOKER_VISUAL_GATE=REJECT\\n')
-              print('JOKER_EYE_REJECT='+json.dumps(report,ensure_ascii=False))
-          else:
-              with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as env: env.write('JOKER_VISUAL_GATE=ACCEPT\\n')
-              print('JOKER_EYE_ACCEPT='+json.dumps(report,ensure_ascii=False))
-          PY
           case "$HTTP_CODE" in 2*) ;; *) exit 1 ;; esac
           node tests/joker-lab-team.browser.cjs
           node tests/project-library-navigation.browser.test.cjs
