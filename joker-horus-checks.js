@@ -8,10 +8,10 @@ const commit=()=>document.getElementById('horusCommit')?.textContent||'غير م
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 const log=document.getElementById('senseLog'),progress=document.getElementById('senseProgress'),count=document.getElementById('senseCount');
 const all=data.agents.flatMap(a=>a.senses.map((s,i)=>({a,s,i,id:a.id+':'+i})));
-function save(){try{localStorage.setItem(key,JSON.stringify(results))}catch{}}
+function save(){try{localStorage.setItem(key,JSON.stringify(results))}catch{const w=document.getElementById('horusWarning');if(w){w.hidden=false;w.textContent='تعذر حفظ النتائج محليًا؛ لا تغلق الصفحة قبل مراجعتها.'}}}
 function line(t){log.prepend(el('p',new Date().toLocaleTimeString()+' · '+t));while(log.children.length>150)log.lastChild.remove()}
 function status(x){return results[x.id]?.status||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
-function refresh(){count.dir='rtl';count.textContent='المثبتة: '+all.filter(x=>status(x)==='ناجحة').length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id];n.textContent=status(x)==='ناجحة'?'مثبتة':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;if(v)n.title=v.detail+' · '+v.at}}}
+function refresh(){count.dir='rtl';count.textContent='المثبتة: '+all.filter(x=>status(x)==='ناجحة').length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id];n.textContent=status(x)==='ناجحة'?'مثبتة':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(status(x)==='ناجحة'?'مثبتة':status(x))+(v?' — '+v.detail+' · '+v.at+' · '+v.commit:' — لا يوجد دليل محفوظ');if(v)n.title=v.detail+' · '+v.at}}}
 async function check(x){
 const base={at:new Date().toISOString(),commit:commit()};let status='متعطلة',detail='لا يوجد موصل اختبار فعلي لهذه الوظيفة داخل التطبيق';
 try{
