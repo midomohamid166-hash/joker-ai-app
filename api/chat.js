@@ -330,16 +330,48 @@ async function localFallback(parsed, res, reason, attempts = []) {
   } catch (_) { return false; }
 }
 
+// Classified request rejection; no message content or credentials are logged.
+function rejectChat(res, status, reason) {
+  const commit = /^[a-f0-9]{7,40}$/i.test(process.env.VERCEL_GIT_COMMIT_SHA || "")
+    ? process.env.VERCEL_GIT_COMMIT_SHA : "unknown";
+  const _debug = { reason, status, commit };
+  console.warn("[HORUS_EYE_ALERT]", JSON.stringify(_debug));
+  return res.status(status).json({ ok: false, error: reason, code: reason, _debug });
+}
+function validationReason(body) {
+  const messages = Array.isArray(body?.messages) ? body.messages :
+    typeof body?.message === "string" ? [{ role: "user", content: body.message }] : [];
+  if (!messages.length) return "MISSING_MESSAGE";
+  if (messages.length > MAX_MESSAGES) return "TOO_MANY_MESSAGES";
+  let total = 0, imageCount = 0, imageTotal = 0;
+  for (const item of messages) {
+    if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return "INVALID_FIELD";
+    if (!item.content.trim()) return "MISSING_MESSAGE";
+    if (item.content.length > MAX_MESSAGE_CHARS) return "PAYLOAD_TOO_LARGE";
+    if (item.image !== undefined) {
+      if (item.role !== "user" || typeof item.image !== "string") return "INVALID_FIELD";
+      if (item.image.length > 3500000) return "PAYLOAD_TOO_LARGE";
+      if (!/^data:image\\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image)) return "INVALID_FIELD";
+      imageCount++; imageTotal += item.image.length;
+      if (imageCount > 3 || imageTotal > 3500000) return "PAYLOAD_TOO_LARGE";
+    }
+    total += item.content.length;
+    if (total > MAX_TOTAL_CHARS) return "PAYLOAD_TOO_LARGE";
+  }
+  if (messages[messages.length - 1].role !== "user") return "INVALID_FIELD";
+  return null;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
+    return rejectChat(res, 405, "METHOD_NOT_ALLOWED");
   }
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
-    catch { return res.status(400).json({ ok: false, error: "Invalid JSON" }); }
+    catch { return rejectChat(res, 400, "INVALID_JSON"); }
   }
   // Reject explicit excluded book requests before any book or provider access.
   const normalizeDigits = value => String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
@@ -347,10 +379,10 @@ module.exports = async function handler(req, res) {
   const explicitBook = normalizeDigits(lastUser?.content).match(/(?:الكتاب|كتاب|book)\s*(?:رقم\s*)?#?\s*(\d+)(?!\d)/i);
   const clientBook = normalizeDigits(body?.learning_context).match(/الكتاب المرجعي:\s*(\d+)/);
   if ([explicitBook, clientBook].some(m => m && (Number(m[1]) < 1 || Number(m[1]) > 165))) {
-    return res.status(400).json({ok:false, error:"الكتاب غير متاح. الكتب المعتمدة من 1 إلى 165 فقط."});
+    return rejectChat(res, 400, "BOOK_NOT_AVAILABLE");
   }
   const parsed = validate(body || {});
-  if (!parsed) return res.status(400).json({ ok: false, error: "Invalid messages" });
+  if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
   res.setHeader("X-Joker-Agent", parsed.agentSelection?.id || "joker-manager");
   res.setHeader("X-Joker-Execution", "server");
   if (parsed.bookEvidence?.sources?.length) res.setHeader("X-Joker-Book-Ids", parsed.bookEvidence.sources.map(source => source.bookId).join(","));
@@ -367,7 +399,7 @@ module.exports = async function handler(req, res) {
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", Math.min(deadline, Date.now() + 8000))) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", deadline)) return;
     if (await localFallback(parsed, res, "no_groq_key", { configured: providerKeyCounts, items: attempts })) return;
-    return res.status(503).json({ ok: false, error: "تعذر تشغيل المساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "AI_PROVIDERS_UNAVAILABLE" });
+    return rejectChat(res, 503, "AI_PROVIDERS_UNAVAILABLE");
   }
 
   const groqModel = parsed.hasImage
@@ -431,9 +463,9 @@ module.exports = async function handler(req, res) {
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({ ok: false, error: quotaMessage, code: "GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter });
+    return rejectChat(res, 429, "GROQ_DAILY_QUOTA_EXHAUSTED");
   }
-  return res.status(503).json({ ok: false, error: "تعذر الاتصال بالمساعد حاليًا. حاول مرة أخرى بعد قليل.", code: "GROQ_UNAVAILABLE" });
+  return rejectChat(res, 503, "GROQ_UNAVAILABLE");
 };
 
 // Expose the same request validation path for integration tests.
