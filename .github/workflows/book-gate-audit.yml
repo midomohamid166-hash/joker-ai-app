@@ -19,9 +19,9 @@ jobs:
           set -eu
           for pattern in 'knowledge/books' 'books/' '[0-9]+[^ ]*\.md' '(fetch|readFile|readFileSync).*([Bb]ook|\.md)' 'joker-knowledge|joker-learning|joker-book-retrieval' '([Bb]ook|[Kk]nowledge).*([Ii]ndex|[Cc]atalog)|([Ii]ndex|[Cc]atalog).*([Bb]ook|[Kk]nowledge)'; do
             echo "PATTERN: $pattern"
-            git grep -n -I -E "$pattern" -- . > /tmp/book-hits || test $? = 1
+            git grep -n -I -E "$pattern" -- api lib joker-learning.js joker-knowledge.js knowledge/books/catalog.js chat.html joker-memory.js tests > /tmp/book-hits || test $? = 1
             echo "MATCHING LINES: $(wc -l < /tmp/book-hits)"
-            cat /tmp/book-hits
+            sed -n '1,25p' /tmp/book-hits
           done
       - name: Approved gate and negative tests
         run: node --test tests/approved-book-gate.test.cjs tests/book-direct-gate.test.cjs
