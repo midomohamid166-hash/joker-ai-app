@@ -20,7 +20,7 @@ function explicitBookIntent(value) {
   if (number) return { id: Number(number[1]) };
   const books = JokerLearning?.books?.() || [];
   const normalized = t.toLowerCase();
-  const named = books.find(b => typeof b.title === "string" && b.title.trim().length > 3 && normalized.includes(b.title.trim().toLowerCase()));
+  const named = /(?:كتاب|الكتاب|book|مرجع|مصدر)/i.test(t) && books.find(b => typeof b.title === "string" && b.title.trim().length > 3 && normalized.includes(b.title.trim().toLowerCase()));
   return named ? { id: Number(named.id) } : null;
 }
 
@@ -406,7 +406,9 @@ module.exports = async function handler(req, res) {
   const normalizeDigits = value => String(value || "").replace(/[٠-٩۰-۹]/g, c => String("٠١٢٣٤٥٦٧٨٩".includes(c) ? "٠١٢٣٤٥٦٧٨٩".indexOf(c) : "۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
   const lastUser = Array.isArray(body?.messages) ? [...body.messages].reverse().find(m => m?.role === "user") : null;
   const intent = explicitBookIntent(lastUser?.content || body?.message);
-  if (intent && (intent.id < 1 || intent.id > 165)) return rejectChat(res, 400, "BOOK_NOT_AVAILABLE");
+  if (intent && (intent.id < 1 || intent.id > 165)) {
+    return res.status(200).json({ ok: true, reply: "الكتاب المطلوب غير متاح في مكتبة جوكر الحالية. اختار كتابًا من المكتبة المتاحة.", provider: "Joker Library", model: "catalog", fallback: false, code: "BOOK_NOT_AVAILABLE" });
+  }
   // Stale client book context must not reject a general conversation.
   if (!intent && /الكتاب المرجعي:\s*\d+/.test(String(body?.learning_context || ""))) {
     console.warn("[HORUS_EYE_ALERT]", JSON.stringify({ reason: "STALE_BOOK_CONTEXT_IGNORED", previousReason: "BOOK_NOT_AVAILABLE", previousStatus: 400, route: "general" }));
