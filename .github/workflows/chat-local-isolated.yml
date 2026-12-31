@@ -1,0 +1,51 @@
+name: Local chat isolated
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - '.github/workflows/chat-local-isolated.yml'
+      - 'tests/chat-local-proof.cjs'
+      - 'chat.html'
+      - 'joker-shared-theme.js'
+      - 'joker-shared-theme.css'
+permissions:
+  contents: read
+jobs:
+  chat:
+    if: github.ref == 'refs/heads/feature/joker-full-upgrade'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser tooling
+        run: |
+          mkdir -p evidence
+          echo 'Browser tooling installation started' > evidence/setup.log
+          mkdir -p /tmp/home-test
+          cd /tmp/home-test
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Offline chat proof
+        run: |
+          mkdir -p evidence
+          sudo unshare --net -- bash -c '
+            set -eu
+            ip link set lo up
+            PLAYWRIGHT_BROWSERS_PATH=/home/runner/.cache/ms-playwright NODE_PATH=/tmp/home-test/node_modules node tests/chat-local-proof.cjs
+          '
+          sudo chown -R "$(id -u):$(id -g)" evidence
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chat-local-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 1
