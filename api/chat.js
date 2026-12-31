@@ -342,7 +342,9 @@ async function localFallback(parsed, res, reason, attempts = []) {
   if (!parsed.hasImage && (!localBrain || typeof localBrain.generate !== "function")) return false;
   try {
     // The local rules engine is text-only. Never pretend it analyzed image pixels.
-    const result = parsed.hasImage
+    const last = [...parsed.messages].reverse().find(m=>m.role==="user")?.content || "";
+    const greeting = /^(?:اخبارك|أخبارك|ازيك|إزيك|اهلا|أهلا|مرحبا|مرحباً|السلام عليكم)(?:\s+يا\s+(?:ميمو|جوكر))?[؟?!.،,\s]*$/i.test(last.trim());
+    const result = greeting && !parsed.hasImage ? {reply:"أنا جوكر، تمام الحمد لله! أخبارك إيه؟",provider:"Joker Local",model:"offline-greeting"} : parsed.hasImage
       ? { reply: "لا أستطيع تحليل محتوى الصورة دون اتصال بمزوّد رؤية سحابي. أعد المحاولة عند توفر الاتصال.", provider: "Joker Local", model: "offline-vision-unavailable" }
       : await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
     const reply = typeof result === "string" ? result : (result?.reply || result?.text);
