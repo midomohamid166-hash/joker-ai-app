@@ -296,6 +296,24 @@ try {
   localBrain = globalThis.JokerLocalBrain || null;
 } catch (_) {}
 
+// Temporary, allowlisted diagnostics: never return provider error bodies or credentials.
+function localDiagnostics(reason, attempts) {
+  const items = Array.isArray(attempts?.items) ? attempts.items : [];
+  const configured = attempts?.configured || {};
+  const safeReason = ["no_groq_key", "groq_rate_limited", "groq_unavailable", "cloud_unavailable"].includes(reason) ? reason : "cloud_unavailable";
+  const providers = ["Groq", "Gemini"].map(provider => {
+    const rows = items.filter(x => x.provider === provider);
+    const clean = rows.map(x => {
+      const status = Number.isInteger(x.status) ? x.status : x.status === "NETWORK_ERROR" ? "NETWORK_ERROR" : "UNKNOWN";
+      return { provider, keyIndex: Number.isInteger(x.keyIndex) ? x.keyIndex : null, status,
+        reason: status === "NETWORK_ERROR" ? "network_error" : status === 401 || status === 403 ? "auth_rejected" : status === 429 ? "rate_limited" : typeof status === "number" && status >= 400 ? "http_error" : "no_usable_reply" };
+    });
+    return { provider, configured: Number(configured[provider.toLowerCase()] || 0), tried: clean.length,
+      failed: clean.length, lastStatus: clean.length ? clean[clean.length - 1].status : null, attempts: clean };
+  });
+  return { fallbackReason: safeReason, providers };
+}
+
 async function localFallback(parsed, res, reason, attempts = []) {
   if (!parsed.hasImage && (!localBrain || typeof localBrain.generate !== "function")) return false;
   try {
@@ -307,7 +325,7 @@ async function localFallback(parsed, res, reason, attempts = []) {
     if (typeof reply !== "string" || !reply.trim()) return false;
     res.setHeader("X-Joker-Brain", "local");
     res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
+    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostic: localDiagnostics(reason, attempts), notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
     return true;
   } catch (_) { return false; }
 }
