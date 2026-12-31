@@ -5,6 +5,10 @@ on:
     branches: [feature/joker-full-upgrade]
     paths:
       - '.github/workflows/home-theme-isolated.yml'
+      - 'tests/home-theme-proof.cjs'
+      - 'home.html'
+      - 'joker-shared-theme.js'
+      - 'joker-shared-theme.css'
 permissions:
   contents: read
 jobs:
@@ -15,72 +19,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 801648f3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install browser tooling only
+      - name: Install isolated browser tooling
         run: |
           mkdir -p /tmp/home-test
           cd /tmp/home-test
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.55.0
           npx playwright install --with-deps chromium
-      - name: Offline browser test
+      - name: Offline home proof
         run: |
           mkdir -p evidence
           sudo unshare --net -- bash -c '
             set -eu
             ip link set lo up
-            python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/home-http.log 2>&1 &
-            server=$!
-            trap "kill $server || true" EXIT
-            node <<'NODE'
-          const {chromium}=require("/tmp/home-test/node_modules/playwright");
-          const fs=require("fs");
-          (async()=>{
-            const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-            const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-            const blocked=[];
-            await context.route("**/*",route=>{
-              const u=new URL(route.request().url());
-              if(u.origin==="http://127.0.0.1:8765")return route.continue();
-              blocked.push(u.origin);return route.abort();
-            });
-            const page=await context.newPage(), results=[];
-            const shot=async name=>page.screenshot({path:"evidence/"+name+".png",fullPage:true});
-            await page.goto("http://127.0.0.1:8765/home.html");
-            await shot("01-home");
-            await page.locator("#settingsBtn").click();
-            await page.locator("#homeThemeSettings").click();
-            await page.locator("#settingsClose").click();
-            const theme=await page.locator("html").getAttribute("data-joker-theme");
-            await shot("02-theme");
-            await page.reload();
-            const persisted=await page.locator("html").getAttribute("data-joker-theme");
-            await shot("03-reload");
-            results.push({test:"theme persistence",theme,persisted,pass:theme==="light"&&persisted===theme});
-            const cards=page.locator(".cards .card[data-page]:not([hidden])");
-            const count=await cards.count();
-            for(let i=0;i<count;i++){
-              const card=cards.nth(i), label=await card.innerText(), expected=await card.getAttribute("data-page");
-              try{
-                await card.click();
-                await page.locator("#sectionView.show").waitFor();
-                const frame=page.frameLocator("#sectionFrame");
-                await frame.locator("body").waitFor();
-                const actual=await page.locator("#sectionFrame").getAttribute("src");
-                const loaded=await frame.locator("body").innerText();
-                results.push({label,expected,actual,pass:!!loaded.trim()&&new URL(actual).pathname.endsWith("/"+expected)});
-              }catch(e){results.push({label,expected,pass:false,error:String(e)});}
-              await page.locator("#backHome").click();
-            }
-            fs.writeFileSync("evidence/results.json",JSON.stringify({commit:"801648f3",results,blocked},null,2));
-            await browser.close();
-            if(results.some(r=>!r.pass)||!count)process.exitCode=1;
-          })().catch(e=>{console.error(e);process.exitCode=1});
-          NODE
+            NODE_PATH=/tmp/home-test/node_modules node tests/home-theme-proof.cjs
           '
           sudo chown -R "$(id -u):$(id -g)" evidence
       - name: Publish evidence
