@@ -1,4 +1,5 @@
 "use strict";
+// Legacy endpoint paths are rewritten here without changing their original handlers.
 const handlers = {
  "dev-task": require("../lib/api-handlers/dev-task.js"),
  evolution: require("../lib/api-handlers/evolution.js"),
