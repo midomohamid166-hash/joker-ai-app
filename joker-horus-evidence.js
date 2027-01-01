@@ -17,7 +17,7 @@ const report=[
 ['العين','PARTIAL','لقطة ونص DOM؛ لا وصف دلالي للصورة'],
 ['الودن','PARTIAL','توفر API فقط؛ لم يُختبر ميكروفون حي'],
 ['الكلام','PARTIAL','توفر API فقط؛ لم يُسمع الصوت فعليًا'],
-['المراقبة','BLOCKED','لا سجل مهام حي في النسخة المختبرة']
+['المراقبة','BLOCKED','دليل تاريخي للنسخة المرجعية fa0ad122: لم يوجد سجل مهام حي في النسخة المختبرة؛ ليس حكمًا على النشر الحالي ولا يُحتسب نجاحًا']
 ];
 const out=$('baselineReport');if(out){for(const [name,status,evidence] of report){const p=document.createElement('p');p.textContent=name+' · '+status+' · '+evidence;out.append(p)}}
 });
