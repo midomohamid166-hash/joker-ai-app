@@ -41,17 +41,10 @@ function loadPersisted(){
    state.counts[id]=(state.counts[id]||0)+1;
   }
  }catch(_){}
- try{
-  const saved=JSON.parse(root.localStorage?.getItem(PROOF_KEY)||"{}");
-  if(!saved||typeof saved!=="object"||Array.isArray(saved))return;
-  state.proofs=Object.create(null);
-  for(const [id,p] of Object.entries(saved)){
-   if(!p||p.schema!==1||typeof p.agentId!=="string"||typeof p.sense!=="string"||id!==proofId(p.agentId,p.sense))continue;
-   const agent=state.agents.find(a=>a.id===p.agentId);
-   if(!agent?.senses.some(s=>s.name===p.sense)||typeof p.source!=="string"||!p.source||typeof p.expected!=="string"||p.expected!==p.actual)continue;
-   state.proofs[id]=p;
-  }
- }catch(_){}
+ // Official proofs are deliberately not restored from browser storage.
+ // Client-controlled localStorage is untrusted and cannot establish independent review.
+ state.proofs=Object.create(null);
+ try{root.localStorage?.removeItem(PROOF_KEY);}catch(_){}
 }
 function safeMeta(meta){meta=meta&&typeof meta==="object"?meta:{};const out={};for(const k of ["status","code","durationMs","route","task","source","result","count","agentId","sense","channel","expected","actual","element","event"]){const v=meta[k];if(["string","number","boolean"].includes(typeof v)){const s=typeof v==="string"?v.slice(0,100):v;if(k!=="route"||!/[?&#]/.test(String(s)))out[k]=s;}}return out;}
 function classify(sense){const name=String(sense?.name||"");for(const [channel,re] of SENSE_RULES)if(re.test(name))return channel;return "domain";}
