@@ -83,6 +83,14 @@ function drawQuality(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:9 · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual;qualityHost.append(p);}
 }
 drawQuality();window.JokerSensoryRuntime?.subscribe?.(drawQuality);
+const memoryHost=document.createElement('section');if(panel)panel.append(memoryHost);
+function drawMemory(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الذاكرة'&&['joker.memory.save','joker.memory.search'].includes(e.meta?.source));
+ memoryHost.replaceChildren();const h=document.createElement('h4');h.textContent='ذاكرة جوكر المحلية — غير معتمد';memoryHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='احفظ معلومة وابحث عنها في المحادثة.';memoryHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:6 · '+new Date(e.at).toLocaleString()+' · '+e.meta.source+' · '+e.meta.actual;memoryHost.append(p);}
+}
+drawMemory();window.JokerSensoryRuntime?.subscribe?.(drawMemory);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
