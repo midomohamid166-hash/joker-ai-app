@@ -44,7 +44,7 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.ok(backend.every(x=>x.status==="planned_not_tested"&&x.evidence===null));
  const database=senses.filter(x=>x.agentId==="databases");
  assert.equal(database.length,10);
- assert.ok(database.every(x=>x.status==="verified"&&x.evidence.includes("53151727312")&&x.evidence.includes("c4bd0a95e367243c05164e574b53f4571798a322")));
+ assert.ok(database.every(x=>x.status==="verified"&&x.evidence.includes("53153588719")&&x.evidence.includes("28ef6938a461ed18d3581bae7a23982ee20b419f")));
  const ai=senses.filter(x=>x.agentId==="artificial-intelligence");
  assert.equal(ai.length,10);
  assert.ok(ai.every(x=>x.status==="verified"&&x.evidence.includes("53153204160")&&x.evidence.includes("53153203911")));
