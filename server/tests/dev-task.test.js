@@ -72,7 +72,9 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   assert.equal(r.payload.status, "pending_human_review");
   assert.equal(r.payload.applied, false);
   assert.equal(r.payload.deployed, false);
-  assert.deepEqual(r.payload.changes, [{ path: "index.html", content: "<main>Updated</main>" }]);\n  assert.equal(r.payload.specialistExecution.agentId, "software-engineering");\n  assert.equal(r.payload.specialistExecution.senses.length, 10);
+  assert.deepEqual(r.payload.changes, [{ path: "index.html", content: "<main>Updated</main>" }]);
+  assert.equal(r.payload.specialistExecution.agentId, "software-engineering");
+  assert.equal(r.payload.specialistExecution.senses.length, 10);
   const senses = runtime.forAgent("software-engineering").senses;
   assert.equal(senses.length, 10);
   assert.ok(senses.every(sense => sense.count > 0), "all ten specialist senses receive the file-analysis execution event");
