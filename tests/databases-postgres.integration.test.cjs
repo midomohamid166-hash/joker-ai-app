@@ -120,10 +120,11 @@ test("9/10 EXPLAIN ANALYZE executes a query plan and returns timing", async () =
   assert.ok(plan.Plan);
 });
 
-test("10/10 data-quality audit counts duplicates, nulls and invalid amounts from live rows", async () => {
-  await db.query("INSERT INTO users(id,email) VALUES(10,'quality@example.test')");
-  await db.query("INSERT INTO orders(id,user_id,amount,note) VALUES(10,10,1,NULL)");
-  const r = await db.query("SELECT count(*) FILTER (WHERE note IS NULL)::int AS null_notes, count(*) FILTER (WHERE amount < 0)::int AS invalid_amounts FROM orders");
+test("10/10 data-quality audit counts duplicate keys, nulls and invalid amounts from live rows", async () => {
+  await db.query("CREATE TABLE quality_events(event_key text NOT NULL, amount numeric, note text)");
+  await db.query("INSERT INTO quality_events VALUES('duplicate-key',1,NULL),('duplicate-key',-2,'invalid'),('unique-key',3,'ok')");
+  const r = await db.query("SELECT count(*) FILTER (WHERE note IS NULL)::int AS null_notes, count(*) FILTER (WHERE amount < 0)::int AS invalid_amounts, (SELECT count(*)::int FROM (SELECT event_key FROM quality_events GROUP BY event_key HAVING count(*) > 1) duplicates) AS duplicate_keys FROM quality_events");
   assert.equal(r.rows[0].null_notes, 1);
-  assert.equal(r.rows[0].invalid_amounts, 0);
+  assert.equal(r.rows[0].invalid_amounts, 1);
+  assert.equal(r.rows[0].duplicate_keys, 1);
 });
