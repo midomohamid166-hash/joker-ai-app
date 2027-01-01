@@ -32,7 +32,7 @@ test("the actual chat page loads Mimo's articulated rig before chat state initia
  const stateInit=chatHtml.indexOf("const mimoChat=createMimoChatState(");
  assert.ok(stateScript>=0&&rigScript>stateScript&&stateInit>rigScript);
  assert.ok(chatHtml.includes("window.JokerMimoRig?.set(state)"));
- assert.ok(chatHtml.includes("mimoRequest.thinking()"));
+ assert.ok(chatHtml.includes("mimoRequest?.thinking?.()"));
  assert.ok(chatHtml.includes("mimoRequest.cancel()"));
 });
 test("Mimo rig uses articulated image-space joints rather than whole-image tilt",()=>{
