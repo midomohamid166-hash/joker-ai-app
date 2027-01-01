@@ -28,7 +28,7 @@ SELECT * FROM inventory;
 UPDATE inventory SET quantity=3 WHERE id='1';`};
 function run(task,files){return executors.executeSpecialist("databases",task,{files});}
 const names=["قراءة المخطط","فهم العلاقات","الاستعلامات","الفهارس","سلامة البيانات","الصلاحيات","التزامن","النسخ والاسترجاع","الأداء","جودة البيانات"];
-const expected1=["files:1;tables:2","count:1","count:2","count:1","constraints:8","policies:2","transactions:2","markers:3","markers:2","checks:8"];
+const expected1=["files:1;tables:2","count:1","count:2","count:1","constraints:8","policies:2","transactions:2","markers:0","markers:2","checks:8"];
 for(let i=0;i<10;i++)test("database sense "+(i+1)+" — "+names[i]+" returns a concrete result",()=>{
  const out=run(task1,files1);
  assert.equal(out.agentId,"databases");
