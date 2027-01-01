@@ -91,6 +91,14 @@ function drawMemory(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:6 · '+new Date(e.at).toLocaleString()+' · '+e.meta.source+' · '+e.meta.actual;memoryHost.append(p);}
 }
 drawMemory();window.JokerSensoryRuntime?.subscribe?.(drawMemory);
+const geometryHost=document.createElement('section');if(panel)panel.append(geometryHost);
+function drawGeometry(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&['joker.composer.drag','joker.composer.viewport'].includes(e.meta?.source));
+ geometryHost.replaceChildren();const h=document.createElement('h4');h.textContent='حركة وحدود محرر جوكر — غير معتمد';geometryHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='افتح المحادثة وجرّب السحب داخل المحرر.';geometryHost.append(p);return;}
+ for(const e of rows.slice(-8).reverse()){const p=document.createElement('p');p.textContent=e.meta.sense+' · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual+' · '+e.meta.status;geometryHost.append(p);}
+}
+drawGeometry();window.JokerSensoryRuntime?.subscribe?.(drawGeometry);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
