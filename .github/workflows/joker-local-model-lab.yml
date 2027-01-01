@@ -64,8 +64,10 @@ jobs:
           WHISPER_CLI: /tmp/whisper.cpp/build/bin/whisper-cli
           JOKER_LOCAL_URL: http://127.0.0.1:8765/chat.html
         run: |
+          set +e
           node scripts/local-sensory-proof.cjs
           status=$?
+          set -e
           if [ "$status" -gt 2 ]; then exit "$status"; fi
           echo "Diagnostic completed; PARTIAL/BLOCKED are reported honestly and do not imply acceptance."
       - name: Independently re-run the proof harness from a clean evidence directory
