@@ -59,6 +59,10 @@ style.textContent=`
 @keyframes mimoJointRobe{to{transform:rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.mimo-rig [data-joint]{animation:none!important;transition:none!important}}
 `;
+// Motion is paused by owner request; retain the existing artwork and state labels.
+style.textContent += `
+.mimo-rig [data-joint]{animation:none!important;transition:none!important;transform:none!important}
+`;
 document.head.append(style);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
