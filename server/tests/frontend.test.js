@@ -130,11 +130,11 @@ test("Joker Local browser bootstrap exposes a working localGenerate before routi
   assert.equal(b.result.reply, "الناتج: 60");
 });
 
-test("Live chat route loads the local brain before the router and preserves independent memory", () => {
-  const localBrainScript = chatHtml.indexOf('<script src="./joker-local-brain.js"></script>');
+test("Live chat route keeps real-cloud routing separate from local memory and skills", () => {
   const routerScript = chatHtml.indexOf('<script src="./joker-brain-router.js"></script>');
-  assert.ok(localBrainScript >= 0, "live chat must load Joker Local Brain");
-  assert.ok(routerScript > localBrainScript, "local brain must load before the shared router");
+  assert.ok(routerScript >= 0, "live chat must load the shared router");
+  assert.ok(!chatHtml.includes('<script src="./joker-local-brain.js"></script>'), "live chat must not load a local reply engine");
+  assert.ok(chatHtml.includes("local:null"), "live chat must not wire a local placeholder reply provider");
   assert.ok(chatHtml.includes('<script src="./joker-memory.js"></script>'));
   assert.ok(chatHtml.includes('<script src="./joker-skills.js"></script>'));
   assert.ok(chatHtml.includes('const jokerSkills=window.JokerSkills;'));
@@ -151,7 +151,6 @@ test("Live chat route loads the local brain before the router and preserves inde
   assert.match(jokerMemory, /localStorage/);
   assert.match(jokerMemory, /MAX_ITEMS = 100/);
 });
-
 test("creator exposes local save, reopen, and HTML export", () => {
   assert.match(html, /id="creatorSaveProject"/);
   assert.match(html, /id="creatorOpenProject"/);
