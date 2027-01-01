@@ -27,6 +27,14 @@ function drawRoute(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:3 · '+new Date(e.at).toLocaleString()+' · '+m.route+' · المتوقع: '+m.expected+' · الفعلي: '+m.actual+' · '+m.status;routeHost.append(p);}
 }
 drawRoute();window.JokerSensoryRuntime?.subscribe?.(drawRoute);
+const timingHost=document.createElement('section');timingHost.setAttribute('aria-label','توقيت رد جوكر');if(panel)panel.append(timingHost);
+function drawTiming(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الوقت والإيقاع'&&e.meta?.source==='joker.reply.duration');
+ timingHost.replaceChildren();const h=document.createElement('h4');h.textContent='توقيت رد جوكر — غير معتمد';timingHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='أرسل رسالة لجوكر وانتظر الرد ثم ارجع إلى حورس.';timingHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:8 · '+new Date(e.at).toLocaleString()+' · '+m.durationMs+' ms · '+m.status;timingHost.append(p);}
+}
+drawTiming();window.JokerSensoryRuntime?.subscribe?.(drawTiming);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
