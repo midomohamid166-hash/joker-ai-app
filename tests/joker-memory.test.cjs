@@ -151,3 +151,12 @@ test("chat page loads the memory engine and injects relevant saved context", () 
   assert.match(html, /jokerMemory\?\.contextFor\(prompt,3\)/);
   assert.match(html, /حفظت المعلومة في ذاكرة جوكر المحلية على هذا الجهاز/);
 });
+
+
+test("search matches Arabic with diacritics, tatweel and alef variants", () => {
+  const { memory, reopen } = createMemory();
+  memory.remember("إدارة المَشْرُوع محفوظة");
+  assert.equal(memory.search("ادارة المشروع").length, 1);
+  assert.equal(reopen().search("إدارة المـشروع").length, 1);
+  assert.equal(memory.search("مختلف").length, 0);
+});
