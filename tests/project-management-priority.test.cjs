@@ -21,7 +21,8 @@ test("project management exposes ten distinct static-analysis senses without cla
  ]);
  assert.ok(out.senses.every(s=>s.executed===false&&s.source));
  assert.equal(out.artifacts.executionMode,"static-inspection-only");
- assert.equal(out.artifacts.estimated.length,3);
+ assert.equal(out.artifacts.estimated.length,1);
+ assert.equal(out.artifacts.estimated[0].estimateHours,1.5);
  assert.equal(out.artifacts.owners.length,2);
  assert.equal(out.artifacts.done,1);
  assert.equal(out.artifacts.missing.length,1);
