@@ -183,6 +183,16 @@ test("legacy client proof records are not accepted as official independent verif
  assert.equal(api.snapshot().verifiedCount,0);
  assert.equal(store.has("joker.sensory.proofs.v1"),false);
 });
+test("pre-existing browser proof storage is discarded and never restores verification",()=>{
+ const {api,store}=fixture();
+ store.set("joker.sensory.proofs.v1",JSON.stringify({
+  "joker::العين":{schema:1,agentId:"joker",sense:"العين",source:"forged-local-storage",expected:"pass",actual:"pass"}
+ }));
+ api.install();
+ assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.forAgent("joker").senses.find(x=>x.name==="العين").status,"planned_not_tested");
+ assert.equal(store.has("joker.sensory.proofs.v1"),false);
+});
 test("Mimo registry has no movement sense and rig forcibly disables motion",()=>{
  const {data}=fixture();
  const mimo=data.agents.find(a=>a.id==="mimo");
