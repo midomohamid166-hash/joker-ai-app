@@ -55,13 +55,6 @@ registerHorus('الشبكة والمزود',async()=>{
  const expected='HTTP 200; telemetry=seen';const actual=passed?expected:'HTTP '+response.status+'; telemetry='+(event?'seen':'missing');
  return {passed,source:'horus.health.fetch-telemetry',expected,actual,details:'طلب health فعلي من الصفحة إلى api/health.js؛ provider='+(data.provider||'unknown')};
 });
-registerHorus('الهوية',async()=>{
- if(!window.JokerSupabase?.execute)return {passed:false,source:'horus.supabase-session',expected:'authenticated_session_available',actual:'supabase_client_missing',details:'عميل Supabase غير محمّل'};
- const status=await window.JokerSupabase.execute('status');
- const passed=status.configured===true&&status.signedIn===true;
- const expected='authenticated_session_available';
- return {passed,source:'horus.supabase-session',expected,actual:passed?expected:(status.configured?'no_authenticated_session':'supabase_unconfigured'),details:'قراءة حالة جلسة Supabase الحالية فقط؛ لم يتم إنشاء مستخدم أو جلسة جديدة'};
-});
 registerHorus('التوجيه',async()=>{
  const panel=document.getElementById('sensoryLivePanel'),path=location.pathname;
  const passed=path.endsWith('/horus-eye.html')&&!!panel;
@@ -109,7 +102,7 @@ try{
 if(x.a.id==='horus'&&x.s.name==='الموظفين'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الموظفين');if(proof?.candidate){status='جزئية';detail=proof.details+'؛ مرشح لمراجعة مستقلة'}else throw Error('فشل فحص دورة سجل المهام')}
 else if(x.a.id==='joker'&&x.s.name==='الذاكرة'){const proof=await window.JokerSensoryRuntime?.runCheck?.('joker','الذاكرة');if(proof?.candidate&&proof.reason==='independent_evidence_review_required'){status='جزئية';detail='نجح فحص حفظ واسترجاع الذاكرة؛ الدليل مرشح ويحتاج مراجعة مستقلة قبل الاعتماد'}else if(!proof?.passed)throw Error('فشل اختبار حفظ واسترجاع ذاكرة جوكر');else{status='ناجحة';detail='نجح فحص التخزين والاسترجاع الوظيفي؛ تم حفظ الدليل في محرك الحواس'}}
 else if(x.a.id==='horus'&&x.s.name==='الواجهة'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الواجهة');if(proof?.candidate&&proof.reason==='independent_evidence_review_required'){status='جزئية';detail='نجح فحص لوحة حورس الفعلية؛ الدليل مرشح ويحتاج مراجعة مستقلة قبل الاعتماد'}else if(!proof?.passed)throw Error('فشل فحص واجهة عين حورس الفعلية');else{status='ناجحة';detail='نجح فحص لوحة حورس الفعلية؛ تم حفظ الدليل في محرك الحواس'}}
-else if(x.a.id==='horus'&&x.s.name==='الهوية'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الهوية');if(proof?.candidate){status='جزئية';detail='جلسة Supabase حقيقية متاحة؛ مرشح لمراجعة مستقلة'}else{status='متعطلة';detail='لا توجد جلسة Supabase حقيقية حاليًا؛ لم يتم إنشاء مستخدم أو جلسة تلقائيًا'}}
+else if(x.a.id==='horus'&&x.s.name==='الهوية'){status='متعطلة';detail='صفحة حورس لا تملك موصل جلسة Supabase حقيقية؛ لم يتم تحميل عميل الحساب أو إنشاء جلسة تجريبية'}
 else if(x.a.id==='horus'&&x.s.name!=='الواجهة'&&x.s.name!=='الموظفين'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus',x.s.name);if(proof?.candidate){status='جزئية';detail=(proof.details||proof.actual)+'؛ مرشح لمراجعة مستقلة'}else throw Error('لم ينجح فحص '+x.s.name+': '+(proof?.reason||'unknown'))}
 else if(x.a.id==='joker'&&x.i===0){status='جزئية';detail='يلزم وصف صورة معلومة ومقارنة عناصرها المرئية؛ لا يوجد إثبات بصري معتمد'}
 else if(x.a.id==='joker'&&x.i===1){status='جزئية';detail='يلزم إذن الميكروفون ونطق جملة ومقارنة النص؛ لا يوجد إثبات صوتي معتمد'}
