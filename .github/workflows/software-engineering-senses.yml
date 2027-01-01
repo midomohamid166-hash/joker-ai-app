@@ -6,6 +6,8 @@ on:
     paths:
       - 'lib/joker-specialist-executors.js'
       - 'lib/joker-ai-specialist.js'
+      - 'lib/joker-data-analysis.js'
+      - 'tests/joker-data-analysis.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/game-development-ten-senses.functional.test.cjs'
       - 'tests/ui-design-ten-senses.functional.test.cjs'
@@ -30,6 +32,8 @@ on:
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/joker-specialist-executors.test.cjs'
       - 'lib/joker-ai-specialist.js'
+      - 'lib/joker-data-analysis.js'
+      - 'tests/joker-data-analysis.test.cjs'
       - 'tests/joker-ai-specialist.test.cjs'
       - 'joker-sensory-registry.js'
       - '.github/workflows/software-engineering-senses.yml'
@@ -52,6 +56,7 @@ jobs:
           - tests/backend-services-ten-senses.functional.test.cjs
           - tests/databases-ten-senses.functional.test.cjs
           - tests/joker-ai-specialist.test.cjs
+          - tests/joker-data-analysis.test.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
