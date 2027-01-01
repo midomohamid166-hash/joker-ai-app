@@ -31,9 +31,9 @@ test("second compound UI audit distinguishes available and missing design featur
  assert.equal(out.artifacts.aria,0);
  assert.equal(out.artifacts.responsive,0);
 });
-test("UI design specialist remains unverified until mobile workbench evidence is reviewed",()=>{
+test("UI design registry records all ten mobile workbench proofs",()=>{
  require("../joker-sensory-registry.js");
  const agent=globalThis.JokerSensoryRegistry.getAgent("ui-design");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
+ assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("53145275394")&&s.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
 });
