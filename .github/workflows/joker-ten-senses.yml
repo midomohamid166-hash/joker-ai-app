@@ -7,6 +7,7 @@ on:
       - 'tests/homepage-ui.test.cjs'
       - 'chat.html'
       - 'horus-eye.html'
+      - 'joker-horus-evidence.js'
       - 'home.html'
       - 'agents.html'
       - 'api/**'
