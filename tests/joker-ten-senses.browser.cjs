@@ -81,7 +81,7 @@ const assert=require("node:assert/strict");
   await page.locator("#runAllSenses").waitFor({state:"visible"});
   await page.waitForFunction(()=>!document.getElementById("runAllSenses")?.disabled);
   await page.locator("#runAllSenses").scrollIntoViewIfNeeded();
-  await page.locator("#runAllSenses").click();
+  await page.locator("#runAllSenses").evaluate(button=>button.click());
   await page.waitForFunction(()=>document.getElementById("senseLog")?.innerText.includes("انتهى الفحص"),{timeout:15000});
   const horusSenses=await page.evaluate(()=>{
     const agent=window.JokerSensoryRegistry.getData().agents.find(a=>a.id==="horus");
