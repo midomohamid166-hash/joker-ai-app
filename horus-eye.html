@@ -115,7 +115,7 @@ function apply(id){const t=themes.find(x=>x[0]===id);if(!t)return;const svg=art(
 themes.forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.id=t[0];b.innerHTML=art(t)+'<span>'+t[1]+'</span>';b.onclick=()=>apply(t[0]);host.appendChild(b)});
 try{const id=localStorage.getItem(key);if(id)apply(id)}catch(_){}
 })();
-</script><script src="./joker-sensory-registry.js" defer></script><script src="./joker-sensory-runtime.js" defer></script>
+</script><script src="./joker-sensory-registry.js" defer></script><script src="./joker-sensory-runtime.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
  const runtime=window.JokerSensoryRuntime,host=document.getElementById("sensoryAgentLiveList");
