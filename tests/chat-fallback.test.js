@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const handler = require("../api/chat.js");
 
-test("same-origin chat falls back locally when Groq is throttled", async (t) => {
+test("same-origin chat fails clearly when all real providers are unavailable", async (t) => {
   const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\d+)?$/.test(k));
   const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
   for (const k of names) delete process.env[k];
@@ -20,9 +20,9 @@ test("same-origin chat falls back locally when Groq is throttled", async (t) => 
   });
   const res = {code:0, body:null, headers:{}, setHeader(k,v){this.headers[k.toLowerCase()]=v;}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;}};
   await handler({method:"POST",headers:{},body:{message:"Hi"}},res);
-  assert.equal(res.code,200);
-  assert.equal(res.body.provider,"Joker Local");
-  assert.equal(res.body.fallback,true);
+  assert.equal(res.code,429);
+  assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(res.body.reply,undefined);
   assert.equal(res.headers?.["x-joker-fallback"],"groq_rate_limited");
   assert.equal(calls.length,1);
   assert.ok(calls[0].includes("api.groq.com"));
@@ -57,8 +57,8 @@ test("Groq key pool tries every configured key in configured order on each reque
   for (let i = 0; i < 3; i++) {
     const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
     await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
-    assert.equal(res.code, 200);
-    assert.equal(res.body.provider, "Joker Local");
+    assert.equal(res.code, 429);
+    assert.equal(res.body.reply, undefined);
     assert.equal(res.body.diagnostics,undefined);
   }
   const expected = Array.from({length:12},(_,i)=>"Bearer test-groq-"+i);
@@ -93,9 +93,8 @@ test("Groq key pool reads and tries the highest supported _12 key", async (t) =>
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "Test high key" } }, res);
 
-  assert.equal(res.code, 200);
-  assert.equal(res.body.provider, "Joker Local");
-  assert.equal(res.body.fallback, true);
+  assert.equal(res.code, 429);
+  assert.equal(res.body.reply, undefined);
   assert.equal(res.body.diagnostics,undefined);
   assert.equal(calls.length, 1);
   assert.ok(calls.some(call => call.url.includes("api.groq.com") && call.authorization === "Bearer test-groq-high-12"),
@@ -114,8 +113,8 @@ test("provider network failures are reported without exposing error details", as
   t.mock.method(globalThis, "fetch", async () => { throw new Error("sensitive transport detail"); });
   const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
   await handler({ method: "POST", headers: {}, body: { message: "Hi" } }, res);
-  assert.equal(res.code, 200);
-  assert.equal(res.body.provider, "Joker Local");
+  assert.equal(res.code, 503);
+  assert.equal(res.body.reply, undefined);
   assert.equal(res.body.diagnostics,undefined);
   assert.equal(res.body.details,undefined);
   assert.equal(res.body.configured,undefined);
@@ -240,9 +239,39 @@ test("OpenRouter rotates its first key while preserving numeric order and skippi
  process.env.GROQ_API_KEY="test-groq-rotate";process.env.GEMINI_API_KEY_1="test-gemini-rotate";process.env.OPENROUTER_API_KEY_1="test-openrouter-1";process.env.OPENROUTER_API_KEY_2="test-openrouter-2";process.env.OPENROUTER_API_KEY_4="test-openrouter-4";
  t.after(()=>names.forEach(k=>saved[k]===undefined?delete process.env[k]:process.env[k]=saved[k]));
  const seen=[];t.mock.method(globalThis,"fetch",async(url,options={})=>{const u=String(url);seen.push({url:u,auth:options.headers?.Authorization||options.headers?.["x-goog-api-key"]||""});return new Response(JSON.stringify({error:{code:"invalid_api_key",message:"test failure"}}),{status:401});});
- for(let i=0;i<2;i++){const res={code:0,body:null,setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};await handler({method:"POST",headers:{},body:{message:"Rotate keys"}},res);assert.equal(res.code,200);assert.equal(res.body.provider,"Joker Local");}
+ for(let i=0;i<2;i++){const res={code:0,body:null,setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};await handler({method:"POST",headers:{},body:{message:"Rotate keys"}},res);assert.equal(res.code,503);assert.equal(res.body.reply,undefined);}
  const open=seen.filter(x=>x.url.includes("openrouter.ai")).map(x=>x.auth);
  const first=open.slice(0,3),second=open.slice(3,6),allowed=["Bearer test-openrouter-1","Bearer test-openrouter-2","Bearer test-openrouter-4"];
  assert.equal(open.length,6);assert.ok(allowed.some((_,start)=>first.every((v,i)=>v===allowed[(start+i)%3])),"first batch must preserve circular numeric order and skip _3");
  assert.deepEqual(second,[first[1],first[2],first[0]],"next request must rotate its starting key by one");
+});
+
+test("stream mode relays real Groq SSE deltas and completion", async (t) => {
+  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENAI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));
+  for(const k of names)delete process.env[k];
+  process.env.GROQ_API_KEY="test-groq-stream";
+  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENAI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
+  let requestPayload;
+  t.mock.method(globalThis,"fetch",async(_url,options={})=>{
+    requestPayload=JSON.parse(options.body);
+    const events=[
+      'data: '+JSON.stringify({choices:[{delta:{content:"أهلا "}}]})+'\\n\\n',
+      'data: '+JSON.stringify({choices:[{delta:{content:"بك"}}]})+'\\n\\n',
+      'data: [DONE]\\n\\n'
+    ].join("");
+    return new Response(events,{status:200,headers:{"content-type":"text/event-stream"}});
+  });
+  const chunks=[];
+  const res={code:0,headers:{},destroyed:false,setHeader(k,v){this.headers[k.toLowerCase()]=v;return this;},status(n){this.code=n;return this;},write(v){chunks.push(v);return true;},end(){this.ended=true;},on(){},removeListener(){}};
+  await handler({method:"POST",headers:{},body:{stream:true,messages:[{role:"user",content:"اختبار البث"}]}},res);
+  assert.equal(res.code,200);
+  assert.equal(res.headers["content-type"],"text/event-stream; charset=utf-8");
+  assert.equal(requestPayload.stream,true);
+  const output=chunks.join("");
+  assert.match(output,/"type":"meta"/);
+  assert.match(output,/"text":"أهلا "/);
+  assert.match(output,/"text":"بك"/);
+  assert.match(output,/"type":"done"/);
+  assert.equal(res.ended,true);
 });
