@@ -1,0 +1,20 @@
+name: Joker Android specialist workspace tests
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+permissions:
+  contents: read
+jobs:
+  android-specialist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test Android lifecycle and navigation evidence mapping
+        run: node --test tests/android-workspace-lifecycle.cjs
