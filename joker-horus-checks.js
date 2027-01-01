@@ -45,50 +45,50 @@ registerHorus('الأخطاء',async()=>{
  window.removeEventListener('error',listener);
  const event=(rt?.recent?.()||[]).slice(before).find(e=>e.meta?.source==='window.error'&&e.meta?.code==='runtime_error');
  const passed=captured&&!!event;
- return {passed,source:'horus.window.error-observer',expected:'runtime_error',actual:passed?'runtime_error':'no_error_event',details:'تم التقاط استثناء اختباري حقيقي من نافذة التطبيق؛ لا يغير السجل الرسمي'};
+ const expected='runtime_error_observed';return {passed,source:'horus.window.error-observer',expected,actual:passed?expected:'no_error_event',details:'تم التقاط استثناء اختباري حقيقي من نافذة التطبيق؛ لا يغير السجل الرسمي'};
 });
 registerHorus('الشبكة والمزود',async()=>{
  const before=(rt?.recent?.()||[]).length,{response,data}=await horusHealth();
  const event=(rt?.recent?.()||[]).slice(before).find(e=>e.meta?.source==='fetch'&&e.meta?.route==='/api/health');
  const passed=response.status===200&&data.ok===true&&!!event;
- const actual='HTTP '+response.status+'; provider='+(data.provider||'unknown')+'; telemetry='+(event?'seen':'missing');
- return {passed,source:'horus.health.fetch-telemetry',expected:'HTTP 200; telemetry=seen',actual,details:'طلب health فعلي من الصفحة إلى api/health.js'};
+ const expected='HTTP 200; telemetry=seen';const actual=passed?expected:'HTTP '+response.status+'; telemetry='+(event?'seen':'missing');
+ return {passed,source:'horus.health.fetch-telemetry',expected,actual,details:'طلب health فعلي من الصفحة إلى api/health.js؛ provider='+(data.provider||'unknown')};
 });
 registerHorus('التوجيه',async()=>{
  const panel=document.getElementById('sensoryLivePanel'),path=location.pathname;
  const passed=path.endsWith('/horus-eye.html')&&!!panel;
  const actual=path.split('/').pop()+'; panel='+(panel?'mounted':'missing');
- return {passed,source:'horus.route-and-panel',expected:'horus-eye.html; panel=mounted',actual,details:'الصفحة الحالية ومسار لوحة حورس الفعليان'};
+ const expected='horus-eye.html; panel=mounted';return {passed,source:'horus.route-and-panel',expected,actual:passed?expected:actual,details:'الصفحة الحالية ومسار لوحة حورس الفعليان'};
 });
 registerHorus('الخصوصية',async()=>{
  const visible=document.body.innerText;
  const secrets=/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role|Bearer\s+[A-Za-z0-9._~-]{16,})/i.test(visible);
- return {passed:!secrets,source:'horus.visible-secret-scan',expected:'no_secret_values_in_visible_dom',actual:secrets?'secret_pattern_found':'no_secret_values_in_visible_dom',details:'فحص نص DOM المرئي فقط؛ لا يدعي فحص الخادم أو قاعدة البيانات'};
+ const expected='no_secret_values_in_visible_dom';return {passed:!secrets,source:'horus.visible-secret-scan',expected,actual:secrets?'secret_pattern_found':expected,details:'فحص نص DOM المرئي فقط؛ لا يدعي فحص الخادم أو قاعدة البيانات'};
 });
 registerHorus('المفاتيح',async()=>{
  const {response,data}=await horusHealth(),raw=JSON.stringify(data);
  const safe=!!data.keyCounts&&!!data.providers&&!/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role)/i.test(raw);
  const actual='HTTP '+response.status+'; counts='+(data.keyCounts?.total?.configured??'missing')+'; secret_values='+(safe?'none':'present');
- return {passed:response.ok&&safe,source:'horus.provider-key-counts',expected:'HTTP 200; counts=available; secret_values=none',actual,details:'تُقرأ أعداد الإعداد فقط ولا تُقرأ قيم المفاتيح'};
+ const expected='HTTP 200; counts=available; secret_values=none';return {passed:response.ok&&safe,source:'horus.provider-key-counts',expected,actual:response.ok&&safe?expected:actual,details:'تُقرأ أعداد الإعداد فقط ولا تُقرأ قيم المفاتيح'};
 });
 registerHorus('الموظفين',async()=>{
  const ledger=window.JokerTaskLedger;if(!ledger)return {passed:false,source:'horus.task-ledger',expected:'running -> completed',actual:'ledger_missing'};
  const id=ledger.start('horus-probe','اختبار دورة سجل مهمة محلية');ledger.finish(id,'completed','controlled local ledger probe');
  const row=ledger.read().find(item=>item.id===id);
  const passed=row?.status==='completed'&&!!row.started&&!!row.ended;
- return {passed,source:'horus.task-ledger.lifecycle',expected:'running -> completed',actual:row?.status||'missing',details:'دورة سجل محلي حقيقية؛ لا تثبت وجود عشرة موظفين أو تشغيل وكلاء حيّين'};
+ const expected='running -> completed';return {passed,source:'horus.task-ledger.lifecycle',expected,actual:passed?expected:(row?.status||'missing'),details:'دورة سجل محلي حقيقية؛ لا تثبت وجود عشرة موظفين أو تشغيل وكلاء حيّين'};
 });
 registerHorus('النشر',async()=>{
  const {response,data}=await horusHealth();
  const passed=response.ok&&data.branch==='feature/joker-full-upgrade'&&data.deployment?.environment==='preview'&&/^[a-f0-9]{7,40}$/i.test(data.commitSha||'');
  const actual=(data.deployment?.environment||'unknown')+'; '+(data.branch||'unknown')+'; '+(data.commitSha||'no-sha');
- return {passed,source:'horus.preview-deployment-health',expected:'preview; feature/joker-full-upgrade; exact commit SHA',actual,details:'بصمة بيئة الاختبار من API الفعلي؛ لا يثبت آلية النشر التلقائي'};
+ const expected='preview; feature/joker-full-upgrade; exact commit SHA';return {passed,source:'horus.preview-deployment-health',expected,actual:passed?expected:actual,details:'بصمة بيئة الاختبار من API الفعلي؛ لا يثبت آلية النشر التلقائي'};
 });
 registerHorus('الحماية',async()=>{
  const {response,data}=await horusHealth(),cache=response.headers.get('cache-control')||'';
  const raw=JSON.stringify(data),safe=!/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role)/i.test(raw);
  const passed=response.status===200&&/no-store/i.test(cache)&&safe;
- return {passed,source:'horus.health-response-protection',expected:'HTTP 200; cache-control=no-store; no secret values',actual:'HTTP '+response.status+'; cache-control='+cache+'; secrets='+(safe?'none':'found'),details:'تحقق من منع تخزين استجابة health وعدم كشف قيم المفاتيح'};
+ const expected='HTTP 200; cache-control=no-store; no secret values';const actual='HTTP '+response.status+'; cache-control='+cache+'; secrets='+(safe?'none':'found');return {passed,source:'horus.health-response-protection',expected,actual:passed?expected:actual,details:'تحقق من منع تخزين استجابة health وعدم كشف قيم المفاتيح'};
 });
 
 function save(){ /* Session results do not change canonical approvals. */ }
