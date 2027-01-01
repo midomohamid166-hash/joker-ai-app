@@ -19,7 +19,7 @@ const senseNames = [
 
 function parseTap(source) {
   const count = key => Number(source.match(new RegExp("^# " + key + " (\\d+)$", "m"))?.[1] ?? -1);
-  const results = [...source.matchAll(/^ok (\\d+) - (.+)$/gm)].map(match => ({
+  const results = [...source.matchAll(/^ok (\d+) - (.+)$/gm)].map(match => ({
     number: Number(match[1]), name: match[2]
   }));
   return { tests: count("tests"), passed: count("pass"), failed: count("fail"), results };
