@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
 function fixture(){
  const store=new Map(),sandbox={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};
- sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
+ sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-sensory-registry.js"),"utf8"),sandbox);
  const data=sandbox.JokerSensoryRegistry.getData();
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-sensory-runtime.js"),"utf8"),sandbox);
@@ -153,7 +153,7 @@ test("retained observations restore only their own sense counts after reload",()
  api.observe("memory",{agentId:"joker",sense:"الذاكرة",source:"chat.history",status:"observed"});
  api.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"chat.send",status:"observed"});
  const sandbox={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};
- sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
+ sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
  for(const file of ["joker-sensory-registry.js","joker-sensory-runtime.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),sandbox);
  sandbox.JokerSensoryRuntime.install();
  const senses=sandbox.JokerSensoryRuntime.forAgent("joker").senses;
