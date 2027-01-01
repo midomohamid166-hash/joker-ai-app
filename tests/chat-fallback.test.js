@@ -23,7 +23,7 @@ test("same-origin chat fails clearly when all real providers are unavailable", a
   assert.equal(res.code,429);
   assert.equal(res.body.code,"GROQ_DAILY_QUOTA_EXHAUSTED");
   assert.equal(res.body.reply,undefined);
-  assert.equal(res.headers?.["x-joker-fallback"],"groq_rate_limited");
+  assert.equal(res.headers?.["retry-after"],"30");
   assert.equal(calls.length,1);
   assert.ok(calls[0].includes("api.groq.com"));
 });
@@ -200,7 +200,7 @@ test("chat rejects invalid image MIME types and malformed data URLs", async () =
     const res = { code: 0, body: null, setHeader() {}, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; } };
     await handler({ method: "POST", headers: {}, body: { messages: [{ role: "user", content: "حلل الصورة", image }] } }, res);
     assert.equal(res.code, 400);
-    assert.equal(res.body.error, "Invalid messages");
+    assert.equal(res.body.error, "INVALID_FIELD");
   }
 });
 
@@ -247,23 +247,23 @@ test("OpenRouter rotates its first key while preserving numeric order and skippi
 });
 
 test("stream mode relays real Groq SSE deltas and completion", async (t) => {
-  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENAI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k));
+  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENAI|OPENROUTER)_API_KEY(?:_\d+)?$/.test(k));
   const saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));
   for(const k of names)delete process.env[k];
   process.env.GROQ_API_KEY="test-groq-stream";
-  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENAI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
+  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENAI|OPENROUTER)_API_KEY(?:_\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
   let requestPayload;
   t.mock.method(globalThis,"fetch",async(_url,options={})=>{
     requestPayload=JSON.parse(options.body);
     const events=[
-      'data: '+JSON.stringify({choices:[{delta:{content:"أهلا "}}]})+'\\n\\n',
-      'data: '+JSON.stringify({choices:[{delta:{content:"بك"}}]})+'\\n\\n',
-      'data: [DONE]\\n\\n'
+      'data: '+JSON.stringify({choices:[{delta:{content:"أهلا "}}]})+'\n\n',
+      'data: '+JSON.stringify({choices:[{delta:{content:"بك"}}]})+'\n\n',
+      'data: [DONE]\n\n'
     ].join("");
     return new Response(events,{status:200,headers:{"content-type":"text/event-stream"}});
   });
   const chunks=[];
-  const res={code:0,headers:{},destroyed:false,setHeader(k,v){this.headers[k.toLowerCase()]=v;return this;},status(n){this.code=n;return this;},write(v){chunks.push(v);return true;},end(){this.ended=true;},on(){},removeListener(){}};
+  const res={code:0,headers:{},destroyed:false,setHeader(k,v){this.headers[k.toLowerCase()]=v;return this;},status(n){this.code=n;return this;},write(v){chunks.push(v);return true;},end(){this.ended=true;},on(){},removeListener(){},json(v){this.body=v;return this;}};
   await handler({method:"POST",headers:{},body:{stream:true,messages:[{role:"user",content:"اختبار البث"}]}},res);
   assert.equal(res.code,200);
   assert.equal(res.headers["content-type"],"text/event-stream; charset=utf-8");
@@ -278,17 +278,17 @@ test("stream mode relays real Groq SSE deltas and completion", async (t) => {
 
 for (const provider of ["Gemini","OpenRouter"]) {
  test(provider+" real cloud fallback streams tokens without a local reply",async(t)=>{
-  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k));
+  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\d+)?$/.test(k));
   const saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));
   for(const k of names)delete process.env[k];
   if(provider==="Gemini")process.env.GEMINI_API_KEY="test-gemini-stream";
   else process.env.OPENROUTER_API_KEY_1="test-openrouter-stream";
-  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
+  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
   let requestedUrl="",requestedBody=null;
   t.mock.method(globalThis,"fetch",async(url,options={})=>{
    requestedUrl=String(url);requestedBody=JSON.parse(options.body);
    const event=provider==="Gemini"?{candidates:[{content:{parts:[{text:"رد Gemini "},{text:"متدفق"}]}}]}:{choices:[{delta:{content:"رد OpenRouter متدفق"}}]};
-   return new Response("data: "+JSON.stringify(event)+"\\n\\n"+(provider==="OpenRouter"?"data: [DONE]\\n\\n":""),{status:200,headers:{"content-type":"text/event-stream"}});
+   return new Response("data: "+JSON.stringify(event)+"\n\n"+(provider==="OpenRouter"?"data: [DONE]\n\n":""),{status:200,headers:{"content-type":"text/event-stream"}});
   });
   const chunks=[];
   const res={code:0,headers:{},destroyed:false,setHeader(k,v){this.headers[k.toLowerCase()]=v;},status(n){this.code=n;return this;},write(v){chunks.push(v);return true;},end(){this.ended=true;},on(){},removeListener(){}};
