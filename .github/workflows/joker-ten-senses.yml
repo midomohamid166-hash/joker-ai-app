@@ -18,6 +18,7 @@ on:
       - 'tests/game-development-ten-senses.functional.test.cjs'
       - 'tests/ui-design-ten-senses.functional.test.cjs'
       - 'tests/backend-services-ten-senses.functional.test.cjs'
+      - 'tests/databases-ten-senses.functional.test.cjs'
       - 'joker-sensory-registry.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
