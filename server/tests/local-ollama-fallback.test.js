@@ -58,10 +58,14 @@ test("loopback Ollama text fallback is opt-in outside Production", async () => {
     };
     try {
       const res = responseRecorder();
-      await chatHandler(request({ messages: [{ role: "user", content: "اشرح أهمية حماية البيانات في جملة قصيرة." }], stream: true }));
-      assert.fail("handler must be called with the response recorder");
-    } catch (error) {
-      if (error?.message !== "handler must be called with the response recorder") throw error;
+      await chatHandler(request({ messages: [{ role: "user", content: "اشرح أهمية حماية البيانات في جملة قصيرة." }], stream: true }), res);
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.body.provider, "Ollama Local");
+      assert.equal(res.body.model, "qwen2.5:0.5b");
+      assert.equal(res.body.local, true);
+      assert.equal(received.model, "qwen2.5:0.5b");
+      assert.equal(received.stream, false);
+      assert.match(res.body.reply, /حماية البيانات/);
     } finally {
       global.fetch = originalFetch;
     }
