@@ -2,7 +2,7 @@ name: Joker mobile sections
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: ['home.html','agents.html','joker-tools.html','.github/workflows/agents-mobile.yml']
+    paths: ['home.html','agents.html','joker-tools.html','.github/workflows/agents-mobile.yml','horus-eye.html']
   pull_request:
     branches: [feature/joker-full-upgrade]
     paths: ['home.html','agents.html','joker-tools.html','.github/workflows/agents-mobile.yml']

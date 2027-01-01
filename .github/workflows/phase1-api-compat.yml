@@ -3,6 +3,7 @@ on:
   push:
     branches: [feature/joker-full-upgrade]
     paths:
+      - 'horus-eye.html'
       - 'tests/homepage-ui.test.cjs'
       - 'joker-personas.js'
       - 'joker-local-brain.js'
@@ -30,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/joker-full-upgrade
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24

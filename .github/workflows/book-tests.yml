@@ -3,6 +3,7 @@ on:
   push:
     branches: [feature/joker-full-upgrade]
     paths:
+      - 'horus-eye.html'
       - "knowledge/books/**"
       - "tests/joker-books.test.cjs"
       - "tests/joker-legacy-books.test.cjs"
