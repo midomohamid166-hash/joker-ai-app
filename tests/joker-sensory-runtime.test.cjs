@@ -113,8 +113,9 @@ test("Mimo state hold reports elapsed time only after timer completes",()=>{
  const mimo=sandbox.createMimoChatState({onState:(state,label)=>{states.push([state,label]);return true;},setTimer:fn=>{callback=fn;return 1;},clearTimer:()=>{callback=null;}});
  const request=mimo.startRequest();request.reply("مرحبا");
  assert.equal(mimo.state,"talk");assert.equal(events.filter(e=>e.meta.sense==="التوقيت").length,0);
- clock=1250;callback();assert.equal(mimo.state,"idle");
+ clock=1250;callback();assert.equal(mimo.state,"success");
  const timing=events.find(e=>e.meta.sense==="التوقيت");assert.equal(timing.meta.durationMs,1250);
+ const successTimer=callback;clock=3050;successTimer();assert.equal(mimo.state,"idle");
  assert.ok(events.some(e=>e.meta.sense==="الحالة"));
  assert.ok(!events.some(e=>e.channel==="audio"));
  assert.equal(states.at(-1)[0],"idle");
