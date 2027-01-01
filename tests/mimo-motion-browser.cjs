@@ -40,6 +40,17 @@ const fs=require('node:fs');
  const arm=await rig.locator('[data-joint="left"]').evaluate(e=>getComputedStyle(e).transform);
  assert.notEqual(arm,'none','arm joint must transform on success');
  await capture('06-idle','idle');
- console.log('PASS: real chat request; rig joint transforms; state sequence and screenshots');
+ // Exercise the actual chat failure path, not a direct state setter.
+ await page.unroute('**/api/chat*');
+ await page.route('**/api/chat*',r=>r.request().method()==='POST'?r.abort('failed'):r.continue());
+ await page.locator('#prompt').fill('اختبار حالة الخطأ');
+ await page.locator('#sendBtn').click();
+ await capture('07-error','sorry');
+ await page.locator('#chatRetry').waitFor();
+ assert.ok(await page.locator('#chatRetry').isVisible(),'retry UI visible');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('.chat-character-stage .mimo-rig [data-joint="head"]')).transform!=='none');
+ await capture('08-error','sorry');
+ await capture('09-recovered','idle');
+ console.log('PASS: actual chat success and network failure; joint transforms; retry UI and screenshots');
  }finally{if(release)release();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
