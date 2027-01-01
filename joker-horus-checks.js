@@ -5,7 +5,7 @@ const data=window.JokerSensoryRegistry?.getData(),host=document.getElementById('
 const key='joker.horus.checks.v1', baseline=['القراءة','الإيد','الرجل','الذاكرة','الأخطاء','التجربة'];
 let results={},stop=false,running=false;
 // Canonical accepted evidence is versioned in the repository; session probes are not approvals.
-const accepted=Object.freeze([]);
+const accepted=Object.freeze(data.agents.flatMap(a=>a.senses.flatMap((s,i)=>s.status==='verified'&&s.evidence?[{id:a.id+':'+i,evidence:s.evidence}]:[])));
 let buildSha='غير معروف';
 const commit=()=>buildSha;
 const warning=document.getElementById('horusWarning');
@@ -28,7 +28,7 @@ const all=data.agents.flatMap(a=>a.senses.map((s,i)=>({a,s,i,id:a.id+':'+i})));
 function save(){ /* Session results do not change canonical approvals. */ }
 function line(t){log.prepend(el('p',new Date().toLocaleTimeString()+' · '+t));while(log.children.length>150)log.lastChild.remove()}
 function status(x){return (accepted.some(a=>a.id===x.id)?'ناجحة':null)|| (results[x.id]?.commit===buildSha?results[x.id]?.status:null)||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
-function refresh(){count.dir='rtl';count.textContent='المثبتة: '+accepted.length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id]?.commit===buildSha?results[x.id]:null;n.textContent=accepted.some(a=>a.id===x.id)?'مثبتة':status(x)==='ناجحة'?'نجاح فحص غير معتمد':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(accepted.some(a=>a.id===x.id)?'مثبتة':status(x)==='ناجحة'?'نجاح فحص غير معتمد':status(x))+(v?' — '+v.detail+' · '+v.at+' · '+v.commit.slice(0,7):' — لا يوجد دليل محفوظ');if(v)n.title=v.detail+' · '+v.at}}}
+function refresh(){count.dir='rtl';count.textContent='المثبتة: '+accepted.length+' من '+all.length;progress.max=all.length;progress.value=accepted.length;const total=document.getElementById('verifiedN');if(total)total.textContent=accepted.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id]?.commit===buildSha?results[x.id]:null;n.textContent=accepted.some(a=>a.id===x.id)?'مثبتة':status(x)==='ناجحة'?'نجاح فحص غير معتمد':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(accepted.some(a=>a.id===x.id)?'مثبتة':status(x)==='ناجحة'?'نجاح فحص غير معتمد':status(x))+(accepted.some(a=>a.id===x.id)?' — '+accepted.find(a=>a.id===x.id).evidence:(v?' — '+v.detail+' · '+v.at+' · '+v.commit.slice(0,7):' — لا يوجد دليل محفوظ'));if(v)n.title=v.detail+' · '+v.at}}}
 async function check(x){
 const base={at:new Date().toISOString(),commit:commit()};let status='متعطلة',detail='لا يوجد موصل اختبار فعلي لهذه الوظيفة داخل التطبيق';
 try{
@@ -41,7 +41,7 @@ else if(x.a.id==='joker'&&x.i===7){status='جزئية';detail='يلزم طلب �
 }catch(e){status='متعطلة';detail=String(e.message||e)}
 results[x.id]={...base,status,detail};save();line(x.a.name+' / '+x.s.name+' : '+status+' — '+detail+' · '+base.commit.slice(0,7));refresh();
 }
-async function run(items){await buildReady;if(running)return;running=true;stop=false;log.parentElement.open=true;progress.max=items.length;progress.value=0;for(const x of items){if(stop)break;await check(x);progress.value++;await new Promise(r=>setTimeout(r,30))}running=false;line(stop?'توقف الفحص':'انتهى الفحص')}
+async function run(items){await buildReady;if(running)return;running=true;stop=false;log.parentElement.open=true;progress.max=all.length;progress.value=accepted.length;for(const x of items){if(stop)break;await check(x);await new Promise(r=>setTimeout(r,30))}running=false;line(stop?'توقف الفحص':'انتهى الفحص')}
 document.getElementById('runAllSenses').onclick=()=>run(all);document.getElementById('stopSenses').onclick=()=>{stop=true};
 for(const a of data.agents){const section=el('section','');section.className='panel';section.append(el('h3',a.name));for(const x of all.filter(z=>z.a.id===a.id)){const d=el('details',''),s=el('summary',x.s.name);const badge=el('span','');badge.className='senseBadge';s.append(badge);d.append(s);for(const [label,v] of [['تحس',x.s.what],['المصدر',x.s.source],['تعمل',x.s.action],['الإثبات',x.s.proofTest]])d.append(el('p',label+': '+v));const state=el('p','');state.id='check-'+x.id;const b=el('button','اختبر');b.onclick=()=>run([x]);d.append(state,b);section.append(d)}host.append(section)}refresh();
 buildReady.then(refresh);
