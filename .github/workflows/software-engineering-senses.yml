@@ -12,6 +12,7 @@ on:
       - 'server/tests/dev-task.test.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
+      - 'tests/joker-specialist-executors.test.cjs'
       - '.github/workflows/software-engineering-senses.yml'
   pull_request:
     branches:
@@ -19,6 +20,7 @@ on:
     paths:
       - 'lib/joker-specialist-executors.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
+      - 'tests/joker-specialist-executors.test.cjs'
       - '.github/workflows/software-engineering-senses.yml'
 permissions:
   contents: read
