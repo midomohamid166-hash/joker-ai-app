@@ -7,7 +7,7 @@ if(root.document)api.install();
 })(globalThis,function(root){
 "use strict";
 const CHANNELS=["visual","audio","interaction","spatial","motion","physics","memory","language","timing","quality","network","identity","privacy","deployment","environment","domain"];
-const MAX_EVENTS=300,KEY="joker.sensory.telemetry.v1";
+const MAX_EVENTS=300,KEY="joker.sensory.telemetry.v1",PROOF_KEY="joker.sensory.proofs.v1";
 const SENSE_RULES=[
 ["memory",/ذاكرة|استرجاع|حفظ|مقاطع|أنواع|مناخ/i],
 ["timing",/وقت|توقيت|إيقاع|زمن|قياس التوقيت|سماع التوقيت/i],
@@ -25,7 +25,7 @@ const SENSE_RULES=[
 ["privacy",/خصوصية|بيانات|أسرار/i],
 ["quality",/جودة|فحص|اعتماد|اختبار|أداء|دقة|أخطاء|سلامة/i]
 ];
-const state={installed:false,agents:[],events:[],counts:Object.create(null),listeners:new Set(),cleanup:[],fetchWrapped:false};
+const state={installed:false,agents:[],events:[],counts:Object.create(null),proofs:Object.create(null),checks:new Map(),listeners:new Set(),cleanup:[],fetchWrapped:false};
 function registry(){return root.JokerSensoryRegistry?.getData?.()||null;}
 function loadPersisted(){
  try{
@@ -55,8 +55,28 @@ function record(channel,meta){
  emit(event);return event;
 }
 function observe(type,meta){return record(type,meta);}
-function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,counts:{...state.counts},channels:CHANNELS.slice()});}
-function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:s.status}))};}
+function proofId(agentId,sense){return agentId+"::"+sense;}
+function registerCheck(agentId,sense,check){
+ const agent=state.agents.find(a=>a.id===agentId);
+ if(!agent||!agent.senses.some(s=>s.name===sense)||typeof check!=="function")throw new TypeError("Unknown agent/sense or invalid check");
+ state.checks.set(proofId(agentId,sense),check);
+ return ()=>state.checks.delete(proofId(agentId,sense));
+}
+async function runCheck(agentId,sense){
+ const id=proofId(agentId,sense),check=state.checks.get(id);
+ if(!check) return {passed:false,reason:"no_functional_check_registered"};
+ let result;
+ try{result=await check();}catch(error){return {passed:false,reason:"check_threw",message:String(error?.message||error).slice(0,160)};}
+ const valid=result&&result.passed===true&&typeof result.expected==="string"&&typeof result.actual==="string"&&result.expected===result.actual&&typeof result.source==="string"&&result.source.length>0;
+ if(!valid)return {passed:false,reason:"functional_assertion_failed"};
+ const proof={agentId,sense,at:Date.now(),source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
+ state.proofs[id]=proof;
+ try{root.localStorage?.setItem(PROOF_KEY,JSON.stringify(state.proofs));}catch(_){}
+ emit({type:"verified",proof});
+ return {passed:true,proof};
+}
+function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,telemetryCounts:{...state.counts},verifiedCount:Object.keys(state.proofs).length,channels:CHANNELS.slice()});}
+function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:state.proofs[proofId(agent.id,s.name)]?"verified":"planned_not_tested",evidence:state.proofs[proofId(agent.id,s.name)]||null}))};}
 function subscribe(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn);}
 function listen(target,type,fn,opts){if(!target?.addEventListener)return;target.addEventListener(type,fn,opts);state.cleanup.push(()=>target.removeEventListener(type,fn,opts));}
 function install(){
@@ -113,6 +133,6 @@ function installObservers(){
 function destroy(){for(const fn of state.cleanup.splice(0)){try{fn();}catch(_){}}state.installed=false;state.observersInstalled=false;state.fetchWrapped=false;}
 refreshAgents();
 const recent=()=>state.events.map(e=>({channel:e.channel,at:e.at,meta:{...e.meta},targets:e.targets.map(t=>({...t}))}));
-const api={install,record,observe,snapshot,forAgent,subscribe,destroy,recent,channels:CHANNELS.slice()};
+const api={install,record,observe,snapshot,forAgent,subscribe,destroy,recent,registerCheck,runCheck,channels:CHANNELS.slice()};
 return Object.freeze(api);
 });
