@@ -17,7 +17,7 @@ module.exports = function handler(req, res) {
   const localEnvironment = process.env.VERCEL_ENV || process.env.NODE_ENV || "development";
   const localOllama = process.env.JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK === "1" &&
     ["development", "test", "preview"].includes(localEnvironment) &&
-    /^http:\/\/(?:127\.0\.0\.1|localhost):11434\/$/.test(localUrl);
+    /^http:\/\/(?:127\.0\.0\.1|localhost):11434\/?$/.test(localUrl);
   const groq = groqKeys.length > 0, gemini = geminiKeys.length > 0, openrouter = openrouterKeys.length > 0;
   const cloudConfigured = groq || gemini || openrouter;
   const totalConfigured = groqKeys.length + geminiKeys.length + openrouterKeys.length;
