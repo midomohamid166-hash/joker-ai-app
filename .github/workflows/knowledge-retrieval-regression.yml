@@ -4,6 +4,7 @@ on:
     branches: [feature/joker-full-upgrade]
     paths:
       - lib/joker-specialist-executors.js
+      - tests/quality-inventory.test.cjs
       - tests/knowledge-ranked-retrieval.test.cjs
       - .github/workflows/knowledge-retrieval-regression.yml
 permissions:
@@ -16,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/knowledge-ranked-retrieval.test.cjs tests/project-management-dependencies.test.cjs
+      - run: node --test tests/quality-inventory.test.cjs tests/knowledge-ranked-retrieval.test.cjs tests/project-management-dependencies.test.cjs
