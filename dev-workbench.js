@@ -205,7 +205,16 @@
       } }, "نسخ المحتوى المقترح");
       card.append(copy);
     });
-    card.append($("p", { className: "dev-muted" }, "لم يتم تطبيق أي تغيير. لم يتم تشغيل اختبارات. يلزم أن يراجع ChatGPT كل ملف ويقارن النسخة المقترحة بالأصل قبل أي اعتماد."));
+    const dbEvidence = item.specialistExecution?.evidence;
+    const dbExecution = item.specialistExecution?.agentId === "databases" &&
+      item.specialistExecution?.artifacts?.executionMode === "live-postgresql-integration" &&
+      dbEvidence?.database === "PostgreSQL 16" && dbEvidence?.tests === 10 &&
+      dbEvidence?.passed === 10 && dbEvidence?.failed === 0 &&
+      /^[a-f0-9]{40}$/.test(String(dbEvidence?.commit || ""));
+    const reviewNotice = dbExecution
+      ? "تم تنفيذ اختبارات تكامل PostgreSQL 16: 10/10 ناجحة، 0 فشل. Commit: " + dbEvidence.commit + ". لم يتم تطبيق أي تغيير أو نشر؛ ما زالت مراجعة ChatGPT مطلوبة قبل الاعتماد."
+      : "لم يتم تطبيق أي تغيير. لم يتم تشغيل اختبارات. يلزم أن يراجع ChatGPT كل ملف ويقارن النسخة المقترحة بالأصل قبل أي اعتماد.";
+    card.append($("p", { className: "dev-muted" }, reviewNotice));
     parent.append(card);
   }
   async function renderHistory() {
