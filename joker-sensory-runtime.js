@@ -27,7 +27,21 @@ const SENSE_RULES=[
 ];
 const state={installed:false,agents:[],events:[],counts:Object.create(null),listeners:new Set(),cleanup:[],fetchWrapped:false};
 function registry(){return root.JokerSensoryRegistry?.getData?.()||null;}
-function loadPersisted(){try{const a=JSON.parse(root.localStorage?.getItem(KEY)||"[]");if(Array.isArray(a))state.events=a.slice(-MAX_EVENTS);}catch(_){}}
+function loadPersisted(){
+ try{
+  const a=JSON.parse(root.localStorage?.getItem(KEY)||"[]");
+  if(!Array.isArray(a))return;
+  state.events=a.filter(e=>e&&CHANNELS.includes(e.channel)&&Array.isArray(e.targets)&&e.meta&&typeof e.meta==="object").slice(-MAX_EVENTS);
+  state.counts=Object.create(null);
+  for(const event of state.events)for(const target of event.targets){
+   if(!target||typeof target.agentId!=="string"||typeof target.sense!=="string")continue;
+   const agent=state.agents.find(a=>a.id===target.agentId);
+   if(!agent?.senses.some(s=>s.name===target.sense))continue;
+   const id=target.agentId+"::"+target.sense;
+   state.counts[id]=(state.counts[id]||0)+1;
+  }
+ }catch(_){}
+}
 function safeMeta(meta){meta=meta&&typeof meta==="object"?meta:{};const out={};for(const k of ["status","code","durationMs","route","task","source","result","count","agentId","sense","channel","expected","actual","element","event"]){const v=meta[k];if(["string","number","boolean"].includes(typeof v)){const s=typeof v==="string"?v.slice(0,100):v;if(k!=="route"||!/[?&#]/.test(String(s)))out[k]=s;}}return out;}
 function classify(sense){const name=String(sense?.name||"");for(const [channel,re] of SENSE_RULES)if(re.test(name))return channel;return "domain";}
 function refreshAgents(){const data=registry();state.agents=Array.isArray(data?.agents)?data.agents.map(a=>({id:a.id,name:a.name,role:a.role,senses:(a.senses||[]).map(s=>({name:s.name,channel:classify(s),status:s.status||"planned_not_tested"}))})):[];return state.agents;}
