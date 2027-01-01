@@ -5,11 +5,13 @@ on:
       - feature/joker-full-upgrade
     paths:
       - 'lib/joker-specialist-executors.js'
+      - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'joker-sensory-registry.js'
       - 'joker-sensory-registry.js'
       - 'lib/api-handlers/dev-task.js'
       - 'server/tests/dev-task.test.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
+      - 'tests/android-apps-ten-senses.functional.test.cjs'
       - '.github/workflows/software-engineering-senses.yml'
   pull_request:
     branches:
@@ -32,3 +34,5 @@ jobs:
         run: node --test tests/software-engineering-ten-senses.functional.test.cjs
       - name: Verify specialist outputs inside the actual development-task route
         run: node --test server/tests/dev-task.test.js
+      - name: Run ten independent Android specialist functional checks
+        run: node --test tests/android-apps-ten-senses.functional.test.cjs
