@@ -18,8 +18,7 @@
     function set(next) {
       if (next === state) return;
       state = next;
-      const senseEvent = next === "talk" ? "audio" : next === "think" ? "timing" : next === "sorry" ? "quality" : "visual";
-      try { root.JokerSensoryRuntime?.observe("domain", { agentId: "mimo", source: "mimo.chat.state", status: next }); root.JokerSensoryRuntime?.observe(senseEvent, { agentId: "mimo", source: "mimo.chat.state", status: next }); } catch (_) {}
+      // State changes are not proof of audio, animation or expression.
       // A rendering bug must never break the chat request that reported the event.
       try {
         const rendered = onState(next, LABELS[next]);
@@ -37,7 +36,19 @@
     }
     function hold(next, ms) {
       set(next);
-      timer = setTimer(() => { timer = null; set("idle"); }, ms);
+      const now = () => root.performance?.now?.() ?? Date.now();
+      const started = now();
+      timer = setTimer(() => {
+        timer = null;
+        const elapsed = Math.max(0, Math.round(now() - started));
+        set("idle");
+        try {
+          root.JokerSensoryRuntime?.observe("timing", {
+            agentId: "mimo", sense: "التوقيت", source: "mimo.chat.state.hold",
+            durationMs: elapsed, expected: String(ms), actual: String(elapsed), status: "observed"
+          });
+        } catch (_) {}
+      }, ms);
     }
     function reset() {
       latest++;
