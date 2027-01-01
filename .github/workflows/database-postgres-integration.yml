@@ -72,7 +72,7 @@ jobs:
           assert.equal(data.approvalAudit.verifiedSenses, 63, 'approval audit must list 63 verified senses');
           assert.equal(data.approvalAudit.pendingEvidenceRecords, 10, 'unapproved evidence must remain pending');
           assert.equal(data.approvalAudit.testedCommits.databases, '28ef6938a461ed18d3581bae7a23982ee20b419f');
-          assert.equal(data.approvalAudit.testedCommits.artificial-intelligence, '4a7c99f13d52b06daa0963e22d3104072f3026e1');
+          assert.equal(data.approvalAudit.testedCommits["artificial-intelligence"], '4a7c99f13d52b06daa0963e22d3104072f3026e1');
           assert.equal(data.agents.length, 25, 'canonical registry must contain 25 agents');
           assert.equal(all.length, 250, 'canonical registry must contain 250 senses');
           assert.equal(verified.length, 63, 'official evidence count must be 63/250 after database and AI approval');
