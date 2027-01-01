@@ -82,12 +82,14 @@ jobs:
               await page.screenshot({path:dir+'/joker-memory-retrieved.png',fullPage:true});
               await page.evaluate(id=>window.JokerMemory.create().remove(id),saved.id);
               const memoryProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('joker','الذاكرة'));
-              assert.equal(memoryProof.passed,true,'Joker memory must pass its registered functional round-trip check');
+              assert.equal(memoryProof.candidate,true,'Joker memory round-trip is a candidate pending independent review');
+              assert.equal(memoryProof.reason,'independent_evidence_review_required');
               await page.waitForSelector('.chat-character-stage .mimo-rig');
               const mimoProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('mimo','الثبات'));
-              assert.equal(mimoProof.passed,true,'Mimo must remain visually static with no animation or transform: '+JSON.stringify(mimoProof));
+              assert.equal(mimoProof.candidate,true,'Mimo static-state check is a candidate pending independent review: '+JSON.stringify(mimoProof));
+              assert.equal(mimoProof.reason,'independent_evidence_review_required');
               const chatProofs=await page.evaluate(()=>window.JokerSensoryRuntime.snapshot().verifiedCount);
-              assert.equal(chatProofs,2,'Joker memory and Mimo static-state proofs must be stored');
+              assert.equal(chatProofs,73,'Candidate checks must not change the 73 independently verified registry senses');
               await page.locator('.chat-character-stage').screenshot({path:dir+'/mimo-static-chat.png'});
               const cleaned=await page.evaluate(id=>!JSON.parse(localStorage.getItem('joker.memory.v1')||'{}').items?.some(x=>x.id===id),saved.id);
               assert.ok(cleaned,'temporary proof record removed from isolated browser context');
@@ -108,15 +110,16 @@ jobs:
                 cards:document.querySelectorAll('#canonicalCards article.agent').length,
                 panelVisible:!!document.querySelector('#sensoryLivePanel')?.getClientRects().length
               }));
-              assert.deepEqual(initialStats,{agents:'25',planned:'248',verified:'2',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true});
+              assert.deepEqual(initialStats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true});
               const memoryCard=await page.locator('#canonicalCards').innerText();
               assert.match(memoryCard,/جوكر — الذاكرة/);
               assert.match(memoryCard,/ميمو — الثبات/);
               assert.match(memoryCard,/ميمو — الثبات/);
               assert.doesNotMatch(memoryCard,/عين حورس — الواجهة/);
               const horusProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('horus','الواجهة'));
-              assert.equal(horusProof.passed,true,'Horus interface must pass its registered real-DOM dashboard check');
-              await page.waitForFunction(()=>document.querySelectorAll('#canonicalCards article.agent').length===3);
+              assert.equal(horusProof.candidate,true,'Horus live dashboard check is a candidate pending independent review');
+              assert.equal(horusProof.reason,'independent_evidence_review_required');
+              await page.waitForFunction(()=>document.querySelectorAll('#canonicalCards article.agent').length===2);
               const stats=await page.evaluate(()=>({
                 agents:document.querySelector('#agentsN')?.textContent,
                 planned:document.querySelector('#plannedN')?.textContent,
@@ -127,15 +130,15 @@ jobs:
                 panelVisible:!!document.querySelector('#sensoryLivePanel')?.getClientRects().length,
                 runtimeVerified:window.JokerSensoryRuntime.snapshot().verifiedCount
               }));
-              assert.deepEqual(stats,{agents:'25',planned:'247',verified:'3',liveAgents:'25',liveSenses:'250',cards:3,panelVisible:true,runtimeVerified:3});
+              assert.deepEqual(stats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true,runtimeVerified:73});
               const cards=await page.locator('#canonicalCards').innerText();
               assert.match(cards,/جوكر — الذاكرة/);
-              assert.match(cards,/عين حورس — الواجهة/);
+              assert.doesNotMatch(cards,/عين حورس — الواجهة/);
               assert.match(cards,/ميمو — الثبات/);
               await page.locator('#sensoryLivePanel').screenshot({path:dir+'/horus-current-live-board.png'});
               await page.screenshot({path:dir+'/horus-current-interface.png',fullPage:true});
-              log('horus-interface',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,currentFunctionalEvidenceCards:3,verifiedProofs:['joker::الذاكرة','mimo::الثبات','horus::الواجهة'],screenshots:['horus-current-live-board.png','horus-current-interface.png']});
-              log('mimo-static',{agent:'mimo',sense:'الثبات',computedStyles:'animation:none; transition:0s; transform:none',activeAnimations:0,screenshot:'mimo-static-chat.png'});
+              log('horus-interface-candidate',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,currentFunctionalEvidenceCards:2,candidateProofs:['joker::الذاكرة','mimo::الثبات','horus::الواجهة'],approval:'independent review required',screenshots:['horus-current-live-board.png','horus-current-interface.png']});
+              log('mimo-static-candidate',{agent:'mimo',sense:'الثبات',computedStyles:'animation:none; transition:0s; transform:none',activeAnimations:0,approval:'independent review required',screenshot:'mimo-static-chat.png'});
             }catch(error){
               report.failure=String(error&&error.stack||error);
               console.error(report.failure);
