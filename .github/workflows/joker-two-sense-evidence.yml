@@ -1,26 +1,35 @@
-name: Joker two-sense evidence
+name: Joker current two-sense reproof
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: [.github/workflows/joker-two-sense-evidence.yml, joker-horus-evidence.js, horus-eye.html, chat.html, home.html]
+    paths:
+      - '.github/workflows/joker-two-sense-evidence.yml'
+      - 'joker-memory.js'
+      - 'joker-sensory-registry.js'
+      - 'joker-sensory-runtime.js'
+      - 'joker-horus-evidence.js'
+      - 'horus-eye.html'
+      - 'home.html'
+      - 'chat.html'
 permissions:
   contents: read
 jobs:
   evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Install Playwright
+          node-version: 24
+      - name: Install browser
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Run real UI evidence
+      - name: Run functional proofs in the real app UI
         run: |
           mkdir -p test-results/two-senses
           python3 -m http.server 8765 --bind 127.0.0.1 >test-results/two-senses/server.log 2>&1 &
@@ -30,70 +39,90 @@ jobs:
           const {chromium}=require('playwright');
           const assert=require('node:assert/strict');
           const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
           const dir='test-results/two-senses';
           const commit=process.env.GITHUB_SHA;
-          const report={commit,mode:'local server, real application UI, no provider calls',counter:'0/130 pending user approval',steps:[],results:{}};
-          const log=(step,data={})=>{const row={at:new Date().toISOString(),step,...data};report.steps.push(row);console.log(JSON.stringify(row));};
+          const actual=execFileSync('git',['rev-parse','HEAD']).toString().trim();
+          assert.equal(actual,commit,'browser proof must run against the checked-out SHA');
+          const report={commit,branch:process.env.GITHUB_REF_NAME,mode:'real Joker AI pages over local HTTP; no model/provider calls',results:{},pageErrors:[]};
+          const browserErrors=[];
+          const log=(name,details)=>{report.results[name]={status:'PASS',...details};console.log(JSON.stringify({name,...details}));};
           (async()=>{
-            const actual=require('node:child_process').execSync('git rev-parse HEAD').toString().trim();
-            assert.equal(actual,commit);
             const browser=await chromium.launch({headless:true});
-            const context=await browser.newContext({viewport:{width:1440,height:900},isMobile:false,hasTouch:false,deviceScaleFactor:1});
+            const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
             const page=await context.newPage();
-            const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+            page.on('pageerror',e=>browserErrors.push(String(e)));
             const base='http://127.0.0.1:8765';
             try{
-              await page.goto(base+'/chat.html',{waitUntil:'domcontentloaded'});
-              await page.locator('#newTop').click();
-              const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.local.v1')));
-              const id=saved.activeId;
-              assert.ok(id && saved.chats.some(c=>c.id===id));
-              log('Created unique conversation through UI',{id});
-              await page.reload({waitUntil:'domcontentloaded'});
-              const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.local.v1')));
-              assert.equal(restored.activeId,id);
-              assert.ok(restored.chats.some(c=>c.id===id));
-              const active=page.locator('#history .history-item.active');
-              await active.waitFor({state:'visible'});
-              assert.equal(await active.count(),1);
-              await page.screenshot({path:dir+'/joker-local-storage.png'});
-              log('Reload restored active conversation',{id,visibleHistory:await active.innerText()});
-              // Remove only the test conversation from this isolated browser context.
-              await page.evaluate(id=>{const k='joker.local.v1',d=JSON.parse(localStorage.getItem(k));d.chats=d.chats.filter(c=>c.id!==id);d.activeId=d.chats[0]?.id||null;localStorage.setItem(k,JSON.stringify(d));},id);
-              const cleaned=await page.evaluate(id=>!JSON.parse(localStorage.getItem('joker.local.v1')).chats.some(c=>c.id===id),id);
-              assert.ok(cleaned);log('Test conversation removed',{cleaned});
-              report.results.jokerLocalStorage={status:'PASS',id,restored:true,cleaned,screenshot:'joker-local-storage.png',scope:'Joker chat conversation persistence, not cross-device memory'};
-            }catch(e){report.results.jokerLocalStorage={status:'FAIL',error:String(e)};log('Storage failure',{error:String(e)});}
-            try{
-              await page.goto(base+'/home.html',{waitUntil:'domcontentloaded'});
+              // Proof 1: Joker's real memory feature saves, survives reload, and retrieves by the chat UI.
+              await page.goto(base+'/chat.html',{waitUntil:'load'});
+              await page.waitForFunction(()=>!!window.JokerMemory&&!!window.JokerSensoryRuntime);
+              const marker='joker-memory-proof-'+commit.slice(0,10);
+              await page.locator('#prompt').fill('احفظ في ذاكرة جوكر: '+marker);
+              await page.locator('#sendBtn').click();
+              await page.waitForFunction(m=>{
+                const d=JSON.parse(localStorage.getItem('joker.memory.v1')||'{}');
+                return Array.isArray(d.items)&&d.items.some(x=>x.text===m);
+              },marker);
+              const saved=await page.evaluate(m=>JSON.parse(localStorage.getItem('joker.memory.v1')).items.find(x=>x.text===m),marker);
+              assert.ok(saved&&saved.id,'memory item has stable persisted identity');
+              const saveObserved=await page.evaluate(()=>window.JokerSensoryRuntime.recent().some(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الذاكرة'&&e.meta?.source==='joker.memory.save'&&e.meta?.status==='observed'));
+              assert.ok(saveObserved,'real save operation emitted owner-scoped observation');
+              await page.screenshot({path:dir+'/joker-memory-saved.png',fullPage:true});
+              await page.reload({waitUntil:'load'});
+              await page.waitForFunction(id=>JSON.parse(localStorage.getItem('joker.memory.v1')||'{}').items?.some(x=>x.id===id),saved.id);
+              await page.locator('#prompt').fill('ابحث في ذاكرة جوكر: '+marker);
+              await page.locator('#sendBtn').click();
+              await page.waitForFunction(m=>document.querySelector('#feed')?.innerText.includes(m),marker);
+              const searchObserved=await page.evaluate(()=>window.JokerSensoryRuntime.recent().some(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الذاكرة'&&e.meta?.source==='joker.memory.search'&&e.meta?.status==='observed'));
+              assert.ok(searchObserved,'real search operation emitted owner-scoped observation');
+              const retrieved=await page.locator('#feed').innerText();
+              assert.ok(retrieved.includes(marker),'chat UI returned the exact saved memory');
+              await page.screenshot({path:dir+'/joker-memory-retrieved.png',fullPage:true});
+              await page.evaluate(id=>window.JokerMemory.create().remove(id),saved.id);
+              const cleaned=await page.evaluate(id=>!JSON.parse(localStorage.getItem('joker.memory.v1')||'{}').items?.some(x=>x.id===id),saved.id);
+              assert.ok(cleaned,'temporary proof record removed from isolated browser context');
+              log('joker-memory',{agent:'joker',sense:'الذاكرة',save:true,reloadPersistence:true,search:true,exactRetrievedValue:marker,scopedTelemetry:{save:saveObserved,search:searchObserved},cleanup:cleaned,screenshots:['joker-memory-saved.png','joker-memory-retrieved.png']});
+
+              // Proof 2: Horus is reached from the actual home navigation and renders its full live agent/sense board.
+              await page.goto(base+'/home.html',{waitUntil:'load'});
               await page.locator('a.horus-entry').click();
               await page.waitForURL('**/horus-eye.html');
-              await page.locator('#sensoryLivePanel').waitFor({state:'visible'});
-              const title=await page.title();
-              assert.match(title,/حورس/);
-              const panel=page.locator('#sensoryLivePanel');
-              const text=await panel.innerText();
-              assert.ok(text.trim());
-              const agents=await page.locator('#sensoryAgentsLive').innerText();
-              const senses=await page.locator('#sensorySensesLive').innerText();
-              assert.equal(agents,'13');assert.equal(senses,'130');
-              await panel.screenshot({path:dir+'/horus-live-panel.png'});
-              await page.screenshot({path:dir+'/horus-navigation.png',fullPage:true});
-              log('Horus opened via home card',{title,agents,senses,panelText:text.slice(0,2000)});
-              report.results.horusEye={status:'PASS',title,agents,senses,screenshot:'horus-live-panel.png',navigationScreenshot:'horus-navigation.png'};
-            }catch(e){report.results.horusEye={status:'FAIL',error:String(e)};log('Horus failure',{error:String(e)});}
-            report.pageErrors=errors;
-            await browser.close();
-            fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));
-            console.log(JSON.stringify(report,null,2));
-            if(Object.values(report.results).some(x=>x.status!=='PASS'))process.exitCode=1;
-          })().catch(e=>{console.error(e);process.exitCode=1;});
+              await page.waitForFunction(()=>document.querySelector('#sensoryAgentsLive')?.textContent==='25'&&document.querySelector('#sensorySensesLive')?.textContent==='250');
+              await page.waitForFunction(()=>document.querySelectorAll('#sensoryAgentLiveList article.agent').length===25);
+              const stats=await page.evaluate(()=>({
+                agents:document.querySelector('#agentsN')?.textContent,
+                planned:document.querySelector('#plannedN')?.textContent,
+                verified:document.querySelector('#verifiedN')?.textContent,
+                liveAgents:document.querySelector('#sensoryAgentsLive')?.textContent,
+                liveSenses:document.querySelector('#sensorySensesLive')?.textContent,
+                cards:document.querySelectorAll('#canonicalCards article.agent').length,
+                panelVisible:!!document.querySelector('#sensoryLivePanel')?.getClientRects().length
+              }));
+              assert.deepEqual(stats,{agents:'25',planned:'248',verified:'2',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true});
+              const cards=await page.locator('#canonicalCards').innerText();
+              assert.match(cards,/جوكر — الذاكرة/);
+              assert.match(cards,/عين حورس — الواجهة/);
+              await page.locator('#sensoryLivePanel').screenshot({path:dir+'/horus-current-live-board.png'});
+              await page.screenshot({path:dir+'/horus-current-interface.png',fullPage:true});
+              log('horus-interface',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,visibleHistoricalEvidenceCards:2,screenshots:['horus-current-live-board.png','horus-current-interface.png']});
+            }catch(error){
+              report.failure=String(error&&error.stack||error);
+              console.error(report.failure);
+            }finally{
+              report.pageErrors=browserErrors;
+              await browser.close();
+              fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));
+              console.log(JSON.stringify(report,null,2));
+              if(report.failure||browserErrors.length||Object.keys(report.results).length!==2)process.exitCode=1;
+            }
+          })().catch(error=>{console.error(error);process.exitCode=1;});
           NODE
-      - name: Upload evidence
+      - name: Upload current-SHA proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: joker-two-senses-ab06b05
+          name: joker-two-senses-current-${{ github.sha }}
           path: test-results/two-senses/
           if-no-files-found: error
           retention-days: 14
