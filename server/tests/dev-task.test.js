@@ -167,35 +167,35 @@ test("dev task endpoint falls back to Gemini when Groq is rate-limited", async t
 test("Android specialist produces all ten artifacts inside the real development-task route", async t => {
   const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
   process.env.GROQ_API_KEY = "test-only";
+  let capturedRequest = null;
   t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-android" }) };
     const sent = JSON.parse(options.body);
-    const request = JSON.parse(sent.messages[1].content);
-    assert.equal(request.specialistExecution.agentId, "android-apps");
-    const a = request.specialistExecution.artifacts;
-    assert.equal(a.uiElements, 2);
-    assert.ok(a.touchEvents.includes("ontouchlistener"));
-    assert.ok(a.navigationTargets.some(x => x.target === "profile"));
-    assert.equal(a.compatibility.viewport, true);
-    assert.ok(a.lifecycleNames.includes("onCreate"));
-    assert.ok(a.storageApis.includes("RoomDatabase"));
-    assert.ok(a.networkApis.includes("OkHttpClient"));
-    assert.ok(a.permissions.some(x => x.includes("CAMERA")));
-    assert.ok(a.performanceMarkers.includes("RecyclerView"));
-    assert.deepEqual(a.testFiles, ["app/src/androidTest/MainTest.kt"]);
+    capturedRequest = JSON.parse(sent.messages[1].content);
     return jsonResponse(proposal([{ path: "app/src/main/MainActivity.kt", content: "class MainActivity" }]));
   };
   const files = [
     { path: "app/src/main/res/layout/main.xml", content: "<LinearLayout><Button/><EditText/></LinearLayout>" },
-    { path: "app/src/main/res/layout/main.html", content: "<meta name=\"viewport\" content=\"width=device-width\"><style>@media(max-width:600px){}</style>" },
+    { path: "app/src/main/res/layout/main.html", content: "<meta name="viewport" content="width=device-width"><style>@media(max-width:600px){}</style>" },
     { path: "app/src/main/MainActivity.kt", content: "view.setOnTouchListener { _, event -> true }; override fun onCreate(){}; val db=RoomDatabase(); val client=OkHttpClient(); RecyclerView(); navController.navigate('profile')" },
-    { path: "app/src/main/AndroidManifest.xml", content: "<manifest><uses-permission android:name=\"android.permission.CAMERA\"/></manifest>" }
+    { path: "app/src/main/AndroidManifest.xml", content: "<manifest><uses-permission android:name="android.permission.CAMERA"/></manifest>" },
+    { path: "app/src/androidTest/MainTest.kt", content: "assertEquals(2, add(1,1))" }
   ];
-  files.push({ path: "app/src/androidTest/MainTest.kt", content: "assertEquals(2, add(1,1))" });
   const r = await call({ task: "طوّر تطبيق أندرويد مع اللمس والتنقل والتوافق والتخزين والشبكة والأذونات والأداء والاختبارات", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
   assert.equal(r.code, 200);
-  assert.equal(r.payload.specialistExecution.agentId, "android-apps");
+  assert.equal(capturedRequest.specialistExecution.agentId, "android-apps");
+  const a = capturedRequest.specialistExecution.artifacts;
+  assert.equal(a.uiElements, 2);
+  assert.ok(a.touchEvents.includes("ontouchlistener"));
+  assert.ok(a.navigationTargets.some(x => x.target === "profile"));
+  assert.equal(a.compatibility.viewport, true);
+  assert.ok(a.lifecycleNames.includes("onCreate"));
+  assert.ok(a.storageApis.includes("RoomDatabase"));
+  assert.ok(a.networkApis.includes("OkHttpClient"));
+  assert.ok(a.permissions.some(x => x.includes("CAMERA")));
+  assert.ok(a.performanceMarkers.includes("RecyclerView"));
+  assert.deepEqual(a.testFiles, ["app/src/androidTest/MainTest.kt"]);
   assert.equal(r.payload.specialistExecution.senses.length, 10);
   assert.equal(r.payload.applied, false);
 });
