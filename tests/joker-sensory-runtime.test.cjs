@@ -15,7 +15,7 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  const senses=data.agents.flatMap(agent=>agent.senses.map(sense=>({agentId:agent.id,...sense})));
  assert.equal(senses.length,250);
  const verified=senses.filter(x=>x.status==="verified");
- assert.equal(verified.length,23);
+ assert.equal(verified.length,33);
  for(const [agentId,name] of [["joker","الذاكرة"],["horus","الواجهة"]]){
   const sense=verified.find(x=>x.agentId===agentId&&x.name===name);
   assert.ok(sense,agentId+" "+name);
@@ -26,13 +26,16 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.ok(mimo);
  assert.ok(mimo.evidence.includes("53142311474"));
  assert.ok(mimo.evidence.includes("18402302615"));
- assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,227);
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,217);
  const softwareEngineering=senses.filter(x=>x.agentId==="software-engineering");
  assert.equal(softwareEngineering.length,10);
  assert.ok(softwareEngineering.every(x=>x.status==="verified"&&x.evidence.includes("53143106319")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
  const android=senses.filter(x=>x.agentId==="android-apps");
  assert.equal(android.length,10);
  assert.ok(android.every(x=>x.status==="verified"&&x.evidence.includes("53143106319")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
+ const game=senses.filter(x=>x.agentId==="game-development");
+ assert.equal(game.length,10);
+ assert.ok(game.every(x=>x.status==="verified"&&x.evidence.includes("53144586309")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
  assert.equal(api.snapshot().verifiedCount,0);
  assert.equal(api.forAgent("software-engineering").senses.length,10);
  assert.equal(api.forAgent("project-security").senses.length,10);
