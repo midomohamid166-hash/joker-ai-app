@@ -80,6 +80,7 @@ const assert=require("node:assert/strict");
   report.horusDashboard={status:"PASS",evidence:"A trusted touchscreen tap from home opened the actual Horus route; its live board rendered 25 agents and 250 sense channels.",agents:horusBoard,senses:250};
   await page.locator("#runAllSenses").waitFor({state:"visible"});
   await page.waitForFunction(()=>!document.getElementById("runAllSenses")?.disabled);
+  await page.locator("#runAllSenses").scrollIntoViewIfNeeded();
   await page.locator("#runAllSenses").click();
   await page.waitForFunction(()=>document.getElementById("senseLog")?.innerText.includes("انتهى الفحص"),{timeout:15000});
   const horusSenses=await page.evaluate(()=>{
