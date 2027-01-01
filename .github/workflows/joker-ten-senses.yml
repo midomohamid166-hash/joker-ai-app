@@ -28,6 +28,7 @@ on:
       - 'lib/joker-specialist-executors.js'
       - 'server/tests/dev-task.test.js'
       - '.github/workflows/joker-ten-senses.yml'
+      - '.github/workflows/software-engineering-senses.yml'
   workflow_dispatch:
 permissions:
   contents: read
