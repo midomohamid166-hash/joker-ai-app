@@ -58,3 +58,24 @@ test("registry records ten Android senses with mobile workbench evidence",()=>{
  assert.equal(agent.senses.length,10);
  assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53143106319")&&sense.evidence.includes("اختبار متصفح فعلي")));
 });
+
+test("native Android app source preserves WebView lifecycle and user navigation",()=>{
+ const fs=require("node:fs");
+ const path=require("node:path");
+ const root=path.resolve(__dirname,"..");
+ const activity=fs.readFileSync(path.join(root,"android/app/src/main/java/ai/joker/mobile/MainActivity.kt"),"utf8");
+ const manifest=fs.readFileSync(path.join(root,"android/app/src/main/AndroidManifest.xml"),"utf8");
+ const lifecycle=executeSpecialist("android-apps","Audit the real native Android app lifecycle",{
+  files:{"android/app/src/main/java/ai/joker/mobile/MainActivity.kt":activity}
+ }).artifacts.lifecycleByFile[0].callbacks;
+ for(const callback of ["onCreate","onSaveInstanceState","onBackPressed","onDestroy"]) assert.ok(lifecycle.includes(callback),callback+" must exist in the real MainActivity");
+ assert.match(activity,/web\.saveState\(outState\)/);
+ assert.match(activity,/web\.restoreState\(savedInstanceState\)/);
+ assert.match(activity,/web\.canGoBack\(\)/);
+ assert.match(activity,/web\.goBack\(\)/);
+ assert.match(activity,/web\.loadUrl\(startUrl\)/);
+ assert.match(activity,/onShowFileChooser/);
+ assert.match(activity,/setDownloadListener/);
+ assert.match(manifest,/android:name="\.MainActivity"/);
+ assert.match(manifest,/android.intent.category.LAUNCHER/);
+});
