@@ -821,8 +821,9 @@ function isProjectCreationRequest(text){
 function handleJokerMemoryCommand(command){
  if(!jokerMemory)return false;
  const reply=text=>addMessage("assistant",text,active());
+ const recordMemory=(action,ok)=>window.JokerSensoryRuntime?.observe("memory",{agentId:"joker",sense:"الذاكرة",source:"joker.memory."+action,expected:"local operation result",actual:ok?"result available":"no result",status:ok?"observed":"empty"});
  if(command.type==="remember"){
-  try{const item=jokerMemory.remember(command.text);reply(item?"حفظت المعلومة في ذاكرة جوكر المحلية على هذا الجهاز. تقدر تطلب مني أبحث عنها أو أعرض الذاكرة.":"تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة.");}
+  try{const item=jokerMemory.remember(command.text);recordMemory("save",!!item);reply(item?"حفظت المعلومة في ذاكرة جوكر المحلية على هذا الجهاز. تقدر تطلب مني أبحث عنها أو أعرض الذاكرة.":"تعذر الحفظ؛ مساحة التخزين قد تكون ممتلئة.");}
   catch(error){reply(error.message||"تعذر حفظ المعلومة.");}
   return true;
  }
@@ -832,7 +833,7 @@ function handleJokerMemoryCommand(command){
   return true;
  }
  if(command.type==="search"){
-  const items=jokerMemory.search(command.query,10);
+  const items=jokerMemory.search(command.query,10);recordMemory("search",items.length>0);
   if(state.settings.identity==="joker")window.JokerSensoryRuntime?.observe("memory",{agentId:"joker",sense:"الذاكرة",source:"joker.memory.search",expected:"local search returns matching records",actual:items.length+" matches",status:items.length?"observed":"no_match"});
   reply(items.length?"لقيت المعلومات دي في ذاكرتي المحلية:\n"+items.map((item,index)=>(index+1)+". "+item.text).join("\n"):"ملقيتش معلومة مطابقة في الذاكرة المحلية.");
   return true;
