@@ -29,15 +29,20 @@ function mount(img){
   const g=el("g",{"data-joint":p.name,"clip-path":"url(#"+id+p.name+")"});
   g.append(el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet"}));svg.append(g);
  }
- svg.dataset.state=current;img.replaceWith(svg);
+ svg.dataset.state=current;
+ const host=document.createElement("span");host.className="mimo-rig-host";
+ img.style.position="absolute";img.style.inset="0";img.style.width="100%";img.style.height="100%";img.style.visibility="hidden";img.style.pointerEvents="none";img.setAttribute("aria-hidden","true");
+ const parent=img.parentNode;parent.insertBefore(host,img);host.append(img,svg);
 }
 function scan(){document.querySelectorAll('.chat-character-stage img[src*="mimo-original-transparent"], .mimo-stage img.mimo-art').forEach(mount);}
 function set(state){current=Object.hasOwn(labels,state)?state:"idle";document.querySelectorAll(".mimo-rig").forEach(n=>n.dataset.state=current);}
 root.JokerMimoRig={set,scan,get state(){return current;}};
 const style=document.createElement("style");
 style.textContent=`
-.mimo-rig{display:block;width:100%;height:calc(100% - 22px);max-width:100%;overflow:visible}
-.mimo-stage .mimo-rig{width:48%;height:100%}
+.mimo-rig-host{display:block;position:relative;width:100%;height:calc(100% - 22px);flex:0 0 auto;max-width:100%}
+.mimo-rig-host>img{display:block!important}
+.mimo-rig-host>.mimo-rig{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;overflow:visible;pointer-events:none}
+.mimo-stage .mimo-rig-host{width:48%;height:100%}
 .mimo-rig [data-joint]{transform-box:view-box;transition:transform .22s ease}
 .mimo-rig [data-joint="body"]{transform-origin:50% 60%}\n.mimo-rig [data-joint="head"]{transform-origin:50% 27%}
 .mimo-rig [data-joint="left"]{transform-origin:32% 30%}
