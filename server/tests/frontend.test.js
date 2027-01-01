@@ -256,11 +256,10 @@ test("Cyber Lab inline JavaScript parses and keeps its tools local and defensive
   assert.match(cyberLab, /لا تنفّذ اختراقًا أو فحصًا هجوميًا/);
 });
 
-test("Main navigation exposes the new Cyber and Media studios", () => {
+test("Joker navigation retains its existing lab entry and excludes deferred media studio", () => {
   assert.match(html, /href="\.\/cyber-lab\.html"/);
-  assert.match(html, /href="\.\/media-studio\.html"/);
+  assert.doesNotMatch(html, /href="\.\/media-studio\.html"/);
 });
-
 test("Store catalog exposes search, sorting, and local favorites", () => {
   assert.match(readFileSync(new URL("../../store.html", import.meta.url), "utf8"), /id="catalogSearch"/);
   const store = readFileSync(new URL("../../store.html", import.meta.url), "utf8");

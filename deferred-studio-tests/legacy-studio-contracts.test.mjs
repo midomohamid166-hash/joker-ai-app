@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const home=readFileSync(new URL("../home.html",import.meta.url),"utf8");
+const index=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const design=readFileSync(new URL("../design-studio.html",import.meta.url),"utf8");
 const videoStudio=readFileSync(new URL("../video-studio.html",import.meta.url),"utf8");
 const inlineScripts=source=>[...source.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).filter(s=>s.trim());
@@ -40,4 +41,12 @@ test("Video Studio keeps local editing and disables paid AI generation", () => {
   assert.doesNotMatch(videoStudio, /fetch\("\/api\/runway"/);
   assert.match(videoStudio, /أدوات القص وإضافة العناوين والتصدير المحلي/);
 });
+
+
+// Original combined navigation contract for the deferred studio.
+test("Main navigation exposes the new Cyber and Media studios", () => {
+  assert.match(home, /href="\.\/cyber-lab\.home"/);
+  assert.match(home, /href="\.\/media-studio\.home"/);
+});
+
 

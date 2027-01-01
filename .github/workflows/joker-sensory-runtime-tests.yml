@@ -4,6 +4,7 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'server/tests/**'
       - 'joker-personas.js'
       - 'joker-local-brain.js'
       - 'chat.html'
@@ -18,6 +19,7 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'server/tests/**'
       - 'joker-personas.js'
       - 'joker-local-brain.js'
       - 'chat.html'
