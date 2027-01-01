@@ -397,6 +397,55 @@ async function localFallback(parsed, res, reason, attempts = []) {
   } catch (_) { return false; }
 }
 
+// Stream actual provider tokens; do not simulate a response or retry after output begins.
+async function streamGroq(res, key, model, messages, parsed, deadline) {
+  let upstream;
+  try {
+    upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({model, messages, temperature: 0.7, max_tokens: parsed.maxTokens, stream: true}),
+      signal: AbortSignal.timeout(Math.max(1, Math.min(25000, deadline - Date.now() + 16000)))
+    });
+  } catch (_) { return false; }
+  if (!upstream.ok || !upstream.body) return false;
+  const reader = upstream.body.getReader(), decoder = new TextDecoder();
+  let buffer = "", started = false, complete = false;
+  const cancel = () => { reader.cancel().catch(()=>{}); };
+  res.on("close", cancel);
+  const send = data => res.write("data: " + JSON.stringify(data) + "\\n\\n");
+  try {
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream:true});
+      let end;
+      while ((end = buffer.indexOf("\\n")) >= 0) {
+        const line = buffer.slice(0,end).trim(); buffer = buffer.slice(end+1);
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") { complete = true; break; }
+        let event; try { event = JSON.parse(payload); } catch (_) { continue; }
+        const delta = event.choices?.[0]?.delta?.content;
+        if (typeof delta !== "string" || !delta) continue;
+        if (!started) {
+          started = true; res.status(200); res.setHeader("Content-Type","text/event-stream; charset=utf-8");
+          res.setHeader("Cache-Control","no-cache, no-transform"); res.setHeader("X-Accel-Buffering","no");
+          send({type:"meta", provider:"Groq", model});
+        }
+        send({type:"delta", text:delta});
+      }
+      if (complete) break;
+    }
+    if (!started) return false;
+    send(complete ? {type:"done"} : {type:"error", message:"انقطع البث قبل اكتمال الرد."});
+    res.end(); return true;
+  } catch (_) {
+    if (!started) return false;
+    if (!res.destroyed) { send({type:"error",message:"انقطع البث قبل اكتمال الرد."}); res.end(); }
+    return true;
+  } finally { res.removeListener("close",cancel); cancel(); }
+}
+
 // Classified request rejection; no message content or credentials are logged.
 function rejectChat(res, status, reason) {
   const commit = /^[a-f0-9]{7,40}$/i.test(process.env.VERCEL_GIT_COMMIT_SHA || "")
@@ -521,6 +570,10 @@ module.exports = async function handler(req, res) {
   for (let keyIndex = 0; keyIndex < groqKeys.length && Date.now() < groqDeadline; keyIndex++) {
     const key = groqKeys[keyIndex];
     try {
+      if (body.stream === true) {
+        const streamed = await streamGroq(res, key, model, groqMessages, parsed, groqDeadline);
+        if (streamed) return;
+      }
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
