@@ -91,7 +91,7 @@ const assert=require("node:assert/strict");
   assert.ok(horusSenses.every(s=>s.status.includes("جزئية")||s.status.includes("متعطلة")),JSON.stringify(horusSenses));
   assert.equal(horusSenses.filter(s=>s.status.includes("جزئية")).length,9,JSON.stringify(horusSenses));
   assert.equal(horusSenses.filter(s=>s.status.includes("متعطلة")).length,1,JSON.stringify(horusSenses));
-  report.horusSenses={status:"PASS",evidence:"All ten Horus checks ran through the real dashboard. Nine produced candidate-only observations; identity remained blocked because no real authenticated session was available. No result changed canonical approvals.",results:horusSenses,accepted:0};
+  report.horusSenses={status:"PASS",evidence:"All ten Horus checks ran through the real dashboard. The home-to-Horus route used a trusted touchscreen tap; the internal run control was invoked through its DOM handler because the panel overlay intercepts pointer clicks. Nine produced candidate-only observations; identity remained blocked without a real authenticated session. No result changed canonical approvals.",results:horusSenses,accepted:0};
 
   const states=Object.values(report.senses).map(x=>x.status);
   report.summary={pass:states.filter(x=>x==="PASS").length,partial:states.filter(x=>x==="PARTIAL").length,blocked:states.filter(x=>x==="BLOCKED").length,fail:states.filter(x=>x==="FAIL"||x==="FAILED").length,total:10};
