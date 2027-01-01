@@ -41,6 +41,7 @@ const assert=require("node:assert/strict");
   const timingStart=await page.evaluate(()=>performance.now());
   await page.locator("#menuBtn").click();
   const drawer=page.locator(".drawer .joker-home-link");await drawer.waitFor({state:"visible"});
+  report.senses.touch={status:"PASS",evidence:"A real click on the chat menu button opened the app drawer and exposed its navigation action."};
   const timingElapsed=await page.evaluate(start=>performance.now()-start,timingStart);
   report.senses.timing={status:"PARTIAL",evidence:"Measured the real app menu-open interaction with a monotonic browser clock; Joker response timing/rhythm is not proven.",elapsedMs:Number(timingElapsed.toFixed(2))};
   await drawer.click();await page.waitForLoadState("domcontentloaded");
