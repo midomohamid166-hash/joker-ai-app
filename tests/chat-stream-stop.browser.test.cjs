@@ -6,7 +6,7 @@ const path=require("node:path");
 const assert=require("node:assert/strict");
 const root=path.resolve(__dirname,"..");
 let requests=0,firstClosed=false,server,port;
-function send(res,event){if(!res.destroyed)res.write("data: "+JSON.stringify(event)+"\\n\\n");}
+function send(res,event){if(!res.destroyed)res.write("data: "+JSON.stringify(event)+"\n\n");}
 server=http.createServer((req,res)=>{
  const url=new URL(req.url,"http://127.0.0.1");
  if(url.pathname==="/api/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,providers:{groq:true,gemini:true,openrouter:true}}));}
