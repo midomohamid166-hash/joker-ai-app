@@ -51,10 +51,16 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Serve the actual app
+      - name: Serve the actual app and its real health endpoint
         run: |
-          python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/chat.html >/dev/null && exit 0; sleep 1; done
+          node scripts/joker-local-app-server.cjs >/tmp/joker-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8765/chat.html >/dev/null &&
+            curl -fsS http://127.0.0.1:8765/api/health >/tmp/joker-health.json &&
+            node -e 'const h=require("/tmp/joker-health.json"); if(!h.ok || h.commitSha!==process.env.GITHUB_SHA) process.exit(1); console.log(JSON.stringify({ok:h.ok,commitSha:h.commitSha,provider:h.provider,configured:h.configured}));' &&
+            exit 0
+            sleep 1
+          done
           cat /tmp/joker-http.log
           exit 1
       - name: Test all ten senses honestly in the app
