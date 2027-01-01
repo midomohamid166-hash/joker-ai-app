@@ -80,6 +80,8 @@ jobs:
               assert.ok(retrieved.includes(marker),'chat UI returned the exact saved memory');
               await page.screenshot({path:dir+'/joker-memory-retrieved.png',fullPage:true});
               await page.evaluate(id=>window.JokerMemory.create().remove(id),saved.id);
+              const memoryProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('joker','الذاكرة'));
+              assert.equal(memoryProof.passed,true,'Joker memory must pass its registered functional round-trip check');
               const cleaned=await page.evaluate(id=>!JSON.parse(localStorage.getItem('joker.memory.v1')||'{}').items?.some(x=>x.id===id),saved.id);
               assert.ok(cleaned,'temporary proof record removed from isolated browser context');
               log('joker-memory',{agent:'joker',sense:'الذاكرة',save:true,reloadPersistence:true,search:true,exactRetrievedValue:marker,scopedTelemetry:{save:saveObserved,search:searchObserved},cleanup:cleaned,screenshots:['joker-memory-saved.png','joker-memory-retrieved.png']});
@@ -103,9 +105,14 @@ jobs:
               const cards=await page.locator('#canonicalCards').innerText();
               assert.match(cards,/جوكر — الذاكرة/);
               assert.match(cards,/عين حورس — الواجهة/);
+              const horusProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('horus','الواجهة'));
+              assert.equal(horusProof.passed,true,'Horus interface must pass its registered real-DOM dashboard check');
+              const runtimeProofs=await page.evaluate(()=>window.JokerSensoryRuntime.snapshot().verifiedCount);
+              assert.equal(runtimeProofs,2,'both current-SHA functional proofs must be persisted and loaded');
+              stats.runtimeVerified=runtimeProofs;
               await page.locator('#sensoryLivePanel').screenshot({path:dir+'/horus-current-live-board.png'});
               await page.screenshot({path:dir+'/horus-current-interface.png',fullPage:true});
-              log('horus-interface',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,visibleHistoricalEvidenceCards:2,screenshots:['horus-current-live-board.png','horus-current-interface.png']});
+              log('horus-interface',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,visibleHistoricalEvidenceCards:2,verifiedProofs:['joker::الذاكرة','horus::الواجهة'],screenshots:['horus-current-live-board.png','horus-current-interface.png']});
             }catch(error){
               report.failure=String(error&&error.stack||error);
               console.error(report.failure);
