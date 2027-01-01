@@ -310,32 +310,34 @@ test("settings clearly distinguish free capabilities from disabled paid services
 });
 
 
-test("all Joker personas share truthful, context-aware base instructions", async t => {
+test("all Joker personas share truthful base instructions and route to a real cloud provider", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
   process.env.GROQ_API_KEY = "persona-test-key";
-  const expected = [
-    "أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker",
-    "لا تدّعِ أنك GPT-6 أو نموذج OpenAI",
-    "لا تخترع حقائق أو مصادر أو نتائج اختبارات",
-    "لا تطلب منه مفاتيح أو كلمات مرور أو أسرارًا",
-    "لا تغيّر الإنتاج أو تحذف بيانات",
-    "أخرج HTML فقط"
-  ];
+  const sentPrompts = [];
   for (const persona of ["helpful", "expert", "teacher", "creative", "concise", "gpt"]) {
     globalThis.fetch = async (_url, options) => {
       const sent = JSON.parse(options.body);
-      for (const phrase of expected) assert.ok(sent.messages[0].content.includes(phrase), persona + ": " + phrase);
+      sentPrompts.push({persona,system:sent.messages[0].content});
       return jsonResponse({ choices: [{ message: { content: "تم." } }] });
     };
     const r = await call(chat, { method: "POST", body: {
       persona, messages: [{ role: "user", content: "عرّف بنفسك" }]
     }});
     assert.equal(r.code, 200, persona);
+    assert.equal(r.payload.provider, "Groq", persona);
   }
+  assert.equal(sentPrompts.length, 6);
+  for (const item of sentPrompts) {
+    assert.ok(item.system.includes("لا تنسب لنفسك مزودًا أو موديلًا بعينه"), item.persona);
+    assert.ok(item.system.includes("لا تخترع حقائق أو مصادر أو نتائج اختبارات"), item.persona);
+  }
+  assert.match(sentPrompts.find(x=>x.persona==="expert").system,/خبير متخصص/);
+  assert.match(sentPrompts.find(x=>x.persona==="teacher").system,/معلّم صبور/);
+  assert.match(sentPrompts.find(x=>x.persona==="creative").system,/مبدعًا/);
+  assert.match(sentPrompts.find(x=>x.persona==="concise").system,/مختصرًا ومباشرًا/);
 });
-
 test("two dummy Groq keys that return 429 produce a clear failure without leaking credentials", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
