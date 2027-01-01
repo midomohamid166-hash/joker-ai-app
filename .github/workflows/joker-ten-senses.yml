@@ -3,6 +3,7 @@ on:
   push:
     branches: [feature/joker-full-upgrade]
     paths:
+      - 'tests/homepage-ui.test.cjs'
       - 'chat.html'
       - 'horus-eye.html'
       - 'home.html'

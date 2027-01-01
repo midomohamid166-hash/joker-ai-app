@@ -2,7 +2,7 @@ name: Chat mobile UI
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: ['chat.html','home.html','joker-creator.js','api/chat.js','.github/workflows/chat-mobile-ui.yml']
+    paths: ['tests/homepage-ui.test.cjs','chat.html','home.html','joker-creator.js','api/chat.js','.github/workflows/chat-mobile-ui.yml']
 jobs:
   test:
     runs-on: ubuntu-latest
