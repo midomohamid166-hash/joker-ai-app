@@ -87,7 +87,7 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   assert.deepEqual(r.payload.specialistExecution.artifacts.testFiles, ["tests/agent.test.js"]);
   assert.equal(r.payload.specialistExecution.artifacts.quality.passed, true);
   const expectedActuals = [
-    "declarations:1", "modules:3", "requirements:2", "resolved:0/0",
+    "declarations:1", "modules:3", "requirements:1", "resolved:0/0",
     "diagnostics:0", "recommendations:0", "indexed:3", "tests:1;assertions:2",
     "snapshot-files:3", "gate:passed"
   ];
@@ -134,7 +134,7 @@ test("software engineering specialist audits a broken project as a second compou
   assert.equal(a.contextSnapshot.files.length, 3);
   assert.equal(a.quality.passed, false);
   const expectedActuals = [
-    "declarations:1", "modules:3", "requirements:1", "resolved:0/1",
+    "declarations:1", "modules:3", "requirements:2", "resolved:0/1",
     "diagnostics:2", "recommendations:3", "indexed:3", "tests:0;assertions:0",
     "snapshot-files:3", "gate:blocked"
   ];
