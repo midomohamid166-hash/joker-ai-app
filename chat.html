@@ -962,6 +962,14 @@ async function regenerate(){const c=active();if(!c||state.busy)return;let last=c
 function closeDrawer(){$("drawer").classList.remove("show");$("overlay").classList.remove("show");}
 function openSettings(){$("settingsModal").classList.add("show");}
 function closeSettings(){$("settingsModal").classList.remove("show");}
+$("sendBtn").addEventListener("click",e=>{
+ if(!e.isTrusted||state.busy)return;
+ e.preventDefault();
+ window.JokerSensoryRuntime?.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"joker.chat.send.button",expected:"trusted send-button press",actual:"trusted click",status:"observed"});
+ const form=$("composer");
+ if(typeof form?.requestSubmit==="function")form.requestSubmit($("sendBtn"));
+ else form?.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+});
 $("composer").addEventListener("submit",e=>{
  e.preventDefault();
  const input=$("prompt"),text=input.value,c=active(),before=c?.messages.length||0;
