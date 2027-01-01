@@ -199,4 +199,10 @@ function apply(id){const t=themes.find(x=>x[0]===id)||themes[0];document.body.st
 host.replaceChildren();themes.forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.id=t[0];b.innerHTML=art(t)+'<span>'+t[1]+'</span>';b.onclick=()=>apply(t[0]);host.append(b)});let id='horus';try{id=localStorage.getItem(key)||id}catch(_){}apply(id);
 const log=document.getElementById('senseLog');if(log)log.parentElement.open=true;
 })();
-</script></body></html>
+</script><style id="horus-sense-controls-fix">
+#senseTests #horusWarning{position:relative;z-index:0;pointer-events:none}
+#senseTests #runAllSenses,#senseTests #stopSenses{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-block:8px;touch-action:manipulation}
+#senseTests #runAllSenses{z-index:3;margin-inline-end:8px}
+#senseTests #stopSenses{z-index:2}
+</style>
+</body></html>
