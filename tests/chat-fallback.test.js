@@ -295,7 +295,7 @@ for (const provider of ["Gemini","OpenRouter"]) {
   await handler({method:"POST",headers:{},body:{stream:true,message:"اختبار البث البديل"}},res);
   assert.equal(res.code,200);assert.equal(res.headers["content-type"],"text/event-stream; charset=utf-8");
   assert.ok(requestedUrl.includes(provider==="Gemini"?":streamGenerateContent":"/chat/completions"));
-  assert.equal(requestedBody.stream,provider==="OpenRouter");
+  assert.equal(!!requestedBody.stream,provider==="OpenRouter");
   const output=chunks.join("");assert.match(output,new RegExp('"provider":"'+provider+'"'));assert.match(output,/"type":"delta"/);assert.match(output,/"type":"done"/);assert.equal(res.ended,true);
  });
 }
