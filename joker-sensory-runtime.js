@@ -63,6 +63,16 @@ function installObservers(){
  listen(root.document,"pointerup",e=>record("interaction",{source:"pointer",result:e?.pointerType||"pointer"}),true);
  listen(root,"resize",()=>record("spatial",{source:"viewport.resize"}));
  listen(root,"storage",e=>record("memory",{source:"storage",result:e?.key||"storage"}));
+ // Measure a real pointer drag in the chat composer; no coordinates or text retained.
+ if(root.location?.pathname?.endsWith("/chat.html")){
+  let start=null;
+  listen(root.document,"pointerdown",e=>{if(e.target?.closest?.("#composer"))start={id:e.pointerId,x:e.clientX,y:e.clientY};},true);
+  listen(root.document,"pointercancel",()=>{start=null;},true);
+  listen(root.document,"pointerup",e=>{if(!start||start.id!==e.pointerId)return;
+   const distance=Math.round(Math.hypot(e.clientX-start.x,e.clientY-start.y));start=null;
+   if(distance>=8)record("motion",{agentId:"joker",sense:"الحركة",source:"joker.composer.drag",expected:"pointer displacement",actual:distance+" px",status:"observed"});
+  },true);
+ }
  // Joker's location sense: compare the real chat route with its mounted composer.
  if(root.location?.pathname?.endsWith("/chat.html")){
   const check=()=>{const path=root.location.pathname, composer=root.document.getElementById("composer");
