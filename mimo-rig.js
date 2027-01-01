@@ -21,6 +21,8 @@ function mount(img){
  mask.append(el("rect",{x:0,y:0,width:100,height:100,fill:"white"}));
  for(const p of parts.slice(1))mask.append(el("polygon",{points:p.points,fill:"black"}));
  defs.append(mask);
+ // Keep the original silhouette beneath moving patches to avoid transparent joint gaps.
+ svg.append(el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet","aria-hidden":"true"}));
  const base=el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet",mask:"url(#"+id+"base)","data-joint":"body"});svg.append(base);
  // Each part has its own joint and clipping region. Source artwork remains unchanged.
  for(const p of parts.slice(1)){
@@ -48,10 +50,10 @@ style.textContent=`
 .mimo-rig [data-joint="left"]{transform-origin:32% 30%}
 .mimo-rig [data-joint="right"]{transform-origin:68% 30%}
 .mimo-rig [data-joint="robe"]{transform-origin:50% 58%}
-.mimo-rig[data-state="idle"] [data-joint="body"]{animation:mimoBreath 2.8s ease-in-out infinite alternate}\n.mimo-rig[data-state="think"] [data-joint="head"],.mimo-rig[data-state="loading"] [data-joint="head"]{transform:rotate(-5deg)}
+.mimo-rig[data-state="idle"] [data-joint="body"]{animation:mimoBreath 2.8s ease-in-out infinite alternate}\n.mimo-rig[data-state="think"] [data-joint="head"],.mimo-rig[data-state="loading"] [data-joint="head"]{transform:rotate(-2deg)}
 .mimo-rig[data-state="talk"] [data-joint="head"]{animation:mimoJointTalk .65s ease-in-out infinite alternate}
-.mimo-rig[data-state="success"] [data-joint="left"]{transform:rotate(-34deg)}\n.mimo-rig[data-state="success"] [data-joint="right"]{transform:rotate(34deg)}
-.mimo-rig[data-state="sorry"] [data-joint="head"]{transform:rotate(8deg)}\n.mimo-rig[data-state="sorry"] [data-joint="robe"]{transform:rotate(-3deg)}
+.mimo-rig[data-state="success"] [data-joint="left"]{transform:rotate(-12deg)}\n.mimo-rig[data-state="success"] [data-joint="right"]{transform:rotate(12deg)}
+.mimo-rig[data-state="sorry"] [data-joint="head"]{transform:rotate(4deg)}\n.mimo-rig[data-state="sorry"] [data-joint="robe"]{transform:rotate(-3deg)}
 .mimo-rig[data-state="loading"] [data-joint="robe"]{animation:mimoJointRobe 1s ease-in-out infinite alternate}
 @keyframes mimoBreath{to{transform:scaleY(1.012)}}\n@keyframes mimoJointTalk{to{transform:rotate(3deg)}}
 @keyframes mimoJointRobe{to{transform:rotate(2deg)}}
