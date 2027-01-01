@@ -15,7 +15,7 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  const senses=data.agents.flatMap(agent=>agent.senses.map(sense=>({agentId:agent.id,...sense})));
  assert.equal(senses.length,250);
  const verified=senses.filter(x=>x.status==="verified");
- assert.equal(verified.length,12);
+ assert.equal(verified.length,22);
  for(const [agentId,name] of [["joker","الذاكرة"],["horus","الواجهة"]]){
   const sense=verified.find(x=>x.agentId===agentId&&x.name===name);
   assert.ok(sense,agentId+" "+name);
@@ -23,10 +23,13 @@ test("runtime indexes every specialist and all 250 tailored senses without false
   assert.ok(sense.evidence.includes("ab06b05cef79b9e164c8bea5d63a18a1d6afc16b"));
   assert.ok(sense.evidence.includes("https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/53076327521/artifacts/18375962030"));
  }
- assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,238);
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,228);
  const softwareEngineering=senses.filter(x=>x.agentId==="software-engineering");
  assert.equal(softwareEngineering.length,10);
  assert.ok(softwareEngineering.every(x=>x.status==="verified"&&x.evidence.includes("38d18d4d3d5a62370e0a086a2f5e317079b539f4")&&x.evidence.includes("53141365994")));
+ const android=senses.filter(x=>x.agentId==="android-apps");
+ assert.equal(android.length,10);
+ assert.ok(android.every(x=>x.status==="verified"&&x.evidence.includes("8e187d0e4d2e2e9da050770e23d7b224a6ce27e8")&&x.evidence.includes("53141774976")));
  assert.equal(api.snapshot().verifiedCount,0);
  assert.equal(api.forAgent("software-engineering").senses.length,10);
  assert.equal(api.forAgent("project-security").senses.length,10);
