@@ -33,9 +33,10 @@ for(let i=0;i<10;i++)test("database sense "+(i+1)+" — "+names[i]+" returns a c
  const out=run(task1,files1);
  assert.equal(out.agentId,"databases");
  assert.equal(out.senses.length,10);
+ assert.equal(out.artifacts.executionMode,"static-inspection-only");
  assert.equal(out.senses[i].name,names[i]);
  assert.equal(out.senses[i].actual,expected1[i]);
- assert.equal(out.senses[i].executed,true);
+ assert.equal(out.senses[i].executed,false);
  assert.ok(out.senses[i].source);
  assert.ok(out.senses[i].actual.length>0);
 });
@@ -49,7 +50,8 @@ test("second compound database audit distinguishes present and missing controls"
  assert.equal(out.artifacts.constraints,0);
  assert.equal(out.artifacts.queries,3);
  assert.equal(out.senses.length,10);
- assert.ok(out.senses.every(s=>s.executed===true&&s.source.startsWith("workspace.sql.")));
+ assert.ok(out.senses.every(s=>s.executed===false&&s.source.startsWith("workspace.sql.")));
+ assert.equal(out.artifacts.executionMode,"static-inspection-only");
 });
 test("database specialist remains unverified until mobile workbench evidence is reviewed",()=>{
  require("../joker-sensory-registry.js");
