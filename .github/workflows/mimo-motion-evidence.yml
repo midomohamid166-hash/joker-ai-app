@@ -1,11 +1,11 @@
-name: Mimo motion evidence
+name: Mimo static fallback and chat-state evidence
 on:
   push:
     branches: [feature/joker-full-upgrade]
 permissions:
   contents: read
 jobs:
-  motion:
+  static-fallback:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,17 +14,17 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - name: Browser motion test
+      - name: Verify static rig policy and chat state bridge
         run: |
           python3 -m http.server 8766 >/tmp/mimo-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           node tests/mimo-motion-browser.cjs
-      - name: Upload motion frames
+      - name: Upload static-state screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mimo-motion-frames
+          name: mimo-static-state-screenshots
           path: test-results/mimo-motion/*.png
           if-no-files-found: error
           retention-days: 7
