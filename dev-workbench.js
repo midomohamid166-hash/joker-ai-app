@@ -262,7 +262,7 @@
     card.append($("p", {}, report.summary || "لا يوجد ملخص."));
     const list = $("ul");
     (report.senses || []).forEach(sense => {
-      const label = sense.executed ? "تحليل مكتمل" : "غير متاح في الفحص الساكن";
+      const label = sense.executed ? "تحليل محلي" : "تحليل ساكن فقط — لم يُشغّل كود المشروع";
       list.append($("li", {}, sense.name + ": " + sense.actual + " — " + label + " [" + sense.source + "]"));
     });
     card.append(list);
