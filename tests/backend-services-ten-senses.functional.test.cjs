@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const executors=require("../lib/joker-specialist-executors.js");
 const task1="صمّم خدمة خلفية لإدارة عناصر المستخدمين عبر API، مع مصادقة وجلسات واستجابات JSON ومهلة اتصال ومعالجة أخطاء والتحقق من سلامة المدخلات.";
 const files1={
- "server/routes/items.js":`const express = require("express");
+ "src/backend/routes/items.js":`const express = require("express");
 const router = express.Router();
 const cors = require("cors");
 function authMiddleware(req,res,next) {
@@ -23,7 +23,7 @@ router.post("/items", authMiddleware, async (req,res) => {
  return res.status(201).json(transaction);
 });
 module.exports=router;`,
- "server/app.js":`const app=require("express")();
+ "src/backend/app.js":`const app=require("express")();
 app.use(cors());
 app.use(express.json());
 app.use("/api",router);
@@ -31,11 +31,11 @@ const signal=AbortSignal.timeout(5000);
 app.get("/health",(req,res)=>res.status(200).json({ok:true}));`
 };
 const task2="افحص خدمة API قديمة تعمل كمعالج خلفي، وحدد نقاط ضعف الاستجابة والمهلة والذاكرة قبل اقتراح إصلاح.";
-const files2={"server/legacy.js":`async function handler(req,res){
+const files2={"src/backend/legacy.js":`async function handler(req,res){
  const response = await fetch("https://old.example");
  res.status(500).json({error:"failure"});
  return res.json({ok:true});
-}`,"server/cache.js":"const cache = new Map(); const timeout = setTimeout(()=>{},1000);"};
+}`,"src/backend/cache.js":"const cache = new Map(); const timeout = setTimeout(()=>{},1000);"};
 function run(task,files){return executors.executeSpecialist("backend-services",task,{files});}
 const names=["الشبكة","الطلبات","الاستجابات","المصادقة","الجلسات","قواعد الخدمات","الأخطاء","الأداء","الذاكرة","سلامة البيانات"];
 const expected1=["matches:2","routes:3","methods:2","markers:5","markers:1","matches:9","handlers:2","timeouts:1","matches:0","matches:3"];
