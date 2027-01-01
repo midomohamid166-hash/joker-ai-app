@@ -829,6 +829,7 @@ function handleJokerMemoryCommand(command){
  }
  if(command.type==="search"){
   const items=jokerMemory.search(command.query,10);
+  if(state.settings.identity==="joker")window.JokerSensoryRuntime?.observe("memory",{agentId:"joker",sense:"الذاكرة",source:"joker.memory.search",expected:"local search returns matching records",actual:items.length+" matches",status:items.length?"observed":"no_match"});
   reply(items.length?"لقيت المعلومات دي في ذاكرتي المحلية:\n"+items.map((item,index)=>(index+1)+". "+item.text).join("\n"):"ملقيتش معلومة مطابقة في الذاكرة المحلية.");
   return true;
  }
