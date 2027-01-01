@@ -79,10 +79,11 @@
     panel.append(fileWrap);
     const add = $("button", { type: "button", onclick: () => addFile() }, "+ إضافة ملف");
     const submit = $("button", { type: "button", className: "primary", onclick: () => propose(task.value, submit) }, "اطلب اقتراح جوكر");
+    const analyzeButton = $("button", { type: "button", onclick: () => analyzeLocally(task.value, analyzeButton) }, "حلل محليًا دون نموذج");
     const actions = $("div", { className: "dev-row" });
     const saveDraftButton = $("button", { type: "button", onclick: () => saveDraft(task.value, saveDraftButton) }, "احفظ المهمة");
     const restoreDraftButton = $("button", { type: "button", onclick: () => restoreDraft(restoreDraftButton) }, "استعد آخر مهمة");
-    actions.append(add, saveDraftButton, restoreDraftButton, submit);
+    actions.append(add, saveDraftButton, restoreDraftButton, analyzeButton, submit);
     panel.append(actions);
     const status = $("div", { className: "dev-status", id: "jokerDevStatus", role: "status" });
     panel.append(status);
@@ -251,6 +252,52 @@
     if (!history.length) return;
     host.append($("h3", {}, "المقترحات المحفوظة على هذا الجهاز"));
     history.forEach(item => renderProposal(item, host));
+  }
+  function renderLocalAnalysis(item, parent) {
+    const card = $("div", { className: "dev-card" });
+    card.append($("strong", {}, "نتيجة التحليل المحلي — دون استدعاء نموذج"));
+    card.append($("p", {}, "الحالة: تحليل مصدر فقط · لا تشغيل لكود المشروع · لا تعديل ملفات · لا نشر."));
+    const report = item.specialistExecution || {};
+    card.append($("h3", {}, "الوكيل: " + (report.agentId || "غير محدد")));
+    card.append($("p", {}, report.summary || "لا يوجد ملخص."));
+    const list = $("ul");
+    (report.senses || []).forEach(sense => {
+      const label = sense.executed ? "تحليل مكتمل" : "غير متاح في الفحص الساكن";
+      list.append($("li", {}, sense.name + ": " + sense.actual + " — " + label + " [" + sense.source + "]"));
+    });
+    card.append(list);
+    const notice = $("p", { className: "dev-muted" }, item.notice || "فحص ساكن فقط؛ لا يُعد إثبات تشغيل أو اعتماد حاسة.");
+    card.append(notice);
+    parent.append(card);
+  }
+  async function analyzeLocally(taskText, button) {
+    const task = taskText.trim();
+    const files = state.files.map(f => ({ path: f.path.trim(), content: f.content }));
+    if (!task) return status("اكتب المهمة أولًا.");
+    if (!files.length || files.some(f => !f.path || !f.content.trim())) return status("أدخل مسار ومحتوى كل ملف مسموح به.");
+    if (files.reduce((n, f) => n + f.content.length, task.length) > 90000) return status("حجم الملفات أكبر من الحد المسموح.");
+    button.disabled = true;
+    status("جارٍ تحليل الملفات محليًا؛ لن يتم استدعاء Groq أو Gemini.");
+    try {
+      if (!window.JokerSupabase) throw new Error("اتصال الحساب غير متاح.");
+      const ownerKey = STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1);
+      const auth = await window.JokerSupabase.execute("getAuthContext");
+      const response = await fetch("/api/dev-task", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, files, auth, analysisOnly: true })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok || data.status !== "analysis_only") throw new Error(data.error || "تعذر التحليل المحلي.");
+      if (ownerKey !== STORAGE + "." + (await draftOwner()).slice(DRAFT_STORAGE.length + 1)) throw new Error("تغير الحساب أثناء الطلب. أعد المحاولة.");
+      const output = panel.querySelector("#jokerDevOutput");
+      output.replaceChildren();
+      renderLocalAnalysis(data, output);
+      status("اكتمل التحليل المحلي دون استدعاء نموذج أو تغيير أي ملف.");
+    } catch (error) {
+      status(error.message || "تعذر التحليل المحلي.");
+    } finally {
+      button.disabled = false;
+    }
   }
   async function propose(taskText, button) {
     const task = taskText.trim();
