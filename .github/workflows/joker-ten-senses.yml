@@ -23,6 +23,8 @@ on:
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'joker-sensory-registry.js'
+      - 'lib/joker-data-analysis.js'
+      - 'tests/joker-data-analysis.test.cjs'
       - 'dev-workbench.js'
       - 'lib/api-handlers/dev-task.js'
       - 'lib/joker-specialist-executors.js'
