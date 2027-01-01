@@ -68,13 +68,10 @@ style.textContent += `
 document.head.append(style);
 function ensureStaticPolicy(){
  let policy=root.document.getElementById("mimo-static-only");
- if(!policy){
-  policy=root.document.createElement("style");
-  policy.id="mimo-static-only";
-  policy.dataset.motionPolicy="disabled";
-  policy.textContent=".mimo-rig,.mimo-rig *,.mimo-rig [data-joint],.mimo-chip,.mimo-chip *,.mimo-motion{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}";
-  root.document.head.append(policy);
- }
+ if(policy&&policy.tagName!=="STYLE"){policy.remove();policy=null;}
+ if(!policy){policy=root.document.createElement("style");policy.id="mimo-static-only";root.document.head.append(policy);}
+ policy.dataset.motionPolicy="disabled";
+ policy.textContent=".mimo-rig,.mimo-rig *,.mimo-rig [data-joint],.mimo-chip,.mimo-chip *,.mimo-motion{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}";
  return policy;
 }
 function registerStaticProof(){
