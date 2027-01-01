@@ -23,7 +23,10 @@ test("runtime indexes every specialist and all 130 tailored senses without false
   assert.ok(sense.evidence.includes("ab06b05cef79b9e164c8bea5d63a18a1d6afc16b"));
   assert.ok(sense.evidence.includes("https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/53076327521/artifacts/18375962030"));
  }
- assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,248);\n assert.equal(api.snapshot().verifiedCount,0);\n assert.equal(api.forAgent("software-engineering").senses.length,10);\n assert.equal(api.forAgent("project-security").senses.length,10);
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,248);
+ assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.forAgent("software-engineering").senses.length,10);
+ assert.equal(api.forAgent("project-security").senses.length,10);
  for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);}
 });
 test("real app observations update only matching agent sense channels and retain safe metadata",()=>{
