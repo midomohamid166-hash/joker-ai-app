@@ -73,7 +73,7 @@ jobs:
           assert.equal(verified.length, 63, 'official evidence count must be 63/250 after database and AI approval');
           assert.equal(completeAgents.length, 6, 'six agents must have all ten senses verified');
           assert.ok(database && database.senses.length === 10);
-          assert.ok(database.senses.every(s => s.status === 'verified' && s.evidence.includes('CI run 53151727312') && s.evidence.includes('c4bd0a95e367243c05164e574b53f4571798a322')));
+          assert.ok(database.senses.every(s => s.status === 'verified' && s.evidence.includes('CI run 53153588719') && s.evidence.includes('28ef6938a461ed18d3581bae7a23982ee20b419f')));
           assert.ok(backend && backend.senses.every(s => s.status === 'planned_not_tested' && s.evidence === null));
           assert.equal(pending.length, 10, 'unapproved backend evidence must remain pending, not counted');
           assert.ok(pending.every(e => e.agentId === 'backend-services'));
