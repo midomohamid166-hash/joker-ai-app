@@ -103,6 +103,6 @@ test("AI specialist registry approval requires ten unit and workbench proofs", (
     sense.evidence.includes("metadata-only")
   ));
   const all = registry.getData().agents.flatMap(item => item.senses);
-  assert.equal(all.filter(sense => sense.status === "verified" && sense.evidence).length, 63);
+  assert.equal(all.filter(sense => sense.status === "verified" && sense.evidence).length, 73);
   assert.equal(registry.getPendingEvidence().length, 10);
 });
