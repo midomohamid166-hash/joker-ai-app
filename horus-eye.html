@@ -95,7 +95,20 @@ document.addEventListener("DOMContentLoaded",()=>{
  render();runtime.subscribe(render);
 });
 </script>
-<script src="./joker-task-ledger.js"></script><script src="./joker-horus-evidence.js"></script><style>body:before{opacity:.22!important}header{background:radial-gradient(ellipse at center,#80601f55,#101923ee 75%)!important;border:1px solid #cba34b;box-shadow:0 0 32px #e6bd5844!important}header h1,header .glyph{color:#ffe4a0;text-shadow:0 0 12px #d9a43c99}#taskLedgerList p,#baselineReport p{padding:7px;border-bottom:1px solid #8b713a55;overflow-wrap:anywhere}</style><section class="panel" id="senseTests"><h2>اختبار الحواس</h2><div id="horusWarning" role="status" style="color:var(--gold2);border:1px solid var(--line);padding:8px;border-radius:8px;overflow-wrap:anywhere;min-width:0">جاري التحقق</div><p id="senseCount"></p><button id="runAllSenses">تشغيل الكل</button> <button id="stopSenses">إيقاف</button><progress id="senseProgress" max="130" value="0" style="width:100%"></progress><details><summary>السجل الحي</summary><div id="senseLog" style="max-height:260px;overflow:auto"></div></details></section><footer><p id="horusCommit">Commit: جاري التحقق</p></footer><script src="./joker-horus-checks.js"></script><script>(async()=>{const e=document.getElementById('horusCommit');try{const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();if(!r.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error();e.textContent='Commit: '+d.commitSha}catch{e.textContent='Commit: غير متحقق'}})();</script><style>
+<script src="./joker-task-ledger.js"></script><script src="./joker-horus-evidence.js"></script><style>body:before{opacity:.22!important}header{background:radial-gradient(ellipse at center,#80601f55,#101923ee 75%)!important;border:1px solid #cba34b;box-shadow:0 0 32px #e6bd5844!important}header h1,header .glyph{color:#ffe4a0;text-shadow:0 0 12px #d9a43c99}#taskLedgerList p,#baselineReport p{padding:7px;border-bottom:1px solid #8b713a55;overflow-wrap:anywhere}</style><section class="panel" id="canonicalEvidence"><h2>بطاقات دليل الحواس المثبتة</h2><div id="canonicalCards"></div></section><script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const host=document.getElementById('canonicalCards'),data=window.JokerSensoryRegistry?.getData();
+ if(!data){host.textContent='تعذر تحميل السجل المرجعي';return;}
+ for(const a of data.agents)for(const s of a.senses){
+ if(s.status!=='verified'||!s.evidence)continue;
+ const card=document.createElement('article');card.className='agent';
+ const title=document.createElement('h3');title.textContent=a.name+' — '+s.name+' — مثبتة';
+ const detail=document.createElement('p');detail.textContent=s.evidence;
+ card.append(title,detail);
+ const link=document.createElement('a');link.href='https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/53076327521/artifacts/18375962030';link.textContent='فتح تقرير ولقطات الإثبات';link.target='_blank';link.rel='noopener';card.append(link);host.append(card);
+ }
+});
+</script><section class="panel" id="senseTests"><h2>اختبار الحواس</h2><div id="horusWarning" role="status" style="color:var(--gold2);border:1px solid var(--line);padding:8px;border-radius:8px;overflow-wrap:anywhere;min-width:0">جاري التحقق</div><p id="senseCount"></p><button id="runAllSenses">تشغيل الكل</button> <button id="stopSenses">إيقاف</button><progress id="senseProgress" max="130" value="0" style="width:100%"></progress><details><summary>السجل الحي</summary><div id="senseLog" style="max-height:260px;overflow:auto"></div></details></section><footer><p id="horusCommit">Commit: جاري التحقق</p></footer><script src="./joker-horus-checks.js"></script><script>(async()=>{const e=document.getElementById('horusCommit');try{const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();if(!r.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error();e.textContent='Commit: '+d.commitSha}catch{e.textContent='Commit: غير متحقق'}})();</script><style>
 html,body{background:#090704!important;color:#fff2d2}body.horus-theme{background-image:var(--theme-art)!important}
 header{background:linear-gradient(145deg,#30220d,#100d08)!important}
 #senseTests{direction:rtl;--gold:#e8b94e;accent-color:var(--gold)}
