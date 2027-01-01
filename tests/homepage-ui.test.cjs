@@ -46,8 +46,8 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await page.goBack();
  await page.locator("#startChat").waitFor();
  await page.locator("#startChat").click();
- await page.locator("#sectionView.show").waitFor();
- assert.match(await page.locator("#sectionFrame").getAttribute("src"),/chat\.html\?chat=1/);
+ await page.waitForURL("**/chat.html");
+ assert.ok(await page.locator("#mimoChip").isVisible());
  console.log("PASS Joker home: Arabic text, seven real links, static Mimo, and chat navigation.");
  await browser.close();
 })().catch(error=>{console.error(error);process.exit(1);});
