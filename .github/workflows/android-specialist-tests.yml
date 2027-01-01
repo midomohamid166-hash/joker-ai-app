@@ -20,3 +20,5 @@ jobs:
         run: node --test tests/android-workspace-lifecycle.cjs
       - name: Test Android local navigation resolution
         run: node tests/android-workspace-navigation.cjs
+      - name: Test the real native Android app source
+        run: node --test tests/android-apps-ten-senses.functional.test.cjs
