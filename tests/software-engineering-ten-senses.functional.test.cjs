@@ -65,9 +65,9 @@ test("sense 10 — quality gate fails on defects and passes only with tests and 
   assert.equal(passed.artifacts.quality.passed,true);
 });
 
-test("registry keeps software-engineering senses unverified until route CI and independent review pass",()=>{
+test("registry records ten reviewed software-engineering senses with route CI evidence",()=>{
   require("../joker-sensory-registry.js");
   const agent=globalThis.JokerSensoryRegistry.getAgent("software-engineering");
   assert.equal(agent.senses.length,10);
-  assert.ok(agent.senses.every(sense=>sense.status==="planned_not_tested"&&sense.evidence===null));
+  assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53141365994")&&sense.evidence.includes("trace checked against each actual value")));
 });
