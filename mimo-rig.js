@@ -1,4 +1,4 @@
-/* Mimo articulated 2D stage. Image-space joints; no generated 3D model. */
+/* Mimo static-only wrapper. Five crops reuse one flattened image; this is not an articulated rig. */
 (function(root){
 "use strict";
 const NS="http://www.w3.org/2000/svg";
@@ -24,7 +24,7 @@ function mount(img){
  // Keep the original silhouette beneath moving patches to avoid transparent joint gaps.
  svg.append(el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet","aria-hidden":"true"}));
  const base=el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet",mask:"url(#"+id+"base)","data-joint":"body"});svg.append(base);
- // Each part has its own joint and clipping region. Source artwork remains unchanged.
+ // Static crops reuse the full source image; no independent limb artwork or real rig is present.
  for(const p of parts.slice(1)){
   const clip=el("clipPath",{id:id+p.name,clipPathUnits:"userSpaceOnUse"});
   clip.append(el("polygon",{points:p.points}));defs.append(clip);
