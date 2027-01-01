@@ -120,3 +120,18 @@ test("Mimo state hold reports elapsed time only after timer completes",()=>{
  assert.ok(!events.some(e=>e.channel==="audio"));
  assert.equal(states.at(-1)[0],"idle");
 });
+
+test("retained observations restore only their own sense counts after reload",()=>{
+ const {api,store}=fixture();api.install();
+ api.observe("memory",{agentId:"joker",sense:"الذاكرة",source:"chat.history",status:"observed"});
+ api.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"chat.send",status:"observed"});
+ const sandbox={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};
+ sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
+ for(const file of ["joker-sensory-registry.js","joker-sensory-runtime.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),sandbox);
+ sandbox.JokerSensoryRuntime.install();
+ const senses=sandbox.JokerSensoryRuntime.forAgent("joker").senses;
+ assert.equal(senses.find(s=>s.name==="الذاكرة").count,1);
+ assert.equal(senses.find(s=>s.name==="اللمس والتفاعل").count,1);
+ assert.equal(senses.find(s=>s.name==="الودن").count,0);
+ assert.ok(sandbox.JokerSensoryRuntime.forAgent("mimo").senses.every(s=>s.count===0));
+});
