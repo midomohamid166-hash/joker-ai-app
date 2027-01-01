@@ -73,6 +73,15 @@ function installObservers(){
    if(distance>=8)record("motion",{agentId:"joker",sense:"الحركة",source:"joker.composer.drag",expected:"pointer displacement",actual:distance+" px",status:"observed"});
   },true);
  }
+ // Check actual composer geometry against the viewport, not a physics simulation.
+ if(root.location?.pathname?.endsWith("/chat.html")){
+  const geometry=()=>{const el=root.document.getElementById("composer");if(!el)return;
+   const r=el.getBoundingClientRect(),inside=r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=root.innerWidth&&r.bottom<=root.innerHeight;
+   record("physics",{agentId:"joker",sense:"التوازن والفيزياء",source:"joker.composer.viewport",expected:"composer inside viewport",actual:inside?"inside":"outside",status:inside?"observed":"mismatch"});
+  };
+  if(root.document.readyState==="loading")listen(root.document,"DOMContentLoaded",geometry,{once:true});else geometry();
+  listen(root,"resize",geometry);
+ }
  // Joker's location sense: compare the real chat route with its mounted composer.
  if(root.location?.pathname?.endsWith("/chat.html")){
   const check=()=>{const path=root.location.pathname, composer=root.document.getElementById("composer");
