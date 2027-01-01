@@ -25,6 +25,8 @@ on:
       - 'server/tests/dev-task.test.js'
       - 'lib/joker-specialist-executors.js'
       - 'tests/joker-specialist-executors.test.cjs'
+      - 'tests/android-apps-ten-senses.functional.test.cjs'
+      - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
   pull_request:
@@ -52,6 +54,7 @@ permissions:
 jobs:
   sensory-runtime:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,10 +71,10 @@ jobs:
           node --check dev-workbench.js
           node --check lib/joker-specialist-executors.js
       - name: Test 25 agents and 250 scoped sense channels
-        run: node --test tests/joker-sensory-runtime.test.cjs
+        run: node --test --test-timeout=30000 tests/joker-sensory-runtime.test.cjs
       - name: Test twelve functional specialist executors
-        run: node --test tests/joker-specialist-executors.test.cjs
+        run: node --test --test-timeout=30000 tests/joker-specialist-executors.test.cjs
       - name: Test ten lab worker dispatch and sensory output mapping
-        run: node --test tests/joker-lab-orchestrator.test.cjs
+        run: node --test --test-timeout=30000 tests/joker-lab-orchestrator.test.cjs
       - name: Test file-scoped specialist execution in development workbench
-        run: node --test server/tests/dev-task.test.js
+        run: node --test --test-timeout=30000 server/tests/dev-task.test.js
