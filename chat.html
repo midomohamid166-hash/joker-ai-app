@@ -921,6 +921,12 @@ $("composer").addEventListener("submit",e=>{
  }
  return result;
 });
+let jokerPointerStart=null;
+$("composer").addEventListener("pointerdown",e=>{if(e.isTrusted&&state.settings.identity==="joker")jokerPointerStart={id:e.pointerId,x:e.clientX,y:e.clientY};});
+$("composer").addEventListener("pointerup",e=>{const p=jokerPointerStart;jokerPointerStart=null;if(!p||p.id!==e.pointerId||!e.isTrusted||state.settings.identity!=="joker")return;
+const distance=Math.round(Math.hypot(e.clientX-p.x,e.clientY-p.y));if(distance<8)return;
+window.JokerSensoryRuntime?.observe("motion",{agentId:"joker",sense:"الحركة",source:"joker.composer.pointer.travel",expected:"pointer displacement >= 8px",actual:distance+"px",status:"observed"});});
+$("composer").addEventListener("pointercancel",()=>{jokerPointerStart=null;});
 $("imageBtn").onclick=()=>$("imageInput").click();
 $("imageInput").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
