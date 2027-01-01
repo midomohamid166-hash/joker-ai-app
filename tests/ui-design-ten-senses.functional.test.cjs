@@ -24,7 +24,7 @@ for(let i=0;i<10;i++)test("UI design sense "+(i+1)+" — "+names[i]+" returns a 
 });
 test("second compound UI audit distinguishes available and missing design features",()=>{
  const out=run(task2,files2);
- assert.deepEqual(out.senses.map(s=>s.actual),["html:1","tokens:0","rules:2","matches:0","buttons:1","matches:0","rules:0","matches:0","matches:0","matches:0"]);
+ assert.deepEqual(out.senses.map(s=>s.actual),["html:1","tokens:0","rules:2","matches:0","buttons:1","matches:0","rules:0","labels:0","matches:0","matches:0"]);
  assert.equal(out.artifacts.html.length,1);
  assert.equal(out.artifacts.css.length,1);
  assert.equal(out.artifacts.buttons,1);
