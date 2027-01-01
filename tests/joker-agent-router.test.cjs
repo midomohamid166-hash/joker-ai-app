@@ -11,6 +11,31 @@ test("routes each specialist domain to exactly one AI agent",()=>{
  ];
  for(const [text,id] of cases){const result=router.route(text);assert.equal(result.id,id,text);assert.equal(result.parallelAgents,0);assert.equal(result.execution,"server");}
 });
+test("routes all twelve named specialist agents to their own ten-sense profile",()=>{
+ const cases=[
+  ["راجع كود المشروع والاعتماديات","software-engineering"],
+  ["ابني تطبيق أندرويد APK","android-apps"],
+  ["صمم لعبة مراحل وتحكم","game-development"],
+  ["صمم واجهة المستخدم والألوان","ui-design"],
+  ["راجع backend API والخدمات الخلفية","backend-services"],
+  ["افحص قاعدة البيانات SQL والفهارس","databases"],
+  ["استخدم الذكاء الاصطناعي ونموذج متعدد الوسائط","artificial-intelligence"],
+  ["حلل بيانات CSV والاتجاهات","data-analysis"],
+  ["رتب مهام المشروع والأولويات","project-management"],
+  ["ابحث في الكتب والمراجع","library-knowledge"],
+  ["اختبر الجودة والأداء","quality-testing"],
+  ["راجع أمان المشروع والثغرات","project-security"]
+ ];
+ assert.equal(Object.keys(router.SPECIALISTS).length,12);
+ for(const [request,id] of cases){
+  const result=router.route(request);
+  assert.equal(result.specialistId,id,request);
+  assert.equal(result.specialist.senses.length,10,id);
+  const instruction=router.systemInstruction(result);
+  assert.ok(instruction.includes(result.specialist.name),id);
+  for(const sense of result.specialist.senses)assert.ok(instruction.includes(sense),id+":"+sense);
+ }
+});
 test("keeps general requests with Joker manager only",()=>{
  const result=router.route("اشرح لي الفكرة ببساطة");
  assert.equal(result.id,"joker-manager");assert.equal(result.parallelAgents,0);
