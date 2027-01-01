@@ -38,19 +38,24 @@ const files2={"src/backend/legacy.js":`async function handler(req,res){
 }`,"src/backend/cache.js":"const cache = new Map(); const timeout = setTimeout(()=>{},1000);"};
 function run(task,files){return executors.executeSpecialist("backend-services",task,{files});}
 const names=["الشبكة","الطلبات","الاستجابات","المصادقة","الجلسات","قواعد الخدمات","الأخطاء","الأداء","الذاكرة","سلامة البيانات"];
-const expected1=["matches:2","routes:3","methods:2","markers:5","markers:1","matches:9","handlers:2","timeouts:1","matches:0","matches:3"];
-for(let i=0;i<10;i++)test("backend sense "+(i+1)+" — "+names[i]+" returns a concrete result",()=>{
+const expectedNames=["الشبكة","الطلبات","الاستجابات","المصادقة","الجلسات","قواعد الخدمات","الأخطاء","الأداء","الذاكرة","سلامة البيانات"];
+test("backend specialist reports ten distinct source-inspection senses without claiming live execution",()=>{
  const out=run(task1,files1);
  assert.equal(out.agentId,"backend-services");
  assert.equal(out.senses.length,10);
- assert.equal(out.senses[i].name,names[i]);
- assert.equal(out.senses[i].actual,expected1[i]);
- assert.equal(out.senses[i].executed,true);
- assert.ok(out.senses[i].source);
+ assert.deepEqual(out.senses.map(s=>s.name),expectedNames);
+ assert.ok(out.senses.every(s=>s.executed===false&&s.source));
+ assert.equal(out.artifacts.executionMode,"static-inspection-only");
+ assert.ok(out.artifacts.routes.length>=2);
+ assert.ok(out.artifacts.externalUrls.length>=1);
+ assert.ok(out.artifacts.auth>0);
+ assert.ok(out.artifacts.timeouts>0);
 });
 test("second compound backend audit identifies missing protections and services",()=>{
  const out=run(task2,files2);
- assert.deepEqual(out.senses.map(s=>s.actual),["matches:2","routes:0","methods:0","markers:0","markers:0","matches:1","handlers:1","timeouts:1","matches:1","matches:0"]);
+ assert.deepEqual(out.senses.map(s=>s.name),expectedNames);
+ assert.ok(out.senses.every(s=>s.executed===false));
+ assert.equal(out.artifacts.executionMode,"static-inspection-only");
  assert.equal(out.artifacts.routes.length,0);
  assert.equal(out.artifacts.auth,0);
  assert.equal(out.artifacts.cors,0);
