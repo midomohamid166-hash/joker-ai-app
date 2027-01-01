@@ -114,7 +114,7 @@ test("Ollama local fallback is disabled in Production even when configured", asy
       const res = responseRecorder();
       await chatHandler(request({ messages: [{ role: "user", content: "اكتب جملة قصيرة عن حماية البيانات." }] }, "127.0.0.21"), res);
       assert.equal(res.statusCode, 503);
-      assert.equal(res.body.code, "GROQ_UNAVAILABLE");
+      assert.equal(res.body.code, "AI_PROVIDERS_UNAVAILABLE");
       assert.equal(calls, 0);
     } finally {
       global.fetch = originalFetch;
