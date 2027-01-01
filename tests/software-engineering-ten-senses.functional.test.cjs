@@ -69,5 +69,5 @@ test("registry records ten software-engineering senses with mobile workbench evi
   require("../joker-sensory-registry.js");
   const agent=globalThis.JokerSensoryRegistry.getAgent("software-engineering");
   assert.equal(agent.senses.length,10);
-  assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53143106319")&&sense.evidence.includes("actual mobile workbench")));
+  assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53143106319")&&sense.evidence.includes("اختبار متصفح فعلي")));
 });
