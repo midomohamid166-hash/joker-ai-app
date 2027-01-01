@@ -103,7 +103,7 @@ test("8/10 pg_dump backup can be restored into a fresh isolated schema", async (
   execFileSync("pg_dump", args, { stdio: "pipe" });
   const restored = schema + "_restore";
   await db.query("CREATE SCHEMA " + q(restored));
-  const sql = fs.readFileSync(dumpFile, "utf8").replaceAll(schema, restored).replace(/^SET transaction_timeout = 0;\\s*$/m, "");
+  const sql = fs.readFileSync(dumpFile, "utf8").replaceAll(schema, restored).replace(/^SET transaction_timeout = 0;\s*$/m, "");
   fs.writeFileSync(dumpFile, sql);
   execFileSync("psql", ["--set=ON_ERROR_STOP=1", url, "--file=" + dumpFile], { stdio: "pipe" });
   const r = await db.query("SELECT email FROM " + q(restored) + ".users WHERE id=8");
