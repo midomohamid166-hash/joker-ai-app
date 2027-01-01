@@ -51,6 +51,14 @@ function drawAudioEvidence(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:1 · '+new Date(e.at).toLocaleString()+' · '+m.actual+' · '+m.status+' · دون حفظ النص';audioHost.append(p);}
 }
 drawAudioEvidence();window.JokerSensoryRuntime?.subscribe?.(drawAudioEvidence);
+const motionHost=document.createElement('section');if(panel)panel.append(motionHost);
+function drawMotionEvidence(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الحركة'&&e.meta?.source==='joker.composer.pointer.travel');
+ motionHost.replaceChildren();const h=document.createElement('h4');h.textContent='حركة جوكر: سحب المؤشر داخل المحرر — غير معتمد';motionHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='اسحب المؤشر داخل محرر المحادثة ثم ارجع إلى حورس.';motionHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:4 · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual+' · '+e.meta.status;motionHost.append(p);}
+}
+drawMotionEvidence();window.JokerSensoryRuntime?.subscribe?.(drawMotionEvidence);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
