@@ -352,51 +352,6 @@ async function geminiFallback(parsed, res, attempts, configured, reason, deadlin
   return false;
 }
 
-let localBrain = null;
-try {
-  require("../joker-local-brain.js");
-  localBrain = globalThis.JokerLocalBrain || null;
-} catch (_) {}
-
-// Temporary, allowlisted diagnostics: never return provider error bodies or credentials.
-function localDiagnostics(reason, attempts) {
-  const items = Array.isArray(attempts?.items) ? attempts.items : [];
-  const configured = attempts?.configured || {};
-  const safeReason = ["no_groq_key", "groq_rate_limited", "groq_unavailable", "cloud_unavailable"].includes(reason) ? reason : "cloud_unavailable";
-  const providers = ["Groq", "Gemini"].map(provider => {
-    const rows = items.filter(x => x.provider === provider);
-    const clean = rows.map(x => {
-      const status = Number.isInteger(x.status) ? x.status : x.status === "NETWORK_ERROR" ? "NETWORK_ERROR" : "UNKNOWN";
-      return { provider, keyIndex: Number.isInteger(x.keyIndex) ? x.keyIndex : null, status,
-        reason: status === "NETWORK_ERROR" ? "network_error" : status === 401 || status === 403 ? "auth_rejected" : status === 429 ? "rate_limited" : typeof status === "number" && status >= 400 ? "http_error" : "no_usable_reply" };
-    });
-    return { provider, configured: Number(configured[provider.toLowerCase()] || 0), tried: clean.length,
-      failed: clean.length, lastStatus: clean.length ? clean[clean.length - 1].status : null, attempts: clean };
-  });
-  return { fallbackReason: safeReason, providers };
-}
-
-async function localFallback(parsed, res, reason, attempts = []) {
-  if (!parsed.hasImage && (!localBrain || typeof localBrain.generate !== "function")) return false;
-  try {
-    // The local rules engine is text-only. Never pretend it analyzed image pixels.
-    const last = [...parsed.messages].reverse().find(m=>m.role==="user")?.content || "";
-    const greeting = /^(?:اخبارك|أخبارك|ازيك|إزيك|اهلا|أهلا|مرحبا|مرحباً|السلام عليكم)(?:\s+يا\s+(?:ميمو|جوكر))?[؟?!.،,\s]*$/i.test(last.trim());
-    const result = greeting && !parsed.hasImage ? {reply:"أنا جوكر، تمام الحمد لله! أخبارك إيه؟",provider:"Joker Local",model:"offline-greeting"} : parsed.hasImage
-      ? { reply: "لا أستطيع تحليل محتوى الصورة دون اتصال بمزوّد رؤية سحابي. أعد المحاولة عند توفر الاتصال.", provider: "Joker Local", model: "offline-vision-unavailable" }
-      : await localBrain.generate({ messages: parsed.messages, persona: parsed.personaId, task: parsed.task });
-    const reply = typeof result === "string" ? result : (result?.reply || result?.text);
-    if (typeof reply !== "string" || !reply.trim()) return false;
-    const diagnostic = localDiagnostics(reason, attempts);
-    const commit = /^[a-f0-9]{7,40}$/i.test(process.env.VERCEL_GIT_COMMIT_SHA || "") ? process.env.VERCEL_GIT_COMMIT_SHA : "unknown";
-    console.warn("[HORUS_EYE_ALERT]", JSON.stringify({reason:"CLOUD_FALLBACK",commit,providers:diagnostic.providers.map(p=>({provider:p.provider,tried:p.tried,status:p.lastStatus}))}));
-    res.setHeader("X-Joker-Brain", "local");
-    res.setHeader("X-Joker-Fallback", reason || "cloud_unavailable");
-    res.status(200).json({ ok: true, reply: reply.trim(), provider: result.provider || "Joker Local", model: result.model || "offline-rules-v1", fallback: true, diagnostic: localDiagnostics(reason, attempts), notice: reason === "groq_rate_limited" ? "انتهت الحصة المتاحة حاليًا؛ هذه إجابة محلية وليست من السحابة. " + (Number(attempts.retryAfter || 0) > 0 ? "حاول مرة أخرى بعد " + Number(attempts.retryAfter) + " ثانية." : "حاول مرة أخرى لاحقًا.") : "تعذر الاتصال بالخدمة السحابية؛ هذه إجابة محلية.", retryAfter: Number(attempts.retryAfter || 0), learning_reference: parsed.learningReference, book_evidence: parsed.bookEvidence });
-    return true;
-  } catch (_) { return false; }
-}
-
 // Stream actual provider tokens; do not simulate a response or retry after output begins.
 async function streamGroq(res, key, model, messages, parsed, deadline) {
   let upstream;
