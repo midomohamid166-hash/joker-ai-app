@@ -48,7 +48,7 @@ function loadPersisted(){
 }
 function safeMeta(meta){meta=meta&&typeof meta==="object"?meta:{};const out={};for(const k of ["status","code","durationMs","route","task","source","result","count","agentId","sense","channel","expected","actual","element","event"]){const v=meta[k];if(["string","number","boolean"].includes(typeof v)){const s=typeof v==="string"?v.slice(0,100):v;if(k!=="route"||!/[?&#]/.test(String(s)))out[k]=s;}}return out;}
 function classify(sense){const name=String(sense?.name||"");for(const [channel,re] of SENSE_RULES)if(re.test(name))return channel;return "domain";}
-function refreshAgents(){const data=registry();state.agents=Array.isArray(data?.agents)?data.agents.map(a=>({id:a.id,name:a.name,role:a.role,senses:(a.senses||[]).map(s=>({name:s.name,channel:classify(s),status:s.status||"planned_not_tested"}))})):[];return state.agents;}
+function refreshAgents(){const data=registry();state.agents=Array.isArray(data?.agents)?data.agents.map(a=>({id:a.id,name:a.name,role:a.role,senses:(a.senses||[]).map(s=>({name:s.name,channel:classify(s),status:s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.trim()?"verified":"planned_not_tested",evidence:s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.trim()?s.evidence:null}))})):[];return state.agents;}
 function emit(event){for(const fn of state.listeners){try{fn(event);}catch(_){}}}
 function record(channel,meta){
  if(!CHANNELS.includes(channel))return null;
@@ -77,8 +77,8 @@ async function runCheck(agentId,sense){
  // reviewed evidence bundle; client code must never write the official verified-proof store.
  return {passed:false,candidate:true,reason:"independent_evidence_review_required",agentId,sense,source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
 }
-function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,telemetryCounts:{...state.counts},verifiedCount:Object.keys(state.proofs).length,channels:CHANNELS.slice()});}
-function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:state.proofs[proofId(agent.id,s.name)]?"verified":"planned_not_tested",evidence:state.proofs[proofId(agent.id,s.name)]||null}))};}
+function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,telemetryCounts:{...state.counts},verifiedCount:state.agents.reduce((n,a)=>n+a.senses.filter(s=>s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.length>0).length,0),channels:CHANNELS.slice()});}
+function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:s.status,evidence:s.evidence}))};}
 function subscribe(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn);}
 function listen(target,type,fn,opts){if(!target?.addEventListener)return;target.addEventListener(type,fn,opts);state.cleanup.push(()=>target.removeEventListener(type,fn,opts));}
 function install(){
