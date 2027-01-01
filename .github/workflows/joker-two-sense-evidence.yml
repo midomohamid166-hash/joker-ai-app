@@ -2,7 +2,7 @@ name: Joker two-sense evidence
 on:
   push:
     branches: [feature/joker-full-upgrade]
-    paths: [.github/workflows/joker-two-sense-evidence.yml]
+    paths: [.github/workflows/joker-two-sense-evidence.yml, joker-horus-evidence.js, horus-eye.html, chat.html, home.html]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ab06b05cef79b9e164c8bea5d63a18a1d6afc16b
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,7 +31,7 @@ jobs:
           const assert=require('node:assert/strict');
           const fs=require('node:fs');
           const dir='test-results/two-senses';
-          const commit='ab06b05cef79b9e164c8bea5d63a18a1d6afc16b';
+          const commit=process.env.GITHUB_SHA;
           const report={commit,mode:'local server, real application UI, no provider calls',counter:'0/130 pending user approval',steps:[],results:{}};
           const log=(step,data={})=>{const row={at:new Date().toISOString(),step,...data};report.steps.push(row);console.log(JSON.stringify(row));};
           (async()=>{
