@@ -256,7 +256,7 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 .module-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px;text-align:right}.module-launcher a,.module-launcher button{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid #49396e;border-radius:14px;background:linear-gradient(135deg,#21183e,#102238);color:#e9e3ff;text-decoration:none;text-align:right;font-weight:750}.module-launcher a small,.module-launcher button small{display:block;color:#a9a1c7;font-size:11px;font-weight:500;line-height:1.5}.module-launcher .module-icon{font-size:22px}.module-launcher a:hover,.module-launcher button:hover{border-color:#53ddff;transform:translateY(-1px)}@media(max-width:600px){.module-launcher{grid-template-columns:1fr}.module-launcher a,.module-launcher button{padding:10px}}
 .mimo-chip,.mimo-chip *{animation:none!important;transition:none!important;transform:none!important;}
 [hidden]{display:none!important}
-</style>
+.history-row{display:flex;align-items:center;gap:4px;min-width:0}.history-open{flex:1;min-width:0}.history-actions{display:flex;gap:3px;flex:0 0 auto}.history-action{width:34px;height:34px;padding:0;border-radius:10px;color:var(--muted);background:transparent;border-color:transparent}.history-action:hover{background:var(--panel2);color:var(--text)}.history-delete:hover{color:#ef4444;border-color:#ef444455}</style>
 <link rel="stylesheet" href="./joker-shared-theme.css">
 <style id="static-characters">
 .chat-character-stage{width:min(100%,620px);min-height:clamp(160px,25vh,230px);margin:0 auto 12px;padding:10px 14px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,5vw,38px);border:1px solid #594878;border-radius:20px;background:linear-gradient(145deg,#171229,#101a2b);box-shadow:0 10px 28px #0004;flex:0 0 auto}
@@ -702,7 +702,25 @@ window.addEventListener("online",()=>{
  checkHealth();
 });
 function newConversation(focus=true){mimoChat.reset();const c={id:uid(),title:"محادثة جديدة",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};state.chats.unshift(c);state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();if(focus)$("prompt").focus();}
-function renderHistory(){for(const id of ["history","drawerHistory"]){const box=$(id);box.innerHTML="";if(!state.chats.length){box.innerHTML='<div class="empty">لا توجد محادثات محفوظة</div>';continue;}state.chats.forEach(c=>{const b=document.createElement("button");b.className="history-item"+(c.id===state.activeId?" active":"");const t=document.createElement("span");t.textContent=c.title||"محادثة جديدة";const x=document.createElement("small");x.textContent="›";b.append(t,x);b.onclick=()=>{if(c.id!==state.activeId)mimoChat.reset();state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();};box.append(b);});}}
+function renderHistory(){
+ for(const id of ["history","drawerHistory"]){
+  const box=$(id);box.replaceChildren();
+  if(!state.chats.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="لا توجد محادثات محفوظة";box.append(empty);continue;}
+  state.chats.forEach(c=>{
+   const row=document.createElement("div");row.className="history-row";
+   const open=document.createElement("button");open.type="button";open.className="history-item history-open"+(c.id===state.activeId?" active":"");
+   const title=document.createElement("span");title.textContent=c.title||"محادثة جديدة";
+   const arrow=document.createElement("small");arrow.textContent="›";open.append(title,arrow);
+   open.onclick=()=>{if(c.id!==state.activeId)mimoChat.reset();state.activeId=c.id;save();renderHistory();renderChat();closeDrawer();};
+   const actions=document.createElement("div");actions.className="history-actions";
+   const rename=document.createElement("button");rename.type="button";rename.className="history-action history-rename";rename.title="إعادة تسمية المحادثة";rename.setAttribute("aria-label","إعادة تسمية "+(c.title||"المحادثة"));rename.textContent="✎";
+   rename.onclick=()=>{const next=window.prompt("اسم المحادثة الجديد:",c.title||"محادثة جديدة");if(next===null)return;const clean=next.trim().slice(0,60);if(!clean)return;c.title=clean;c.updatedAt=Date.now();save();renderHistory();if(active()===c) $("chatTitle").textContent=clean;};
+   const remove=document.createElement("button");remove.type="button";remove.className="history-action history-delete";remove.title="حذف المحادثة";remove.setAttribute("aria-label","حذف "+(c.title||"المحادثة"));remove.textContent="×";
+   remove.onclick=()=>{if(!window.confirm("حذف هذه المحادثة نهائيًا؟"))return;state.chats=state.chats.filter(item=>item.id!==c.id);if(state.activeId===c.id){if(state.chats.length){state.activeId=state.chats[0].id;mimoChat.reset();save();renderHistory();renderChat();}else newConversation(false);}else{save();renderHistory();}};
+   actions.append(rename,remove);row.append(open,actions);box.append(row);
+  });
+ }
+}
 function renderChat(){const c=active();$("chatTitle").textContent=c?.title||"محادثة جديدة";const feed=$("feed");feed.innerHTML="";const characters=document.createElement("div");characters.className="chat-character-stage";characters.setAttribute("role","group");characters.setAttribute("aria-label","جوكر وميمو");characters.innerHTML='<figure><img src="./wave_01.webp" alt="جوكر" loading="eager" decoding="async"><figcaption>جوكر</figcaption></figure><figure><img src="./mimo-original-transparent.webp" alt="ميمو" loading="eager" decoding="async"><figcaption>ميمو</figcaption></figure>';feed.append(characters);if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="bot mimo-welcome"><img class="mimo-motion" alt="ميمو" src="./mimo-original-transparent.webp"></div><h1>أهلاً بيك في Joker AI</h1><p>أنا جوكر، مساعدك الذكي. اسألني أو افتح الاستوديو المناسب لبناء مشروعك.</p><div class="module-launcher" aria-label="استوديوهات Joker"><button type="button" id="welcomeCreator"><span class="module-icon">🛠️</span><span>صانع البرامج<small>ابنِ تطبيقات ومواقع من فكرتك</small></span></button><a href="./game-studio.html"><span class="module-icon">🎮</span><span>استوديو الألعاب<small>إنشاء لعبة كاملة بالذكاء الاصطناعي</small></span></a><a href="./store.html"><span class="module-icon">🛍️</span><span>المتجر<small>كتالوج وسلة وبائعون وطلبات</small></span></a><a href="./cyber-lab.html"><span class="module-icon">🛡️</span><span>الأمن السيبراني<small>أدوات حماية وفحص دفاعي</small></span></a></div>';feed.append(w);const openCreator=w.querySelector("#welcomeCreator");if(openCreator)openCreator.onclick=()=>{$("creatorModal").classList.add("show");prepareCreatorForIdea("");$("creatorPrompt").focus();};return;}c.messages.forEach((m,i)=>renderMessage(m,i));feed.scrollTop=feed.scrollHeight;}
 function escapeChatHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function safeChatLink(href,label){
