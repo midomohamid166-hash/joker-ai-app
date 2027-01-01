@@ -46,7 +46,25 @@ const tasks=[
 {"id":"backend-services","task":"افحص خدمة API قديمة تعمل كمعالج خلفي، وحدد نقاط ضعف الاستجابة والمهلة والذاكرة قبل اقتراح إصلاح.","files":[{"path":"src/backend/legacy.js","content":"async function handler(req,res){\n const response = await fetch(\"https://old.example\");\n res.status(500).json({error:\"failure\"});\n return res.json({ok:true});\n}"},{"path":"src/backend/cache.js","content":"const cache = new Map(); const timeout = setTimeout(()=>{},1000);"}],"actuals":["matches:2","routes:0","methods:0","markers:0","markers:0","matches:1","handlers:1","timeouts:1","matches:1","matches:0"]}
 ,{"id":"databases","task":"أنشئ مخطط قاعدة بيانات SQL لإدارة المستخدمين والطلبات، مع العلاقات والفهارس والقيود وسياسات RLS والمعاملات والنسخ الاحتياطي وخطة الأداء.","files":[{"path":"db/schema.sql","content":"CREATE TABLE users (\n id UUID PRIMARY KEY,\n email TEXT NOT NULL UNIQUE,\n created_at TIMESTAMP NOT NULL\n);\nCREATE TABLE orders (\n id UUID PRIMARY KEY,\n user_id UUID NOT NULL REFERENCES users(id),\n amount DECIMAL NOT NULL CHECK(amount >= 0)\n);\nCREATE INDEX idx_orders_user ON orders(user_id);\nALTER TABLE users ENABLE ROW LEVEL SECURITY;\nCREATE POLICY users_owner ON users USING (id = auth.uid());\nBEGIN;\nINSERT INTO users(id,email) VALUES ('1','a');\nCOMMIT;\n-- backup snapshot restore\nEXPLAIN ANALYZE SELECT * FROM orders;"}],"actuals":["files:1;tables:2","count:1","count:2","count:1","constraints:8","policies:2","transactions:2","markers:0","markers:2","checks:8"]},
 {"id":"databases","task":"راجع قاعدة بيانات قديمة للمخزون، وحدد نقص العلاقات والفهارس والقيود والصلاحيات قبل اقتراح ترحيل آمن.","files":[{"path":"db/legacy.sql","content":"CREATE TABLE inventory (id TEXT, item_name TEXT, quantity INTEGER);\nINSERT INTO inventory VALUES ('1','part',2);\nSELECT * FROM inventory;\nUPDATE inventory SET quantity=3 WHERE id='1';"}],"actuals":["files:1;tables:1","count:0","count:3","count:0","constraints:0","policies:0","transactions:0","markers:0","markers:0","checks:0"]}
-];
+,
+ {id:"artificial-intelligence",task:"راجع الذكاء الاصطناعي: حلل المدخلات، السياق، الذاكرة، التخطيط، الأدوات، تعدد الوسائط، قياس الدقة، تقييم الإجابات.\nتفضيل المستخدم: الرد مختصر",files:[
+  {path:"src/ai/engine.js",content:"// الذكاء الاصطناعي المدخلات السياق التخطيط الأدوات تعدد الوسائط قياس الدقة تقييم الإجابات\nexport const systemInstruction='Joker';\nexport const promptContext='context';\nexport const availableTools=['search_files','read_file','validate_plan'];\nexport function runTool(name,args){return {name,args};}\nexport const image_url='metadata';\nexport const audio='metadata';\nexport const video='metadata';\nexport const response_format='json_schema';\nexport function evaluateAnswer(answer){return assert(answer);}\nexport const accuracy='source coverage';"},
+  {path:"src/ai/memory.js",content:"// الذاكرة المحلية\nexport function retrieveMemory(memoryContext,query){return memoryContext;}"},
+  {path:"assets/brief.png",content:"image metadata only"},
+  {path:"assets/voice.wav",content:"audio metadata only"},
+  {path:"assets/demo.mp4",content:"video metadata only"}
+ ],actuals:[
+  "intent:review;keywords:19;files:5",
+  "selected:2;relevant:2",
+  "claims:5;supported:5;unsupported:0",
+  "hits:1;sources:1",
+  "steps:4;dependencies:3",
+  "executed:3;denied:0;results:3",
+  "images:1;audio:1;video:1;metadata-only:true",
+  "feedback:1;adapted:concise",
+  "claims:5;supported:5;coverage:1.00",
+  "score:7/7;passed:true"
+ ]}];
 async function main(){
  const browser=await chromium.launch({headless:true});
  try{
@@ -77,6 +95,7 @@ async function main(){
    assert.equal(cap.payload.applied,false);assert.equal(cap.payload.deployed,false);
    const rendered=await page.locator("#jokerDevOutput pre").first().innerText();
    for(const actual of item.actuals)assert.ok(rendered.includes(actual),item.id+" did not render "+actual);
+   if(item.id==="artificial-intelligence"){fs.mkdirSync(path.join(root,"test-results"),{recursive:true});await page.screenshot({path:path.join(root,"test-results","ai-specialist-workbench-mobile.png"),fullPage:true});}
    if(i===tasks.length-1){fs.mkdirSync(path.join(root,"test-results"),{recursive:true});await page.screenshot({path:path.join(root,"test-results","specialist-workbench-mobile.png"),fullPage:true});}
    report.tasks.push({agentId:item.id,actuals:item.actuals,trace:cap.trace.map(e=>({source:e.meta.source,actual:e.meta.actual})),status:"PASS",applied:false,deployed:false});
    await page.close();
