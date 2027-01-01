@@ -111,7 +111,46 @@ async function main(){
    report.tasks.push({agentId:item.id,actuals:item.actuals,trace:cap.trace.map(e=>({source:e.meta.source,actual:e.meta.actual})),status:"PASS",applied:false,deployed:false});
    await page.close();
   }
-  report.summary={tasks:report.tasks.length,agents:[...new Set(report.tasks.map(x=>x.agentId))],senseExecutions:tasks.length*10,traceEvents:report.tasks.reduce((n,t)=>n+t.trace.length,0),failures:0};
+  const localTasks=[
+   {id:"backend-services",task:"راجع خدمة خلفية API والطلبات والمصادقة والجلسات والأخطاء والأداء",file:{path:"src/backend/routes.js",content:'const express=require("express"); const router=express.Router(); function authMiddleware(req,res,next){if(!verifyToken(req.headers.authorization))return res.status(401).json({error:"unauthorized"});next();} router.get("/items",authMiddleware,async(req,res)=>{const r=await fetch("https://service.example/items");return res.status(200).json(await r.json());}); const signal=AbortSignal.timeout(5000); const cache=new Map(); function validateItem(x){return Boolean(x&&x.id);}' }},
+   {id:"project-management",task:"حلل إدارة مشروع وأولويات المهام والوقت والتقدم والملكية والمخاطر والاعتماديات",file:{path:"plan.md",content:"- [x] [A] completed priority: high owner: sam estimate: 2h\n- [ ] [B] next dependsOn: [A] priority: urgent owner: lee estimate: 1.5h\n- [ ] [C] blocked dependsOn: [Z] priority: critical"}}
+  ];
+  report.localAnalysis=[];
+  for(const item of localTasks){
+   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});page.setDefaultTimeout(10000);
+   await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
+   await page.waitForFunction(()=>!!window.JokerDevWorkbench);
+   await page.evaluate(()=>{
+    window.JokerSupabase={execute:async action=>{
+     if(action==="status")return{signedIn:true,userId:"browser-proof-user"};
+     if(action==="getAuthContext")return{url:"https://test.supabase.co",anonKey:"test-anon-key",accessToken:"test-access-token-long-enough-for-validation"};
+     throw new Error("Unexpected Supabase action "+action);
+    }};
+    window.JokerDevWorkbench.open();
+   });
+   await page.locator("#jokerDevTask").fill(item.task);
+   await page.getByRole("button",{name:"+ إضافة ملف"}).click();
+   const card=page.locator("#jokerDevFiles .dev-card").first();
+   await card.locator("input").fill(item.file.path);
+   await card.locator("textarea").fill(item.file.content);
+   const capturesBefore=captures.length,traceStart=runtime.recent().length;
+   await page.getByRole("button",{name:"حلل محليًا دون نموذج"}).click();
+   await page.waitForFunction(()=>document.querySelector("#jokerDevStatus")?.textContent.includes("اكتمل التحليل المحلي"));
+   assert.equal(captures.length,capturesBefore,"analysis-only must not call Groq or Gemini");
+   const output=await page.locator("#jokerDevOutput").innerText();
+   assert.match(output,/تحليل محلي/);
+   assert.match(output,/لا تشغيل لكود المشروع/);
+   assert.match(output,/الشبكة|قراءة المهام/);
+   assert.match(output,/سلامة البيانات|قياس الجودة/);
+   const trace=runtime.recent().slice(traceStart).filter(e=>e.meta.agentId===item.id);
+   assert.equal(trace.length,10,item.id+" local workbench analysis emits ten scoped sense records");
+   assert.ok(trace.every(e=>e.meta.status==="inspected"));
+   assert.ok(trace.every(e=>e.meta.source.startsWith("dev-workbench."+item.id+".")));
+   await page.locator("#jokerDevPanel").screenshot({path:path.join(root,"test-results",item.id+"-local-analysis-workbench.png")});
+   report.localAnalysis.push({agentId:item.id,senses:trace.length,providerCalls:captures.length-capturesBefore,mode:"static-inspection-only",approval:"not accepted; independent in-app evidence still required"});
+   await page.close();
+  }
+  report.summary={tasks:report.tasks.length,agents:[...new Set(report.tasks.map(x=>x.agentId))],senseExecutions:tasks.length*10,traceEvents:report.tasks.reduce((n,t)=>n+t.trace.length,0),failures:0,localAnalysis:report.localAnalysis};
   fs.mkdirSync(path.join(root,"test-results"),{recursive:true});fs.writeFileSync(path.join(root,"test-results","specialist-workbench-browser-evidence.json"),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));global.fetch=originalFetch;}
