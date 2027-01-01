@@ -4,6 +4,9 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'joker-personas.js'
+      - 'joker-local-brain.js'
+      - 'chat.html'
       - 'joker-sensory-runtime.js'
       - 'joker-sensory-registry.js'
       - 'joker-game-art-bridge.js'
@@ -15,6 +18,9 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'joker-personas.js'
+      - 'joker-local-brain.js'
+      - 'chat.html'
       - 'joker-sensory-runtime.js'
       - 'joker-sensory-registry.js'
       - 'joker-game-art-bridge.js'
