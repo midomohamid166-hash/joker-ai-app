@@ -95,7 +95,17 @@ async function main(){
    assert.equal(cap.payload.applied,false);assert.equal(cap.payload.deployed,false);
    const rendered=await page.locator("#jokerDevOutput pre").first().innerText();
    for(const actual of item.actuals)assert.ok(rendered.includes(actual),item.id+" did not render "+actual);
-   if(item.id==="artificial-intelligence"){fs.mkdirSync(path.join(root,"test-results"),{recursive:true});await page.screenshot({path:path.join(root,"test-results","ai-specialist-workbench-mobile.png"),fullPage:true});}
+   if(item.id==="artificial-intelligence"){
+    fs.mkdirSync(path.join(root,"test-results"),{recursive:true});
+    await page.locator("#jokerDevPanel").evaluate(panel=>{
+     panel.style.maxHeight="none";panel.style.height="auto";panel.style.overflow="visible";
+     panel.querySelectorAll("pre").forEach(node=>{node.style.maxHeight="none";node.style.overflow="visible";});
+     const overlay=panel.parentElement;overlay.style.position="absolute";overlay.style.inset="0";overlay.style.height="auto";overlay.style.minHeight="100%";overlay.style.alignItems="flex-start";overlay.style.overflow="visible";
+     document.documentElement.style.height="auto";document.body.style.height="auto";
+    });
+    const bounds=await page.locator("#jokerDevPanel").boundingBox();assert.ok(bounds&&bounds.height>1200,"AI workbench screenshot must include the full specialist report");
+    await page.locator("#jokerDevPanel").screenshot({path:path.join(root,"test-results","ai-specialist-workbench-mobile.png")});
+   }
    if(i===tasks.length-1){fs.mkdirSync(path.join(root,"test-results"),{recursive:true});await page.screenshot({path:path.join(root,"test-results","specialist-workbench-mobile.png"),fullPage:true});}
    report.tasks.push({agentId:item.id,actuals:item.actuals,trace:cap.trace.map(e=>({source:e.meta.source,actual:e.meta.actual})),status:"PASS",applied:false,deployed:false});
    await page.close();
