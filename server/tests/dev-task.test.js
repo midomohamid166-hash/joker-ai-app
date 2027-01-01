@@ -101,6 +101,52 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   assert.ok(senses.every(sense => sense.count > 0), "all ten specialist senses receive task-specific trace events");
 });
 
+test("software engineering specialist audits a broken project as a second compound task", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  const traceStart = runtime.recent().length;
+  let execution = null;
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-audit" }) };
+    const sent = JSON.parse(options.body);
+    execution = JSON.parse(sent.messages[1].content).specialistExecution;
+    return jsonResponse(proposal([{ path: "README.md", content: "# Audit proposal" }]));
+  };
+  const files = [
+    { path: "src/app.js", content: "import { save } from './missing.js';\\n// TODO: validate data\\nexport function run(){return save();}" },
+    { path: "docs/requirements.md", content: "المطلوب: يجب التحقق من البيانات قبل الحفظ" },
+    { path: "README.md", content: "# Application" }
+  ];
+  const r = await call({ task: "راجع مشروعًا قائمًا وحدد سبب تعطل الحفظ، وافحص المتطلبات والاختبارات والاعتماديات ثم جهّز مقترح إصلاح محدود", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 200);
+  assert.equal(execution.agentId, "software-engineering");
+  const a = execution.artifacts;
+  assert.equal(a.declarations.length, 1);
+  assert.equal(a.modules.length, 3);
+  assert.equal(a.requirements.length, 1);
+  assert.deepEqual(a.missing, ["./missing.js"]);
+  assert.equal(a.todos.length, 1);
+  assert.equal(a.recommendations.length, 3);
+  assert.equal(a.fileIndex.length, 3);
+  assert.equal(a.testFiles.length, 0);
+  assert.equal(a.assertions, 0);
+  assert.equal(a.contextSnapshot.files.length, 3);
+  assert.equal(a.quality.passed, false);
+  const expectedActuals = [
+    "declarations:1", "modules:3", "requirements:1", "resolved:0/1",
+    "diagnostics:2", "recommendations:3", "indexed:3", "tests:0;assertions:0",
+    "snapshot-files:3", "gate:blocked"
+  ];
+  assert.deepEqual(execution.senses.map(s => s.actual), expectedActuals);
+  const trace = runtime.recent().slice(traceStart).filter(e => e.meta.agentId === "software-engineering");
+  assert.equal(trace.length, 10);
+  assert.deepEqual(trace.map(e => e.meta.actual), expectedActuals);
+  assert.ok(trace.every(e => e.meta.source.startsWith("dev-workbench.software-engineering.")));
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
+});
+
 test("dev task endpoint rejects model output that escapes the exact allowed file list", async t => {
   const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
   process.env.GROQ_API_KEY = "test-only";
