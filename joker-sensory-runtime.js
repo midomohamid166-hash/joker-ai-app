@@ -75,16 +75,14 @@ function registerCheck(agentId,sense,check){
 }
 async function runCheck(agentId,sense){
  const id=proofId(agentId,sense),check=state.checks.get(id);
- if(!check) return {passed:false,reason:"no_functional_check_registered"};
+ if(!check)return {passed:false,reason:"no_functional_check_registered"};
  let result;
  try{result=await check();}catch(error){return {passed:false,reason:"check_threw",message:String(error?.message||error).slice(0,160)};}
  const valid=result&&result.passed===true&&typeof result.expected==="string"&&typeof result.actual==="string"&&result.expected===result.actual&&typeof result.source==="string"&&result.source.length>0;
  if(!valid)return {passed:false,reason:"functional_assertion_failed",diagnostic:result&&typeof result==="object"?{source:result.source||null,expected:result.expected||null,actual:result.actual||null,details:result.details||null}:null};
- const proof={schema:1,agentId,sense,at:Date.now(),source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
- state.proofs[id]=proof;
- try{root.localStorage?.setItem(PROOF_KEY,JSON.stringify(state.proofs));}catch(_){}
- emit({type:"verified",proof});
- return {passed:true,proof};
+ // A browser-side assertion is only a candidate. Official verification requires an independently
+ // reviewed evidence bundle; client code must never write the official verified-proof store.
+ return {passed:false,candidate:true,reason:"independent_evidence_review_required",agentId,sense,source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
 }
 function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,telemetryCounts:{...state.counts},verifiedCount:Object.keys(state.proofs).length,channels:CHANNELS.slice()});}
 function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:state.proofs[proofId(agent.id,s.name)]?"verified":"planned_not_tested",evidence:state.proofs[proofId(agent.id,s.name)]||null}))};}
