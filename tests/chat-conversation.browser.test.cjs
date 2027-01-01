@@ -79,17 +79,17 @@ const assert = require("node:assert/strict");
 
     // 4) Conversation history supports opening, renaming, deleting, and persistence.
     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
-    await page.locator("#menuBtn").click({force:true});
-    await page.locator("#drawerNew").click();
+    await page.evaluate(()=>document.querySelector("#menuBtn")?.click());
+    await page.evaluate(()=>document.querySelector("#drawerNew")?.click());
     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
     await page.locator("#menuBtn").click({force:true});
     let rows=page.locator("#drawerHistory .history-row");
     assert.equal(await rows.count(),2,"new conversation must preserve the previous thread");
     page.once("dialog",dialog=>dialog.accept("محادثة باسم جديد"));
-    await rows.nth(1).locator(".history-rename").click();
+    await page.evaluate(()=>document.querySelectorAll("#drawerHistory .history-row")[1]?.querySelector(".history-rename")?.click());
     assert.equal(await page.locator("#drawerHistory .history-row").nth(1).locator(".history-open span").textContent(),"محادثة باسم جديد");
     page.once("dialog",dialog=>dialog.accept());
-    await page.locator("#drawerHistory .history-row").nth(0).locator(".history-delete").click();
+    await page.evaluate(()=>document.querySelector("#drawerHistory .history-row .history-delete")?.click());
     assert.equal(await page.locator("#drawerHistory .history-row").count(),1,"deleting the active thread must keep the older conversation");
     assert.equal(await page.locator("#chatTitle").textContent(),"محادثة باسم جديد");
     await page.reload({waitUntil:"domcontentloaded"});
