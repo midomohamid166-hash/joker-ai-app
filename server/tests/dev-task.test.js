@@ -182,7 +182,7 @@ test("Android specialist produces all ten artifacts inside the real development-
     { path: "app/src/main/AndroidManifest.xml", content: '<manifest><uses-permission android:name="android.permission.CAMERA"/></manifest>' },
     { path: "app/src/androidTest/MainTest.kt", content: "assertEquals(2, add(1,1))" }
   ];
-  const r = await call({ task: "طوّر تطبيق أندرويد مع اللمس والتنقل والتوافق والتخزين والشبكة والأذونات والأداء والاختبارات", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  const r = await call({ task: "ابنِ تطبيق أندرويد يضم واجهة لمس وتنقل ودعم أجهزة مختلفة وحفظًا محليًا واتصالًا شبكيًا وأذونات النظام وقائمة مهام التحقق", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
   assert.equal(r.code, 200);
   assert.equal(capturedRequest.specialistExecution.agentId, "android-apps");
   const a = capturedRequest.specialistExecution.artifacts;
