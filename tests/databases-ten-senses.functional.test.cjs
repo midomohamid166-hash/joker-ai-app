@@ -53,9 +53,10 @@ test("second compound database audit distinguishes present and missing controls"
  assert.ok(out.senses.every(s=>s.executed===false&&s.source.startsWith("workspace.sql.")));
  assert.equal(out.artifacts.executionMode,"static-inspection-only");
 });
-test("database specialist remains unverified until mobile workbench evidence is reviewed",()=>{
+test("database specialist is approved only with live PostgreSQL and full workbench evidence",()=>{
  require("../joker-sensory-registry.js");
- const agent=globalThis.JokerSensoryRegistry.getAgent("databases");
+ const registry=globalThis.JokerSensoryRegistry,agent=registry.getAgent("databases");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
+ assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("CI run 53151727312")&&s.evidence.includes("c4bd0a95e367243c05164e574b53f4571798a322")));
+ assert.equal(registry.getData().agents.flatMap(a=>a.senses).filter(s=>s.status==="verified"&&s.evidence).length,53);
 });
