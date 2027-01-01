@@ -54,7 +54,7 @@ async function main() {
   const specialistExecution = {
     agentId: "databases",
     status: "executed",
-    summary: "تنفيذ فعلي لعشر عمليات PostgreSQL 16 ناجحة؛ النتيجة مرتبطة بنفس Commit SHA.",
+    summary: "تنفيذ فعلي لعشر عمليات PostgreSQL 16 ناجحة؛ النتيجة مرتبطة بنفس Commit SHA. العدد الرسمي الحالي 73/250 ولا يتغير بهذا الاختبار.",
     findings: [
       "PostgreSQL 16 integration: 10/10 PASS, 0 FAIL.",
       "Commit SHA: " + commit,
@@ -114,6 +114,18 @@ async function main() {
   try {
     await page.goto(base + "/chat.html", { waitUntil: "load" });
     await page.waitForFunction(() => !!window.JokerDevWorkbench);
+    const registryAudit = await page.evaluate(() => {
+      const data = window.JokerSensoryRegistry?.getData?.();
+      if (!data) throw new Error("Canonical sensory registry is not loaded in chat.html");
+      return {
+        verifiedAgents: data.approvalAudit.verifiedAgents,
+        verifiedSenses: data.approvalAudit.verifiedSenses,
+        totalAgents: data.agents.length,
+        totalSenses: data.agents.reduce((n, agent) => n + agent.senses.length, 0)
+      };
+    });
+    assert.deepEqual(registryAudit, { verifiedAgents: 7, verifiedSenses: 73, totalAgents: 25, totalSenses: 250 });
+    specialistExecution.evidence.registryAudit = registryAudit;
     await page.evaluate(() => {
       window.JokerSupabase = {
         execute: async action => {
