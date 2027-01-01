@@ -24,7 +24,9 @@ on:
       - 'dev-workbench.js'
       - 'server/tests/dev-task.test.js'
       - 'lib/joker-specialist-executors.js'
+      - 'lib/joker-ai-specialist.js'
       - 'tests/joker-specialist-executors.test.cjs'
+      - 'tests/joker-ai-specialist.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/game-development-ten-senses.functional.test.cjs'
@@ -52,6 +54,10 @@ on:
       - 'mimo-chat-state.js'
       - 'mimo-rig.js'
       - 'api/chat.js'
+      - 'lib/joker-specialist-executors.js'
+      - 'lib/joker-ai-specialist.js'
+      - 'tests/joker-specialist-executors.test.cjs'
+      - 'tests/joker-ai-specialist.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
 permissions:
@@ -75,10 +81,13 @@ jobs:
           node --check lib/api-handlers/dev-task.js
           node --check dev-workbench.js
           node --check lib/joker-specialist-executors.js
+          node --check lib/joker-ai-specialist.js
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test --test-timeout=30000 tests/joker-sensory-runtime.test.cjs
       - name: Test twelve functional specialist executors
         run: node --test --test-timeout=30000 tests/joker-specialist-executors.test.cjs
+      - name: Test ten AI specialist senses and safe tool behavior
+        run: node --test --test-timeout=30000 tests/joker-ai-specialist.test.cjs
       - name: Test ten game specialist senses
         run: node --test --test-timeout=30000 tests/game-development-ten-senses.functional.test.cjs
       - name: Test ten UI design specialist senses
