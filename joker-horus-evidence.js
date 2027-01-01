@@ -67,6 +67,14 @@ function drawMemoryEvidence(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:6 · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual+' · '+e.meta.status+' · دون حفظ نص البحث';memoryHost.append(p);}
 }
 drawMemoryEvidence();window.JokerSensoryRuntime?.subscribe?.(drawMemoryEvidence);
+const languageHost=document.createElement('section');if(panel)panel.append(languageHost);
+function drawLanguage(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الكلام واللغة'&&e.meta?.source==='joker.reply.received');
+ languageHost.replaceChildren();const h=document.createElement('h4');h.textContent='لغة جوكر: وصول الرد — غير معتمد';languageHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='أرسل طلبًا لجوكر وافحص الرد.';languageHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:7 · '+new Date(e.at).toLocaleString()+' · '+e.meta.status+' · وصول الرد لا يثبت فهمه';languageHost.append(p);}
+}
+drawLanguage();window.JokerSensoryRuntime?.subscribe?.(drawLanguage);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
