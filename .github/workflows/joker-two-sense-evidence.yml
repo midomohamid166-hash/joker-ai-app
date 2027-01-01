@@ -110,7 +110,7 @@ jobs:
                 cards:document.querySelectorAll('#canonicalCards article.agent').length,
                 panelVisible:!!document.querySelector('#sensoryLivePanel')?.getClientRects().length
               }));
-              assert.deepEqual(initialStats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true});
+              assert.deepEqual(initialStats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:73,panelVisible:true});
               const memoryCard=await page.locator('#canonicalCards').innerText();
               assert.match(memoryCard,/جوكر — الذاكرة/);
               assert.match(memoryCard,/ميمو — الثبات/);
@@ -119,7 +119,7 @@ jobs:
               const horusProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('horus','الواجهة'));
               assert.equal(horusProof.candidate,true,'Horus live dashboard check is a candidate pending independent review');
               assert.equal(horusProof.reason,'independent_evidence_review_required');
-              await page.waitForFunction(()=>document.querySelectorAll('#canonicalCards article.agent').length===2);
+              await page.waitForFunction(()=>document.querySelectorAll('#canonicalCards article.agent').length===73);
               const stats=await page.evaluate(()=>({
                 agents:document.querySelector('#agentsN')?.textContent,
                 planned:document.querySelector('#plannedN')?.textContent,
@@ -130,14 +130,14 @@ jobs:
                 panelVisible:!!document.querySelector('#sensoryLivePanel')?.getClientRects().length,
                 runtimeVerified:window.JokerSensoryRuntime.snapshot().verifiedCount
               }));
-              assert.deepEqual(stats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true,runtimeVerified:73});
+              assert.deepEqual(stats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:73,panelVisible:true,runtimeVerified:73});
               const cards=await page.locator('#canonicalCards').innerText();
               assert.match(cards,/جوكر — الذاكرة/);
               assert.doesNotMatch(cards,/عين حورس — الواجهة/);
               assert.match(cards,/ميمو — الثبات/);
               await page.locator('#sensoryLivePanel').screenshot({path:dir+'/horus-current-live-board.png'});
               await page.screenshot({path:dir+'/horus-current-interface.png',fullPage:true});
-              log('horus-interface-candidate',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,currentFunctionalEvidenceCards:2,candidateProofs:['joker::الذاكرة','mimo::الثبات','horus::الواجهة'],approval:'independent review required',screenshots:['horus-current-live-board.png','horus-current-interface.png']});
+              log('horus-interface-candidate',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,currentFunctionalEvidenceCards:73,candidateProofs:['joker::الذاكرة','mimo::الثبات','horus::الواجهة'],approval:'independent review required',screenshots:['horus-current-live-board.png','horus-current-interface.png']});
               log('mimo-static-candidate',{agent:'mimo',sense:'الثبات',computedStyles:'animation:none; transition:0s; transform:none',activeAnimations:0,approval:'independent review required',screenshot:'mimo-static-chat.png'});
             }catch(error){
               report.failure=String(error&&error.stack||error);
