@@ -52,6 +52,46 @@ test("dev task endpoint never returns a fabricated proposal without a key", asyn
   assert.equal(r.payload.ok, false);
 });
 
+test("authenticated local analysis returns ten backend senses without calling any model", async t => {
+  const oldGroq = process.env.GROQ_API_KEY, oldGemini = process.env.GEMINI_API_KEY, oldFetch = globalThis.fetch;
+  delete process.env.GROQ_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  let providerCalls = 0;
+  const traceStart = runtime.recent().length;
+  t.after(() => {
+    if (oldGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldGroq;
+    if (oldGemini === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = oldGemini;
+    globalThis.fetch = oldFetch;
+  });
+  globalThis.fetch = async url => {
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, status: 200, json: async () => ({ id: "local-analysis-user" }) };
+    providerCalls++;
+    throw new Error("Provider must not be called in analysis-only mode");
+  };
+  const r = await call({
+    task: "راجع خدمة خلفية API والطلبات والمصادقة والجلسات والأخطاء والأداء",
+    files: [{
+      path: "src/backend/routes.js",
+      content: 'const express=require("express"); const router=express.Router(); function authMiddleware(req,res,next){if(!verifyToken(req.headers.authorization))return res.status(401).json({error:"unauthorized"});next();} router.get("/items",authMiddleware,async(req,res)=>{const r=await fetch("https://service.example/items");return res.status(200).json(await r.json());}); const signal=AbortSignal.timeout(5000); const cache=new Map(); function validateItem(x){return Boolean(x&&x.id);}'
+    }],
+    auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" },
+    analysisOnly: true
+  });
+  assert.equal(r.code, 200);
+  assert.equal(r.payload.status, "analysis_only");
+  assert.equal(r.payload.analysisMode, "static-inspection-only");
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
+  assert.equal(r.payload.specialistExecution.agentId, "backend-services");
+  assert.equal(r.payload.specialistExecution.executionMode, "static-inspection-only");
+  assert.equal(r.payload.specialistExecution.senses.length, 10);
+  assert.ok(r.payload.specialistExecution.senses.every(s => s.executed === false));
+  assert.equal(providerCalls, 0);
+  const trace = runtime.recent().slice(traceStart).filter(e => e.meta.agentId === "backend-services");
+  assert.equal(trace.length, 10);
+  assert.ok(trace.every(e => e.meta.status === "inspected"));
+});
+
 test("dev task endpoint returns bounded proposal and explicitly does not apply it", async t => {
   const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
   process.env.GROQ_API_KEY = "test-only";
