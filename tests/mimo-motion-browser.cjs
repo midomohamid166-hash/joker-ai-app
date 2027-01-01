@@ -48,6 +48,6 @@ const fs=require('node:fs');
  await assertStill();
  await capture('08-error','sorry');
  await capture('09-recovered','idle');
- console.log('PASS: actual chat success and network failure; static rig; retry UI and screenshots');
+ console.log('PASS: actual chat state bridge and retry UI; static-only fallback; no movement claim');
  }finally{if(release)release();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
