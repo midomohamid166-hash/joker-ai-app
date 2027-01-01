@@ -94,3 +94,13 @@ test("specialist sense names map to their actual disciplines rather than generic
  ];
  for(const [id,name,channel] of cases)assert.equal(api.forAgent(id).senses.find(x=>x.name===name).channel,channel,id+" "+name);
 });
+
+test("Mimo rendered state observation is scoped to its exact state sense",()=>{
+ const {api}=fixture();api.install();
+ api.observe("domain",{agentId:"mimo",sense:"الحالة",source:"mimo.chat.state.render",status:"observed"});
+ const senses=api.forAgent("mimo").senses;
+ assert.equal(senses.find(s=>s.name==="الحالة").count,1);
+ assert.equal(senses.find(s=>s.name==="الحالة").status,"planned_not_tested");
+ assert.ok(senses.filter(s=>s.name!=="الحالة").every(s=>s.count===0));
+ assert.ok(api.forAgent("joker").senses.every(s=>s.count===0));
+});
