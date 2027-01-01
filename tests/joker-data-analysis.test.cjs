@@ -26,3 +26,11 @@ test("missing values, outliers, constant series and numeric validation",()=>{
  assert.equal(correlation([1,1],[2,3]),null);
  assert.throws(()=>execute("",[],{csv:"a,a\n1,2"}),/Duplicate/);
 });
+
+test("explicit workspace analytical memory is matched and invalid memory rejected",()=>{
+ const files=[{path:"data/sales.csv",content:csv},{path:"data/analytical-memory.json",content:'["تحليل البيانات السابق","unrelated"]'}];
+ const r=executeSpecialist("data-analysis","تحليل البيانات",files);
+ assert.deepEqual(r.artifacts.memory.hits,["تحليل البيانات السابق"]);
+ assert.equal(r.senses.find(s=>s.name==="الذاكرة التحليلية").actual,"1");
+ assert.throws(()=>execute("x",[{path:"analytical-memory.json",content:"{}"}],{csv}),/Invalid analytical memory/);
+});
