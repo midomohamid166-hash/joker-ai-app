@@ -32,18 +32,17 @@ jobs:
             assert abs(a['x']-c['x'])>=100
             assert page.locator('nav.cards a[href*="cartoon"],nav.cards a[href*="video"],nav.cards a[href*="design"]').count()==0
             page.screenshot(path='home-mobile.png',full_page=True)
-            # Follow the real mobile settings path; the shared theme switch is intentionally hidden.
-            if not page.locator('#settingsPanel').is_visible():
-              page.locator('#settingsBtn').click()
-            page.locator('#settingsPanel.open').wait_for()
-            theme=page.locator('#homeThemeSettings')
-            theme.click()
-            page.wait_for_function("document.documentElement.getAttribute('data-joker-theme')=='light'")
-            page.wait_for_function("document.getElementById('homeThemeSettings').textContent.includes('الوضع الليلي')")
-            theme.click()
-            page.wait_for_function("document.documentElement.getAttribute('data-joker-theme')=='dark'")
-            page.wait_for_function("document.getElementById('homeThemeSettings').textContent.includes('الوضع الفاتح')")
-            page.locator('#settingsClose').click()
+            # More navigates to the existing sections, then opens the real Horus page.
+            page.locator('nav.bottom-nav [data-nav="more"]').click()
+            page.wait_for_function("location.hash === '#sections'")
+            horus=page.locator('nav.cards a[href="./horus-eye.html"]')
+            assert horus.count()==1
+            horus.scroll_into_view_if_needed()
+            page.screenshot(path='more-mobile.png')
+            horus.click()
+            page.wait_for_url('**/horus-eye.html')
+            page.locator('body').wait_for()
+            page.screenshot(path='horus-mobile.png',full_page=True)
             b.close()
           PY
       - uses: actions/upload-artifact@v4
