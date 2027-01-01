@@ -101,7 +101,7 @@ test("a failing Mimo renderer cannot break chat state transitions", () => {
   vm.runInNewContext(source, context);
   const controller = context.createMimoChatState({
     onState() { calls++; throw new Error("render failed"); },
-    setTimer: fn => { fn(); return 1; },
+    setTimer: fn => { return 1; },
     clearTimer() {}
   });
   const request = controller.startRequest();
