@@ -77,6 +77,18 @@ const assert = require("node:assert/strict");
     console.log("PASS Joker in-chat sensory telemetry: "+JSON.stringify(observedSenses));
 
 
+    // 4) Mimo's articulated rig is mounted in the real chat stage and responds to state changes.
+    await page.waitForFunction(()=>!!document.querySelector(".mimo-rig"),null,{timeout:8000});
+    await page.evaluate(()=>window.JokerMimoRig?.set("success"));
+    const mimoRig=page.locator(".mimo-rig");
+    assert.equal(await mimoRig.getAttribute("data-state"),"success");
+    const raisedArms=await mimoRig.locator('[data-joint="left"],[data-joint="right"]').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).transform));
+    assert.equal(raisedArms.length,2);assert.ok(raisedArms.every(value=>value!=="none"),"happy state must raise both articulated arms");
+    await page.evaluate(()=>window.JokerMimoRig?.set("idle"));
+    const breathing=await mimoRig.locator('[data-joint="body"]').evaluate(n=>getComputedStyle(n).animationName);
+    assert.equal(breathing,"mimoBreath","idle state must animate the torso's breathing");
+    console.log("PASS Mimo articulated rig: happy arms and idle breathing");
+    
     // 4) Conversation history supports opening, renaming, deleting, and persistence.
     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
     await page.evaluate(()=>document.querySelector("#menuBtn")?.click());
