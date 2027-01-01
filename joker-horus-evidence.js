@@ -11,11 +11,11 @@ const live=document.createElement('section');live.id='ownedTouchEvidence';live.s
 const panel=document.getElementById('sensoryLivePanel');if(panel)panel.append(live);
 function drawTouch(){
  const events=window.JokerSensoryRuntime?.recent?.()||[];
- const rows=events.filter(e=>e.meta?.source==='mimo.visibility.toggle'&&e.meta?.agentId==='mimo'&&e.meta?.sense==='اللمس');
+ const rows=events.filter(e=>(e.meta?.source==='mimo.visibility.toggle'&&e.meta?.agentId==='mimo'&&e.meta?.sense==='اللمس')||(e.meta?.source==='joker.chat.composer'&&e.meta?.agentId==='joker'&&e.meta?.sense==='اللمس والتفاعل'));
  live.replaceChildren();
- const title=document.createElement('h4');title.textContent='دليل لمس ميمو — غير معتمد';live.append(title);
- if(!rows.length){const p=document.createElement('p');p.textContent='اضغط إظهار أو إخفاء ميمو في المحادثة ثم ارجع هنا.';live.append(p);return;}
- for(const e of rows.slice(-10).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='mimo:3 · '+new Date(e.at).toLocaleString()+' · '+m.element+' · '+m.event+' · المتوقع: '+m.expected+' · الفعلي: '+m.actual+' · '+m.status+' · SHA: '+m.code;live.append(p);}
+ const title=document.createElement('h4');title.textContent='دليل التفاعل حسب المالك — غير معتمد';live.append(title);
+ if(!rows.length){const p=document.createElement('p');p.textContent='أرسل رسالة أو بدّل ظهور ميمو في المحادثة ثم ارجع هنا.';live.append(p);return;}
+ for(const e of rows.slice(-10).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent=(m.agentId==='joker'?'joker:2':'mimo:3')+' · '+new Date(e.at).toLocaleString()+' · '+m.element+' · '+m.event+' · المتوقع: '+m.expected+' · الفعلي: '+m.actual+' · '+m.status+' · SHA: '+m.code;live.append(p);}
 }
 drawTouch();window.JokerSensoryRuntime?.subscribe?.(drawTouch);
 const report=[

@@ -908,7 +908,15 @@ async function regenerate(){const c=active();if(!c||state.busy)return;let last=c
 function closeDrawer(){$("drawer").classList.remove("show");$("overlay").classList.remove("show");}
 function openSettings(){$("settingsModal").classList.add("show");}
 function closeSettings(){$("settingsModal").classList.remove("show");}
-$("composer").addEventListener("submit",e=>{e.preventDefault();sendPrompt($("prompt").value,pendingImage);});
+$("composer").addEventListener("submit",e=>{
+ e.preventDefault();
+ const input=$("prompt"),text=input.value,eligible=!state.busy&&!!(text.trim()||pendingImage);
+ if(e.isTrusted&&eligible){
+  const expected="submit accepted",actual=input.form===$("composer")?"submit accepted":"invalid composer";
+  window.JokerSensoryRuntime?.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"joker.chat.composer",element:"#composer",event:e.type,expected,actual,status:actual===expected?"observed":"mismatch"});
+ }
+ sendPrompt(text,pendingImage);
+});
 $("imageBtn").onclick=()=>$("imageInput").click();
 $("imageInput").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
