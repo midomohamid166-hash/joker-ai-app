@@ -28,14 +28,14 @@ const SENSE_RULES=[
 const state={installed:false,agents:[],events:[],counts:Object.create(null),listeners:new Set(),cleanup:[],fetchWrapped:false};
 function registry(){return root.JokerSensoryRegistry?.getData?.()||null;}
 function loadPersisted(){try{const a=JSON.parse(root.localStorage?.getItem(KEY)||"[]");if(Array.isArray(a))state.events=a.slice(-MAX_EVENTS);}catch(_){}}
-function safeMeta(meta){meta=meta&&typeof meta==="object"?meta:{};const out={};for(const k of ["status","code","durationMs","route","task","source","result","count","agentId","sense","channel"]){const v=meta[k];if(["string","number","boolean"].includes(typeof v)){const s=typeof v==="string"?v.slice(0,100):v;if(k!=="route"||!/[?&#]/.test(String(s)))out[k]=s;}}return out;}
+function safeMeta(meta){meta=meta&&typeof meta==="object"?meta:{};const out={};for(const k of ["status","code","durationMs","route","task","source","result","count","agentId","sense","channel","expected","actual","element","event"]){const v=meta[k];if(["string","number","boolean"].includes(typeof v)){const s=typeof v==="string"?v.slice(0,100):v;if(k!=="route"||!/[?&#]/.test(String(s)))out[k]=s;}}return out;}
 function classify(sense){const name=String(sense?.name||"");for(const [channel,re] of SENSE_RULES)if(re.test(name))return channel;return "domain";}
 function refreshAgents(){const data=registry();state.agents=Array.isArray(data?.agents)?data.agents.map(a=>({id:a.id,name:a.name,role:a.role,senses:(a.senses||[]).map(s=>({name:s.name,channel:classify(s),status:s.status||"planned_not_tested"}))})):[];return state.agents;}
 function emit(event){for(const fn of state.listeners){try{fn(event);}catch(_){}}}
 function record(channel,meta){
  if(!CHANNELS.includes(channel))return null;
  const payload=safeMeta(meta),now=Date.now(),targets=[];
- for(const agent of state.agents){if(payload.agentId&&payload.agentId!==agent.id)continue;for(const sense of agent.senses){if(payload.sense&&payload.sense!==sense.name)continue;if(sense.channel===channel||(channel==="quality"&&["quality","network","identity","privacy","deployment"].includes(sense.channel))){const id=agent.id+"::"+sense.name;state.counts[id]=(state.counts[id]||0)+1;targets.push({agentId:agent.id,sense:sense.name,count:state.counts[id]});}}}
+ for(const agent of state.agents){if(!payload.agentId||!payload.sense||payload.agentId!==agent.id)continue;for(const sense of agent.senses){if(payload.sense&&payload.sense!==sense.name)continue;if(sense.channel===channel||(channel==="quality"&&["quality","network","identity","privacy","deployment"].includes(sense.channel))){const id=agent.id+"::"+sense.name;state.counts[id]=(state.counts[id]||0)+1;targets.push({agentId:agent.id,sense:sense.name,count:state.counts[id]});}}}
  const event={channel,at:now,meta:payload,targets};state.events.push(event);if(state.events.length>MAX_EVENTS)state.events.shift();
  try{root.localStorage?.setItem(KEY,JSON.stringify(state.events));}catch(_){}
  emit(event);return event;
@@ -71,6 +71,7 @@ function installObservers(){
 }
 function destroy(){for(const fn of state.cleanup.splice(0)){try{fn();}catch(_){}}state.installed=false;state.observersInstalled=false;state.fetchWrapped=false;}
 refreshAgents();
-const api={install,record,observe,snapshot,forAgent,subscribe,destroy,channels:CHANNELS.slice()};
+const recent=()=>state.events.map(e=>({channel:e.channel,at:e.at,meta:{...e.meta},targets:e.targets.map(t=>({...t}))}));
+const api={install,record,observe,snapshot,forAgent,subscribe,destroy,recent,channels:CHANNELS.slice()};
 return Object.freeze(api);
 });

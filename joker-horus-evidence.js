@@ -7,6 +7,17 @@ function draw(){if(!host)return;host.replaceChildren();const rows=ledger?.read()
 draw();ledger?.subscribe(draw);
 const stamp=document.createElement('p');stamp.id='evidenceBuildStamp';stamp.textContent='بصمة النشر الحالي: جاري التحقق';const outHost=$('baselineReport');if(outHost)outHost.before(stamp);
 fetch('/api/health',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error();stamp.textContent='بصمة النشر الحالي: '+d.commitSha+' — التقرير المرجعي أدناه تاريخي وليس إثباتًا لهذا النشر'}).catch(()=>{stamp.textContent='بصمة النشر الحالي: غير متحققة'});
+const live=document.createElement('section');live.id='ownedTouchEvidence';live.setAttribute('aria-label','دليل اللمس حسب المالك');
+const panel=document.getElementById('sensoryLivePanel');if(panel)panel.append(live);
+function drawTouch(){
+ const events=window.JokerSensoryRuntime?.recent?.()||[];
+ const rows=events.filter(e=>e.meta?.source==='mimo.visibility.toggle'&&e.meta?.agentId==='mimo'&&e.meta?.sense==='اللمس');
+ live.replaceChildren();
+ const title=document.createElement('h4');title.textContent='دليل لمس ميمو — غير معتمد';live.append(title);
+ if(!rows.length){const p=document.createElement('p');p.textContent='اضغط إظهار أو إخفاء ميمو في المحادثة ثم ارجع هنا.';live.append(p);return;}
+ for(const e of rows.slice(-10).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='mimo:3 · '+new Date(e.at).toLocaleString()+' · '+m.element+' · '+m.event+' · المتوقع: '+m.expected+' · الفعلي: '+m.actual+' · '+m.status+' · SHA: '+m.code;live.append(p);}
+}
+drawTouch();window.JokerSensoryRuntime?.subscribe?.(drawTouch);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],

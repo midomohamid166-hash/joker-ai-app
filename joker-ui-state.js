@@ -26,16 +26,27 @@ function apply(){
  let controls=s.querySelector(".mimo-controls");
  if(!controls){controls=document.createElement("div");controls.className="mimo-controls";
  const v=document.createElement("button"),m=document.createElement("button");
- v.type=m.type="button";v.onclick=()=>{prefs.visible=!prefs.visible;save();apply();};
+ v.type=m.type="button";v.onclick=toggleMimo;
  m.onclick=()=>{prefs.muted=!prefs.muted;save();apply();};controls.append(v,m);s.append(controls);}
  const [v,m]=controls.querySelectorAll("button");
  v.textContent=prefs.visible?"إخفاء ميمو":"إظهار ميمو";m.textContent=prefs.muted?"تفعيل تعليق ميمو":"كتم تعليق ميمو";
  v.setAttribute("aria-pressed",String(!prefs.visible));m.setAttribute("aria-pressed",String(prefs.muted));
 }
+// Only this control's owner receives its observed result.
+function toggleMimo(event){
+ if(!event.isTrusted)return;
+ const expected=!prefs.visible;
+ prefs.visible=expected;save();apply();
+ const fig=stage()?.querySelector('[data-mimo-portrait]');
+ const actual=fig?!fig.hidden:null;
+ const button=document.getElementById("mimoChip")?.querySelector(".mimo-top-toggle");
+ const ok=actual===expected&&button?.getAttribute("aria-pressed")===String(expected);
+ window.JokerSensoryRuntime?.observe("interaction",{agentId:"mimo",sense:"اللمس",source:"mimo.visibility.toggle",event:event.type,element:"mimo visibility",expected:String(expected),actual:String(actual),status:ok?"observed":"mismatch",code:commit});
+}
 function incident(code){try{const k="joker.horus.ui-incidents.v1";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push({code,commit,at:new Date().toISOString()});localStorage.setItem(k,JSON.stringify(a.slice(-50)));}catch{}}
 function init(){
  const chip=document.getElementById("mimoChip");
- if(chip){const btn=document.createElement("button");btn.type="button";btn.className="mimo-top-toggle";btn.textContent="ميمو";btn.dataset.uiName="ميمو";btn.setAttribute("aria-label","ميمو");btn.onclick=()=>{prefs.visible=!prefs.visible;save();apply();};const portrait=[...chip.querySelectorAll("figure")].find(f=>f.querySelector('img[alt="ميمو"]'));
+ if(chip){const btn=document.createElement("button");btn.type="button";btn.className="mimo-top-toggle";btn.textContent="ميمو";btn.dataset.uiName="ميمو";btn.setAttribute("aria-label","ميمو");btn.onclick=toggleMimo;const portrait=[...chip.querySelectorAll("figure")].find(f=>f.querySelector('img[alt="ميمو"]'));
  if(portrait)portrait.dataset.mimoHeader="1";
  chip.append(btn);}
  for(const [id,name] of [["menuBtn","القائمة"],["settingsTop","الإعدادات"],["newTop","محادثة جديدة"]]){const e=document.getElementById(id);if(e)e.dataset.uiName=name;}
