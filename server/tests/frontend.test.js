@@ -173,14 +173,6 @@ test("Game Studio inline JavaScript parses and builds games from the user's idea
   assert.doesNotMatch(gameStudio, /id="pause"/);
 });
 
-test("Video Studio inline JavaScript parses and export failures clean up", () => {
-  const scripts = inlineScripts(videoStudio);
-  assert.ok(scripts.length > 0, "expected a Video Studio script");
-  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  assert.match(videoStudio, /500\*1024\*1024/);
-  assert.match(videoStudio, /تعذر بدء التصدير/);
-  assert.match(videoStudio, /stream\.getTracks\(\)\.forEach\(t=>t\.stop\(\)\)/);
-});
 
 test("Creator does not claim local save succeeded when storage fails", () => {
   assert.match(html, /const saved=saveCreatorProject\(false\)/);
@@ -310,19 +302,6 @@ test("Workbench draft restoration is account scoped and prefers the latest valid
   assert.match(source, /validDraft\(local\)/);
 });
 
-test("Video Studio keeps local editing and disables paid AI generation", () => {
-  const scripts = inlineScripts(videoStudio);
-  assert.ok(scripts.length > 0, "expected Video Studio controller");
-  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  assert.match(videoStudio, /src="\.\/supabase\/client\.js"/);
-  for (const id of ["aiPrompt","aiDuration","aiRatio","aiAudio","aiGenerate","aiStatus","aiResult","aiDownload"]) {
-    assert.match(videoStudio, new RegExp('id="' + id + '"'));
-  }
-  assert.match(videoStudio, /aiButton\.disabled=true/);
-  assert.match(videoStudio, /التوليد الحي عبر مزود مدفوع متوقف/);
-  assert.doesNotMatch(videoStudio, /fetch\("\/api\/runway"/);
-  assert.match(videoStudio, /أدوات القص وإضافة العناوين والتصدير المحلي/);
-});
 
 test("store cart validates restored local rows and offers stock-bounded quantity controls", () => {
   assert.match(storeHtml, /Number\.isInteger\(Number\(p\.quantity\)\)/);

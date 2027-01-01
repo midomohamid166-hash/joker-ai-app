@@ -56,8 +56,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run exact paused studio command
+      - name: Prove Joker shell is isolated from deferred media studios
         working-directory: server
-        run: >-
-          node --test --test-name-pattern='^(design studio is routed from home and requires explicit approval before generation|Video Studio inline JavaScript parses and export failures clean up|Video Studio keeps local editing and disables paid AI generation)$'
-          tests/entry-navigation.test.js tests/frontend.test.js
+        run: node --test tests/studio-isolation-proof.test.js
