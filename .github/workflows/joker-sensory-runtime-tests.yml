@@ -5,6 +5,7 @@ on:
       - feature/joker-full-upgrade
     paths:
       - 'horus-eye.html'
+      - 'joker-horus-evidence.js'
       - 'home.html'
       - 'tests/homepage-ui.test.cjs'
       - 'server/tests/**'
@@ -22,6 +23,8 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'horus-eye.html'
+      - 'joker-horus-evidence.js'
       - 'home.html'
       - 'tests/homepage-ui.test.cjs'
       - 'server/tests/**'
