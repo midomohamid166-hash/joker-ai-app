@@ -63,6 +63,14 @@ function installObservers(){
  listen(root.document,"pointerup",e=>record("interaction",{source:"pointer",result:e?.pointerType||"pointer"}),true);
  listen(root,"resize",()=>record("spatial",{source:"viewport.resize"}));
  listen(root,"storage",e=>record("memory",{source:"storage",result:e?.key||"storage"}));
+ // Joker's location sense: compare the real chat route with its mounted composer.
+ if(root.location?.pathname?.endsWith("/chat.html")){
+  const check=()=>{const path=root.location.pathname, composer=root.document.getElementById("composer");
+   const actual=!!composer&&composer.isConnected;
+   record("spatial",{agentId:"joker",sense:"المكان",source:"chat.route",route:path,expected:"chat composer mounted",actual:String(actual),status:actual?"observed":"mismatch"});
+  };
+  if(root.document.readyState==="loading")listen(root.document,"DOMContentLoaded",check,{once:true});else check();
+ }
  if(!state.fetchWrapped&&typeof root.fetch==="function"){
   const original=root.fetch.bind(root);
   root.fetch=function(...args){const started=Date.now();const url=typeof args[0]==="string"?args[0]:args[0]?.url||"";const route=String(url).split("?")[0].slice(0,100);return original(...args).then(response=>{record("network",{source:"fetch",route,status:response.status,durationMs:Date.now()-started});return response;},error=>{record("network",{source:"fetch",route,code:"network_error",durationMs:Date.now()-started});throw error;});};
