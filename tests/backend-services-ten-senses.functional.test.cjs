@@ -57,9 +57,9 @@ test("second compound backend audit identifies missing protections and services"
  assert.equal(out.artifacts.timeouts,1);
  assert.equal(out.artifacts.errors,1);
 });
-test("backend specialist remains unverified until mobile workbench evidence is reviewed",()=>{
+test("backend registry records all ten mobile workbench proofs",()=>{
  require("../joker-sensory-registry.js");
  const agent=globalThis.JokerSensoryRegistry.getAgent("backend-services");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
+ assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("53146445131")&&s.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
 });
