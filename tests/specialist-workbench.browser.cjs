@@ -64,7 +64,7 @@ const tasks=[
   "feedback:1;adapted:concise",
   "claims:5;supported:5;coverage:1.00",
   "score:7/7;passed:true"
- ]}];
+ ]},{id:"data-analysis",task:"تحليل البيانات والإحصاء والأنماط والشذوذ والعلاقات والاتجاهات والتصور",files:[{path:"data/sales.csv",content:"time,value,other\n1,2,4\n2,4,8\n3,6,12\n4,8,16\n"}],actuals:["4","4","3","0","3","3","3","0","4","5"]}];
 async function main(){
  const browser=await chromium.launch({headless:true});
  try{
@@ -95,7 +95,7 @@ async function main(){
    assert.equal(cap.payload.applied,false);assert.equal(cap.payload.deployed,false);
    const rendered=await page.locator("#jokerDevOutput pre").first().innerText();
    for(const actual of item.actuals)assert.ok(rendered.includes(actual),item.id+" did not render "+actual);
-   if(item.id==="artificial-intelligence"){
+   if(item.id==="artificial-intelligence"||item.id==="data-analysis"){
     fs.mkdirSync(path.join(root,"test-results"),{recursive:true});
     await page.locator("#jokerDevPanel").evaluate(panel=>{
      panel.style.maxHeight="none";panel.style.height="auto";panel.style.overflow="visible";
@@ -104,7 +104,7 @@ async function main(){
      document.documentElement.style.height="auto";document.body.style.height="auto";
     });
     const bounds=await page.locator("#jokerDevPanel").boundingBox();assert.ok(bounds&&bounds.height>1200,"AI workbench screenshot must include the full specialist report");
-    await page.locator("#jokerDevPanel").screenshot({path:path.join(root,"test-results","ai-specialist-workbench-mobile.png")});
+    await page.locator("#jokerDevPanel").screenshot({path:path.join(root,"test-results",item.id+"-specialist-workbench-mobile.png")});
    }
    if(i===tasks.length-1){fs.mkdirSync(path.join(root,"test-results"),{recursive:true});await page.screenshot({path:path.join(root,"test-results","specialist-workbench-mobile.png"),fullPage:true});}
    report.tasks.push({agentId:item.id,actuals:item.actuals,trace:cap.trace.map(e=>({source:e.meta.source,actual:e.meta.actual})),status:"PASS",applied:false,deployed:false});
