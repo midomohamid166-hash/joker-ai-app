@@ -46,7 +46,6 @@ server=http.createServer((req,res)=>{
   assert.equal(await page.locator("#stopBtn").isVisible(),true,"stop control must be visible while tokens are arriving");
   await page.locator("#stopBtn").click();
   await page.waitForFunction(()=>document.querySelector("#stopBtn")?.hidden===true,null,{timeout:10000});
-  await page.waitForFunction(()=>window.__chatStoppedProof===true,{timeout:1000}).catch(()=>{});
   await page.waitForTimeout(150);
   assert.equal(firstClosed,true,"stopping must close the streaming response");
   assert.equal(await page.locator(".bubble-row.assistant .bubble").filter({hasText:"هذا الجزء كان يجب ألا يصل بعد الإيقاف"}).count(),0);
