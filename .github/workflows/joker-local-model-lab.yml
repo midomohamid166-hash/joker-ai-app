@@ -8,7 +8,7 @@ on:
       - 'api/chat.js'
       - 'chat.html'
       - 'scripts/joker-local-app-server.cjs'
-      - 'server/tests/local-ollama-fallback.test.js'
+      - 'server/tests/local-ollama-fallback.test.cjs'
       - 'tests/local-sensory-app.browser.cjs'
       - 'tests/fixtures/sensory/**'
       - '.github/workflows/joker-local-model-lab.yml'
@@ -33,7 +33,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Verify local Ollama fallback is opt-in and production-disabled
-        run: node --test server/tests/local-ollama-fallback.test.js
+        run: node --test server/tests/local-ollama-fallback.test.cjs
       - name: Install and build whisper.cpp locally
         run: |
           git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp
