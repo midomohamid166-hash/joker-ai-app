@@ -3,6 +3,15 @@
 const $=id=>document.getElementById(id);
 document.addEventListener('DOMContentLoaded',()=>{
 const ledger=window.JokerTaskLedger, host=$('taskLedgerList');
+try {
+ window.JokerSensoryRuntime?.registerCheck?.("horus","الواجهة",()=>{
+  const panel=$('sensoryLivePanel'),agents=$('sensoryAgentsLive')?.textContent?.trim(),senses=$('sensorySensesLive')?.textContent?.trim();
+  const rows=document.querySelectorAll('#sensoryAgentLiveList .agent').length;
+  const visible=!!panel&&!!panel.getClientRects().length&&rows===25&&agents==="25"&&senses==="250";
+  const actual=visible?"25 agents / 250 senses / visible dashboard":"dashboard incomplete";
+  return {passed:visible,source:"horus.dashboard.rendered-live-board",expected:"25 agents / 250 senses / visible dashboard",actual,details:"actual rendered Horus page DOM"};
+ });
+} catch (_) {}
 function draw(){if(!host)return;host.replaceChildren();const rows=ledger?.read()||[];if(!rows.length){host.textContent='لا توجد مهام مسجلة على هذا الجهاز بعد.';return}for(const t of rows.slice().reverse()){const p=document.createElement('p');p.textContent=t.task+' · '+t.status+' · '+t.started+(t.ended?' · '+t.ended:'')+(t.detail?' · '+t.detail:'');host.append(p)}}
 draw();ledger?.subscribe(draw);
 const stamp=document.createElement('p');stamp.id='evidenceBuildStamp';stamp.textContent='بصمة النشر الحالي: جاري التحقق';const outHost=$('baselineReport');if(outHost)outHost.before(stamp);
