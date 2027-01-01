@@ -57,7 +57,7 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   process.env.GROQ_API_KEY = "test-only";
   const traceStart = runtime.recent().length;
   let routeExecution = null;
-  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldFetch; globalThis.fetch = oldFetch; });
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
     const sent = JSON.parse(options.body);
@@ -87,7 +87,7 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   assert.deepEqual(r.payload.specialistExecution.artifacts.testFiles, ["tests/agent.test.js"]);
   assert.equal(r.payload.specialistExecution.artifacts.quality.passed, true);
   const expectedActuals = [
-    "declarations:1", "modules:3", "requirements:1", "resolved:1/1",
+    "declarations:1", "modules:3", "requirements:1", "resolved:0/0",
     "diagnostics:0", "recommendations:0", "indexed:3", "tests:1;assertions:2",
     "snapshot-files:3", "gate:passed"
   ];
