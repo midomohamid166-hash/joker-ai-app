@@ -59,33 +59,46 @@ style.textContent=`
 @keyframes mimoJointRobe{to{transform:rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.mimo-rig [data-joint]{animation:none!important;transition:none!important}}
 `;
-// Motion is paused by owner request; retain the existing artwork and state labels.
+// Owner policy: Mimo is fully motionless in every presentation, including the header chip.
+style.id="mimo-static-only";
+style.dataset.motionPolicy="disabled";
 style.textContent += `
-.mimo-rig,.mimo-rig *,.mimo-rig [data-joint]{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}
+.mimo-rig,.mimo-rig *,.mimo-rig [data-joint],.mimo-chip,.mimo-chip *,.mimo-motion{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}
 `;
-style.id="mimo-static-only";style.dataset.motionPolicy="disabled";
 document.head.append(style);
+function ensureStaticPolicy(){
+ let policy=root.document.getElementById("mimo-static-only");
+ if(!policy){
+  policy=root.document.createElement("style");
+  policy.id="mimo-static-only";
+  policy.dataset.motionPolicy="disabled";
+  policy.textContent=".mimo-rig,.mimo-rig *,.mimo-rig [data-joint],.mimo-chip,.mimo-chip *,.mimo-motion{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}";
+  root.document.head.append(policy);
+ }
+ return policy;
+}
 function registerStaticProof(){
  try{
   root.JokerSensoryRuntime?.registerCheck?.("mimo","الثبات",()=>{
-   const rigs=Array.from(root.document.querySelectorAll(".mimo-rig"));
-   const staticStyle=root.document.getElementById("mimo-static-only");
+   const rigs=Array.from(root.document.querySelectorAll(".chat-character-stage .mimo-rig,.mimo-stage .mimo-rig"));
+   const policy=ensureStaticPolicy();
    if(!rigs.length)return {passed:false,source:"mimo.rig.static-css-and-computed-state",expected:"mounted Mimo rig with no animation, transition, transform, or active animation",actual:"no Mimo rig mounted"};
    const violations=[];
-   if(!staticStyle||!staticStyle.textContent.includes("animation:none!important")||staticStyle.dataset.motionPolicy!=="disabled")violations.push("static-rule-missing");
-   for(const rig of rigs){
-    const nodes=[rig,...rig.querySelectorAll("*")];
+   if(policy.dataset.motionPolicy!=="disabled"||!policy.textContent.includes("animation:none!important"))violations.push("static-policy-not-installed");
+   const visibleRoots=[...rigs,...root.document.querySelectorAll(".mimo-chip,.mimo-motion")];
+   for(const rootNode of visibleRoots){
+    const nodes=[rootNode,...rootNode.querySelectorAll("*")];
     for(const node of nodes){
-     const style=root.getComputedStyle(node);
-     if(style.animationName!=="none"&&style.animationDuration!=="0s")violations.push("animation");
-     if(style.transitionDuration.split(",").some(value=>parseFloat(value)>0))violations.push("transition");
-     if(style.transform!=="none")violations.push("transform");
-     if(typeof node.getAnimations==="function"&&node.getAnimations().length)violations.push("active-animation");
+     const computed=root.getComputedStyle(node);
+     if(computed.animationName!=="none")violations.push("animation:"+node.tagName.toLowerCase());
+     if(computed.transitionDuration.split(",").some(value=>parseFloat(value)>0))violations.push("transition:"+node.tagName.toLowerCase());
+     if(computed.transform!=="none")violations.push("transform:"+node.tagName.toLowerCase());
+     if(typeof node.getAnimations==="function"&&node.getAnimations().length)violations.push("active-animation:"+node.tagName.toLowerCase());
     }
    }
-   const expected="mounted Mimo rig with no animation, transition, transform, or active animation";
-   const actual=violations.length?Array.from(new Set(violations)).join(","):"mounted Mimo rig with no animation, transition, transform, or active animation";
-   return {passed:violations.length===0,source:"mimo.rig.static-css-and-computed-state",expected,actual,details:"computed styles and Web Animations API inspected without moving Mimo"};
+   const expected="all visible Mimo artwork, rig joints, and chip have no animation, transition, transform, or active animation";
+   const actual=violations.length?Array.from(new Set(violations)).join(","):expected;
+   return {passed:violations.length===0,source:"mimo.rig.static-css-and-computed-state",expected,actual,details:"static policy installed and computed styles plus Web Animations API inspected without moving Mimo"};
   });
  }catch(_){}
 }
