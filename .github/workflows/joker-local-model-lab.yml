@@ -5,6 +5,11 @@ on:
     paths:
       - 'JOKER_PLAN.md'
       - 'scripts/local-sensory-proof.cjs'
+      - 'api/chat.js'
+      - 'chat.html'
+      - 'scripts/joker-local-app-server.cjs'
+      - 'server/tests/local-ollama-fallback.test.js'
+      - 'tests/local-sensory-app.browser.cjs'
       - 'tests/fixtures/sensory/**'
       - '.github/workflows/joker-local-model-lab.yml'
   workflow_dispatch:
@@ -27,6 +32,8 @@ jobs:
           sudo apt-get install -y espeak-ng build-essential cmake git curl
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Verify local Ollama fallback is opt-in and production-disabled
+        run: node --test server/tests/local-ollama-fallback.test.js
       - name: Install and build whisper.cpp locally
         run: |
           git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp
@@ -50,10 +57,19 @@ jobs:
           ollama pull moondream
           ollama pull qwen2.5:0.5b
           ollama list
-      - name: Serve the real Joker app locally
+      - name: Serve the real Joker app and API locally
+        env:
+          JOKER_LOCAL_MODEL_URL: http://127.0.0.1:11434
+          JOKER_LOCAL_MODEL: qwen2.5:0.5b
+          JOKER_LOCAL_VISION_MODEL: moondream
         run: |
-          python3 -m http.server 8765 >/tmp/joker-local.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/chat.html >/dev/null && exit 0; sleep 1; done
+          node scripts/joker-local-app-server.cjs >/tmp/joker-local.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8765/chat.html >/dev/null &&
+            curl -fsS http://127.0.0.1:8765/api/health >/dev/null &&
+            exit 0
+            sleep 1
+          done
           cat /tmp/joker-local.log
           exit 1
       - name: Run local image, audio, language and in-app interaction proofs
@@ -70,6 +86,8 @@ jobs:
           set -e
           if [ "$status" -gt 2 ]; then exit "$status"; fi
           echo "Diagnostic completed; PARTIAL/BLOCKED are reported honestly and do not imply acceptance."
+      - name: Verify real in-app text and vision inference through local Ollama
+        run: node tests/local-sensory-app.browser.cjs
       - name: Independently re-run the proof harness from a clean evidence directory
         env:
           JOKER_VISION_MODEL: moondream
@@ -94,5 +112,6 @@ jobs:
           path: |
             test-results/joker-local-sensory/
             test-results/joker-local-sensory-first/
+            test-results/joker-local-app-chat/
           if-no-files-found: warn
           retention-days: 14
