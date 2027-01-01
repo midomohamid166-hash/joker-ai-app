@@ -104,3 +104,18 @@ test("Mimo rendered state observation is scoped to its exact state sense",()=>{
  assert.ok(senses.filter(s=>s.name!=="الحالة").every(s=>s.count===0));
  assert.ok(api.forAgent("joker").senses.every(s=>s.count===0));
 });
+
+test("Mimo state hold reports elapsed time only after timer completes",()=>{
+ const events=[],states=[];let callback,clock=0;
+ const sandbox={globalThis:null,Date,Math,String,Object,performance:{now:()=>clock},JokerSensoryRuntime:{observe:(channel,meta)=>events.push({channel,meta})}};
+ sandbox.globalThis=sandbox;
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","mimo-chat-state.js"),"utf8"),sandbox);
+ const mimo=sandbox.createMimoChatState({onState:(state,label)=>{states.push([state,label]);return true;},setTimer:fn=>{callback=fn;return 1;},clearTimer:()=>{callback=null;}});
+ const request=mimo.startRequest();request.reply("مرحبا");
+ assert.equal(mimo.state,"talk");assert.equal(events.filter(e=>e.meta.sense==="التوقيت").length,0);
+ clock=1250;callback();assert.equal(mimo.state,"idle");
+ const timing=events.find(e=>e.meta.sense==="التوقيت");assert.equal(timing.meta.durationMs,1250);
+ assert.ok(events.some(e=>e.meta.sense==="الحالة"));
+ assert.ok(!events.some(e=>e.channel==="audio"));
+ assert.equal(states.at(-1)[0],"idle");
+});
