@@ -28,6 +28,69 @@ return ready;
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 const log=document.getElementById('senseLog'),progress=document.getElementById('senseProgress'),count=document.getElementById('senseCount');
 const all=scopedAgents.flatMap(a=>a.senses.map((s,i)=>({a,s,i,id:a.id+':'+i})));
+const rt=window.JokerSensoryRuntime;
+const registerHorus=(sense,check)=>{try{rt?.registerCheck?.('horus',sense,check)}catch(_){}};
+async function horusHealth(){
+ const response=await fetch('/api/health',{cache:'no-store'});
+ const data=await response.json();
+ return {response,data};
+}
+registerHorus('الأخطاء',async()=>{
+ const before=(rt?.recent?.()||[]).length,marker='horus-controlled-error-'+Date.now();
+ let captured=false;
+ const listener=e=>{if(e.message===marker){captured=true;e.preventDefault();}};
+ window.addEventListener('error',listener,{once:true});
+ setTimeout(()=>{throw new Error(marker)},0);
+ await new Promise(resolve=>setTimeout(resolve,40));
+ window.removeEventListener('error',listener);
+ const event=(rt?.recent?.()||[]).slice(before).find(e=>e.meta?.source==='window.error'&&e.meta?.code==='runtime_error');
+ const passed=captured&&!!event;
+ return {passed,source:'horus.window.error-observer',expected:'runtime_error',actual:passed?'runtime_error':'no_error_event',details:'تم التقاط استثناء اختباري حقيقي من نافذة التطبيق؛ لا يغير السجل الرسمي'};
+});
+registerHorus('الشبكة والمزود',async()=>{
+ const before=(rt?.recent?.()||[]).length,{response,data}=await horusHealth();
+ const event=(rt?.recent?.()||[]).slice(before).find(e=>e.meta?.source==='fetch'&&e.meta?.route==='/api/health');
+ const passed=response.status===200&&data.ok===true&&!!event;
+ const actual='HTTP '+response.status+'; provider='+(data.provider||'unknown')+'; telemetry='+(event?'seen':'missing');
+ return {passed,source:'horus.health.fetch-telemetry',expected:'HTTP 200; telemetry=seen',actual,details:'طلب health فعلي من الصفحة إلى api/health.js'};
+});
+registerHorus('التوجيه',async()=>{
+ const panel=document.getElementById('sensoryLivePanel'),path=location.pathname;
+ const passed=path.endsWith('/horus-eye.html')&&!!panel;
+ const actual=path.split('/').pop()+'; panel='+(panel?'mounted':'missing');
+ return {passed,source:'horus.route-and-panel',expected:'horus-eye.html; panel=mounted',actual,details:'الصفحة الحالية ومسار لوحة حورس الفعليان'};
+});
+registerHorus('الخصوصية',async()=>{
+ const visible=document.body.innerText;
+ const secrets=/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role|Bearer\s+[A-Za-z0-9._~-]{16,})/i.test(visible);
+ return {passed:!secrets,source:'horus.visible-secret-scan',expected:'no_secret_values_in_visible_dom',actual:secrets?'secret_pattern_found':'no_secret_values_in_visible_dom',details:'فحص نص DOM المرئي فقط؛ لا يدعي فحص الخادم أو قاعدة البيانات'};
+});
+registerHorus('المفاتيح',async()=>{
+ const {response,data}=await horusHealth(),raw=JSON.stringify(data);
+ const safe=!!data.keyCounts&&!!data.providers&&!/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role)/i.test(raw);
+ const actual='HTTP '+response.status+'; counts='+(data.keyCounts?.total?.configured??'missing')+'; secret_values='+(safe?'none':'present');
+ return {passed:response.ok&&safe,source:'horus.provider-key-counts',expected:'HTTP 200; counts=available; secret_values=none',actual,details:'تُقرأ أعداد الإعداد فقط ولا تُقرأ قيم المفاتيح'};
+});
+registerHorus('الموظفين',async()=>{
+ const ledger=window.JokerTaskLedger;if(!ledger)return {passed:false,source:'horus.task-ledger',expected:'running -> completed',actual:'ledger_missing'};
+ const id=ledger.start('horus-probe','اختبار دورة سجل مهمة محلية');ledger.finish(id,'completed','controlled local ledger probe');
+ const row=ledger.read().find(item=>item.id===id);
+ const passed=row?.status==='completed'&&!!row.started&&!!row.ended;
+ return {passed,source:'horus.task-ledger.lifecycle',expected:'running -> completed',actual:row?.status||'missing',details:'دورة سجل محلي حقيقية؛ لا تثبت وجود عشرة موظفين أو تشغيل وكلاء حيّين'};
+});
+registerHorus('النشر',async()=>{
+ const {response,data}=await horusHealth();
+ const passed=response.ok&&data.branch==='feature/joker-full-upgrade'&&data.deployment?.environment==='preview'&&/^[a-f0-9]{7,40}$/i.test(data.commitSha||'');
+ const actual=(data.deployment?.environment||'unknown')+'; '+(data.branch||'unknown')+'; '+(data.commitSha||'no-sha');
+ return {passed,source:'horus.preview-deployment-health',expected:'preview; feature/joker-full-upgrade; exact commit SHA',actual,details:'بصمة بيئة الاختبار من API الفعلي؛ لا يثبت آلية النشر التلقائي'};
+});
+registerHorus('الحماية',async()=>{
+ const {response,data}=await horusHealth(),cache=response.headers.get('cache-control')||'';
+ const raw=JSON.stringify(data),safe=!/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role)/i.test(raw);
+ const passed=response.status===200&&/no-store/i.test(cache)&&safe;
+ return {passed,source:'horus.health-response-protection',expected:'HTTP 200; cache-control=no-store; no secret values',actual:'HTTP '+response.status+'; cache-control='+cache+'; secrets='+(safe?'none':'found'),details:'تحقق من منع تخزين استجابة health وعدم كشف قيم المفاتيح'};
+});
+
 function save(){ /* Session results do not change canonical approvals. */ }
 function line(t){log.prepend(el('p',new Date().toLocaleTimeString()+' · '+t));while(log.children.length>150)log.lastChild.remove()}
 function status(x){return (accepted().some(a=>a.id===x.id)?'ناجحة':null)|| (results[x.id]?.commit===buildSha?results[x.id]?.status:null)||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
@@ -35,9 +98,11 @@ function refresh(){const verified=accepted(),snapshot=window.JokerSensoryRuntime
 async function check(x){
 const base={at:new Date().toISOString(),commit:commit()};let status='متعطلة',detail='لا يوجد موصل اختبار فعلي لهذه الوظيفة داخل التطبيق';
 try{
-if(x.a.id==='horus'&&x.i===7){const l=window.JokerTaskLedger;if(!l)throw Error('سجل المهام غير متاح');const rows=l.read();if(rows.length){status='جزئية';detail='السجل متاح؛ يلزم تنفيذ مهمة حقيقية ومراجعة دورة حالتها'}else{status='جزئية';detail='السجل متاح بلا مهام فعلية على هذا الجهاز'}}
+if(x.a.id==='horus'&&x.s.name==='الموظفين'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الموظفين');if(proof?.candidate){status='جزئية';detail=proof.details+'؛ مرشح لمراجعة مستقلة'}else throw Error('فشل فحص دورة سجل المهام')}
 else if(x.a.id==='joker'&&x.s.name==='الذاكرة'){const proof=await window.JokerSensoryRuntime?.runCheck?.('joker','الذاكرة');if(proof?.candidate&&proof.reason==='independent_evidence_review_required'){status='جزئية';detail='نجح فحص حفظ واسترجاع الذاكرة؛ الدليل مرشح ويحتاج مراجعة مستقلة قبل الاعتماد'}else if(!proof?.passed)throw Error('فشل اختبار حفظ واسترجاع ذاكرة جوكر');else{status='ناجحة';detail='نجح فحص التخزين والاسترجاع الوظيفي؛ تم حفظ الدليل في محرك الحواس'}}
 else if(x.a.id==='horus'&&x.s.name==='الواجهة'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الواجهة');if(proof?.candidate&&proof.reason==='independent_evidence_review_required'){status='جزئية';detail='نجح فحص لوحة حورس الفعلية؛ الدليل مرشح ويحتاج مراجعة مستقلة قبل الاعتماد'}else if(!proof?.passed)throw Error('فشل فحص واجهة عين حورس الفعلية');else{status='ناجحة';detail='نجح فحص لوحة حورس الفعلية؛ تم حفظ الدليل في محرك الحواس'}}
+else if(x.a.id==='horus'&&x.s.name==='الهوية'){status='متعطلة';detail='لا توجد جلسة Supabase حقيقية متاحة في صفحة حورس؛ لا تُستخدم هوية تجريبية للاعتماد'}
+else if(x.a.id==='horus'&&x.s.name!=='الواجهة'&&x.s.name!=='الموظفين'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus',x.s.name);if(proof?.candidate){status='جزئية';detail=(proof.details||proof.actual)+'؛ مرشح لمراجعة مستقلة'}else throw Error('لم ينجح فحص '+x.s.name+': '+(proof?.reason||'unknown'))}
 else if(x.a.id==='joker'&&x.i===0){status='جزئية';detail='يلزم وصف صورة معلومة ومقارنة عناصرها المرئية؛ لا يوجد إثبات بصري معتمد'}
 else if(x.a.id==='joker'&&x.i===1){status='جزئية';detail='يلزم إذن الميكروفون ونطق جملة ومقارنة النص؛ لا يوجد إثبات صوتي معتمد'}
 else if(x.a.id==='joker'&&x.i===7){status='جزئية';detail='يلزم طلب لغوي حقيقي ومراجعة مطابقة الرد للمطلوب'}
