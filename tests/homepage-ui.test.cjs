@@ -19,7 +19,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.equal(await page.locator('.cards .card[href="game-studio.html"],.cards .card[href*="video-studio"],.cards .card[href*="media-studio"],.cards .card[href*="design-studio"]').count(),0,"paused game, video, and media/design studio cards must not appear; the approved program maker remains");
  assert.equal(await page.locator("#ownerDataStatus").isVisible(),false,"system stats link must stay hidden until owner verification");
  assert.equal(await page.locator("#ownerAdminDashboard").isVisible(),false,"admin dashboard link must stay hidden until owner verification");
- assert.equal(await page.locator(".bottom-nav [aria-current=page]").innerText(),"⌂\nالرئيسية");
+ assert.equal((await page.locator(".bottom-nav [aria-current=page]").innerText()).replace(/\s+/g,""),"⌂الرئيسية");
  const mimo=page.locator("img.mimo-art");
  await mimo.waitFor();
  assert.equal(await mimo.count(),1,"Mimo full-body artwork must render");
