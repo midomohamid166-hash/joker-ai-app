@@ -70,6 +70,12 @@ const assert = require("node:assert/strict");
     assert.match(imagePayload.image, /^data:image\/(png|jpeg|webp);base64,/);
     assert.ok(imagePayload.image.length > 100, "converted image data must be present");
     console.log("PASS image attachment: selected file converted and included in the chat request");
+    const composerBox=await page.locator("#composer").boundingBox();
+    await page.mouse.move(composerBox.x+12,composerBox.y+12);await page.mouse.down();await page.mouse.move(composerBox.x+36,composerBox.y+12);await page.mouse.up();
+    const observedSenses=await page.evaluate(()=>Object.fromEntries((window.JokerSensoryRuntime?.forAgent("joker")?.senses||[]).map(s=>[s.name,s.count])));
+    for(const sense of ["العين","اللمس والتفاعل","المكان","الحركة","التوازن والفيزياء","الكلام واللغة","الوقت والإيقاع","الجودة"])assert.ok((observedSenses[sense]||0)>0,"chat interaction must emit an actual "+sense+" observation");
+    console.log("PASS Joker in-chat sensory telemetry: "+JSON.stringify(observedSenses));
+
 
     // 4) Conversation history supports opening, renaming, deleting, and persistence.
     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
