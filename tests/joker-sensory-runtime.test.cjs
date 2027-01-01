@@ -24,8 +24,8 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  }
  const mimo=verified.find(x=>x.agentId==="mimo"&&x.name==="الثبات");
  assert.ok(mimo);
- assert.ok(mimo.evidence.includes("53141365942"));
- assert.ok(mimo.evidence.includes("18402277187"));
+ assert.ok(mimo.evidence.includes("53142311474"));
+ assert.ok(mimo.evidence.includes("18402302615"));
  assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,227);
  const softwareEngineering=senses.filter(x=>x.agentId==="software-engineering");
  assert.equal(softwareEngineering.length,10);
