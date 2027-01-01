@@ -118,7 +118,7 @@ test("software engineering specialist audits a broken project as a second compou
     { path: "docs/requirements.md", content: "المطلوب: يجب التحقق من البيانات قبل الحفظ" },
     { path: "README.md", content: "# Application" }
   ];
-  const r = await call({ task: "راجع مشروعًا قائمًا وحدد سبب تعطل الحفظ، وافحص المتطلبات والاختبارات والاعتماديات ثم جهّز مقترح إصلاح محدود", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  const r = await call({ task: "راجع مشروعًا قائمًا وحدد سبب تعطل الحفظ، وافحص المتطلبات والملفات والاعتماديات ثم جهّز مقترح إصلاح محدود", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
   assert.equal(r.code, 200);
   assert.equal(execution.agentId, "software-engineering");
   const a = execution.artifacts;
