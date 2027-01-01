@@ -19,4 +19,7 @@ assert.match(bridge,/SVG ممنوعة/);
 assert.match(rig,/document\.createElement\("canvas"\)/);
 assert.match(rig,/AudioContext|webkitAudioContext/);
 assert.doesNotMatch(rig,/fetch\s*\(|XMLHttpRequest|WebSocket/);
+assert.match(rig,/visualStandards:Object\.freeze\(/);
+assert.match(rig,/"layered-weather"/);
+assert.doesNotMatch(rig,/lab-registry\.json/);
 console.log('PASS offline game contract: Phaser cached at build time, SVG core assets rejected at attachment, CSP disables runtime network, Canvas/WebAudio scene has no external calls.');
