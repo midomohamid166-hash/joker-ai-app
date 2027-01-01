@@ -80,8 +80,10 @@ jobs:
         run: |
           cp -a test-results/joker-local-sensory /tmp/joker-first-run
           rm -rf test-results/joker-local-sensory
+          set +e
           node scripts/local-sensory-proof.cjs
           status=$?
+          set -e
           if [ "$status" -gt 2 ]; then exit "$status"; fi
           node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const a=JSON.parse(fs.readFileSync("/tmp/joker-first-run/report.json"));const b=JSON.parse(fs.readFileSync("test-results/joker-local-sensory/report.json"));if(a.schema!==b.schema||Object.keys(a.senses).length!==10||Object.keys(b.senses).length!==10)process.exit(1);for(const r of [a,b])for(const x of r.artifacts){const p="/"+x.path;if(!fs.existsSync(p))continue;const h=crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");if(h!==x.sha256)throw Error("evidence hash mismatch: "+x.path)}console.log("Independent clean rerun completed; official acceptance remains unchanged.")'
       - name: Upload screenshots, model outputs and independent reports
