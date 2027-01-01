@@ -17,7 +17,11 @@ function mount(img){
  img.dataset.mimoRig="1";
  const svg=el("svg",{viewBox:"0 0 100 100",role:"img","aria-label":"ميمو — حركة مفصلية ثنائية الأبعاد",class:"mimo-rig"});
  const defs=el("defs");svg.append(defs);const id="mimoRig"+(++seq);
- const base=el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet"});svg.append(base);
+ const mask=el("mask",{id:id+"base",maskUnits:"userSpaceOnUse",x:0,y:0,width:100,height:100});
+ mask.append(el("rect",{x:0,y:0,width:100,height:100,fill:"white"}));
+ for(const p of parts.slice(1))mask.append(el("polygon",{points:p.points,fill:"black"}));
+ defs.append(mask);
+ const base=el("image",{href:img.getAttribute("src"),x:0,y:0,width:100,height:100,preserveAspectRatio:"xMidYMid meet",mask:"url(#"+id+"base)"});svg.append(base);
  // Each part has its own joint and clipping region. Source artwork remains unchanged.
  for(const p of parts.slice(1)){
   const clip=el("clipPath",{id:id+p.name,clipPathUnits:"userSpaceOnUse"});
