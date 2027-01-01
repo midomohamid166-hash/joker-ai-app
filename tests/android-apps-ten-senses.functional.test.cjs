@@ -56,5 +56,5 @@ test("registry records ten Android senses with mobile workbench evidence",()=>{
  require("../joker-sensory-registry.js");
  const agent=globalThis.JokerSensoryRegistry.getAgent("android-apps");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53143106319")&&sense.evidence.includes("actual mobile workbench")));
+ assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53143106319")&&sense.evidence.includes("اختبار متصفح فعلي")));
 });
