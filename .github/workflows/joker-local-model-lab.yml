@@ -59,6 +59,7 @@ jobs:
           ollama list
       - name: Serve the real Joker app and API locally
         env:
+          JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK: "1"
           JOKER_LOCAL_MODEL_URL: http://127.0.0.1:11434
           JOKER_LOCAL_MODEL: qwen2.5:0.5b
           JOKER_LOCAL_VISION_MODEL: moondream
