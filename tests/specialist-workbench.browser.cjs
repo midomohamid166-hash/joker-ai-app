@@ -64,7 +64,7 @@ const tasks=[
   "feedback:1;adapted:concise",
   "claims:5;supported:5;coverage:1.00",
   "score:7/7;passed:true"
- ]},{id:"data-analysis",task:"تحليل البيانات والإحصاء والأنماط والشذوذ والعلاقات والاتجاهات والتصور",files:[{path:"data/sales.csv",content:"time,value,other\n1,2,4\n2,4,8\n3,6,12\n4,8,16\n"}],actuals:["4","3","3","0","3","3","3","0","4","5"]}];
+ ]},{id:"data-analysis",task:"تحليل البيانات والإحصاء والأنماط والشذوذ والعلاقات والاتجاهات والتصور",files:[{path:"data/sales.csv",content:"time,value,other\n1,2,4\n2,4,8\n3,6,12\n4,8,16\n"},{path:"data/analytical-memory.json",content:'["تحليل البيانات السابق"]'}],actuals:["4","3","3","0","3","3","3","1","4","5"]}];
 async function main(){
  const browser=await chromium.launch({headless:true});
  try{
@@ -95,6 +95,7 @@ async function main(){
    assert.equal(cap.payload.applied,false);assert.equal(cap.payload.deployed,false);
    const rendered=await page.locator("#jokerDevOutput pre").first().innerText();
    for(const actual of item.actuals)assert.ok(rendered.includes(actual),item.id+" did not render "+actual);
+   if(item.id==="data-analysis"){assert.equal(await page.locator("#jokerDevOutput meter").count(),12);assert.ok((await page.locator("#jokerDevOutput").innerText()).includes("تحليل البيانات السابق"));}
    if(item.id==="artificial-intelligence"||item.id==="data-analysis"){
     fs.mkdirSync(path.join(root,"test-results"),{recursive:true});
     await page.locator("#jokerDevPanel").evaluate(panel=>{
