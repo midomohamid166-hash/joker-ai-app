@@ -133,7 +133,8 @@ jobs:
               assert.deepEqual(stats,{agents:'25',planned:'177',verified:'73',liveAgents:'25',liveSenses:'250',cards:73,panelVisible:true,runtimeVerified:73});
               const cards=await page.locator('#canonicalCards').innerText();
               assert.match(cards,/جوكر — الذاكرة/);
-              assert.doesNotMatch(cards,/عين حورس — الواجهة/);
+              assert.match(cards,/عين حورس — الواجهة/);
+              assert.doesNotMatch(cards,/undefined/);
               assert.match(cards,/ميمو — الثبات/);
               await page.locator('#sensoryLivePanel').screenshot({path:dir+'/horus-current-live-board.png'});
               await page.screenshot({path:dir+'/horus-current-interface.png',fullPage:true});
