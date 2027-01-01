@@ -50,7 +50,7 @@ function record(channel,meta){
  if(!CHANNELS.includes(channel))return null;
  const payload=safeMeta(meta),now=Date.now(),targets=[];
  for(const agent of state.agents){if(payload.agentId&&payload.agentId!==agent.id)continue;if(!payload.agentId&&channel==="interaction"&&agent.id!=="joker")continue;for(const sense of agent.senses){if(!payload.agentId||!payload.sense)continue;if(payload.sense&&payload.sense!==sense.name)continue;if((channel==="domain"&&payload.agentId&&payload.sense)||sense.channel===channel||(channel==="quality"&&["quality","network","identity","privacy","deployment"].includes(sense.channel))){const id=agent.id+"::"+sense.name;state.counts[id]=(state.counts[id]||0)+1;targets.push({agentId:agent.id,sense:sense.name,count:state.counts[id]});}}}
- const event={channel,at:now,meta:payload,targets};state.events.push(event);if(state.events.length>MAX_EVENTS)state.events.shift();
+ const event={channel,at:now,meta:payload,targets};state.events.push(event);if(state.events.length>MAX_EVENTS){const removed=state.events.shift();for(const target of removed.targets){const id=target.agentId+"::"+target.sense;state.counts[id]=Math.max(0,(state.counts[id]||0)-1);}}
  try{root.localStorage?.setItem(KEY,JSON.stringify(state.events));}catch(_){}
  emit(event);return event;
 }
