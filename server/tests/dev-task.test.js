@@ -184,7 +184,7 @@ test("Android specialist produces all ten artifacts inside the real development-
     assert.ok(a.permissions.some(x => x.includes("CAMERA")));
     assert.ok(a.performanceMarkers.includes("RecyclerView"));
     assert.deepEqual(a.testFiles, ["app/src/androidTest/MainTest.kt"]);
-    return jsonResponse(proposal([{ path: "app/src/main/MainActivity.kt", content: "class MainActivity" }]));
+    { path: "app/src/main/MainActivity.kt", content: "view.setOnTouchListener { _, event -> true }; override fun onCreate(){}; val db=RoomDatabase(); val client=OkHttpClient(); RecyclerView()" },
   };
   const files = [
     { path: "app/src/main/res/layout/main.xml", content: "<LinearLayout><Button/><EditText/></LinearLayout>" },
