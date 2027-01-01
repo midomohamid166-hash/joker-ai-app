@@ -99,6 +99,34 @@ function drawGeometry(){
  for(const e of rows.slice(-8).reverse()){const p=document.createElement('p');p.textContent=e.meta.sense+' · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual+' · '+e.meta.status;geometryHost.append(p);}
 }
 drawGeometry();window.JokerSensoryRuntime?.subscribe?.(drawGeometry);
+// Joker-only evidence inventory. Observations are not user approvals.
+const jokerInventory=document.createElement('section');jokerInventory.id='jokerSenseInventory';if(panel)panel.prepend(jokerInventory);
+const jokerSources=[
+ ['العين',['joker.image.prepared'],'أرفق صورة في المحادثة وراجع الوصف مقابل الصورة.','تجهيز الصورة لا يثبت فهم محتواها'],
+ ['الودن',['joker.speech.recognition'],'اضغط الميكروفون وانطق جملة وقارن النص.','إملاء المتصفح يحتاج إذنًا وتجربة صوتية'],
+ ['اللمس والتفاعل',['joker.chat.composer'],'أرسل رسالة من المحرر وراجع ظهورها.','رصد إضافة الرسالة فقط'],
+ ['المكان',['chat.route'],'افتح المحادثة وراجع مسارها في حورس.','وجود المحرر في المسار'],
+ ['الحركة',['joker.composer.pointer.travel'],'اسحب داخل محرر المحادثة ثم راجع القياس.','مسافة حركة المؤشر فقط'],
+ ['التوازن والفيزياء',['joker.composer.viewport'],'غيّر اتجاه الشاشة وراجع حدود المحرر.','حدود العرض ليست اختبار فيزياء كاملًا'],
+ ['الذاكرة',['joker.memory.save','joker.memory.search'],'احفظ معلومة ثم ابحث عنها بعد إعادة التحميل.','ذاكرة محلية؛ قارن النتيجة بالمعلومة'],
+ ['الكلام واللغة',['joker.reply.received'],'أرسل طلبًا محددًا وقارن الرد بالمطلوب.','وصول الرد لا يثبت فهمه'],
+ ['الوقت والإيقاع',['joker.reply.duration'],'أرسل رسالة وراجع مدة الرد.','مدة الطلب بالمللي ثانية'],
+ ['الجودة',['joker.reply.validation'],'راجع الرد مقابل الطلب ومعيار القبول.','فحص وجود نص فقط وليس جودة المعنى']
+];
+function drawJokerInventory(){
+ const events=window.JokerSensoryRuntime?.recent?.()||[];
+ jokerInventory.replaceChildren();const h=document.createElement('h3');h.textContent='حواس جوكر — أدلة الرصد غير معتمدة';jokerInventory.append(h);
+ jokerSources.forEach(([name,sources,test,limit],i)=>{
+  const rows=events.filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense===name&&sources.includes(e.meta?.source));
+  const row=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent='joker:'+i+' · '+name+' · المالك: جوكر · '+(rows.length?'رصد جزئي':'بانتظار دليل')+' · غير معتمد';row.append(summary);
+  const p=document.createElement('p');p.textContent='التجربة: '+test+' | حدود الدليل: '+limit;row.append(p);
+  if(!rows.length){const empty=document.createElement('p');empty.textContent='لا يوجد رصد مطابق على هذا الجهاز.';row.append(empty);}
+  for(const e of rows.slice(-5).reverse()){const d=document.createElement('p'),m=e.meta;d.textContent=new Date(e.at).toLocaleString()+' · '+m.source+' · '+(m.actual||'—')+' · '+m.status;row.append(d);}
+  jokerInventory.append(row);
+ });
+}
+drawJokerInventory();window.JokerSensoryRuntime?.subscribe?.(drawJokerInventory);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
