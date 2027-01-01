@@ -1,0 +1,1 @@
+(function(root,factory){const value=factory();if(typeof module==="object"&&module.exports)module.exports=value;else root.JokerPersonas=value;})(typeof globalThis!=="undefined"?globalThis:this,function(){return Object.freeze({joker:"جوكر هو المساعد الأساسي في Joker AI.",mimo:"ميمو هي الشخصية المرافقة المستقلة لجوكر، مديرة الخدمات الخارجية ومتابعة المهام المحلية في Joker AI."});});

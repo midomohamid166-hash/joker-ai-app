@@ -1,5 +1,6 @@
 (function(root){
 "use strict";
+const personas=root.JokerPersonas || (typeof require==="function"?require("./joker-personas.js"):null);
 const creator=root.JokerCreator || (typeof require==="function"?require("./joker-creator.js"):null);
 function escapeHTML(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function lastUser(messages){
@@ -84,7 +85,7 @@ async function generate(input){
  const t=user.trim();
  // No personal profile data is exposed by the offline engine.
  const identity=t.replace(/[؟?!.،,]/g,"").trim().replace(/\s+/g," ");
- if(/^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:"أنا جوكر، المساعد الأساسي في Joker AI. ميمو هي الشخصية المرافقة المستقلة وتظهر في فقاعة منفصلة."};
+ if(/^(?:مين ميمو|ميمو مين|من هو ميمو|من هي ميمو|من ميمو)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:personas.joker+" "+personas.mimo};
  if(/^(?:مين صانعك|من صانعك|من هو صانعك|مين صنعك|مين عملك|من صنعك|مين مالكك)$/.test(identity))return {provider:"Joker Local",model:"identity-card",reply:creator ? creator.jokerReply : "هوية المنشئ غير متاحة محليًا."};
  const math=calculate(t);
  if(math!==null)return {provider:"Joker Local",model:"offline-math-v1",reply:"الناتج: "+math};
