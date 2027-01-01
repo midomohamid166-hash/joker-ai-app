@@ -47,11 +47,11 @@
             }
             const attempts=Array.isArray(result.diagnostics?.attempts)?result.diagnostics.attempts:[];
             const detail=attempts.map(item=>`${item.provider||"Provider"} ${item.status||"ERROR"}${item.error?.code?" ["+item.error.code+"]":""}${item.error?.message?" — "+item.error.message:""}`).join(" | ");
-            const message=result.diagnostics?.notice||("تعذر الاتصال بسحابة Groq؛ تم إرجاع إجابة محلية."+(detail?" "+detail:""));
-            const status=attempts.some(item=>Number(item.status)===429)?429:503;
-            cloudBlockedUntil=now()+Math.max(cooldownMs,Math.min(86400000,Number(result.retryAfter||0)*1000));
-            lastRoute={provider:result.provider||"Local",reason:"cloud_fallback",at:now()};
-            return {provider:result.provider||"Local",model:result.model||"offline",result,cloudError:{message,status,retryAfter:Number(result.retryAfter||0)}};
+            const message=result.diagnostics?.notice||("تعذر الحصول على رد من مزودي الذكاء الاصطناعي الحقيقيين."+(detail?" "+detail:""));
+            const failure=new Error(message);
+            failure.status=attempts.some(item=>Number(item.status)===429)?429:503;
+            failure.debug={reason:"AI_PROVIDERS_UNAVAILABLE",providers:attempts.map(item=>({provider:item.provider,status:item.status}))};
+            throw failure;
           }
           cloudBlockedUntil=0;
           lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
