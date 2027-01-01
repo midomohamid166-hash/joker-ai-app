@@ -20,6 +20,7 @@ const fs=require('node:fs');
   await stage.screenshot({path:'test-results/mimo-motion/'+name+'.png',animations:'allow'});
  };
  const assertStill=async()=>{for(const joint of await rig.locator('[data-joint]').all()){assert.equal(await joint.evaluate(e=>getComputedStyle(e).transform),'none');assert.equal(await joint.evaluate(e=>getComputedStyle(e).animationName),'none');}};
+ await capture('01-idle','idle');
  await assertStill();
  await page.locator('#prompt').fill('اختبار حالة ميمو');
  await page.locator('#sendBtn').click();
