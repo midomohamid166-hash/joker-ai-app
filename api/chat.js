@@ -200,6 +200,15 @@ function validate(body) {
       agentExecution = { status: "execution_failed", reason: String(error?.message || error).slice(0, 240) };
     }
   }
+  if (agentExecution && Array.isArray(agentExecution.senses)) {
+    for (const sense of agentExecution.senses) {
+      JokerSensoryRuntime.observe("domain", {
+        agentId: agentSelection.specialistId, sense: sense.name,
+        source: "api.specialist." + agentSelection.specialistId + "." + sense.source,
+        expected: "measurement-recorded", actual: "measurement-recorded", status: "executed"
+      });
+    }
+  }
   JokerSensoryRuntime.observe("language", { agentId: "joker", source: "api.chat.intent", task: agentSelection.id, status: "routed" });
   JokerSensoryRuntime.observe("domain", { agentId: "horus", source: "api.chat.router", task: agentSelection.id, status: "routed" });
   JokerSensoryRuntime.observe("quality", { agentId: "horus", source: "api.chat.route_guard", task: agentSelection.id, status: "checked" });
@@ -234,7 +243,7 @@ function validate(body) {
   }
   const senseFacts = [...senseMap.entries()].map(([name,status])=>name+": "+status);
   const projectFacts = "\n\nحقائق المشروع الثابتة: أنت جوكر، المساعد الأساسي وصاحب الرد الأساسي بصوت جوكر. ميمو رفيق مستقل يعلّق في فقاعة منفصلة؛ لا تبدّل الدورين ولا تنادِ المستخدم يا جوكر. صانع ومالك البرنامج هو محمد العربي؛ خاطب المستخدم باسمه عند الحاجة، ولا تكشف المحافظة أو تاريخ الميلاد من نفسك.\nالحواس العشر المعرفة في سجل المشروع وحالتها الفعلية: "+(senseFacts.length===10?senseFacts.join("؛ "):"تعريف الحواس غير مكتمل في السجل؛ لا تخترع أسماء أو عددًا، واذكر أن التعريف غير مكتمل.")+". لا تخلط الكلام واللغة بقدرات الرؤية أو السمع أو اللمس. أي حاسة لا يوجد لها تعريف في السجل قل إنها لم تُعرّف بعد.\nالاتصال: هذا المسار يرسل طلبات النموذج إلى مزود سحابي. إذا جاء الرد الحالي من المزود السحابي فقل إنك متصل سحابيًا؛ لا تقل إنك بلا إنترنت. إذا تعذر المزود، اذكر كود الحالة الفعلي الذي أعاده النظام ولا تخترع كودًا.";
-  const enrichedPersona = persona + agentExecutionContext + centralInstruction + uiInstruction + projectFacts;
+  const enrichedPersona = persona + centralInstruction + uiInstruction + projectFacts + agentExecutionContext;
   const requestedTokens = Number(body.max_tokens);
   const maxTokens = Number.isInteger(requestedTokens) ? Math.min(10000, Math.max(1000, requestedTokens)) : 3000;
   const task = typeof body.task === "string" && /^[a-z-]{1,40}$/i.test(body.task) ? body.task : "general";

@@ -28,7 +28,7 @@ test("all twelve specialist executors perform separate deterministic domain anal
  assert.deepEqual(listExecutors().sort(),tasks.map(x=>x[0]).sort());
  for(const [id,task,expected] of tasks){
   const out=executeSpecialist(id,task,{files,csv:"name,value\nA,2\nB,4\nC,6"});
-  assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.ok(out.senses.length>=4);
+  assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.ok(out.senses.length===10 && out.senses.every(sense=>sense.executed===true));
   assert.ok(out.evidence.checks>=4);assert.ok(out.evidence.sources.length>0);
   assert.ok(out.findings.join(" ").includes(expected),id+" output should expose a domain measurement");
  }

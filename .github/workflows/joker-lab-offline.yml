@@ -4,6 +4,8 @@ on:
     branches: [feature/joker-full-upgrade]
     paths:
       - 'joker-game-art-bridge.js'
+      - 'joker-lab-orchestrator.js'
+      - 'tests/joker-lab-orchestrator.test.cjs'
       - 'lab-registry.json'
       - 'game-studio.html'
       - 'tests/joker-lab-team.test.cjs'
@@ -30,6 +32,7 @@ jobs:
       - name: Run lab and offline contracts
         run: node --test tests/joker-lab-team.test.cjs tests/offline-game-runtime.test.cjs
       - name: Run lab browser test
+        if: always()
         run: |
           mkdir -p evidence
           python3 -m http.server 8765 >/tmp/joker-http.log 2>&1 &
