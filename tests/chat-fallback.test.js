@@ -302,7 +302,7 @@ for (const provider of ["Gemini","OpenRouter"]) {
 
 test("streamed Groq daily quota switches once to a real Gemini stream without duplicate Groq requests",async(t)=>{
  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\d+)?$/.test(k)),saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));
- for(const k of names)delete process.env[k];process.env.GROQ_API_KEY="test-groq-stream-quota";process.env.GEMINI_API_KEY_1="test-gemini-stream-fallback";
+ for(const k of names)delete process.env[k];process.env.GROQ_API_KEY="test-groq-stream-quota";process.env.GEMINI_API_KEY="test-gemini-stream-fallback";
  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
  const calls=[];
  t.mock.method(globalThis,"fetch",async(url)=>{
