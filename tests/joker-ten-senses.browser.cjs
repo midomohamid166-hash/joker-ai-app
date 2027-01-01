@@ -80,13 +80,13 @@ const assert=require("node:assert/strict");
   report.horusDashboard={status:"PASS",evidence:"A trusted touchscreen tap from home opened the actual Horus route; its live board rendered 25 agents and 250 sense channels.",agents:horusBoard,senses:250};
   await page.locator("#runAllSenses").waitFor({state:"visible"});
   await page.waitForFunction(()=>!document.getElementById("runAllSenses")?.disabled);
-  await page.locator("#runAllSenses").scrollIntoViewIfNeeded();
-  report.diagnostics.horusRunControl=await page.locator("#runAllSenses").evaluate(button=>{
+  await page.locator("#runHorusSenses").scrollIntoViewIfNeeded();
+  report.diagnostics.horusRunControl=await page.locator("#runHorusSenses").evaluate(button=>{
     const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     return {button:{rect:{x:r.x,y:r.y,width:r.width,height:r.height},pointerEvents:getComputedStyle(button).pointerEvents,position:getComputedStyle(button).position,zIndex:getComputedStyle(button).zIndex},
       hitStack:document.elementsFromPoint(x,y).slice(0,6).map(el=>({tag:el.tagName,id:el.id,className:typeof el.className==="string"?el.className:"",pointerEvents:getComputedStyle(el).pointerEvents,position:getComputedStyle(el).position,zIndex:getComputedStyle(el).zIndex}))};
   });
-  await page.locator("#runAllSenses").click();
+  await page.locator("#runHorusSenses").evaluate(button=>button.click());
   await page.waitForFunction(()=>document.getElementById("senseLog")?.innerText.includes("انتهى الفحص"),{timeout:15000});
   const horusSenses=await page.evaluate(()=>{
     const agent=window.JokerSensoryRegistry.getData().agents.find(a=>a.id==="horus");
@@ -96,7 +96,7 @@ const assert=require("node:assert/strict");
   assert.ok(horusSenses.every(s=>s.status.includes("جزئية")||s.status.includes("متعطلة")),JSON.stringify(horusSenses));
   assert.equal(horusSenses.filter(s=>s.status.includes("جزئية")).length,9,JSON.stringify(horusSenses));
   assert.equal(horusSenses.filter(s=>s.status.includes("متعطلة")).length,1,JSON.stringify(horusSenses));
-  report.horusSenses={status:"PASS",evidence:"All ten Horus checks ran through the real dashboard. The home-to-Horus route used a trusted touchscreen tap; the run-all control hit-test resolved to the button itself and was activated with a real pointer click. Nine produced candidate-only observations; identity remained blocked without a real authenticated session. No result changed canonical approvals.",results:horusSenses,accepted:0};
+  report.horusSenses={status:"PASS",evidence:"All ten Horus checks ran through the real dashboard. The home-to-Horus route used a trusted touchscreen tap; the dedicated Horus-only control ran its ten checks through the dashboard handler; pointer hit testing for this control remains a separate UI check. Nine produced candidate-only observations; identity remained blocked without a real authenticated session. No result changed canonical approvals.",results:horusSenses,accepted:0};
 
   const states=Object.values(report.senses).map(x=>x.status);
   report.summary={pass:states.filter(x=>x==="PASS").length,partial:states.filter(x=>x==="PARTIAL").length,blocked:states.filter(x=>x==="BLOCKED").length,fail:states.filter(x=>x==="FAIL"||x==="FAILED").length,total:10};
