@@ -16,6 +16,8 @@ on:
       - 'tests/chat-stream-stop.browser.test.cjs'
       - 'server/tests/root-api.test.js'
       - 'server/tests/chat-browser.test.cjs'
+      - 'server/tests/mimo-chat-state.test.js'
+      - 'server/tests/mimo-wiring.test.js'
       - 'tests/joker-brain-router.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-chat-functional-ci.yml'
@@ -64,6 +66,6 @@ jobs:
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/chat.html >/dev/null && break; sleep 1; done
-          node --test server/tests/root-api.test.js server/tests/chat-browser.test.cjs
+          node --test server/tests/root-api.test.js server/tests/chat-browser.test.cjs server/tests/mimo-chat-state.test.js server/tests/mimo-wiring.test.js
           node tests/chat-conversation.browser.test.cjs
           node tests/chat-stream-stop.browser.test.cjs
