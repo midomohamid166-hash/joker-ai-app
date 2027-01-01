@@ -317,7 +317,7 @@ test("all Joker personas share truthful, context-aware base instructions", async
   process.env.GROQ_API_KEY = "persona-test-key";
   const expected = [
     "أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker",
-    "لا تدّعِ أنك نموذج OpenAI",
+    "لا تدّعِ أنك GPT-6 أو نموذج OpenAI",
     "لا تخترع حقائق أو مصادر أو نتائج اختبارات",
     "لا تطلب منه مفاتيح أو كلمات مرور أو أسرارًا",
     "لا تغيّر الإنتاج أو تحذف بيانات",
