@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 process.env.GROQ_API_KEY="test-only-provider-key";
 const originalFetch=global.fetch,root=path.resolve(__dirname,"..");
 const runtime=require("../joker-sensory-runtime.js"),handler=require("../lib/api-handlers/dev-task.js");
-const captures=[],report={schemaVersion:1,mode:"actual mobile workbench and dev-task handler; local auth/provider stubs only",tasks:[]};
+const captures=[],report={schemaVersion:2,mode:"actual mobile workbench and dev-task handler; local auth/provider stubs only",tasks:[]};
 function jsonResponse(content){return{ok:true,status:200,headers:{get:()=>null},json:async()=>({choices:[{message:{content}}]})};}
 global.fetch=async(url,options={})=>{
  const u=String(url);
