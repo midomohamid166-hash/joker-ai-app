@@ -910,12 +910,14 @@ function openSettings(){$("settingsModal").classList.add("show");}
 function closeSettings(){$("settingsModal").classList.remove("show");}
 $("composer").addEventListener("submit",e=>{
  e.preventDefault();
- const input=$("prompt"),text=input.value,eligible=!state.busy&&!!(text.trim()||pendingImage);
- if(e.isTrusted&&eligible){
-  const expected="submit accepted",actual=input.form===$("composer")?"submit accepted":"invalid composer";
-  window.JokerSensoryRuntime?.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"joker.chat.composer",element:"#composer",event:e.type,expected,actual,status:actual===expected?"observed":"mismatch"});
+ const input=$("prompt"),text=input.value,c=active(),before=c?.messages.length||0;
+ const eligible=e.isTrusted&&!state.busy&&!!(text.trim()||pendingImage)&&state.settings.identity==="joker";
+ const result=sendPrompt(text,pendingImage);
+ if(eligible){
+  const added=c?.messages.slice(before).some(m=>m.role==="user");
+  window.JokerSensoryRuntime?.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"joker.chat.composer",element:"#composer",event:e.type,expected:"user message added",actual:added?"user message added":"not yet added",status:added?"observed":"pending"});
  }
- sendPrompt(text,pendingImage);
+ return result;
 });
 $("imageBtn").onclick=()=>$("imageInput").click();
 $("imageInput").addEventListener("change",e=>{
