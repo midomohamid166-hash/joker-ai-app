@@ -12,7 +12,7 @@ const files={
 };
 const tasks=[
  ["software-engineering","راجع كود المشروع والاعتماديات","imports="],
- ["android-apps","افحص تطبيق أندرويد واللمس والتخزين","touch="],
+ ["android-apps","افحص تطبيق أندرويد واللمس والتخزين","touch-events="],
  ["game-development","افحص اللعبة والفيزياء والتصادم","physics="],
  ["ui-design","راجع الواجهة والألوان والأبعاد","colors="],
  ["backend-services","راجع API والمصادقة والجلسات","routes="],
