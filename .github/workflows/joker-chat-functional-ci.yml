@@ -8,6 +8,8 @@ on:
       - 'joker-brain-router.js'
       - 'joker-central-brain.js'
       - 'joker-memory.js'
+      - 'lib/joker-agent-router.js'
+      - 'tests/joker-agent-router.test.cjs'
       - 'joker-understanding.js'
       - 'joker-planning.js'
       - 'joker-sensory-*.js'
