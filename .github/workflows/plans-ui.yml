@@ -28,7 +28,7 @@ jobs:
             assert f.locator('button').count()==1
             assert f.get_by_text('لا توجد عملية شراء أو اشتراك مفعّل.').is_visible()
             assert f.locator('a[href="home.html"]').is_visible()
-            assert f.locator('button').count()==1
+            assert f.locator('button').count()==0
             page.screenshot(path='plans-mobile.png')
             b.close()
           PY

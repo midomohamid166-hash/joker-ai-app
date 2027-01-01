@@ -259,7 +259,7 @@ html[data-joker-bg="dark"]:not([data-joker-scene]) body{background:linear-gradie
 <a class="nav-btn" data-nav="home" aria-current="page" href="./home.html">⌂ الرئيسية</a>
 <a class="nav-btn" data-nav="chat" href="./chat.html">المحادثة</a>
 <a class="nav-btn" data-nav="projects" href="./projects.html">مشاريعي</a>
-<a class="nav-btn" data-nav="more" href="#sections" aria-controls="sections" aria-label="المزيد — استكشف أقسامك">المزيد</a>
+<a class="nav-btn" data-nav="more" href="#sections" aria-controls="sections" aria-label="المزيد — استكشف أقسامك" title="استكشف أقسامك">المزيد</a>
 </nav><footer aria-label="إصدار التطبيق" style="display:block;position:relative;text-align:center;padding:18px 12px 100px;clear:both"><p id="jokerBuildStamp" data-testid="commit-sha" dir="ltr" style="margin:0;font:14px ui-monospace,monospace;color:#e8d8ff">Commit: جاري التحقق من نسخة النشر…</p><script>
 (async()=>{const stamp=document.getElementById("jokerBuildStamp");if(!stamp)return;try{const r=await fetch("/api/health",{cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();const sha=d.commitSha||"local-dev";if(sha!=="local-dev"&&!/^[a-f0-9]{7,40}$/i.test(sha))throw new Error("commit unavailable");stamp.textContent="Commit: "+sha;}catch(_){stamp.textContent="Commit: تعذر التحقق من نسخة النشر";}})();
 </script>
