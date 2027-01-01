@@ -81,6 +81,11 @@ const assert=require("node:assert/strict");
   await page.locator("#runAllSenses").waitFor({state:"visible"});
   await page.waitForFunction(()=>!document.getElementById("runAllSenses")?.disabled);
   await page.locator("#runAllSenses").scrollIntoViewIfNeeded();
+  report.diagnostics.horusRunControl=await page.locator("#runAllSenses").evaluate(button=>{
+    const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    return {button:{rect:{x:r.x,y:r.y,width:r.width,height:r.height},pointerEvents:getComputedStyle(button).pointerEvents,position:getComputedStyle(button).position,zIndex:getComputedStyle(button).zIndex},
+      hitStack:document.elementsFromPoint(x,y).slice(0,6).map(el=>({tag:el.tagName,id:el.id,className:typeof el.className==="string"?el.className:"",pointerEvents:getComputedStyle(el).pointerEvents,position:getComputedStyle(el).position,zIndex:getComputedStyle(el).zIndex}))};
+  });
   await page.locator("#runAllSenses").evaluate(button=>button.click());
   await page.waitForFunction(()=>document.getElementById("senseLog")?.innerText.includes("انتهى الفحص"),{timeout:15000});
   const horusSenses=await page.evaluate(()=>{
