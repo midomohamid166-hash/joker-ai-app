@@ -1,0 +1,88 @@
+name: Joker local small-model sensory lab
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - 'JOKER_PLAN.md'
+      - 'scripts/local-sensory-proof.cjs'
+      - 'tests/fixtures/sensory/**'
+      - '.github/workflows/joker-local-model-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  joker-local-model-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install free local inference and browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng build-essential cmake git curl
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Install and build whisper.cpp locally
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp
+          cmake -S /tmp/whisper.cpp -B /tmp/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/whisper.cpp/build --config Release -j2
+          mkdir -p models
+          curl --fail --location --retry 3 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin -o /tmp/ggml-tiny.bin
+          test -s /tmp/ggml-tiny.bin
+      - name: Generate an actual speech WAV fixture
+        run: |
+          mkdir -p tests/fixtures/sensory
+          espeak-ng -v ar -s 125 -w tests/fixtures/sensory/ear-sample.wav "افحص الصورة واحفظ نتيجة الاختبار"
+          file tests/fixtures/sensory/ear-sample.wav
+          test -s tests/fixtures/sensory/ear-sample.wav
+      - name: Install local Ollama runtime and download small open models
+        run: |
+          curl --fail --location https://ollama.com/install.sh | sh
+          ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          ollama pull moondream
+          ollama pull qwen2.5:0.5b
+          ollama list
+      - name: Serve the real Joker app locally
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-local.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/chat.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/joker-local.log
+          exit 1
+      - name: Run local image, audio, language and in-app interaction proofs
+        env:
+          JOKER_VISION_MODEL: moondream
+          JOKER_TEXT_MODEL: qwen2.5:0.5b
+          WHISPER_MODEL: /tmp/ggml-tiny.bin
+          WHISPER_CLI: /tmp/whisper.cpp/build/bin/whisper-cli
+          JOKER_LOCAL_URL: http://127.0.0.1:8765/chat.html
+        run: node scripts/local-sensory-proof.cjs
+      - name: Independently re-run the proof harness from a clean evidence directory
+        env:
+          JOKER_VISION_MODEL: moondream
+          JOKER_TEXT_MODEL: qwen2.5:0.5b
+          WHISPER_MODEL: /tmp/ggml-tiny.bin
+          WHISPER_CLI: /tmp/whisper.cpp/build/bin/whisper-cli
+          JOKER_LOCAL_URL: http://127.0.0.1:8765/chat.html
+        run: |
+          cp -a test-results/joker-local-sensory /tmp/joker-first-run
+          rm -rf test-results/joker-local-sensory
+          node scripts/local-sensory-proof.cjs || test "$?" -eq 2
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const a=JSON.parse(fs.readFileSync("/tmp/joker-first-run/report.json"));const b=JSON.parse(fs.readFileSync("test-results/joker-local-sensory/report.json"));if(a.schema!==b.schema||Object.keys(a.senses).length!==10||Object.keys(b.senses).length!==10)process.exit(1);for(const r of [a,b])for(const x of r.artifacts){const p="/"+x.path;if(!fs.existsSync(p))continue;const h=crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");if(h!==x.sha256)throw Error("evidence hash mismatch: "+x.path)}console.log("Independent clean rerun completed; official acceptance remains unchanged.")'
+      - name: Upload screenshots, model outputs and independent reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-local-small-model-lab
+          path: |
+            test-results/joker-local-sensory/
+            /tmp/joker-first-run/
+          if-no-files-found: warn
+          retention-days: 14
