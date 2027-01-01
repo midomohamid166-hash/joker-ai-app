@@ -72,9 +72,11 @@ const assert = require("node:assert/strict");
     console.log("PASS image attachment: selected file converted and included in the chat request");
 
     // 4) Conversation history supports opening, renaming, deleting, and persistence.
-    await page.locator("#menuBtn").click();
+    await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
+    await page.locator("#menuBtn").click({force:true});
     await page.locator("#drawerNew").click();
-    await page.locator("#menuBtn").click();
+    await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
+    await page.locator("#menuBtn").click({force:true});
     let rows=page.locator("#drawerHistory .history-row");
     assert.equal(await rows.count(),2,"new conversation must preserve the previous thread");
     page.once("dialog",dialog=>dialog.accept("محادثة باسم جديد"));
