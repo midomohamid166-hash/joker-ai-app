@@ -71,6 +71,24 @@ const assert = require("node:assert/strict");
     assert.ok(imagePayload.image.length > 100, "converted image data must be present");
     console.log("PASS image attachment: selected file converted and included in the chat request");
 
+    // 4) Conversation history supports opening, renaming, deleting, and persistence.
+    await page.locator("#menuBtn").click();
+    await page.locator("#drawerNew").click();
+    await page.locator("#menuBtn").click();
+    let rows=page.locator("#drawerHistory .history-row");
+    assert.equal(await rows.count(),2,"new conversation must preserve the previous thread");
+    page.once("dialog",dialog=>dialog.accept("محادثة باسم جديد"));
+    await rows.nth(1).locator(".history-rename").click();
+    assert.equal(await page.locator("#drawerHistory .history-row").nth(1).locator(".history-open span").textContent(),"محادثة باسم جديد");
+    page.once("dialog",dialog=>dialog.accept());
+    await page.locator("#drawerHistory .history-row").nth(0).locator(".history-delete").click();
+    assert.equal(await page.locator("#drawerHistory .history-row").count(),1,"deleting the active thread must keep the older conversation");
+    assert.equal(await page.locator("#chatTitle").textContent(),"محادثة باسم جديد");
+    await page.reload({waitUntil:"domcontentloaded"});
+    assert.equal(await page.locator("#chatTitle").textContent(),"محادثة باسم جديد","renamed conversation must survive reload");
+    assert.equal(await page.locator("#drawerHistory .history-row").count(),1);
+    console.log("PASS conversation history: create, rename, delete, restore after reload");
+    
     assert.deepEqual(errors, [], "browser console must not contain uncaught page errors");
     console.log("PASS chat conversation browser E2E: 3 scenarios, no page errors");
   } finally {
