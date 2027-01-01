@@ -27,6 +27,8 @@ on:
       - 'tests/joker-specialist-executors.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
+      - 'tests/software-engineering-ten-senses.functional.test.cjs'
+      - 'tests/specialist-workbench.browser.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
   pull_request:
