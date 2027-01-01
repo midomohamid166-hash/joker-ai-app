@@ -46,7 +46,7 @@ async function main(){
   const base="http://127.0.0.1:"+server.address().port;
   for(let i=0;i<tasks.length;i++){
    const item=tasks[i],page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});page.setDefaultTimeout(10000);
-   await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
+   await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
    await page.waitForFunction(()=>!!window.JokerDevWorkbench);
    await page.evaluate(()=>{
     window.JokerSupabase={execute:async action=>{
