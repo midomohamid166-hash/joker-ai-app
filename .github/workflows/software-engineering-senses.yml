@@ -5,6 +5,8 @@ on:
       - feature/joker-full-upgrade
     paths:
       - 'lib/joker-specialist-executors.js'
+      - 'lib/api-handlers/dev-task.js'
+      - 'server/tests/dev-task.test.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - '.github/workflows/software-engineering-senses.yml'
   pull_request:
