@@ -422,14 +422,14 @@ async function streamCloudSSE(res, request, provider, model, extract, deadline) 
   let buffer="", started=false, terminal=false;
   const cancel=()=>{reader.cancel().catch(()=>{});};
   res.on("close",cancel);
-  const send=data=>res.write("data: "+JSON.stringify(data)+"\\n\\n");
+  const send=data=>res.write("data: "+JSON.stringify(data)+"\n\n");
   try {
     while(true){
       const {value,done}=await reader.read();
       if(done)break;
       buffer+=decoder.decode(value,{stream:true});
       let end;
-      while((end=buffer.indexOf("\\n"))>=0){
+      while((end=buffer.indexOf("\n"))>=0){
         const line=buffer.slice(0,end).trim();buffer=buffer.slice(end+1);
         if(!line.startsWith("data:"))continue;
         const raw=line.slice(5).trim();
