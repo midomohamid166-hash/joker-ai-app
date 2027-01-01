@@ -38,14 +38,13 @@ jobs:
             const actual=require('node:child_process').execSync('git rev-parse HEAD').toString().trim();
             assert.equal(actual,commit);
             const browser=await chromium.launch({headless:true});
-            const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const context=await browser.newContext({viewport:{width:1440,height:900},isMobile:false,hasTouch:false,deviceScaleFactor:1});
             const page=await context.newPage();
             const errors=[];page.on('pageerror',e=>errors.push(String(e)));
             const base='http://127.0.0.1:8765';
             try{
               await page.goto(base+'/chat.html',{waitUntil:'domcontentloaded'});
-              await page.locator('#menuBtn').click();
-              await page.locator('#drawerNew').click();
+              await page.locator('#newTop').click();
               const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.local.v1')));
               const id=saved.activeId;
               assert.ok(id && saved.chats.some(c=>c.id===id));
@@ -54,8 +53,7 @@ jobs:
               const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.local.v1')));
               assert.equal(restored.activeId,id);
               assert.ok(restored.chats.some(c=>c.id===id));
-              await page.locator('#menuBtn').click();
-              const active=page.locator('#drawerHistory .history-item.active');
+              const active=page.locator('#history .history-item.active');
               await active.waitFor({state:'visible'});
               assert.equal(await active.count(),1);
               await page.screenshot({path:dir+'/joker-local-storage.png'});
