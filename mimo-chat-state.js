@@ -2,7 +2,7 @@
 // Load with <script src="./mimo-chat-state.js"></script>, then call createMimoChatState().
 (function (root) {
   "use strict";
-  const LABELS = Object.freeze({ idle: "ساكت", think: "بيفكر", talk: "بيتكلم", sorry: "بيعتذر", loading: "بيحمّل", success: "نجاح" });
+  const LABELS = Object.freeze({ idle: "ساكت", think: "بيفكر", talk: "بيتكلم", sorry: "بيعتذر", loading: "بيحمّل", success: "سعيد" });
 
   function createMimoChatState({
     onState = () => {},
