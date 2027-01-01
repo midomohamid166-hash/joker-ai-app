@@ -13,7 +13,7 @@ test("sense 1 — reads real declarations and line counts from workspace files",
 });
 test("sense 2 — reconstructs module structure from real workspace paths",()=>{
   const out=run({"src/a.js":"function alpha(){}","lib/b.js":"function beta(){}","README.md":"# project"});
-  assert.deepEqual(out.artifacts.modules,["lib","src"]);
+  assert.deepEqual(out.artifacts.modules,["(root)","lib","src"]);
   assert.equal(out.artifacts.fileIndex.length,3);
 });
 test("sense 3 — extracts explicit requirements from the actual assigned task",()=>{
@@ -32,7 +32,7 @@ test("sense 5 — detects actual unresolved imports and unfinished-code diagnost
   const out=run({"src/a.js":"import x from './gone.js';\n// TODO: handle timeout"});
   assert.equal(out.artifacts.missing[0],"./gone.js");
   assert.equal(out.artifacts.todos.length,1);
-  assert.equal(out.artifacts.recommendations.length,2);
+  assert.equal(out.artifacts.recommendations.length,3);
 });
 test("sense 6 — generates actionable recommendations from concrete project defects",()=>{
   const out=run({"src/a.js":"import x from './gone.js';"});
