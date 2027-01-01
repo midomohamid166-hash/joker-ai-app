@@ -119,6 +119,24 @@ function drawJokerInventory(){
  });
 }
 drawJokerInventory();window.JokerSensoryRuntime?.subscribe?.(drawJokerInventory);
+// Mimo's actual chat indicator and completed hold, not voice or animation proof.
+const mimoInventory=document.createElement('section');mimoInventory.id='mimoSenseInventory';if(panel)panel.append(mimoInventory);
+function drawMimoInventory(){
+ const events=window.JokerSensoryRuntime?.recent?.()||[];
+ mimoInventory.replaceChildren();const h=document.createElement('h3');h.textContent='حواس ميمو — رصد غير معتمد';mimoInventory.append(h);
+ for(const [sense,source,experiment,limit] of [
+  ['الحالة','mimo.chat.state.render','أرسل رسالة وافحص تغير مؤشر ميمو في المحادثة.','المؤشر النصي لا يثبت حركة الشخصية.'],
+  ['التوقيت','mimo.chat.state.hold','انتظر انتهاء حالة الكلام أو الاعتذار ثم راجع المدة.','المدة تخص المؤشر وليست مدة صوت مسموع.']
+ ]){
+  const row=document.createElement('details'),title=document.createElement('summary');
+  const matches=events.filter(e=>e.meta?.agentId==='mimo'&&e.meta?.sense===sense&&e.meta?.source===source);
+  title.textContent='ميمو · '+sense+' · '+(matches.length?'رصد جزئي':'بانتظار دليل')+' · غير معتمد';row.append(title);
+  const note=document.createElement('p');note.textContent=experiment+' '+limit;row.append(note);
+  for(const e of matches.slice(-5).reverse()){const p=document.createElement('p');p.textContent=new Date(e.at).toLocaleString()+' · '+(e.meta.actual||'—')+' · '+e.meta.status;row.append(p);}
+  mimoInventory.append(row);
+ }
+}
+drawMimoInventory();window.JokerSensoryRuntime?.subscribe?.(drawMimoInventory);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
