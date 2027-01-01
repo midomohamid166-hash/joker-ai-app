@@ -115,7 +115,8 @@ jobs:
               assert.match(memoryCard,/جوكر — الذاكرة/);
               assert.match(memoryCard,/ميمو — الثبات/);
               assert.match(memoryCard,/ميمو — الثبات/);
-              assert.doesNotMatch(memoryCard,/عين حورس — الواجهة/);
+              assert.match(memoryCard,/عين حورس — الواجهة/);
+              assert.doesNotMatch(memoryCard,/undefined/);
               const horusProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('horus','الواجهة'));
               assert.equal(horusProof.candidate,true,'Horus live dashboard check is a candidate pending independent review');
               assert.equal(horusProof.reason,'independent_evidence_review_required');
