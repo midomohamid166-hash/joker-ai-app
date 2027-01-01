@@ -57,9 +57,12 @@ test("second compound backend audit identifies missing protections and services"
  assert.equal(out.artifacts.timeouts,1);
  assert.equal(out.artifacts.errors,1);
 });
-test("backend registry records all ten mobile workbench proofs",()=>{
+test("backend evidence remains pending and is excluded from the official verified count",()=>{
  require("../joker-sensory-registry.js");
- const agent=globalThis.JokerSensoryRegistry.getAgent("backend-services");
+ const registry=globalThis.JokerSensoryRegistry,agent=registry.getAgent("backend-services");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("53146445131")&&s.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
+ assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
+ const approved=registry.getData().agents.flatMap(a=>a.senses).filter(s=>s.status==="verified"&&s.evidence);
+ assert.equal(approved.length,53);
+ assert.equal(registry.getPendingEvidence().length,10);
 });
