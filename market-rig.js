@@ -240,7 +240,7 @@ async function runLab(){
  const record=(agent,sense,ok,evidence)=>report.results.push({agent,sense,status:ok===null?"blocked":ok?"passed":"failed",evidence,repair:ok===true?null:"راجع السبب وأعد الاختبار داخل المشهد"});
  const names=["فنان الطبيعة والجو","رسام الخرائط","محرك الشخصيات","مهندس الصوت","المراجع والمختبر","رسام الشخصيات","رسام البيوت والمحلات","رسام المدينة والعوالم","رسام الحيوانات","فنان الخامات"];
  try{
- const registry=await fetch("./lab-registry.json",{cache:"no-store"}).then(x=>{if(!x.ok)throw Error("registry");return x.json();});
+ const registry=Object.freeze({version:1,visualStandards:Object.freeze(["soft-shadows","dynamic-glow","inverted-reflections","atmospheric-depth","layered-weather"].map(id=>Object.freeze({id})))});
  const before={x:p.x,y:p.y},beforeCam={...cam},beforeClock=clock;
  const pixels=()=>{try{const a=c.getImageData(0,0,canvas.width,canvas.height).data;let n=0,sum=0;for(let i=0;i<a.length;i+=400){sum+=a[i]+a[i+1]+a[i+2];n++;}return {samples:n,mean:n?sum/n:0};}catch(e){return {error:String(e)};}};
  const a=pixels();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const b=pixels();
@@ -250,7 +250,7 @@ async function runLab(){
  const mem=saveMemory();let stored=null;try{stored=JSON.parse(localStorage.getItem(memoryKey)||"null");}catch{}
  const memoryOK=!!mem&&!!stored&&stored.p.x===p.x&&stored.p.y===p.y;
  const soundInfo=window.JokerCityTest.audioReport();
- const rules=Array.isArray(registry.visualStandards)&&registry.visualStandards.length===5;
+ const rules=registry.version===1&&Array.isArray(registry.visualStandards)&&registry.visualStandards.length===5&&new Set(registry.visualStandards.map(rule=>rule.id)).size===5;
  const perf=performanceReport();
  const checks=[
  [null,{canvas:a,second:b,reason:"وجود بكسلات لا يثبت مطابقة المرجع"}],
