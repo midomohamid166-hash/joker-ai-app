@@ -38,6 +38,6 @@ test("the actual chat page loads Mimo's articulated rig before chat state initia
 test("Mimo rig uses articulated image-space joints rather than whole-image tilt",()=>{
  assert.match(rig,/clipPath/);assert.match(rig,/data-joint/);
  for(const joint of ["head","left","right","robe"])assert.ok(rig.includes('data-joint="'+joint+'"'));
- assert.match(rig,/mimoJointTalk/);assert.match(rig,/mimoJointRobe/);
+ assert.match(rig,/mimoJointTalk/);assert.match(rig,/mimoJointRobe/);assert.match(rig,/mimoBreath/);assert.match(rig,/data-state="success".*data-joint="left"/s);assert.match(rig,/data-state="sorry".*data-joint="robe"/s);
  assert.doesNotMatch(rig,/\.mimo-rig\s*\{[^}]*animation:/);
 });
