@@ -159,3 +159,18 @@ test('offline builder refuses fake small apps and games instead of presenting th
   }
   assert.throws(() => globalThis.JokerLocalBrain.buildProject('لعبة'), /لن أستبدل طلبك بنموذج صغير/);
 });
+
+
+test('local memory search handles Arabic diacritics and alef variants', () => {
+  require('../joker-memory.js');
+  const values = new Map();
+  const storage = {
+    getItem: key => values.get(key) || null,
+    setItem: (key, value) => values.set(key, String(value))
+  };
+  const memory = globalThis.JokerMemory.create({ storage });
+  memory.remember('إدارة المَشْرُوع محفوظة');
+  assert.equal(memory.search('ادارة المشروع').length, 1);
+  assert.equal(memory.search('إدارة المـشروع').length, 1);
+  assert.equal(memory.search('مختلف').length, 0);
+});
