@@ -57,6 +57,10 @@
           lastRoute={provider:result.provider||"cloud",reason:"cloud_success",at:now()};
           return {provider:result.provider||"cloud",model:result.model||null,result};
         }catch(error){
+          if(error?.name==="AbortError"||error?.code==="ABORT_ERR"){
+            lastRoute={provider:"none",reason:"user_cancelled",at:now()};
+            throw error;
+          }
           cloudError=error instanceof Error?error:new Error(String(error));
           // A rejected request is not a provider outage. Do not replace it with an unrelated local answer.
           if([400,413,422].includes(cloudError.status)){
