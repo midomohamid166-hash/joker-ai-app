@@ -16,5 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test Android lifecycle and navigation evidence mapping
+      - name: Test Android lifecycle evidence mapping
         run: node --test tests/android-workspace-lifecycle.cjs
+      - name: Test Android local navigation resolution
+        run: node tests/android-workspace-navigation.cjs
