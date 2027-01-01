@@ -33,8 +33,16 @@ jobs:
             assert page.locator('nav.cards a[href*="cartoon"],nav.cards a[href*="video"],nav.cards a[href*="design"]').count()==0
             page.screenshot(path='home-mobile.png',full_page=True)
             # More navigates to the existing sections, then opens the real Horus page.
-            page.locator('nav.bottom-nav [data-nav="more"]').click()
+            more=page.locator('nav.bottom-nav [data-nav="more"]')
+            projects=page.locator('nav.bottom-nav [data-nav="projects"]')
+            assert more.is_visible() and projects.is_visible()
+            mb=more.bounding_box(); pb=projects.bounding_box()
+            assert mb and pb and abs(mb['y']-pb['y'])<12
+            assert abs((mb['x']+mb['width']/2)-(pb['x']+pb['width']/2)) <= (mb['width']+pb['width'])*1.2
+            page.screenshot(path='more-button-mobile.png')
+            more.click()
             page.wait_for_function("location.hash === '#sections'")
+            assert page.locator("#sections").is_visible()
             horus=page.locator('nav.cards a[href="./horus-eye.html"]')
             assert horus.count()==1
             horus.scroll_into_view_if_needed()
