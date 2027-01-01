@@ -556,7 +556,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script src="./joker-learning.js"></script>
 <script src="./joker-ui-state.js"></script>
 <script>
-const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";if(chip){chip.dataset.state=visibleLabel;chip.setAttribute("aria-label","ميمو — "+visibleLabel);}if(text)text.textContent="ميمو · "+visibleLabel;}});
+const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";if(chip){chip.dataset.state=visibleLabel;chip.setAttribute("aria-label","ميمو — "+visibleLabel);}if(text)text.textContent="ميمو · "+visibleLabel;return !!chip&&!!text&&chip.dataset.state===visibleLabel&&text.textContent==="ميمو · "+visibleLabel;}});
 "use strict";
 window.JOKER_BUILD_COMMIT="924b6aea1963fedc17e751703f0c3a0a0440a9aa";
 const API="/api/chat";
