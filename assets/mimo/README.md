@@ -1,35 +1,27 @@
 # Mimo character assets
 
-This folder documents the approved Mimo identity and the current rig packaging.
+## Actual assets currently present
 
-## Current in-app rig
+- `mimo-original-transparent.webp`: one flattened transparent character image.
+- `mimo-character.webp`: one flattened character image.
+- `mimo-3d.html`: a static image viewer; it does not load a GLB or a skeletal rig.
+- `mimo-rig.js`: a static-only visual wrapper. Its five clipped regions reuse the same full source image; it is not a true separated-limb rig. A policy disables animation, transitions and transforms.
+- `assets/mimo/mimo-animations.json`: a future GLB clip-name specification only. The referenced `mimo.glb` is not present.
 
-The working 2D rig is embedded directly in `mimo-3d.html` as 11 WebP data-URI layers, so it does **not** depend on files in an external `assets/mimo/2d/` directory:
+There are no verified independent arm, hand, leg, head or robe image layers in this branch, and no GLB file. Do not describe the current viewer as an articulated 2D rig or a completed 3D character.
 
-- `base`
-- `lt`, `ls`, `lf` — left leg segments
-- `rt`, `rs`, `rf` — right leg segments
-- `left-upper`, `left-lower`
-- `right-upper`, `right-lower`
+## Approved identity
 
-The viewer draws independently moving arms and legs, interpolated joints, body motion, eye movement/blinking, tears and expression effects. It exposes 12 states: idle, think, talk, hello, happy, surprise, sorry, touch, cry, sit, bow, and love. The chat page sends state changes to the viewer through a same-origin `postMessage` bridge; the chat animation controller is separately covered by unit tests.
+Preserve the gold crown, black glass face, cyan-blue eyes, silver armor, purple robe and gold details. Keep the existing single-image static fallback until a proper rig is available.
 
-## 3D (future upgrade)
+## Required motion deliverable
 
-The preferred future deliverable remains a textured, mobile-optimized GLB at:
+Use a genuine source-layered 2D rig or a mobile-optimized GLB with independently deforming head, torso, arms, hands, legs and robe panels. Include real animation clips for idle, think, talk, hello, happy, surprise, sorry and touch. Do not fake motion with whole-image bounce, glow or tilt, and do not cut one flattened image into crude polygons and call it a rig.
 
-- `assets/mimo/mimo.glb`
+## Acceptance gates
 
-Requirements:
-- GLB 2.0 with embedded/mobile-friendly textures.
-- Match the approved gold crown, black glass face, cyan-blue eyes, silver armor, purple robe and gold details.
-- Use a proper humanoid rig with independent limbs and secondary robe motion.
-- Provide animation clips for idle, think, talk, hello, happy, surprise, sorry and touch (or update `mimo-animations.json` to the exact clip names).
-
-No GLB is currently bundled. Do not describe the existing 2D rig as a completed 3D model.
-
-## Quality gates still open
-
-- Test the 2D rig and all 12 states on a physical low-end Android phone.
-- Review motion smoothness, limb pivots, eye alignment and visual fidelity against the approved reference.
-- Build and test the GLB before switching the live viewer away from the working 2D rig.
+- Source layers or GLB must exist and be inspected before enabling motion.
+- Verify all 12 UI states and transitions in the actual chat and viewer.
+- Capture per-state screenshots/video and verify limb pivots, eye alignment, robe movement and visual fidelity.
+- Test on a physical low-end Android device.
+- Do not count static-state tests as motion proof.
