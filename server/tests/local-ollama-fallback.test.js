@@ -10,7 +10,7 @@ const providerEnv = [
 ];
 
 function isolateEnvironment(overrides, run) {
-  const names = [...new Set([...providerEnv, "JOKER_LOCAL_MODEL_URL", "JOKER_LOCAL_MODEL", "JOKER_LOCAL_VISION_MODEL", "VERCEL_ENV", "NODE_ENV"])];
+  const names = [...new Set([...providerEnv, "JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK", "JOKER_LOCAL_MODEL_URL", "JOKER_LOCAL_MODEL", "JOKER_LOCAL_VISION_MODEL", "VERCEL_ENV", "NODE_ENV"])];
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   for (const name of names) delete process.env[name];
   Object.assign(process.env, overrides);
@@ -45,7 +45,7 @@ function ollamaResponse(content) {
 
 test("loopback Ollama text fallback is opt-in outside Production", async () => {
   await isolateEnvironment({
-    NODE_ENV: "test", VERCEL_ENV: "preview",
+    NODE_ENV: "test", VERCEL_ENV: "preview", JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK: "1",
     JOKER_LOCAL_MODEL_URL: "http://127.0.0.1:11434",
     JOKER_LOCAL_MODEL: "qwen2.5:0.5b"
   }, async () => {
@@ -74,7 +74,7 @@ test("loopback Ollama text fallback is opt-in outside Production", async () => {
 
 test("loopback Ollama image fallback forwards decoded image bytes to the vision model", async () => {
   await isolateEnvironment({
-    NODE_ENV: "test", VERCEL_ENV: "preview",
+    NODE_ENV: "test", VERCEL_ENV: "preview", JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK: "1",
     JOKER_LOCAL_MODEL_URL: "http://127.0.0.1:11434",
     JOKER_LOCAL_VISION_MODEL: "moondream"
   }, async () => {
@@ -104,7 +104,7 @@ test("loopback Ollama image fallback forwards decoded image bytes to the vision 
 
 test("Ollama local fallback is disabled in Production even when configured", async () => {
   await isolateEnvironment({
-    NODE_ENV: "production", VERCEL_ENV: "production",
+    NODE_ENV: "production", VERCEL_ENV: "production", JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK: "1",
     JOKER_LOCAL_MODEL_URL: "http://127.0.0.1:11434"
   }, async () => {
     const originalFetch = global.fetch;
