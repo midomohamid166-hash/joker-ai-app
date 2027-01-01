@@ -104,8 +104,10 @@ test("a failing Mimo renderer cannot break chat state transitions", () => {
     clearTimer() {}
   });
   const request = controller.startRequest();
+  assert.equal(controller.state, "loading");
+  request.thinking();
   assert.equal(controller.state, "think");
   request.cancel();
   assert.equal(controller.state, "idle");
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
 });
