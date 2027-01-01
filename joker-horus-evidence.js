@@ -18,6 +18,15 @@ function drawTouch(){
  for(const e of rows.slice(-10).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent=(m.agentId==='joker'?'joker:2':'mimo:3')+' · '+new Date(e.at).toLocaleString()+' · '+m.element+' · '+m.event+' · المتوقع: '+m.expected+' · الفعلي: '+m.actual+' · '+m.status+' · SHA: '+m.code;live.append(p);}
 }
 drawTouch();window.JokerSensoryRuntime?.subscribe?.(drawTouch);
+const routeHost=document.createElement('section');routeHost.setAttribute('aria-label','دليل مكان جوكر');if(panel)panel.append(routeHost);
+function drawRoute(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='المكان'&&e.meta?.source==='chat.route');
+ routeHost.replaceChildren();
+ const h=document.createElement('h4');h.textContent='مكان جوكر — غير معتمد';routeHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='افتح المحادثة أولًا ثم ارجع إلى حورس.';routeHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:3 · '+new Date(e.at).toLocaleString()+' · '+m.route+' · المتوقع: '+m.expected+' · الفعلي: '+m.actual+' · '+m.status;routeHost.append(p);}
+}
+drawRoute();window.JokerSensoryRuntime?.subscribe?.(drawRoute);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
