@@ -28,7 +28,7 @@ SELECT * FROM inventory;
 UPDATE inventory SET quantity=3 WHERE id='1';`};
 function run(task,files){return executors.executeSpecialist("databases",task,{files});}
 const names=["قراءة المخطط","فهم العلاقات","الاستعلامات","الفهارس","سلامة البيانات","الصلاحيات","التزامن","النسخ والاسترجاع","الأداء","جودة البيانات"];
-const expected1=["files:1","count:1","count:1","constraints:8","policies:2","transactions:2","matches:2","matches:3","matches:3","matches:5"];
+const expected1=["files:1;tables:2","count:1","count:2","count:1","constraints:8","policies:2","transactions:2","markers:3","markers:2","checks:8"];
 for(let i=0;i<10;i++)test("database sense "+(i+1)+" — "+names[i]+" returns a concrete result",()=>{
  const out=run(task1,files1);
  assert.equal(out.agentId,"databases");
@@ -37,15 +37,19 @@ for(let i=0;i<10;i++)test("database sense "+(i+1)+" — "+names[i]+" returns a c
  assert.equal(out.senses[i].actual,expected1[i]);
  assert.equal(out.senses[i].executed,true);
  assert.ok(out.senses[i].source);
+ assert.ok(out.senses[i].actual.length>0);
 });
 test("second compound database audit distinguishes present and missing controls",()=>{
  const out=run(task2,files2);
- assert.deepEqual(out.senses.map(s=>s.actual),["files:1","count:0","count:0","constraints:0","policies:0","transactions:0","matches:3","matches:0","matches:0","matches:0"]);
+ assert.deepEqual(out.senses.map(s=>s.actual),["files:1;tables:1","count:0","count:3","count:0","constraints:0","policies:0","transactions:0","markers:0","markers:0","checks:0"]);
  assert.equal(out.artifacts.tables.length,1);
  assert.equal(out.artifacts.foreignKeys,0);
  assert.equal(out.artifacts.indexes,0);
  assert.equal(out.artifacts.rls,0);
  assert.equal(out.artifacts.constraints,0);
+ assert.equal(out.artifacts.queries,3);
+ assert.equal(out.senses.length,10);
+ assert.ok(out.senses.every(s=>s.executed===true&&s.source.startsWith("workspace.sql.")));
 });
 test("database specialist remains unverified until mobile workbench evidence is reviewed",()=>{
  require("../joker-sensory-registry.js");
