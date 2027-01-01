@@ -48,7 +48,9 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  const ai=senses.filter(x=>x.agentId==="artificial-intelligence");
  assert.equal(ai.length,10);
  assert.ok(ai.every(x=>x.status==="verified"&&x.evidence.includes("53153204160")&&x.evidence.includes("53153203911")));
- assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.snapshot().verifiedCount,73);
+ assert.equal(api.forAgent("software-engineering").senses.filter(x=>x.status==="verified"&&x.evidence).length,10);
+ assert.equal(api.forAgent("joker").senses.filter(x=>x.status==="verified").length,0);
  assert.equal(api.forAgent("software-engineering").senses.length,10);
  assert.equal(api.forAgent("project-security").senses.length,10);
  for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);}
@@ -172,7 +174,7 @@ test("registered functional checks produce candidates but cannot create official
  assert.equal(result.passed,false);
  assert.equal(result.candidate,true);
  assert.equal(result.reason,"independent_evidence_review_required");
- assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.snapshot().verifiedCount,73);
  assert.equal(api.forAgent("mimo").senses.find(x=>x.name===sense).status,"planned_not_tested");
 });
 test("legacy client proof records are not accepted as official independent verification",async()=>{
@@ -180,7 +182,7 @@ test("legacy client proof records are not accepted as official independent verif
  api.registerCheck("joker","الذاكرة",()=>({passed:true,source:"joker.memory.storage-round-trip",expected:"saved and restored",actual:"saved and restored"}));
  const result=await api.runCheck("joker","الذاكرة");
  assert.equal(result.candidate,true);
- assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.snapshot().verifiedCount,73);
  assert.equal(store.has("joker.sensory.proofs.v1"),false);
 });
 test("pre-existing browser proof storage is discarded and never restores verification",()=>{
@@ -189,7 +191,7 @@ test("pre-existing browser proof storage is discarded and never restores verific
   "joker::العين":{schema:1,agentId:"joker",sense:"العين",source:"forged-local-storage",expected:"pass",actual:"pass"}
  }));
  api.install();
- assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.snapshot().verifiedCount,73);
  assert.equal(api.forAgent("joker").senses.find(x=>x.name==="العين").status,"planned_not_tested");
  assert.equal(store.has("joker.sensory.proofs.v1"),false);
 });
