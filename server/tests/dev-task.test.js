@@ -69,7 +69,7 @@ test("authenticated local analysis returns ten backend senses without calling an
     throw new Error("Provider must not be called in analysis-only mode");
   };
   const r = await call({
-    task: "راجع خدمة خلفية API والطلبات والمصادقة والجلسات والأخطاء والأداء",
+    task: "راجع خدمة خلفية API والطلبات والمصادقة والجلسات والأخطاء والمهل والذاكرة وسلامة البيانات",
     files: [{
       path: "src/backend/routes.js",
       content: 'const express=require("express"); const router=express.Router(); function authMiddleware(req,res,next){if(!verifyToken(req.headers.authorization))return res.status(401).json({error:"unauthorized"});next();} router.get("/items",authMiddleware,async(req,res)=>{const r=await fetch("https://service.example/items");return res.status(200).json(await r.json());}); const signal=AbortSignal.timeout(5000); const cache=new Map(); function validateItem(x){return Boolean(x&&x.id);}'
