@@ -41,7 +41,8 @@
       timer = setTimer(() => {
         timer = null;
         const elapsed = Math.max(0, Math.round(now() - started));
-        set("idle");
+        set(next === "talk" ? "success" : "idle");
+        if (next === "talk") { timer = setTimer(() => { timer = null; set("idle"); }, 1800); }
         try {
           root.JokerSensoryRuntime?.observe("timing", {
             agentId: "mimo", sense: "التوقيت", source: "mimo.chat.state.hold",
