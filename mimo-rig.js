@@ -63,7 +63,7 @@ style.textContent=`
 style.textContent += `
 .mimo-rig,.mimo-rig *,.mimo-rig [data-joint]{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}
 `;
-style.id="mimo-static-only";
+style.id="mimo-static-only";style.dataset.motionPolicy="disabled";
 document.head.append(style);
 function registerStaticProof(){
  try{
@@ -72,7 +72,7 @@ function registerStaticProof(){
    const staticStyle=root.document.getElementById("mimo-static-only");
    if(!rigs.length)return {passed:false,source:"mimo.rig.static-css-and-computed-state",expected:"mounted Mimo rig with no animation, transition, transform, or active animation",actual:"no Mimo rig mounted"};
    const violations=[];
-   if(!staticStyle||!staticStyle.textContent.includes("animation:none!important"))violations.push("static-rule-missing");
+   if(!staticStyle||!staticStyle.textContent.includes("animation:none!important")||staticStyle.dataset.motionPolicy!=="disabled")violations.push("static-rule-missing");
    for(const rig of rigs){
     const nodes=[rig,...rig.querySelectorAll("*")];
     for(const node of nodes){

@@ -129,10 +129,12 @@ jobs:
               assert.deepEqual(stats,{agents:'25',planned:'247',verified:'3',liveAgents:'25',liveSenses:'250',cards:3,panelVisible:true,runtimeVerified:3});
               const cards=await page.locator('#canonicalCards').innerText();
               assert.match(cards,/جوكر — الذاكرة/);
-              assert.match(cards,/عين حورس — الواجهة/);\n              assert.match(cards,/ميمو — الثبات/);
+              assert.match(cards,/عين حورس — الواجهة/);
+              assert.match(cards,/ميمو — الثبات/);
               await page.locator('#sensoryLivePanel').screenshot({path:dir+'/horus-current-live-board.png'});
               await page.screenshot({path:dir+'/horus-current-interface.png',fullPage:true});
-              log('horus-interface',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,currentFunctionalEvidenceCards:3,verifiedProofs:['joker::الذاكرة','mimo::الثبات','horus::الواجهة'],screenshots:['horus-current-live-board.png','horus-current-interface.png']});\n              log('mimo-static',{agent:'mimo',sense:'الثبات',computedStyles:'animation:none; transition:0s; transform:none',activeAnimations:0,screenshot:'mimo-static-chat.png'});
+              log('horus-interface',{agent:'horus',sense:'الواجهة',navigation:'home card -> horus-eye.html',stats,currentFunctionalEvidenceCards:3,verifiedProofs:['joker::الذاكرة','mimo::الثبات','horus::الواجهة'],screenshots:['horus-current-live-board.png','horus-current-interface.png']});
+              log('mimo-static',{agent:'mimo',sense:'الثبات',computedStyles:'animation:none; transition:0s; transform:none',activeAnimations:0,screenshot:'mimo-static-chat.png'});
             }catch(error){
               report.failure=String(error&&error.stack||error);
               console.error(report.failure);
