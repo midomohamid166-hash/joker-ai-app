@@ -114,7 +114,7 @@ test("software engineering specialist audits a broken project as a second compou
     return jsonResponse(proposal([{ path: "README.md", content: "# Audit proposal" }]));
   };
   const files = [
-    { path: "src/app.js", content: "import { save } from './missing.js';\\n// TODO: validate data\\nexport function run(){return save();}" },
+    { path: "src/app.js", content: "import { save } from './missing.js';\n// TODO: validate data\nexport function run(){return save();}" },
     { path: "docs/requirements.md", content: "المطلوب: يجب التحقق من البيانات قبل الحفظ" },
     { path: "README.md", content: "# Application" }
   ];
