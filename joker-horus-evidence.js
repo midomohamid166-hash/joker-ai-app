@@ -75,6 +75,14 @@ function drawLanguage(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:7 · '+new Date(e.at).toLocaleString()+' · '+e.meta.status+' · وصول الرد لا يثبت فهمه';languageHost.append(p);}
 }
 drawLanguage();window.JokerSensoryRuntime?.subscribe?.(drawLanguage);
+const qualityHost=document.createElement('section');if(panel)panel.append(qualityHost);
+function drawQuality(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الجودة'&&e.meta?.source==='joker.reply.validation');
+ qualityHost.replaceChildren();const h=document.createElement('h4');h.textContent='جودة جوكر: صلاحية نص الرد فقط — غير معتمد';qualityHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='انتظر ردًا فعليًا من جوكر.';qualityHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:9 · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual;qualityHost.append(p);}
+}
+drawQuality();window.JokerSensoryRuntime?.subscribe?.(drawQuality);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
