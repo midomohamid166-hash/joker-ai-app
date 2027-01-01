@@ -41,8 +41,7 @@
       timer = setTimer(() => {
         timer = null;
         const elapsed = Math.max(0, Math.round(now() - started));
-        set(next === "talk" ? "success" : "idle");
-        if (next === "talk") { timer = setTimer(() => { timer = null; set("idle"); }, 1800); }
+        set("idle");
         try {
           root.JokerSensoryRuntime?.observe("timing", {
             agentId: "mimo", sense: "التوقيت", source: "mimo.chat.state.hold",
@@ -63,7 +62,7 @@
       let settled = false;
       stopTimer();
       try { root.JokerSensoryRuntime?.observe("interaction", { agentId: "mimo", source: "mimo.chat.request", status: "started" }); } catch (_) {}
-      set("loading");
+      set("think");
       const settle = action => {
         if (settled || id !== latest) return;
         settled = true;
