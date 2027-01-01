@@ -41,7 +41,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  await horus.tap();
  await page.waitForURL("**/horus-eye.html");
  await page.locator("#sensoryAgentLiveList .agent").first().waitFor();
- assert.equal(await page.locator("#sensoryAgentLiveList .agent").count(),13);
+ assert.equal(await page.locator("#sensoryAgentLiveList .agent").count(),25);
  await page.screenshot({path:path.join("test-results","joker-horus-mobile.png"),fullPage:true});
  await page.goBack();
  await page.locator("#startChat").waitFor();
