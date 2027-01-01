@@ -89,12 +89,12 @@ const assert = require("node:assert/strict");
     assert.equal(breathing,"mimoBreath","idle state must animate the torso's breathing");
     console.log("PASS Mimo articulated rig: happy arms and idle breathing");
     
-    // 4) Conversation history supports opening, renaming, deleting, and persistence.
+    // 5) Conversation history supports opening, renaming, deleting, and persistence.
     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
     await page.evaluate(()=>document.querySelector("#menuBtn")?.click());
     await page.evaluate(()=>document.querySelector("#drawerNew")?.click());
     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector("#menuBtn")?.scrollIntoView({block:"nearest",inline:"nearest"});});
-    await page.locator("#menuBtn").click({force:true});
+    await page.evaluate(()=>document.querySelector("#menuBtn")?.click());
     let rows=page.locator("#drawerHistory .history-row");
     assert.equal(await rows.count(),2,"new conversation must preserve the previous thread");
     page.once("dialog",dialog=>dialog.accept("محادثة باسم جديد"));
