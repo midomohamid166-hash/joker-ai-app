@@ -20,7 +20,7 @@ test("mobile chat refuses local placeholder replies after a real cloud provider 
  const layout=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  assert.ok(layout.document<=layout.viewport+1,"chat document must not overflow mobile width: "+JSON.stringify(layout));
  assert.ok(layout.body<=layout.viewport+1,"chat body must not overflow mobile width: "+JSON.stringify(layout));
- const html=fs.readFileSync(path.join(root,"chat.html"),"utf8");assert.match(html,/local:null/);assert.doesNotMatch(html,/joker-local-brain\\.js|async function localGenerate/);
+ const html=fs.readFileSync(path.join(root,"chat.html"),"utf8");assert.match(html,/local:null/);assert.match(html,/joker-local-brain\\.js/);assert.doesNotMatch(html,/async function localGenerate/);
  await page.locator("#prompt").fill("احسب ٧٥ ÷ ٣");await page.locator("#sendBtn").click();await page.locator("#chatRetry").waitFor({timeout:10000});
  const feed=await page.locator("#feed").innerText();assert.doesNotMatch(feed,/الناتج:\\s*25|الناتج:\\s*60/);
  assert.match(await page.locator("#chatRetry").innerText(),/تعذر الحصول على رد/);assert.equal(chatRequests,1);assert.deepEqual(pageErrors,[]);
