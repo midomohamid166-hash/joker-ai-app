@@ -5,7 +5,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
 const root=path.resolve(__dirname,"..");
-let requests=0,firstClosed=false,server,port;
+let requests=0,firstClosed=false,server,port,network=[];
 function send(res,event){if(!res.destroyed)res.write("data: "+JSON.stringify(event)+"\n\n");}
 server=http.createServer((req,res)=>{
  const url=new URL(req.url,"http://127.0.0.1");
@@ -37,6 +37,9 @@ server=http.createServer((req,res)=>{
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ page.on("request",r=>{if(r.url().includes("/api/"))network.push({type:"request",method:r.method(),url:r.url(),body:r.postData()});});
+ page.on("response",r=>{if(r.url().includes("/api/"))network.push({type:"response",url:r.url(),status:r.status()});});
+ page.on("requestfailed",r=>{if(r.url().includes("/api/"))network.push({type:"failed",url:r.url(),error:r.failure()?.errorText});});
  try{
   const response=await page.goto("http://127.0.0.1:"+port+"/chat.html?chat=stream-stop",{waitUntil:"domcontentloaded"});
   assert.ok(response&&response.ok());
