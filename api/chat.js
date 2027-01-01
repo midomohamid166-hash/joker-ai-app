@@ -258,13 +258,13 @@ function retrySeconds(response, data) {
   return match ? (Number(match[1] || 0) * 60) + Math.ceil(Number(match[2])) : 0;
 }
 
-async function providerFetch(url, options, deadline) {
+async function providerFetch(url, options, deadline, timeoutMs = 6000) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Provider deadline reached");
   const startedAt = Date.now();
   let response;
   try {
-    response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(6000, remaining)) });
+    response = await fetch(url, { ...options, signal: AbortSignal.timeout(Math.min(timeoutMs, remaining)) });
     JokerSensoryRuntime.observe("network", { agentId: "horus", source: "api.provider.request", status: response.status, durationMs: Date.now() - startedAt });
   } catch (error) {
     JokerSensoryRuntime.observe("network", { agentId: "horus", source: "api.provider.request", status: "failed", code: error?.name || "network_error", durationMs: Date.now() - startedAt });
@@ -525,7 +525,65 @@ function validationReason(body) {
   return null;
 }
 
-module.exports = async function handler(req, res) {
+module.exports = async function localOllamaFallback(parsed, res, attempts, reason) {
+  const rawUrl = process.env.JOKER_LOCAL_MODEL_URL;
+  if (!rawUrl) return false;
+  const environment = process.env.VERCEL_ENV || process.env.NODE_ENV || "development";
+  if (!["development", "test", "preview"].includes(environment)) return false;
+  let base;
+  try { base = new URL(rawUrl); } catch { return false; }
+  if (base.protocol !== "http:" ||
+      !["127.0.0.1", "localhost", "[::1]"].includes(base.hostname) ||
+      base.port !== "11434" || base.pathname !== "/" ||
+      base.username || base.password || base.search || base.hash) return false;
+
+  const model = parsed.hasImage
+    ? (process.env.JOKER_LOCAL_VISION_MODEL || "moondream")
+    : (process.env.JOKER_LOCAL_MODEL || "qwen2.5:0.5b");
+  const messages = [{ role: "system", content: parsed.persona }];
+  for (const item of parsed.messages) {
+    const message = { role: item.role, content: item.content };
+    if (item.image) {
+      const match = item.image.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$/);
+      if (!match) return false;
+      message.images = [match[1]];
+    }
+    messages.push(message);
+  }
+  try {
+    const upstream = await providerFetch(base.origin + "/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages,
+        stream: false,
+        options: { temperature: 0.2, num_predict: Math.min(parsed.maxTokens || 256, 512) }
+      })
+    }, Date.now() + 60000, 60000);
+    const reply = upstream.data?.message?.content;
+    attempts.push({ provider: "Ollama Local", model, status: upstream.status, environment });
+    if (!upstream.ok || typeof reply !== "string" || !reply.trim()) return false;
+    res.setHeader("X-Joker-Provider", "Ollama Local");
+    res.setHeader("X-Joker-Execution", "local-development");
+    return res.status(200).json({
+      ok: true,
+      reply: reply.trim(),
+      provider: "Ollama Local",
+      model,
+      fallback: true,
+      fallbackFrom: reason || "cloud providers unavailable",
+      local: true,
+      learning_reference: parsed.learningReference,
+      book_evidence: parsed.bookEvidence
+    });
+  } catch (error) {
+    attempts.push({ provider: "Ollama Local", model, status: "NETWORK_ERROR", error: error?.name || "local_model_error" });
+    return false;
+  }
+}
+
+async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -590,7 +648,8 @@ module.exports = async function handler(req, res) {
     const attempts = [];
     if (await geminiFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", Math.min(deadline, Date.now() + 8000))) return;
     if (await openRouterFallback(parsed, res, attempts, providerKeyCounts, "no_groq_key", deadline)) return;
-    // Never return a local/generated placeholder when all real cloud providers fail.
+    if (await localOllamaFallback(parsed, res, attempts, "no_groq_key")) return;
+    // Local inference is available only with an explicit loopback URL outside Production.
     return rejectChat(res, 503, "AI_PROVIDERS_UNAVAILABLE");
   }
 
@@ -666,7 +725,8 @@ module.exports = async function handler(req, res) {
   if (sawRateLimit && retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
   if (await geminiFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", Math.min(deadline, Date.now() + 8000))) return;
   if (await openRouterFallback(parsed, res, providerAttempts, providerKeyCounts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable", deadline)) return;
-  // Continue to a classified cloud-provider failure; local placeholder replies are disabled.
+  // Optional local model is strictly opt-in and loopback-only outside Production.
+  if (await localOllamaFallback(parsed, res, providerAttempts, sawRateLimit ? "groq_rate_limited" : "groq_unavailable")) return;
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
