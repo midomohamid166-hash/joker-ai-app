@@ -223,7 +223,7 @@ function validate(body) {
   const requestedTokens = Number(body.max_tokens);
   const maxTokens = Number.isInteger(requestedTokens) ? Math.min(10000, Math.max(1000, requestedTokens)) : 3000;
   const task = typeof body.task === "string" && /^[a-z-]{1,40}$/i.test(body.task) ? body.task : "general";
-  return { persona: enrichedPersona, personaId, learningContext, learningReference, trustedBook, bookEvidence, understanding, centralContext, agentSelection, messages, hasImage: messages.some(item => !!item.image), maxTokens, task };
+  return { persona: enrichedPersona, personaId, learningContext, learningReference, trustedBook, bookEvidence, understanding, centralContext, agentSelection, messages, hasImage: messages.some(item => !!item.image), maxTokens, task, stream: body.stream === true };
 }
 
 function retrySeconds(response, data) {
@@ -288,6 +288,11 @@ async function openRouterFallback(parsed, res, attempts, configured, reason, dea
   for (let index = 0; index < keys.length && Date.now() < deadline; index++) {
     const key = keys[index];
     try {
+      if(parsed.stream && await streamCloudSSE(res,{
+        url:"https://openrouter.ai/api/v1/chat/completions",
+        headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":process.env.OPENROUTER_SITE_URL||"https://joker-ai.app","X-Title":"Joker AI"},
+        body:{model,messages,temperature:0.7,max_tokens:parsed.maxTokens,stream:true}
+      },"OpenRouter",model,event=>event.choices?.[0]?.delta?.content,deadline))return true;
       const upstream = await providerFetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": process.env.OPENROUTER_SITE_URL || "https://joker-ai.app", "X-Title": "Joker AI" },
@@ -322,6 +327,11 @@ async function geminiFallback(parsed, res, attempts, configured, reason, deadlin
   for (let keyIndex = 0; keyIndex < keys.length && Date.now() < deadline; keyIndex++) {
     const key = keys[keyIndex];
     try {
+      if(parsed.stream && await streamCloudSSE(res,{
+        url:"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":streamGenerateContent?alt=sse",
+        headers:{"x-goog-api-key":key,"Content-Type":"application/json"},
+        body:{systemInstruction:{parts:[{text:parsed.persona}]},contents,generationConfig:{maxOutputTokens:parsed.maxTokens}}
+      },"Gemini",model,event=>(event.candidates?.[0]?.content?.parts||[]).map(part=>typeof part.text==="string"?part.text:"").join(""),deadline))return true;
       const upstream = await providerFetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
@@ -399,6 +409,51 @@ async function streamGroq(res, key, model, messages, parsed, deadline) {
     if (!res.destroyed) { send({type:"error",message:"انقطع البث قبل اكتمال الرد."}); res.end(); }
     return true;
   } finally { res.removeListener("close",cancel); cancel(); }
+}
+
+async function streamCloudSSE(res, request, provider, model, extract, deadline) {
+  let upstream;
+  try {
+    upstream = await fetch(request.url, { method:"POST", headers:request.headers, body:JSON.stringify(request.body),
+      signal:AbortSignal.timeout(Math.max(1, Math.min(25000, deadline-Date.now()))) });
+  } catch (_) { return false; }
+  if (!upstream.ok || !upstream.body) return false;
+  const reader=upstream.body.getReader(), decoder=new TextDecoder();
+  let buffer="", started=false, terminal=false;
+  const cancel=()=>{reader.cancel().catch(()=>{});};
+  res.on("close",cancel);
+  const send=data=>res.write("data: "+JSON.stringify(data)+"\\n\\n");
+  try {
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      let end;
+      while((end=buffer.indexOf("\\n"))>=0){
+        const line=buffer.slice(0,end).trim();buffer=buffer.slice(end+1);
+        if(!line.startsWith("data:"))continue;
+        const raw=line.slice(5).trim();
+        if(!raw)continue;
+        if(raw==="[DONE]"){terminal=true;break;}
+        let event;try{event=JSON.parse(raw);}catch(_){continue;}
+        const delta=extract(event);
+        if(typeof delta!=="string"||!delta)continue;
+        if(!started){
+          started=true;res.status(200);res.setHeader("Content-Type","text/event-stream; charset=utf-8");
+          res.setHeader("Cache-Control","no-cache, no-transform");res.setHeader("X-Accel-Buffering","no");
+          res.setHeader("X-Joker-Provider",provider);send({type:"meta",provider,model});
+        }
+        send({type:"delta",text:delta});
+      }
+      if(terminal)break;
+    }
+    if(!started)return false;
+    send({type:"done"});res.end();return true;
+  }catch(_){
+    if(!started)return false;
+    if(!res.destroyed){send({type:"error",message:"انقطع البث قبل اكتمال الرد."});res.end();}
+    return true;
+  }finally{res.removeListener("close",cancel);cancel();}
 }
 
 // Classified request rejection; no message content or credentials are logged.
