@@ -63,6 +63,6 @@ test("backend evidence remains pending and is excluded from the official verifie
  assert.equal(agent.senses.length,10);
  assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
  const approved=registry.getData().agents.flatMap(a=>a.senses).filter(s=>s.status==="verified"&&s.evidence);
- assert.equal(approved.length,53);
+ assert.equal(approved.length,63);
  assert.equal(registry.getPendingEvidence().length,10);
 });
