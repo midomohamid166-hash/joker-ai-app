@@ -163,35 +163,25 @@ test("retained observations restore only their own sense counts after reload",()
  assert.ok(sandbox.JokerSensoryRuntime.forAgent("mimo").senses.every(s=>s.count===0));
 });
 
-test("registered functional checks alone can create runtime verification evidence",async()=>{
+test("registered functional checks produce candidates but cannot create official verification",async()=>{
  const {api}=fixture();api.install();
  const sense="الثبات";
  assert.equal((await api.runCheck("mimo",sense)).passed,false);
- const off=api.registerCheck("mimo",sense,()=>({passed:true,source:"mimo.rig.computed-style",expected:"animation:none;transform:none",actual:"animation:none;transform:none",details:"all joints inspected"}));
+ api.registerCheck("mimo",sense,()=>({passed:true,source:"mimo.rig.computed-style",expected:"animation:none;transform:none",actual:"animation:none;transform:none",details:"all joints inspected"}));
  const result=await api.runCheck("mimo",sense);
- assert.equal(result.passed,true);
- assert.equal(api.snapshot().verifiedCount,1);
- assert.equal(api.forAgent("mimo").senses.find(x=>x.name===sense).status,"verified");
- off();
+ assert.equal(result.passed,false);
+ assert.equal(result.candidate,true);
+ assert.equal(result.reason,"independent_evidence_review_required");
+ assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(api.forAgent("mimo").senses.find(x=>x.name===sense).status,"planned_not_tested");
 });
-test("functional proofs persist across a fresh runtime only when schema and live registry match",async()=>{
+test("legacy client proof records are not accepted as official independent verification",async()=>{
  const {api,store}=fixture();api.install();
  api.registerCheck("joker","الذاكرة",()=>({passed:true,source:"joker.memory.storage-round-trip",expected:"saved and restored",actual:"saved and restored"}));
- assert.equal((await api.runCheck("joker","الذاكرة")).passed,true);
- const sandbox={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};
- sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
- for(const file of ["joker-sensory-registry.js","joker-sensory-runtime.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),sandbox);
- sandbox.JokerSensoryRuntime.install();
- assert.equal(sandbox.JokerSensoryRuntime.snapshot().verifiedCount,1);
- assert.equal(sandbox.JokerSensoryRuntime.forAgent("joker").senses.find(x=>x.name==="الذاكرة").status,"verified");
- const persisted=JSON.parse(store.get("joker.sensory.proofs.v1"));
- persisted["joker::الودن"]={schema:0,agentId:"joker",sense:"الودن",source:"legacy",expected:"x",actual:"x"};
- store.set("joker.sensory.proofs.v1",JSON.stringify(persisted));
- const again={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};again.globalThis=again;
- again.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
- for(const file of ["joker-sensory-registry.js","joker-sensory-runtime.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),again);
- again.JokerSensoryRuntime.install();
- assert.equal(again.JokerSensoryRuntime.snapshot().verifiedCount,1,"legacy or wrong-schema proofs are ignored");
+ const result=await api.runCheck("joker","الذاكرة");
+ assert.equal(result.candidate,true);
+ assert.equal(api.snapshot().verifiedCount,0);
+ assert.equal(store.has("joker.sensory.proofs.v1"),false);
 });
 test("Mimo registry has no movement sense and rig forcibly disables motion",()=>{
  const {data}=fixture();
