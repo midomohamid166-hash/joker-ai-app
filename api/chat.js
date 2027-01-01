@@ -527,7 +527,7 @@ function validationReason(body) {
 
 module.exports = async function localOllamaFallback(parsed, res, attempts, reason) {
   const rawUrl = process.env.JOKER_LOCAL_MODEL_URL;
-  if (!rawUrl) return false;
+  if (process.env.JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK !== "1" || !rawUrl) return false;
   const environment = process.env.VERCEL_ENV || process.env.NODE_ENV || "development";
   if (!["development", "test", "preview"].includes(environment)) return false;
   let base;
