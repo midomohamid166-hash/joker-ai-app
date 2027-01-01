@@ -51,3 +51,10 @@ test("sense 10 — finds Android test files and assertion operations",()=>{
  assert.deepEqual(out.artifacts.testFiles,["app/src/androidTest/MainTest.kt"]);
  assert.equal(out.artifacts.assertions,2);
 });
+
+test("registry records ten reviewed Android senses with two compound task traces",()=>{
+ require("../joker-sensory-registry.js");
+ const agent=globalThis.JokerSensoryRegistry.getAgent("android-apps");
+ assert.equal(agent.senses.length,10);
+ assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53141774976")&&sense.evidence.includes("two Android compound tasks")));
+});
