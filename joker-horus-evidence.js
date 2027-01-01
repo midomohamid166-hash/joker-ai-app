@@ -35,6 +35,14 @@ function drawTiming(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:8 · '+new Date(e.at).toLocaleString()+' · '+m.durationMs+' ms · '+m.status;timingHost.append(p);}
 }
 drawTiming();window.JokerSensoryRuntime?.subscribe?.(drawTiming);
+const imageHost=document.createElement('section');imageHost.setAttribute('aria-label','تجهيز صورة جوكر');if(panel)panel.append(imageHost);
+function drawImageEvidence(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='العين'&&e.meta?.source==='joker.image.prepared');
+ imageHost.replaceChildren();const h=document.createElement('h4');h.textContent='عين جوكر: تجهيز الصورة فقط — غير معتمد';imageHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='أرفق صورة في المحادثة ثم ارجع إلى حورس.';imageHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:0 · '+new Date(e.at).toLocaleString()+' · '+m.actual+' · '+m.status+' · لا يثبت وصف محتوى الصورة';imageHost.append(p);}
+}
+drawImageEvidence();window.JokerSensoryRuntime?.subscribe?.(drawImageEvidence);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
