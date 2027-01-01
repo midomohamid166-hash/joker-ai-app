@@ -58,7 +58,8 @@ server=http.createServer((req,res)=>{
   await page.waitForTimeout(300);
   if(requests!==2)console.log("STREAM SECOND REQUEST DEBUG",JSON.stringify({requests,body:await page.locator("body").innerText(),sendDisabled:await page.locator("#sendBtn").isDisabled(),promptDisabled:await page.locator("#prompt").isDisabled()}));
   assert.equal(requests,2,"second cloud request must reach the server after stop");
-  await page.waitForFunction(()=>document.querySelectorAll("#typing .bubble").length>0||document.querySelectorAll(".bubble-row.assistant .bubble").length>=2||document.querySelector("#chatRetry"),null,{timeout:5000});
+  try { await page.waitForFunction(()=>document.querySelectorAll("#typing .bubble").length>0||document.querySelectorAll(".bubble-row.assistant .bubble").length>=2||document.querySelector("#chatRetry"),null,{timeout:5000}); }
+  catch(error){console.log("POST-STOP STATE",JSON.stringify({requests,body:await page.locator("body").innerText(),network,errors,sendDisabled:await page.locator("#sendBtn").isDisabled(),promptDisabled:await page.locator("#prompt").isDisabled()}));throw error;}
   try { await page.locator(".bubble-row.assistant .bubble").filter({hasText:"رد البديل السحابي بعد الإيقاف"}).waitFor({timeout:10000}); }
   catch(error) { console.log("STREAM STOP DEBUG",JSON.stringify({requests,body:await page.locator("body").innerText(),sendDisabled:await page.locator("#sendBtn").isDisabled(),promptDisabled:await page.locator("#prompt").isDisabled()})); throw error; }
   assert.equal(requests,2,"one stopped request and one completed request; no duplicate retry");
