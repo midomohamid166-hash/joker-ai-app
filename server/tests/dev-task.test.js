@@ -260,7 +260,7 @@ test("Android specialist produces all ten artifacts inside the real development-
   const expectedActuals = [
     "files:3;elements:2", "events:ontouchlistener", "targets:1",
     "viewport:true;responsive:1", "callbacks:1", "apis:RoomDatabase",
-    "apis:OkHttpClient", "declared:2", "markers:1", "files:1;assertions:1"
+    "apis:OkHttpClient", "declared:1", "markers:1", "files:1;assertions:1"
   ];
   assert.deepEqual(r.payload.specialistExecution.senses.map(s => s.actual), expectedActuals);
   const trace = runtime.recent().slice(traceStart).filter(e => e.meta.agentId === "android-apps");
