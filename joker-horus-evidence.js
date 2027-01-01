@@ -43,6 +43,14 @@ function drawImageEvidence(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:0 · '+new Date(e.at).toLocaleString()+' · '+m.actual+' · '+m.status+' · لا يثبت وصف محتوى الصورة';imageHost.append(p);}
 }
 drawImageEvidence();window.JokerSensoryRuntime?.subscribe?.(drawImageEvidence);
+const audioHost=document.createElement('section');audioHost.setAttribute('aria-label','إملاء جوكر');if(panel)panel.append(audioHost);
+function drawAudioEvidence(){
+ const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الودن'&&e.meta?.source==='joker.speech.recognition');
+ audioHost.replaceChildren();const h=document.createElement('h4');h.textContent='ودن جوكر: الإملاء الصوتي — غير معتمد';audioHost.append(h);
+ if(!rows.length){const p=document.createElement('p');p.textContent='استخدم ميكروفون المحادثة بإذن ثم ارجع إلى حورس.';audioHost.append(p);return;}
+ for(const e of rows.slice(-5).reverse()){const p=document.createElement('p'),m=e.meta;p.textContent='joker:1 · '+new Date(e.at).toLocaleString()+' · '+m.actual+' · '+m.status+' · دون حفظ النص';audioHost.append(p);}
+}
+drawAudioEvidence();window.JokerSensoryRuntime?.subscribe?.(drawAudioEvidence);
 const report=[
 ['القراءة','PASS','قراءة home.html وchat.html من نسخة الاختبار'],
 ['الإيد','PASS','ملء محرر المحادثة والتحقق من القيمة'],
