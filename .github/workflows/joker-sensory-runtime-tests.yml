@@ -20,6 +20,9 @@ on:
       - 'mimo-chat-state.js'
       - 'mimo-rig.js'
       - 'api/chat.js'
+      - 'lib/api-handlers/dev-task.js'
+      - 'dev-workbench.js'
+      - 'server/tests/dev-task.test.js'
       - 'lib/joker-specialist-executors.js'
       - 'tests/joker-specialist-executors.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
@@ -61,6 +64,8 @@ jobs:
           node --check joker-lab-orchestrator.js
           node --check mimo-chat-state.js
           node --check api/chat.js
+          node --check lib/api-handlers/dev-task.js
+          node --check dev-workbench.js
           node --check lib/joker-specialist-executors.js
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test tests/joker-sensory-runtime.test.cjs
@@ -68,3 +73,5 @@ jobs:
         run: node --test tests/joker-specialist-executors.test.cjs
       - name: Test ten lab worker dispatch and sensory output mapping
         run: node --test tests/joker-lab-orchestrator.test.cjs
+      - name: Test file-scoped specialist execution in development workbench
+        run: node --test server/tests/dev-task.test.js

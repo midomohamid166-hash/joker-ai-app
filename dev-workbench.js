@@ -172,6 +172,17 @@
     const card = $("div", { className: "dev-card" });
     card.append($("strong", {}, item.summary || "اقتراح جوكر"));
     card.append($("p", {}, "الحالة: " + (item.status === "pending_human_review" ? "بانتظار مراجعة ChatGPT" : item.status)));
+    if (item.specialistExecution) {
+      const report = item.specialistExecution;
+      card.append($("h3", {}, "تنفيذ الوكيل المتخصص: " + report.agentId));
+      card.append($("p", {}, report.summary + " — " + report.status));
+      const findings = $("ul");
+      (report.findings || []).forEach(value => findings.append($("li", {}, value)));
+      card.append(findings);
+      const senses = $("pre");
+      senses.textContent = (report.senses || []).map(sense => sense.name + ": " + sense.actual + " [" + sense.source + "]").join("\n");
+      card.append(senses);
+    }
     for (const [title, entries] of [["الخطة", item.plan], ["المخاطر", item.risks], ["الاختبارات المقترحة", item.tests]]) {
       card.append($("h3", {}, title));
       const list = $("ul");

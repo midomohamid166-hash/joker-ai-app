@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import handler from "../../lib/api-handlers/dev-task.js";
+import runtime from "../../joker-sensory-runtime.js";
 
 function response() {
   return {
@@ -60,15 +61,21 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
     const sent = JSON.parse(options.body);
     assert.equal(sent.messages[0].role, "system");
     assert.match(sent.messages[0].content, /do NOT execute code/i);
-    assert.deepEqual(JSON.parse(sent.messages[1].content).allowedFiles, ["index.html"]);
+    const request = JSON.parse(sent.messages[1].content);
+    assert.deepEqual(request.allowedFiles, ["index.html"]);
+    assert.equal(request.specialistExecution.agentId, "software-engineering");
+    assert.equal(request.specialistExecution.senses.length, 10);
     return jsonResponse(proposal([{ path: "index.html", content: "<main>Updated</main>" }]));
   };
-  const r = await call({ task: "Add a small feature", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  const r = await call({ task: "راجع كود JavaScript والاعتماديات ثم اقترح إضافة ميزة صغيرة", files: [{ path: "index.html", content: "<main></main>" }], auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
   assert.equal(r.code, 200);
   assert.equal(r.payload.status, "pending_human_review");
   assert.equal(r.payload.applied, false);
   assert.equal(r.payload.deployed, false);
-  assert.deepEqual(r.payload.changes, [{ path: "index.html", content: "<main>Updated</main>" }]);
+  assert.deepEqual(r.payload.changes, [{ path: "index.html", content: "<main>Updated</main>" }]);\n  assert.equal(r.payload.specialistExecution.agentId, "software-engineering");\n  assert.equal(r.payload.specialistExecution.senses.length, 10);
+  const senses = runtime.forAgent("software-engineering").senses;
+  assert.equal(senses.length, 10);
+  assert.ok(senses.every(sense => sense.count > 0), "all ten specialist senses receive the file-analysis execution event");
 });
 
 test("dev task endpoint rejects model output that escapes the exact allowed file list", async t => {
