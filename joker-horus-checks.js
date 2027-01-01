@@ -38,11 +38,11 @@ async function horusHealth(){
 registerHorus('الأخطاء',async()=>{
  const before=(rt?.recent?.()||[]).length,marker='horus-controlled-error-'+Date.now();
  let captured=false;
- const listener=e=>{if(e.message===marker){captured=true;e.preventDefault();}};
- window.addEventListener('error',listener,{once:true,capture:true});
+ const previous=window.onerror;
+ window.onerror=(message,source,line,column,error)=>{if(String(message).includes(marker)){captured=true;return true;}if(typeof previous==='function')return previous(message,source,line,column,error);return false;};
  setTimeout(()=>{throw new Error(marker)},0);
- await new Promise(resolve=>setTimeout(resolve,80));
- window.removeEventListener('error',listener);
+ await new Promise(resolve=>setTimeout(resolve,100));
+ window.onerror=previous;
  const passed=captured;
  const expected='runtime_error_captured';return {passed,source:'horus.window.error-observer',expected,actual:passed?expected:'no_error_event',details:'التقط مستمع نافذة التطبيق استثناءً غير معالجًا تم إطلاقه أثناء الفحص؛ لم يتم إثبات تجميع الحدث في لوحة telemetry'};
 });
