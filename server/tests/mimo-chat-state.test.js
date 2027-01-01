@@ -92,7 +92,7 @@ test("each request settles once and errors show apology before returning idle", 
   assert.equal(timer.ms, 75);
   h.fire(id);
   assert.equal(h.controller.state, "idle");
-  assert.deepEqual(h.events.map(x => x.label), ["بيفكر", "بيعتذر", "ساكت"]);
+  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل", "بيعتذر", "ساكت"]);
 });
 
 test("a failing Mimo renderer cannot break chat state transitions", () => {
