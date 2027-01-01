@@ -835,7 +835,8 @@ async function requestReply(prompt,regenerateMode=false,memoryContext=""){if(sta
 const evolutionContext=jokerEvolution?.listSkills().slice(0,2).map(skill=>{try{const applied=jokerEvolution.useSkill(skill.name,prompt);return applied.summary.classified?("مهارة تطورية محفوظة ومستخدمة: "+JSON.stringify(applied)):"";}catch(_){return "";}}).filter(Boolean).join("\n\n")||"";const conversationalGuidance="تعليمات أسلوب الحوار: افهم العامية المصرية والمقصود من سياق المحادثة، واربط الإجابة بالاتفاقات والتعديلات السابقة. لا تفترض تفاصيل لم يذكرها المستخدم. إذا كان الغموض مؤثرًا اسأل سؤالًا توضيحيًا واحدًا بدل التخمين. أجب مباشرة وبشكل محدد دون ردود عامة جاهزة. لا تدّع تذكر معلومات غير موجودة في السياق أو الذاكرة المتاحة.";
 const taskContext=requestPersona==="mimo"?(window.JokerMimoTasks?.context()||""):"";const context=[conversationalGuidance,relevantMemory,skillContext,evolutionContext,taskContext].filter(Boolean).join("\n\n");if(context){const used=messages.reduce((n,m)=>n+m.content.length,0);const room=Math.max(0,Math.min(30000-last.content.length,100000-used));if(room>2)last.content+="\n\n"+context.slice(0,room-2);}}}const jokerReplyStarted=performance.now();
 mimoRequest.thinking();
-const routed=await brainRouter.generate({persona:requestPersona,messages,centralContext:centralResult?.promptContext||"",userPrompt:prompt});
+mimoRequest?.thinking?.();
+ const routed=await brainRouter.generate({persona:requestPersona,messages,centralContext:centralResult?.promptContext||"",userPrompt:prompt});
 if(requestSpeaker==="Joker"){const elapsed=Math.round(performance.now()-jokerReplyStarted);window.JokerSensoryRuntime?.observe("timing",{agentId:"joker",sense:"الوقت والإيقاع",source:"joker.reply.duration",durationMs:elapsed,expected:"nonnegative elapsed milliseconds",actual:String(elapsed),status:elapsed>=0?"observed":"mismatch"});}
 const data=routed.result;
 if(requestSpeaker==="Joker"&&typeof data?.reply==="string"&&data.reply.trim()){
