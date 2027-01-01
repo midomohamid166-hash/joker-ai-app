@@ -710,8 +710,8 @@ async function checkHealth(){
   const buildStamp=$("chatBuildStamp");
   if(buildStamp&&/^[a-f0-9]{7,40}$/i.test(String(d.commitSha||"")))buildStamp.textContent="Commit: "+d.commitSha.slice(0,7);
   if(!r.ok||!d.ok)throw Error(d.error||"لا يوجد مزود متاح");
-  const groq=!!d.providers?.groq,gemini=!!d.providers?.gemini,openrouter=!!d.providers?.openrouter;
-  const detail=groq?"Groq مهيّأ"+(gemini||openrouter?"؛ البدائل: "+[gemini?"Gemini":null,openrouter?"OpenRouter":null].filter(Boolean).join(" و "):""):gemini?"Gemini مهيّأ كبديل":openrouter?"OpenRouter مهيّأ كبديل":"لا يوجد مزود مهيّأ";
+  const groq=!!d.providers?.groq,gemini=!!d.providers?.gemini,openrouter=!!d.providers?.openrouter,localOllama=!!d.providers?.localOllama;
+  const detail=groq?"Groq مهيّأ"+(gemini||openrouter?"؛ البدائل: "+[gemini?"Gemini":null,openrouter?"OpenRouter":null].filter(Boolean).join(" و "):""):gemini?"Gemini مهيّأ كبديل":openrouter?"OpenRouter مهيّأ كبديل":localOllama?"Ollama محلي مهيّأ للتطوير":"لا يوجد مزود مهيّأ";
   if(hint)hint.textContent=detail+"؛ لم يتم اختبار إرسال رسالة بعد.";
   setStatus("السيرفر متصل · "+detail,true);
  }catch(e){
