@@ -189,7 +189,7 @@ test("Android specialist produces all ten artifacts inside the real development-
   const files = [
     { path: "app/src/main/res/layout/main.xml", content: "<LinearLayout><Button/><EditText/></LinearLayout>" },
     { path: "app/src/main/res/layout/main.html", content: "<meta name=\"viewport\" content=\"width=device-width\"><style>@media(max-width:600px){}</style>" },
-    { path: "app/src/main/MainActivity.kt", content: "view.setOnTouchListener { _, event -> true }; override fun onCreate(){}; val db=RoomDatabase(); val client=OkHttpClient(); RecyclerView()" },
+    { path: "app/src/main/MainActivity.kt", content: "view.setOnTouchListener { _, event -> true }; override fun onCreate(){}; val db=RoomDatabase(); val client=OkHttpClient(); RecyclerView(); navController.navigate(\\"profile\\")" },
     { path: "app/src/main/Nav.kt", content: "navController.navigate(\"profile\")" },
     { path: "app/src/main/AndroidManifest.xml", content: "<manifest><uses-permission android:name=\"android.permission.CAMERA\"/></manifest>" }
   ];
