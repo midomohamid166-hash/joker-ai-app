@@ -31,6 +31,8 @@ test("routes all twelve named specialist agents to their own ten-sense profile",
   const result=router.route(request);
   assert.equal(result.specialistId,id,request);
   assert.equal(result.specialist.senses.length,10,id);
+  assert.equal(result.manager,"joker",id);
+  assert.equal(result.parallelAgents,0,id);
   const instruction=router.systemInstruction(result);
   assert.ok(instruction.includes(result.specialist.name),id);
   for(const sense of result.specialist.senses)assert.ok(instruction.includes(sense),id+":"+sense);
