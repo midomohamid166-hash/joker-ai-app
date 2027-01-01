@@ -65,9 +65,9 @@ test("sense 10 — quality gate fails on defects and passes only with tests and 
   assert.equal(passed.artifacts.quality.passed,true);
 });
 
-test("registry publishes only the ten CI-backed software-engineering proofs",()=>{
+test("registry keeps software-engineering senses unverified until route CI and independent review pass",()=>{
   require("../joker-sensory-registry.js");
   const agent=globalThis.JokerSensoryRegistry.getAgent("software-engineering");
   assert.equal(agent.senses.length,10);
-  assert.ok(agent.senses.every((sense,index)=>sense.status==="verified"&&sense.evidence?.kind==="functional-ci"&&sense.evidence?.commit==="0bbfd15be5abca16f66328376d15c4107d1750a7"&&sense.evidence?.case==="sense-"+(index+1)));
+  assert.ok(agent.senses.every(sense=>sense.status==="planned_not_tested"&&sense.evidence===null));
 });
