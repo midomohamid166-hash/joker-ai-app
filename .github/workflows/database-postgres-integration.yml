@@ -4,18 +4,20 @@ on:
     branches: [feature/joker-full-upgrade]
     paths:
       - 'tests/databases-postgres.integration.test.cjs'
+      - 'tests/database-workbench.browser.cjs'
       - '.github/workflows/database-postgres-integration.yml'
   pull_request:
     branches: [feature/joker-full-upgrade]
     paths:
       - 'tests/databases-postgres.integration.test.cjs'
+      - 'tests/database-workbench.browser.cjs'
       - '.github/workflows/database-postgres-integration.yml'
 permissions:
   contents: read
 jobs:
   postgres-integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -32,15 +34,37 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install PostgreSQL client and pinned test driver
+      - name: Install PostgreSQL client and pinned test drivers
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-          npm install --no-save --no-package-lock pg@8.13.1
+          npm install --no-save --no-package-lock pg@8.13.1 playwright@1.56.1
+          npx playwright install --with-deps chromium
       - name: Run ten real database operations in isolated PostgreSQL
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/joker_test
-        run: node --test --test-timeout=30000 tests/databases-postgres.integration.test.cjs
+        run: |
+          mkdir -p test-results
+          node --test --test-timeout=30000 --test-reporter=tap tests/databases-postgres.integration.test.cjs > test-results/postgres-integration.tap
+          cat test-results/postgres-integration.tap
+      - name: Display same-run PostgreSQL proof inside the real Joker workbench
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: node tests/database-workbench.browser.cjs
+      - name: Upload PostgreSQL and in-workbench evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-database-ten-senses-${{ github.sha }}
+          path: |
+            test-results/postgres-integration.tap
+            test-results/database-workbench/
+          if-no-files-found: warn
+          retention-days: 14
