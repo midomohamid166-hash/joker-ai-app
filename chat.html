@@ -641,9 +641,13 @@ const brainRouter=window.JokerBrainRouter?.create({
    error.retryAfter=data.retryAfter||0;
    throw error;
   }
+  if(data.fallback && !["Groq","Gemini","OpenRouter"].includes(String(data.provider||""))){
+   const error=new Error("المزود السحابي غير متاح حاليًا. لم يتم إنشاء رد تجريبي؛ أعد المحاولة.");
+   error.status=503; throw error;
+  }
   return data;
  },
- local:localGenerate
+ local:null
 });
 function active(){return state.chats.find(c=>c.id===state.activeId)}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({chats:state.chats,activeId:state.activeId}));scheduleJokerCloudSave();}catch(e){setStatus("مساحة التخزين ممتلئة",false);}}
