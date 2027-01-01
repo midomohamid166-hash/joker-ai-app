@@ -57,6 +57,6 @@ test("database specialist is approved only with live PostgreSQL and full workben
  require("../joker-sensory-registry.js");
  const registry=globalThis.JokerSensoryRegistry,agent=registry.getAgent("databases");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("CI run 53151727312")&&s.evidence.includes("c4bd0a95e367243c05164e574b53f4571798a322")));
+ assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("CI run 53153588719")&&s.evidence.includes("28ef6938a461ed18d3581bae7a23982ee20b419f")));
  assert.equal(registry.getData().agents.flatMap(a=>a.senses).filter(s=>s.status==="verified"&&s.evidence).length,63);
 });
