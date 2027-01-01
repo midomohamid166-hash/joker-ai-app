@@ -182,6 +182,29 @@
       const senses = $("pre");
       senses.textContent = (report.senses || []).map(sense => sense.name + ": " + sense.actual + " [" + sense.source + "]").join("\n");
       card.append(senses);
+      if (report.agentId === "data-analysis" && report.artifacts) {
+        const a = report.artifacts;
+        card.append($("h3", {}, "التصور التحليلي للبيانات"));
+        for (const series of a.visualization || []) {
+          const section = $("section");
+          section.append($("strong", {}, series.name));
+          const values = series.points.filter(p => Number.isFinite(p.value));
+          const max = Math.max(1, ...values.map(p => Math.abs(p.value)));
+          for (const point of series.points) {
+            const line = $("div", {}, "صف " + (point.row + 1) + ": " + (point.value ?? "غير متاح") + " ");
+            if (Number.isFinite(point.value)) {
+              const bar = $("meter", { min: -max, max, value: point.value, "aria-label": series.name + " row " + (point.row + 1) });
+              line.append(bar);
+            }
+            section.append(line);
+          }
+          card.append(section);
+        }
+        card.append($("h3", {}, "الذاكرة التحليلية المطابقة"));
+        const memory = $("ul");
+        (a.memory?.hits || []).forEach(hit => memory.append($("li", {}, hit)));
+        card.append(memory);
+      }
     }
     for (const [title, entries] of [["الخطة", item.plan], ["المخاطر", item.risks], ["الاختبارات المقترحة", item.tests]]) {
       card.append($("h3", {}, title));
