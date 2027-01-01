@@ -91,3 +91,18 @@ test("AI multimodal sense reports metadata classification without claiming image
   assert.equal(result.artifacts.modalities.contentAnalysis, false);
   assert.match(result.senses.find(s => s.name === "تعدد الوسائط").actual, /metadata-only:true/);
 });
+test("AI specialist registry approval requires ten unit and workbench proofs", () => {
+  require("../joker-sensory-registry.js");
+  const registry = globalThis.JokerSensoryRegistry;
+  const agent = registry.getAgent("artificial-intelligence");
+  assert.equal(agent.senses.length, 10);
+  assert.ok(agent.senses.every(sense =>
+    sense.status === "verified" &&
+    sense.evidence.includes("53153204160") &&
+    sense.evidence.includes("53153203911") &&
+    sense.evidence.includes("metadata-only")
+  ));
+  const all = registry.getData().agents.flatMap(item => item.senses);
+  assert.equal(all.filter(sense => sense.status === "verified" && sense.evidence).length, 63);
+  assert.equal(registry.getPendingEvidence().length, 10);
+});
