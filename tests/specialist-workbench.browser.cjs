@@ -138,7 +138,7 @@ async function main(){
    await page.waitForFunction(()=>document.querySelector("#jokerDevStatus")?.textContent.includes("اكتمل التحليل المحلي"));
    assert.equal(captures.length,capturesBefore,"analysis-only must not call Groq or Gemini");
    const output=await page.locator("#jokerDevOutput").innerText();
-   assert.match(output,/تحليل محلي/);
+   assert.match(output,/التحليل المحلي/);
    assert.match(output,/لا تشغيل لكود المشروع/);
    assert.match(output,/الشبكة|قراءة المهام/);
    assert.match(output,/سلامة البيانات|قياس الجودة/);
