@@ -28,7 +28,13 @@ test("all twelve specialist executors perform separate deterministic domain anal
  assert.deepEqual(listExecutors().sort(),tasks.map(x=>x[0]).sort());
  for(const [id,task,expected] of tasks){
   const out=executeSpecialist(id,task,{files,csv:"name,value\nA,2\nB,4\nC,6"});
-  assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.ok(out.senses.length===10 && out.senses.every(sense=>sense.executed===true));
+  assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.equal(out.senses.length,10);
+  if(id==="databases"){
+   assert.ok(out.senses.every(sense=>sense.executed===false),"database source inspection must not be misreported as live PostgreSQL execution");
+   assert.equal(out.artifacts.executionMode,"static-inspection-only");
+  }else{
+   assert.ok(out.senses.every(sense=>sense.executed===true),id+" must execute all ten deterministic senses");
+  }
   assert.ok(out.evidence.checks>=4);assert.ok(out.evidence.sources.length>0);
   assert.ok(out.findings.join(" ").includes(expected),id+" output should expose a domain measurement");
  }
