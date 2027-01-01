@@ -39,10 +39,12 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  assert.ok(await horus.isVisible());
  await page.screenshot({path:path.join("test-results","joker-more-horus-mobile.png")});
  await horus.tap();
- await page.locator("#sectionView.show").waitFor();
- assert.match(await page.locator("#sectionFrame").getAttribute("src"),/horus-eye\.html/);
- await page.locator("#backHome").click();
- await page.locator("#sectionView.show").waitFor({state:"hidden"});
+ await page.waitForURL("**/horus-eye.html");
+ await page.locator("#sensoryAgentLiveList .agent").first().waitFor();
+ assert.equal(await page.locator("#sensoryAgentLiveList .agent").count(),13);
+ await page.screenshot({path:path.join("test-results","joker-horus-mobile.png"),fullPage:true});
+ await page.goBack();
+ await page.locator("#startChat").waitFor();
  await page.locator("#startChat").click();
  await page.locator("#sectionView.show").waitFor();
  assert.match(await page.locator("#sectionFrame").getAttribute("src"),/chat\.html\?chat=1/);
