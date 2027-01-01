@@ -64,6 +64,28 @@ style.textContent += `
 .mimo-rig,.mimo-rig *,.mimo-rig [data-joint]{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}
 `;
 document.head.append(style);
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();
+function registerStaticProof(){
+ try{
+  root.JokerSensoryRuntime?.registerCheck?.("mimo","الثبات",()=>{
+   const rigs=Array.from(root.document.querySelectorAll(".mimo-rig"));
+   if(!rigs.length)return {passed:false,source:"mimo.rig.static-css-and-computed-state",expected:"mounted Mimo rig with no animation, transition, transform, or active animation",actual:"no Mimo rig mounted"};
+   const violations=[];
+   for(const rig of rigs){
+    const nodes=[rig,...rig.querySelectorAll("*")];
+    for(const node of nodes){
+     const style=root.getComputedStyle(node);
+     if(style.animationName!=="none"&&style.animationDuration!=="0s")violations.push("animation");
+     if(style.transitionDuration.split(",").some(value=>parseFloat(value)>0))violations.push("transition");
+     if(style.transform!=="none")violations.push("transform");
+     if(typeof node.getAnimations==="function"&&node.getAnimations().length)violations.push("active-animation");
+    }
+   }
+   const expected="mounted Mimo rig with no animation, transition, transform, or active animation";
+   const actual=violations.length?Array.from(new Set(violations)).join(","):"mounted Mimo rig with no animation, transition, transform, or active animation";
+   return {passed:violations.length===0,source:"mimo.rig.static-css-and-computed-state",expected,actual,details:"computed styles and Web Animations API inspected without moving Mimo"};
+  });
+ }catch(_){}
+}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",scan);document.addEventListener("DOMContentLoaded",registerStaticProof,{once:true});}else{scan();registerStaticProof();}
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
 })(globalThis);
