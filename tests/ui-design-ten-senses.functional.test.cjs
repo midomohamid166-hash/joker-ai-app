@@ -12,7 +12,7 @@ const task2="راجع واجهة تسجيل دخول قديمة وحدد مشا�
 const files2={"login.html":"<main><input><button>Go</button></main>","legacy.css":".panel{width:300px;height:400px;margin:4px;padding:8px;}","README.md":"# Legacy"};
 function run(task,files){return executors.executeSpecialist("ui-design",task,{files});}
 const names=["رؤية العناصر","تمييز الألوان","قياس الأبعاد","فهم الترتيب","اللمس","الحركة البصرية","التوافق","سهولة الاستخدام","ذاكرة التصميم","فحص الجودة"];
-const expected1=["html:1","tokens:2","rules:3","matches:2","buttons:1","matches:2","rules:1","matches:3","matches:4","matches:3"];
+const expected1=["html:1","tokens:2","rules:3","matches:2","buttons:1","matches:2","rules:1","labels:3","matches:4","matches:3"];
 for(let i=0;i<10;i++)test("UI design sense "+(i+1)+" — "+names[i]+" returns a concrete result",()=>{
  const out=run(task1,files1);
  assert.equal(out.agentId,"ui-design");
