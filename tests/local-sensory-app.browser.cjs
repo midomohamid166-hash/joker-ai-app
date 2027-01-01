@@ -1,0 +1,150 @@
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
+  const started = Date.now();
+  while (apiResults.length < count && Date.now() - started < timeoutMs) await delay(50);
+  assert.ok(apiResults.length >= count, "expected " + count + " /api/chat responses; got " + apiResults.length);
+}
+
+(async () => {
+  const root = path.resolve("test-results/joker-local-app-chat");
+  fs.mkdirSync(root, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  page.setDefaultTimeout(90000);
+  const pageErrors = [];
+  const apiResults = [];
+  page.on("pageerror", error => pageErrors.push(String(error?.message || error)));
+  page.on("response", async response => {
+    if (!response.url().endsWith("/api/chat")) return;
+    try {
+      apiResults.push({ status: response.status(), body: await response.json() });
+    } catch (error) {
+      apiResults.push({ status: response.status(), body: { error: String(error?.message || error) } });
+    }
+  });
+
+  const report = {
+    schema: "joker-local-app-inference/v1",
+    commit: process.env.GITHUB_SHA || "unknown",
+    branch: process.env.GITHUB_REF_NAME || "feature/joker-full-upgrade",
+    senses: {}
+  };
+
+  try {
+    await page.goto("http://127.0.0.1:8765/chat.html", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => !!document.getElementById("composer") && !!document.getElementById("prompt"));
+    const health = await page.evaluate(async () => {
+      const response = await fetch("/api/health", { cache: "no-store" });
+      const data = await response.json();
+      return { status: response.status, ok: data.ok === true, commitSha: data.commitSha, branch: data.branch, environment: data.deployment?.environment };
+    });
+    assert.equal(health.status, 200);
+    assert.equal(health.commitSha, report.commit);
+    assert.equal(health.branch, "feature/joker-full-upgrade");
+    report.health = health;
+
+    const beforeText = await page.locator(".assistant .bubble").count();
+    const textPrompt = "اكتب جملة عربية قصيرة تشرح أهمية حماية البيانات الشخصية على الإنترنت.";
+    await page.locator("#prompt").fill(textPrompt);
+    const textStarted = Date.now();
+    await page.locator("#sendBtn").click();
+    await page.waitForFunction(previous => document.querySelectorAll(".assistant .bubble").length > previous, beforeText, { timeout: 90000 });
+    await waitForApiCount(apiResults, 1);
+    const textReply = (await page.locator(".assistant .bubble").last().innerText()).trim();
+    const textResponse = apiResults[0];
+    assert.ok(textReply.length >= 8, "local text model must return a meaningful reply");
+    assert.equal(textResponse.status, 200);
+    assert.equal(textResponse.body.provider, "Ollama Local");
+    assert.equal(textResponse.body.model, "qwen2.5:0.5b");
+    assert.equal(textResponse.body.local, true);
+    assert.equal(textResponse.body.fallback, true);
+    report.senses.language = {
+      status: "PASS",
+      source: "actual-chat-ui-to-api-chat-to-ollama",
+      model: textResponse.body.model,
+      provider: textResponse.body.provider,
+      reply: textReply,
+      latencyMs: Date.now() - textStarted
+    };
+    await page.screenshot({ path: path.join(root, "chat-local-text.png"), fullPage: true });
+
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="#fff"/><path d="M128 74 C120 47 137 34 157 30" fill="none" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/><path d="M145 49 C175 17 209 35 202 65 C181 82 157 76 145 49Z" fill="#278b43"/><path d="M128 77 C91 52 47 85 53 143 C59 205 98 226 128 205 C158 226 197 205 203 143 C209 85 165 52 128 77Z" fill="#d71920" stroke="#8f1017" stroke-width="5"/><ellipse cx="99" cy="116" rx="12" ry="22" fill="#f36a68" opacity=".7"/></svg>';
+    const pngDataUrl = await page.evaluate(async source => {
+      const blob = new Blob([source], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 256; canvas.height = 256;
+      canvas.getContext("2d").drawImage(image, 0, 0);
+      URL.revokeObjectURL(url);
+      return canvas.toDataURL("image/png");
+    }, svg);
+    const pngBuffer = Buffer.from(pngDataUrl.split(",")[1], "base64");
+    await page.locator("#imageInput").setInputFiles({ name: "red-apple.png", mimeType: "image/png", buffer: pngBuffer });
+    await page.waitForFunction(() => !document.getElementById("imagePreview")?.hidden);
+    const beforeVision = await page.locator(".assistant .bubble").count();
+    await page.locator("#prompt").fill("صف محتوى الصورة في جملة واحدة.");
+    const visionStarted = Date.now();
+    await page.locator("#sendBtn").click();
+    await page.waitForFunction(previous => document.querySelectorAll(".assistant .bubble").length > previous, beforeVision, { timeout: 90000 });
+    await waitForApiCount(apiResults, 2);
+    const visionReply = (await page.locator(".assistant .bubble").last().innerText()).trim();
+    const visionResponse = apiResults[1];
+    assert.ok(visionReply.length >= 5, "local vision model must return a description");
+    assert.equal(visionResponse.status, 200);
+    assert.equal(visionResponse.body.provider, "Ollama Local");
+    assert.equal(visionResponse.body.model, "moondream");
+    assert.equal(visionResponse.body.local, true);
+    assert.equal(visionResponse.body.fallback, true);
+    assert.match(visionReply, /(apple|fruit|red|تفاحة|فاكهة|أحمر)/i, "vision reply should identify the red fruit in the supplied image");
+    report.senses.eye = {
+      status: "PASS",
+      source: "actual-chat-image-input-to-api-chat-to-ollama-vision",
+      model: visionResponse.body.model,
+      provider: visionResponse.body.provider,
+      reply: visionReply,
+      latencyMs: Date.now() - visionStarted,
+      imageBytes: pngBuffer.length
+    };
+    await page.screenshot({ path: path.join(root, "chat-local-vision.png"), fullPage: true });
+
+    assert.equal(pageErrors.length, 0, "chat UI must have no uncaught page errors");
+    report.senses.quality = {
+      status: "PASS",
+      source: "actual-chat-ui-and-local-api",
+      pageErrors,
+      apiResponses: apiResults.map(item => ({ status: item.status, provider: item.body?.provider, model: item.body?.model }))
+    };
+    report.senses.timing = {
+      status: "PASS",
+      source: "measured-end-to-end-chat-response",
+      textLatencyMs: report.senses.language.latencyMs,
+      visionLatencyMs: report.senses.eye.latencyMs
+    };
+    report.summary = {
+      passed: Object.values(report.senses).filter(item => item.status === "PASS").length,
+      partial: 0,
+      blocked: 0,
+      failed: 0,
+      note: "Development-only local-model proofs; official agent/sense approvals are unchanged."
+    };
+    fs.writeFileSync(path.join(root, "report.json"), JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report, null, 2));
+  } catch (error) {
+    report.error = String(error?.stack || error);
+    report.pageErrors = pageErrors;
+    report.apiResults = apiResults;
+    fs.writeFileSync(path.join(root, "report.json"), JSON.stringify(report, null, 2));
+    throw error;
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
