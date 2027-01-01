@@ -934,6 +934,7 @@ $("imageInput").addEventListener("change",e=>{
    const context=canvas.getContext("2d");if(!context){setStatus("تعذر تجهيز الصورة",false);return;}
    context.drawImage(source,0,0,canvas.width,canvas.height);pendingImage=canvas.toDataURL("image/jpeg",.82);
    const preview=$("imagePreview");preview.hidden=false;preview.replaceChildren();const label=document.createElement("span");label.textContent="صورة جاهزة للإرسال · ";const remove=document.createElement("button");remove.type="button";remove.textContent="إزالة الصورة";remove.onclick=()=>{pendingImage=null;$("imageInput").value="";preview.hidden=true;preview.replaceChildren();};preview.append(label,remove);setStatus("الصورة جاهزة. اكتب سؤالك واضغط إرسال.",true);
+   window.JokerSensoryRuntime?.observe("visual",{agentId:"joker",sense:"العين",source:"joker.image.prepared",expected:"decoded image and prepared JPEG",actual:canvas.width+"x"+canvas.height,status:pendingImage.startsWith("data:image/jpeg")?"observed":"mismatch"});
   };
   source.onerror=()=>setStatus("تعذر فتح الصورة",false);source.src=String(reader.result||"");
  };
