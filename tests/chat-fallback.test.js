@@ -299,3 +299,19 @@ for (const provider of ["Gemini","OpenRouter"]) {
   const output=chunks.join("");assert.match(output,new RegExp('"provider":"'+provider+'"'));assert.match(output,/"type":"delta"/);assert.match(output,/"type":"done"/);assert.equal(res.ended,true);
  });
 }
+
+test("streamed Groq daily quota switches once to a real Gemini stream without duplicate Groq requests",async(t)=>{
+ const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k)),saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));
+ for(const k of names)delete process.env[k];process.env.GROQ_API_KEY="test-groq-stream-quota";process.env.GEMINI_API_KEY_1="test-gemini-stream-fallback";
+ t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
+ const calls=[];
+ t.mock.method(globalThis,"fetch",async(url)=>{
+  const target=String(url);calls.push(target);
+  if(target.includes("api.groq.com"))return new Response(JSON.stringify({error:{code:"rate_limit_exceeded",message:"Rate limit reached for requests per day (RPD). Please try again in 14m24s."}}),{status:429,headers:{"retry-after":"864"}});
+  return new Response("data: "+JSON.stringify({candidates:[{content:{parts:[{text:"رد Gemini بعد نفاد Groq"}]}}]})+"\\n\\n",{status:200,headers:{"content-type":"text/event-stream"}});
+ });
+ const chunks=[];const res={code:0,headers:{},destroyed:false,setHeader(k,v){this.headers[k.toLowerCase()]=v;},status(n){this.code=n;return this;},write(v){chunks.push(v);return true;},end(){this.ended=true;},on(){},removeListener(){},json(v){this.body=v;return this;}};
+ await handler({method:"POST",headers:{},body:{stream:true,message:"اختبر تبديل المزود"}},res);
+ assert.equal(res.code,200);assert.equal(calls.length,2);assert.match(calls[0],/api.groq.com/);assert.match(calls[1],/streamGenerateContent/);
+ const output=chunks.join("");assert.match(output,/"provider":"Gemini"/);assert.match(output,/"text":"رد Gemini بعد نفاد Groq"/);assert.match(output,/"type":"done"/);
+});
