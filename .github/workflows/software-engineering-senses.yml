@@ -9,6 +9,7 @@ on:
       - 'tests/game-development-ten-senses.functional.test.cjs'
       - 'tests/ui-design-ten-senses.functional.test.cjs'
       - 'tests/backend-services-ten-senses.functional.test.cjs'
+      - 'tests/databases-ten-senses.functional.test.cjs'
       - 'joker-sensory-registry.js'
       - 'joker-sensory-registry.js'
       - 'lib/api-handlers/dev-task.js'
@@ -44,6 +45,7 @@ jobs:
           - tests/game-development-ten-senses.functional.test.cjs
           - tests/ui-design-ten-senses.functional.test.cjs
           - tests/backend-services-ten-senses.functional.test.cjs
+          - tests/databases-ten-senses.functional.test.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
