@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
   let code=200,payload=null;const traceStart=runtime.recent().length;
   const adapter={setHeader:(k,v)=>res.setHeader(k,v),status(n){code=n;return this;},json(v){payload=v;return this;}};
   try{await handler({method:"POST",body},adapter);}catch(e){code=500;payload={ok:false,error:String(e.message||e)};}
-  const cap=captures[captures.length-1];if(cap){cap.payload=payload;cap.code=code;cap.trace=runtime.recent().slice(traceStart).filter(e=>e.meta.agentId===cap.execution?.agentId);}
+  const cap=captures[captures.length-1];if(cap){cap.payload=payload;cap.code=code;cap.trace=runtime.recent().filter(e=>e.meta.agentId===cap.execution?.agentId&&e.meta.source?.startsWith("dev-workbench."+cap.execution?.agentId+".")).slice(-10);}
   return send(res,code,payload||{ok:false,error:"Empty response"});
  }
  const pathname=decodeURIComponent(u.pathname==="/"?"/index.html":u.pathname),file=path.resolve(root,"."+pathname);
