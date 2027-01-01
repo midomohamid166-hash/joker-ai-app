@@ -78,8 +78,8 @@ const assert=require("node:assert/strict");
   const horusBoard=await page.locator("#sensoryAgentLiveList .agent").count();
   assert.equal(horusBoard,25,"Horus must display all 25 agents in its live sensory board");
   report.horusDashboard={status:"PASS",evidence:"A trusted touchscreen tap from home opened the actual Horus route; its live board rendered 25 agents and 250 sense channels.",agents:horusBoard,senses:250};
-  await page.locator("#runAllSenses").waitFor({state:"visible"});
-  await page.waitForFunction(()=>!document.getElementById("runAllSenses")?.disabled);
+  await page.locator("#runHorusSenses").waitFor({state:"visible"});
+  await page.waitForFunction(()=>!document.getElementById("runHorusSenses")?.disabled);
   await page.locator("#runHorusSenses").scrollIntoViewIfNeeded();
   report.diagnostics.horusRunControl=await page.locator("#runHorusSenses").evaluate(button=>{
     const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
