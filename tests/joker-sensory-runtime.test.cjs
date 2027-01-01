@@ -28,9 +28,9 @@ test("runtime indexes every specialist and all 130 tailored senses without false
 });
 test("real app observations update only matching agent sense channels and retain safe metadata",()=>{
  const {api}=fixture();api.install();
- api.observe("interaction",{source:"chat.send",result:"button"});
- api.observe("network",{source:"fetch",route:"/api/chat",status:200,durationMs:42,authorization:"SECRET",body:"private message"});
- api.observe("memory",{source:"storage",result:"conversation"});
+ api.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"chat.send",result:"button"});
+ api.observe("network",{agentId:"horus",sense:"الشبكة والمزود",source:"fetch",route:"/api/chat",status:200,durationMs:42,authorization:"SECRET",body:"private message"});
+ api.observe("memory",{agentId:"joker",sense:"الذاكرة",source:"storage",result:"conversation"});
  const joker=api.forAgent("joker"),horus=api.forAgent("horus");
  assert.ok(joker.senses.find(x=>x.name==="اللمس والتفاعل").count>0);
  assert.ok(joker.senses.find(x=>x.name==="الذاكرة").count>0);
@@ -44,7 +44,7 @@ test("unsupported specialized channels remain visibly unobserved rather than bei
  api.observe("interaction",{source:"button"});
  const after=api.forAgent("staff-8").senses.find(x=>x.name==="الفيزياء").count;
  assert.equal(before,0);assert.equal(after,0);
- api.observe("physics",{source:"game.physics.collision",result:"collision_checked"});
+ api.observe("physics",{agentId:"staff-8",sense:"الفيزياء",source:"game.physics.collision",result:"collision_checked"});
  assert.equal(api.forAgent("staff-8").senses.find(x=>x.name==="الفيزياء").count,1);
 });
 test("subscription and cleanup are deterministic",()=>{
@@ -55,15 +55,15 @@ test("subscription and cleanup are deterministic",()=>{
 
 test("agent-scoped observations never leak across specialist identities",()=>{
  const {api}=fixture();api.install();
- api.observe("visual",{agentId:"mimo",source:"mimo.expression"});
+ api.observe("visual",{agentId:"mimo",sense:"التعبير",source:"mimo.expression"});
  assert.ok(api.forAgent("mimo").senses.some(x=>x.count===1));
  assert.ok(api.forAgent("joker").senses.every(x=>x.count===0));
 });
 
 test("speech and rhythm are classified separately from audio and movement",()=>{
  const {api}=fixture();api.install();
- api.observe("language",{agentId:"joker",source:"api.chat.intent"});
- api.observe("timing",{agentId:"mimo",source:"mimo.clock"});
+ api.observe("language",{agentId:"joker",sense:"الكلام واللغة",source:"api.chat.intent"});
+ api.observe("timing",{agentId:"mimo",sense:"التوقيت",source:"mimo.clock"});
  assert.ok(api.forAgent("joker").senses.find(x=>x.name==="الكلام واللغة").count===1);
  assert.ok(api.forAgent("joker").senses.find(x=>x.name==="الودن").count===0);
  assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="التوقيت").count===1);
