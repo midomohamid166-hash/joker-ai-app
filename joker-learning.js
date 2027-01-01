@@ -64,7 +64,7 @@
     if(number){const id=Number(number[1]);return {explicit:true,id,book:approvedBooks().find(b=>b.id===id)||null,query:text};}
     const catalog=approvedBooks();
     const normalizedQuery=legacyNormalize(text);
-    const exact=catalog.find(book=>normalizedQuery===legacyNormalize(book.title));
+    const exact=catalog.find(book=>normalizedQuery===legacyNormalize(book.title)||normalizedQuery===legacyNormalize(book.topic));
     if(exact)return {explicit:true,id:exact.id,book:exact,query:text};
     const named=catalog.find(book=>{
       const title=legacyNormalize(book.title);

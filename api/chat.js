@@ -552,7 +552,7 @@ module.exports = async function handler(req, res) {
 
   if (sawRateLimit) {
     if (retryAfter > 0) res.setHeader("Retry-After", String(retryAfter));
-    return rejectChat(res, 429, "GROQ_DAILY_QUOTA_EXHAUSTED");
+    return res.status(429).json({ok:false, error:"المساعد مشغول حاليًا. " + quotaMessage, code:"GROQ_DAILY_QUOTA_EXHAUSTED", retryAfter});
   }
   return rejectChat(res, 503, "GROQ_UNAVAILABLE");
 };
