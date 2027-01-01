@@ -28,6 +28,7 @@ on:
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/game-development-ten-senses.functional.test.cjs'
+      - 'tests/ui-design-ten-senses.functional.test.cjs'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/specialist-workbench.browser.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
@@ -79,6 +80,8 @@ jobs:
         run: node --test --test-timeout=30000 tests/joker-specialist-executors.test.cjs
       - name: Test ten game specialist senses
         run: node --test --test-timeout=30000 tests/game-development-ten-senses.functional.test.cjs
+      - name: Test ten UI design specialist senses
+        run: node --test --test-timeout=30000 tests/ui-design-ten-senses.functional.test.cjs
       - name: Test ten lab worker dispatch and sensory output mapping
         run: node --test --test-timeout=30000 tests/joker-lab-orchestrator.test.cjs
       - name: Test file-scoped specialist execution in development workbench
