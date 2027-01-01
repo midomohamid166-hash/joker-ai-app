@@ -84,7 +84,7 @@ jobs:
               assert.equal(memoryProof.passed,true,'Joker memory must pass its registered functional round-trip check');
               await page.waitForSelector('.chat-character-stage .mimo-rig');
               const mimoProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('mimo','الثبات'));
-              assert.equal(mimoProof.passed,true,'Mimo must remain visually static with no animation or transform');
+              assert.equal(mimoProof.passed,true,'Mimo must remain visually static with no animation or transform: '+JSON.stringify(mimoProof));
               const chatProofs=await page.evaluate(()=>window.JokerSensoryRuntime.snapshot().verifiedCount);
               assert.equal(chatProofs,2,'Joker memory and Mimo static-state proofs must be stored');
               await page.locator('.chat-character-stage').screenshot({path:dir+'/mimo-static-chat.png'});
