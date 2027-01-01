@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   for(const agent of data?.agents||[]){
    const row=runtime.forAgent(agent.id);if(!row)continue;
    const card=document.createElement("article");card.className="agent";
-   const title=document.createElement("h3");title.textContent=agent.name+" · "+row.senses.filter(x=>x.count>0).length+"/10 حواس رُصدت";
+   const title=document.createElement("h3");title.textContent=agent.name+" · "+row.senses.filter(x=>x.status==="verified").length+"/10 مثبتة · "+row.senses.filter(x=>x.count>0).length+"/10 رُصدت";
    const details=document.createElement("div");details.className="sense";
    details.innerHTML=row.senses.map(x=>'<p><strong>'+esc(x.name)+'</strong> <span class="status">'+(x.count>0?"رُصد "+x.count:"بانتظار حدث")+'</span></p>').join("");
    card.append(title,details);host.append(card);
