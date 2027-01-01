@@ -12,7 +12,7 @@ test("ready tasks ordered by priority with owner and estimate",()=>{
 
 test("project management exposes ten distinct static-analysis senses without claiming live execution",()=>{
  const out=executeSpecialist("project-management","Analyze tasks, priorities, estimates, owners, dependencies, memory and quality",{files:{
-  "plan.md":"- [x] [A] completed priority: high owner: sam estimate: 2h\\n- [ ] [B] next dependsOn: [A] priority: urgent owner: lee estimate: 1.5h\\n- [ ] [C] blocked dependsOn: [Z] priority: critical"
+  "plan.md":"- [x] [A] completed priority: high owner: sam estimate: 2h\n- [ ] [B] next dependsOn: [A] priority: urgent owner: lee estimate: 1.5h\n- [ ] [C] blocked dependsOn: [Z] priority: critical"
  }});
  assert.equal(out.senses.length,10);
  assert.deepEqual(out.senses.map(s=>s.name),[
