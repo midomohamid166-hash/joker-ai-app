@@ -6,6 +6,7 @@ on:
     paths:
       - 'lib/joker-specialist-executors.js'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
+      - 'tests/game-development-ten-senses.functional.test.cjs'
       - 'joker-sensory-registry.js'
       - 'joker-sensory-registry.js'
       - 'lib/api-handlers/dev-task.js'
@@ -38,6 +39,7 @@ jobs:
           - tests/software-engineering-ten-senses.functional.test.cjs
           - server/tests/dev-task.test.js
           - tests/android-apps-ten-senses.functional.test.cjs
+          - tests/game-development-ten-senses.functional.test.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
