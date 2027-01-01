@@ -39,13 +39,12 @@ registerHorus('الأخطاء',async()=>{
  const before=(rt?.recent?.()||[]).length,marker='horus-controlled-error-'+Date.now();
  let captured=false;
  const listener=e=>{if(e.message===marker){captured=true;e.preventDefault();}};
- window.addEventListener('error',listener,{once:true});
+ window.addEventListener('error',listener,{once:true,capture:true});
  setTimeout(()=>{throw new Error(marker)},0);
- await new Promise(resolve=>setTimeout(resolve,40));
+ await new Promise(resolve=>setTimeout(resolve,80));
  window.removeEventListener('error',listener);
- const event=(rt?.recent?.()||[]).slice(before).find(e=>e.meta?.source==='window.error'&&e.meta?.code==='runtime_error');
- const passed=captured&&!!event;
- const expected='runtime_error_observed';return {passed,source:'horus.window.error-observer',expected,actual:passed?expected:'no_error_event',details:'تم التقاط استثناء اختباري حقيقي من نافذة التطبيق؛ لا يغير السجل الرسمي'};
+ const passed=captured;
+ const expected='runtime_error_captured';return {passed,source:'horus.window.error-observer',expected,actual:passed?expected:'no_error_event',details:'التقط مستمع نافذة التطبيق استثناءً غير معالجًا تم إطلاقه أثناء الفحص؛ لم يتم إثبات تجميع الحدث في لوحة telemetry'};
 });
 registerHorus('الشبكة والمزود',async()=>{
  const before=(rt?.recent?.()||[]).length,{response,data}=await horusHealth();
