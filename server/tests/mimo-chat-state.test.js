@@ -35,18 +35,21 @@ function harness(options = {}) {
   };
 }
 
-test("Mimo enters thinking, speaks for a bounded duration, then returns idle", () => {
+test("Mimo enters loading, transitions to thinking, speaks for a bounded duration, then returns idle", () => {
   const h = harness({ msPerChar: 10, minTalkMs: 100, maxTalkMs: 250 });
   const request = h.controller.startRequest();
+  assert.equal(h.controller.state, "loading");
+  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل"]);
+  request.thinking();
   assert.equal(h.controller.state, "think");
-  assert.deepEqual(h.events.map(x => x.label), ["بيفكر"]);
+  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل", "بيفكر"]);
   request.reply("hello");
   assert.equal(h.controller.state, "talk");
   const [id, timer] = [...h.timers.entries()][0];
   assert.equal(timer.ms, 100);
   h.fire(id);
   assert.equal(h.controller.state, "idle");
-  assert.deepEqual(h.events.map(x => x.label), ["بيفكر", "بيتكلم", "ساكت"]);
+  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل", "بيفكر", "بيتكلم", "ساكت"]);
 });
 
 test("Mimo caps long replies and does not allow stale requests to change the face", () => {
