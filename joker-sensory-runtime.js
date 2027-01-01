@@ -79,7 +79,7 @@ async function runCheck(agentId,sense){
  let result;
  try{result=await check();}catch(error){return {passed:false,reason:"check_threw",message:String(error?.message||error).slice(0,160)};}
  const valid=result&&result.passed===true&&typeof result.expected==="string"&&typeof result.actual==="string"&&result.expected===result.actual&&typeof result.source==="string"&&result.source.length>0;
- if(!valid)return {passed:false,reason:"functional_assertion_failed"};
+ if(!valid)return {passed:false,reason:"functional_assertion_failed",diagnostic:result&&typeof result==="object"?{source:result.source||null,expected:result.expected||null,actual:result.actual||null,details:result.details||null}:null};
  const proof={schema:1,agentId,sense,at:Date.now(),source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
  state.proofs[id]=proof;
  try{root.localStorage?.setItem(PROOF_KEY,JSON.stringify(state.proofs));}catch(_){}
