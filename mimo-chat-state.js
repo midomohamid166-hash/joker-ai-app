@@ -63,13 +63,14 @@
       let settled = false;
       stopTimer();
       try { root.JokerSensoryRuntime?.observe("interaction", { agentId: "mimo", source: "mimo.chat.request", status: "started" }); } catch (_) {}
-      set("think");
+      set("loading");
       const settle = action => {
         if (settled || id !== latest) return;
         settled = true;
         action();
       };
       return {
+        thinking: () => { if (!settled && id === latest) set("think"); },
         reply: text => settle(() => hold("talk", Math.min(maxTalkMs, Math.max(minTalkMs, String(text ?? "").length * msPerChar)))),
         success: () => settle(() => hold("success", 1800)),
         error: () => settle(() => hold("sorry", sorryMs)),
