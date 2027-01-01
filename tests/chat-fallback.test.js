@@ -275,3 +275,27 @@ test("stream mode relays real Groq SSE deltas and completion", async (t) => {
   assert.match(output,/"type":"done"/);
   assert.equal(res.ended,true);
 });
+
+for (const provider of ["Gemini","OpenRouter"]) {
+ test(provider+" real cloud fallback streams tokens without a local reply",async(t)=>{
+  const names=Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved=Object.fromEntries(names.map(k=>[k,process.env[k]]));
+  for(const k of names)delete process.env[k];
+  if(provider==="Gemini")process.env.GEMINI_API_KEY="test-gemini-stream";
+  else process.env.OPENROUTER_API_KEY_1="test-openrouter-stream";
+  t.after(()=>{for(const k of Object.keys(process.env).filter(k=>/^(GROQ|GEMINI|OPENROUTER)_API_KEY(?:_\\d+)?$/.test(k)))delete process.env[k];Object.assign(process.env,saved);});
+  let requestedUrl="",requestedBody=null;
+  t.mock.method(globalThis,"fetch",async(url,options={})=>{
+   requestedUrl=String(url);requestedBody=JSON.parse(options.body);
+   const event=provider==="Gemini"?{candidates:[{content:{parts:[{text:"رد Gemini "},{text:"متدفق"}]}}]}:{choices:[{delta:{content:"رد OpenRouter متدفق"}}]};
+   return new Response("data: "+JSON.stringify(event)+"\\n\\n"+(provider==="OpenRouter"?"data: [DONE]\\n\\n":""),{status:200,headers:{"content-type":"text/event-stream"}});
+  });
+  const chunks=[];
+  const res={code:0,headers:{},destroyed:false,setHeader(k,v){this.headers[k.toLowerCase()]=v;},status(n){this.code=n;return this;},write(v){chunks.push(v);return true;},end(){this.ended=true;},on(){},removeListener(){}};
+  await handler({method:"POST",headers:{},body:{stream:true,message:"اختبار البث البديل"}},res);
+  assert.equal(res.code,200);assert.equal(res.headers["content-type"],"text/event-stream; charset=utf-8");
+  assert.ok(requestedUrl.includes(provider==="Gemini"?":streamGenerateContent":"/chat/completions"));
+  assert.equal(requestedBody.stream,provider==="OpenRouter");
+  const output=chunks.join("");assert.match(output,new RegExp('"provider":"'+provider+'"'));assert.match(output,/"type":"delta"/);assert.match(output,/"type":"done"/);assert.equal(res.ended,true);
+ });
+}
