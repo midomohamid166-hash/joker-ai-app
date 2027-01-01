@@ -15,7 +15,7 @@ function el(tag,attrs={}){const n=document.createElementNS(NS,tag);for(const [k,
 function mount(img){
  if(img.dataset.mimoRig)return;
  img.dataset.mimoRig="1";
- const svg=el("svg",{viewBox:"0 0 100 100",role:"img","aria-label":"ميمو — حركة مفصلية ثنائية الأبعاد",class:"mimo-rig"});
+ const svg=el("svg",{viewBox:"0 0 100 100",role:"img","aria-label":"ميمو — شخصية ثابتة بلا حركة",class:"mimo-rig"});
  const defs=el("defs");svg.append(defs);const id="mimoRig"+(++seq);
  const mask=el("mask",{id:id+"base",maskUnits:"userSpaceOnUse",x:0,y:0,width:100,height:100});
  mask.append(el("rect",{x:0,y:0,width:100,height:100,fill:"white"}));
@@ -61,7 +61,7 @@ style.textContent=`
 `;
 // Motion is paused by owner request; retain the existing artwork and state labels.
 style.textContent += `
-.mimo-rig [data-joint]{animation:none!important;transition:none!important;transform:none!important}
+.mimo-rig,.mimo-rig *,.mimo-rig [data-joint]{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}
 `;
 document.head.append(style);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();
