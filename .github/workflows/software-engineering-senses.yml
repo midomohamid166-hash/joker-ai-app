@@ -1,22 +1,23 @@
-name: Joker Software Engineering Ten-Sense Functional Tests
+name: Joker Specialist Ten-Sense Functional Suites
 on:
   push:
     branches:
       - feature/joker-full-upgrade
     paths:
       - 'lib/joker-specialist-executors.js'
+      - 'lib/joker-ai-specialist.js'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/game-development-ten-senses.functional.test.cjs'
       - 'tests/ui-design-ten-senses.functional.test.cjs'
       - 'tests/backend-services-ten-senses.functional.test.cjs'
       - 'tests/databases-ten-senses.functional.test.cjs'
       - 'joker-sensory-registry.js'
-      - 'joker-sensory-registry.js'
       - 'lib/api-handlers/dev-task.js'
       - 'server/tests/dev-task.test.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/joker-specialist-executors.test.cjs'
+      - 'tests/joker-ai-specialist.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - 'tests/specialist-workbench.browser.cjs'
       - '.github/workflows/software-engineering-senses.yml'
@@ -28,6 +29,9 @@ on:
       - 'lib/joker-specialist-executors.js'
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/joker-specialist-executors.test.cjs'
+      - 'lib/joker-ai-specialist.js'
+      - 'tests/joker-ai-specialist.test.cjs'
+      - 'joker-sensory-registry.js'
       - '.github/workflows/software-engineering-senses.yml'
 permissions:
   contents: read
@@ -47,6 +51,7 @@ jobs:
           - tests/ui-design-ten-senses.functional.test.cjs
           - tests/backend-services-ten-senses.functional.test.cjs
           - tests/databases-ten-senses.functional.test.cjs
+          - tests/joker-ai-specialist.test.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
