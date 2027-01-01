@@ -1,0 +1,55 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const executors=require("../lib/joker-specialist-executors.js");
+const task1="أنشئ مخطط قاعدة بيانات SQL لإدارة المستخدمين والطلبات، مع العلاقات والفهارس والقيود وسياسات RLS والمعاملات والنسخ الاحتياطي وخطة الأداء.";
+const files1={"db/schema.sql":`CREATE TABLE users (
+ id UUID PRIMARY KEY,
+ email TEXT NOT NULL UNIQUE,
+ created_at TIMESTAMP NOT NULL
+);
+CREATE TABLE orders (
+ id UUID PRIMARY KEY,
+ user_id UUID NOT NULL REFERENCES users(id),
+ amount DECIMAL NOT NULL CHECK(amount >= 0)
+);
+CREATE INDEX idx_orders_user ON orders(user_id);
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+CREATE POLICY users_owner ON users USING (id = auth.uid());
+BEGIN;
+INSERT INTO users(id,email) VALUES ('1','a');
+COMMIT;
+-- backup snapshot restore
+EXPLAIN ANALYZE SELECT * FROM orders;`};
+const task2="راجع قاعدة بيانات قديمة للمخزون، وحدد نقص العلاقات والفهارس والقيود والصلاحيات قبل اقتراح ترحيل آمن.";
+const files2={"db/legacy.sql":`CREATE TABLE inventory (id TEXT, item_name TEXT, quantity INTEGER);
+INSERT INTO inventory VALUES ('1','part',2);
+SELECT * FROM inventory;
+UPDATE inventory SET quantity=3 WHERE id='1';`};
+function run(task,files){return executors.executeSpecialist("databases",task,{files});}
+const names=["قراءة المخطط","فهم العلاقات","الاستعلامات","الفهارس","سلامة البيانات","الصلاحيات","التزامن","النسخ والاسترجاع","الأداء","جودة البيانات"];
+const expected1=["files:1","count:1","count:1","constraints:8","policies:2","transactions:2","matches:2","matches:3","matches:3","matches:5"];
+for(let i=0;i<10;i++)test("database sense "+(i+1)+" — "+names[i]+" returns a concrete result",()=>{
+ const out=run(task1,files1);
+ assert.equal(out.agentId,"databases");
+ assert.equal(out.senses.length,10);
+ assert.equal(out.senses[i].name,names[i]);
+ assert.equal(out.senses[i].actual,expected1[i]);
+ assert.equal(out.senses[i].executed,true);
+ assert.ok(out.senses[i].source);
+});
+test("second compound database audit distinguishes present and missing controls",()=>{
+ const out=run(task2,files2);
+ assert.deepEqual(out.senses.map(s=>s.actual),["files:1","count:0","count:0","constraints:0","policies:0","transactions:0","matches:3","matches:0","matches:0","matches:0"]);
+ assert.equal(out.artifacts.tables.length,1);
+ assert.equal(out.artifacts.foreignKeys,0);
+ assert.equal(out.artifacts.indexes,0);
+ assert.equal(out.artifacts.rls,0);
+ assert.equal(out.artifacts.constraints,0);
+});
+test("database specialist remains unverified until mobile workbench evidence is reviewed",()=>{
+ require("../joker-sensory-registry.js");
+ const agent=globalThis.JokerSensoryRegistry.getAgent("databases");
+ assert.equal(agent.senses.length,10);
+ assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
+});
