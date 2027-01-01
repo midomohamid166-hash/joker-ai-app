@@ -29,6 +29,8 @@ const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;ret
 const log=document.getElementById('senseLog'),progress=document.getElementById('senseProgress'),count=document.getElementById('senseCount');
 const all=scopedAgents.flatMap(a=>a.senses.map((s,i)=>({a,s,i,id:a.id+':'+i})));
 const rt=window.JokerSensoryRuntime;
+const stopButton=document.getElementById('stopSenses');
+if(stopButton){stopButton.hidden=true;stopButton.disabled=true;}
 const registerHorus=(sense,check)=>{try{rt?.registerCheck?.('horus',sense,check)}catch(_){}};
 async function horusHealth(){
  const response=await fetch('/api/health',{cache:'no-store'});
@@ -108,8 +110,8 @@ else if(x.a.id==='joker'&&x.i===7){status='جزئية';detail='يلزم طلب �
 }catch(e){status='متعطلة';detail=String(e.message||e)}
 results[x.id]={...base,status,detail};save();line(x.a.name+' / '+x.s.name+' : '+status+' — '+detail+' · '+base.commit.slice(0,7));refresh();
 }
-async function run(items){if(!await buildReady){line('موقوف: لم يتم التحقق من Preview للفرع المطلوب');return;}if(running)return;running=true;stop=false;log.parentElement.open=true;progress.max=all.length;progress.value=accepted().length;for(const x of items){if(stop)break;await check(x);await new Promise(r=>setTimeout(r,30))}running=false;line(stop?'توقف الفحص':'انتهى الفحص')}
-document.getElementById('runAllSenses').onclick=()=>run(all);document.getElementById('stopSenses').onclick=()=>{stop=true};
+async function run(items){if(!await buildReady){line('موقوف: لم يتم التحقق من Preview للفرع المطلوب');return;}if(running)return;running=true;stop=false;if(stopButton){stopButton.hidden=false;stopButton.disabled=false;}log.parentElement.open=true;progress.max=all.length;progress.value=accepted().length;for(const x of items){if(stop)break;await check(x);await new Promise(r=>setTimeout(r,30))}running=false;if(stopButton){stopButton.hidden=true;stopButton.disabled=true;}line(stop?'توقف الفحص':'انتهى الفحص')}
+document.getElementById('runAllSenses').onclick=()=>run(all);if(stopButton)stopButton.onclick=()=>{stop=true};
 for(const a of scopedAgents){const section=el('section','');section.className='panel';section.append(el('h3',a.name));for(const x of all.filter(z=>z.a.id===a.id)){const d=el('details',''),s=el('summary',x.s.name);const badge=el('span','');badge.className='senseBadge';s.append(badge);d.append(s);for(const [label,v] of [['تحس',x.s.what],['المصدر',x.s.source],['تعمل',x.s.action],['الإثبات',x.s.proofTest]])d.append(el('p',label+': '+v));const state=el('p','');state.id='check-'+x.id;const b=el('button','اختبر');b.onclick=()=>run([x]);d.append(state,b);section.append(d)}host.append(section)}refresh();
 buildReady.then(refresh);
 });
