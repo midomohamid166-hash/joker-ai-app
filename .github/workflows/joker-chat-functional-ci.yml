@@ -21,6 +21,8 @@ on:
       - 'tests/joker-brain-router.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-chat-functional-ci.yml'
+      - '.github/workflows/mimo-motion-evidence.yml'
+      - 'tests/mimo-motion-browser.cjs'
   workflow_dispatch:
 permissions:
   contents: read
