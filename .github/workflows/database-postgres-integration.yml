@@ -55,6 +55,30 @@ jobs:
           mkdir -p test-results
           node --test --test-timeout=30000 --test-reporter=tap tests/databases-postgres.integration.test.cjs > test-results/postgres-integration.tap
           cat test-results/postgres-integration.tap
+      - name: Independently verify canonical registry approval and pending records
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          require('./joker-sensory-registry.js');
+          const registry = globalThis.JokerSensoryRegistry;
+          const data = registry.getData();
+          const all = data.agents.flatMap(agent => agent.senses);
+          const verified = all.filter(sense => sense.status === 'verified' && sense.evidence);
+          const completeAgents = data.agents.filter(agent => agent.senses.length === 10 && agent.senses.every(sense => sense.status === 'verified' && sense.evidence));
+          const database = registry.getAgent('databases');
+          const backend = registry.getAgent('backend-services');
+          const pending = registry.getPendingEvidence();
+          assert.equal(data.agents.length, 25, 'canonical registry must contain 25 agents');
+          assert.equal(all.length, 250, 'canonical registry must contain 250 senses');
+          assert.equal(verified.length, 53, 'official evidence count must be 53/250 after database approval');
+          assert.equal(completeAgents.length, 5, 'five agents must have all ten senses verified');
+          assert.ok(database && database.senses.length === 10);
+          assert.ok(database.senses.every(s => s.status === 'verified' && s.evidence.includes('CI run 53151727312') && s.evidence.includes('c4bd0a95e367243c05164e574b53f4571798a322')));
+          assert.ok(backend && backend.senses.every(s => s.status === 'planned_not_tested' && s.evidence === null));
+          assert.equal(pending.length, 10, 'unapproved backend evidence must remain pending, not counted');
+          assert.ok(pending.every(e => e.agentId === 'backend-services'));
+          process.stdout.write(JSON.stringify({agents:data.agents.length,senses:all.length,verified:verified.length,completeAgents:completeAgents.length,pendingEvidence:pending.length}) + '\\n');
+          NODE
       - name: Display same-run PostgreSQL proof inside the real Joker workbench
         env:
           GITHUB_SHA: ${{ github.sha }}
