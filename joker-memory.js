@@ -8,7 +8,9 @@
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .trim().slice(0, MAX_TEXT);
   const normalize = value => clean(value).toLocaleLowerCase().replace(/\s+/g, " ");
-  const tokens = value => new Set((normalize(value)\n    .replace(/[\u0640\u064B-\u065F\u0670]/g, "")\n    .replace(/[أإآٱ]/g, "ا").match(/[\p{L}\p{N}]{2,}/gu) || []));
+  const tokens = value => new Set((normalize(value)
+    .replace(/[\u0640\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآٱ]/g, "ا").match(/[\p{L}\p{N}]{2,}/gu) || []));
   function create(options) {
     options = options || {};
     let storage = options.storage || null;
