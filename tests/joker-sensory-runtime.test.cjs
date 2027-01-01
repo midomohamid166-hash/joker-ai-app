@@ -26,10 +26,10 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,227);
  const softwareEngineering=senses.filter(x=>x.agentId==="software-engineering");
  assert.equal(softwareEngineering.length,10);
- assert.ok(softwareEngineering.every(x=>x.status==="verified"&&x.evidence.includes("38d18d4d3d5a62370e0a086a2f5e317079b539f4")&&x.evidence.includes("53141365994")));
+ assert.ok(softwareEngineering.every(x=>x.status==="planned_not_tested"&&x.evidence===null));
  const android=senses.filter(x=>x.agentId==="android-apps");
  assert.equal(android.length,10);
- assert.ok(android.every(x=>x.status==="verified"&&x.evidence.includes("8e187d0e4d2e2e9da050770e23d7b224a6ce27e8")&&x.evidence.includes("53141774976")));
+ assert.ok(android.every(x=>x.status==="planned_not_tested"&&x.evidence===null));
  assert.equal(api.snapshot().verifiedCount,0);
  assert.equal(api.forAgent("software-engineering").senses.length,10);
  assert.equal(api.forAgent("project-security").senses.length,10);
