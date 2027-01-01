@@ -15,7 +15,7 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  const senses=data.agents.flatMap(agent=>agent.senses.map(sense=>({agentId:agent.id,...sense})));
  assert.equal(senses.length,250);
  const verified=senses.filter(x=>x.status==="verified");
- assert.equal(verified.length,53);
+ assert.equal(verified.length,63);
  for(const [agentId,name] of [["joker","الذاكرة"],["horus","الواجهة"]]){
   const sense=verified.find(x=>x.agentId===agentId&&x.name===name);
   assert.ok(sense,agentId+" "+name);
