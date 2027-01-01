@@ -41,7 +41,11 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.ok(ui.every(x=>x.status==="verified"&&x.evidence.includes("53145275394")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
  const backend=senses.filter(x=>x.agentId==="backend-services");
  assert.equal(backend.length,10);
- assert.ok(backend.every(x=>x.status==="verified"&&x.evidence.includes("53146445131")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
+ assert.ok(backend.every(x=>x.status==="planned_not_tested"&&x.evidence===null));
+ const pending=fixture().api ? null : null;
+ const database=senses.filter(x=>x.agentId==="databases");
+ assert.equal(database.length,10);
+ assert.ok(database.every(x=>x.status==="verified"&&x.evidence.includes("53151727312")&&x.evidence.includes("c4bd0a95e367243c05164e574b53f4571798a322")));
  assert.equal(api.snapshot().verifiedCount,0);
  assert.equal(api.forAgent("software-engineering").senses.length,10);
  assert.equal(api.forAgent("project-security").senses.length,10);
