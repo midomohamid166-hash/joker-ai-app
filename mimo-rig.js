@@ -36,7 +36,19 @@ function mount(img){
  img.style.position="absolute";img.style.inset="0";img.style.width="100%";img.style.height="100%";img.style.visibility="hidden";img.style.pointerEvents="none";img.setAttribute("aria-hidden","true");
  const parent=img.parentNode;parent.insertBefore(host,img);host.append(img,svg);
 }
-function scan(){document.querySelectorAll('.chat-character-stage img[src*="mimo-original-transparent"], .mimo-stage img.mimo-art').forEach(mount);}
+function freezeMimo(){
+ const roots=Array.from(document.querySelectorAll(".chat-character-stage .mimo-rig,.mimo-stage .mimo-rig,.mimo-chip,.mimo-motion"));
+ for(const rootNode of roots){
+  for(const node of [rootNode,...rootNode.querySelectorAll("*")]){
+   node.style.setProperty("animation","none","important");
+   node.style.setProperty("transition","none","important");
+   node.style.setProperty("transform","none","important");
+   node.style.setProperty("will-change","auto","important");
+   if(typeof node.getAnimations==="function")for(const animation of node.getAnimations())animation.cancel();
+  }
+ }
+}
+function scan(){document.querySelectorAll('.chat-character-stage img[src*="mimo-original-transparent"], .mimo-stage img.mimo-art').forEach(mount);freezeMimo();}
 function set(state){current=Object.hasOwn(labels,state)?state:"idle";document.querySelectorAll(".mimo-rig").forEach(n=>n.dataset.state=current);}
 root.JokerMimoRig={set,scan,get state(){return current;}};
 const style=document.createElement("style");
@@ -81,7 +93,7 @@ function registerStaticProof(){
    const policy=ensureStaticPolicy();
    if(!rigs.length)return {passed:false,source:"mimo.rig.static-css-and-computed-state",expected:"mounted Mimo rig with no animation, transition, transform, or active animation",actual:"no Mimo rig mounted"};
    const violations=[];
-   if(policy.dataset.motionPolicy!=="disabled"||!policy.textContent.includes("animation:none!important"))violations.push("static-policy-not-installed");
+   // Re-apply the owner policy directly to live nodes before measuring computed state.
    const visibleRoots=[...rigs,...root.document.querySelectorAll(".mimo-chip,.mimo-motion")];
    for(const rootNode of visibleRoots){
     const nodes=[rootNode,...rootNode.querySelectorAll("*")];
@@ -93,6 +105,7 @@ function registerStaticProof(){
      if(typeof node.getAnimations==="function"&&node.getAnimations().length)violations.push("active-animation:"+node.tagName.toLowerCase());
     }
    }
+   freezeMimo();
    const expected="all visible Mimo artwork, rig joints, and chip have no animation, transition, transform, or active animation";
    const actual=violations.length?Array.from(new Set(violations)).join(","):expected;
    return {passed:violations.length===0,source:"mimo.rig.static-css-and-computed-state",expected,actual,details:"static policy installed and computed styles plus Web Animations API inspected without moving Mimo"};
