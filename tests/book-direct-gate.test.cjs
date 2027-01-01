@@ -41,7 +41,7 @@ test("server treats an ordinary question after an old book turn as normal chat",
    {role:"assistant",content:"الكتاب غير موجود"},
    {role:"user",content:"انت مين"}
   ],learning_context:"الكتاب المرجعي: 166 — stale context"}},res);
-  assert.equal(status,200);
+  assert.equal(status,200,JSON.stringify({status,payload,warnings}));
   assert.equal(payload.provider,"Joker Identity");
   assert.doesNotMatch(payload.reply,/الكتاب المطلوب|BOOK_NOT_AVAILABLE/);
   assert.ok(!warnings.some(line=>line.includes("BOOK_GATE_REJECTED")));
