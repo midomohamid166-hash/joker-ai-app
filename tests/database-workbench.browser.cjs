@@ -140,6 +140,8 @@ async function main() {
     assert.match(panelText, /ورشة تطوير جوكر/);
     assert.match(outputText, /تنفيذ الوكيل المتخصص: databases/);
     assert.match(outputText, /PostgreSQL 16 integration: 10\/10 PASS, 0 FAIL/);
+    assert.match(panelText, /تم تنفيذ اختبارات تكامل PostgreSQL 16: 10\/10 ناجحة، 0 فشل/);
+    assert.doesNotMatch(panelText, /لم يتم تشغيل اختبارات/);
     assert.match(outputText, new RegExp(commit));
     for (let i = 0; i < senseNames.length; i++) {
       assert.ok(outputText.includes(senseNames[i]), "workbench omitted sense: " + senseNames[i]);
