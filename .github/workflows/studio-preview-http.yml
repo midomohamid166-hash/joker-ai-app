@@ -1,0 +1,27 @@
+name: Studio preview HTTP evidence
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: [.github/workflows/studio-preview-http.yml]
+permissions:
+  contents: read
+jobs:
+  http:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check exact preview pages
+        shell: bash
+        run: |
+          set -u
+          base=https://joker-ai-74ak82c7u-joker-994d.vercel.app
+          mkdir -p evidence
+          printf 'Preview commit: ab06b05cef79b9e164c8bea5d63a18a1d6afc16b\n' | tee evidence/http.txt
+          for page in design-studio.html design-gallery.html media-studio.html video-studio.html cartoon-studio.html; do
+            code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$base/$page") || code="request_failed"
+            printf '%s %s\n' "$page" "$code" | tee -a evidence/http.txt
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-preview-http-ab06b05
+          path: evidence/http.txt
