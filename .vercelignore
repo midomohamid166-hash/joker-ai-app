@@ -1,2 +1,18 @@
 # Intentionally no ignore rules.
 # The app deploys the top-level api/ directory; the separate Vercel project rooted at /server deploys server/api/.
+
+# Deferred independent media/design studio: retained in Git, excluded from Joker output.
+design-studio.html
+design-gallery.html
+design-gallery-catalog.json
+media-studio.html
+video-studio.html
+cartoon-studio.html
+assets/gallery-backgrounds/**
+deferred-studio-tests/**
+.github/scripts/cartoon_studio_e2e.py
+.github/scripts/video_studio_e2e.py
+.github/workflows/cartoon-studio-e2e.yml
+.github/workflows/video-studio-e2e.yml
+tests/design-gallery.browser.test.cjs
+tests/design-studio.test.cjs

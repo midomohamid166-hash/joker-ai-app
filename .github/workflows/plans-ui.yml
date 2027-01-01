@@ -27,7 +27,10 @@ jobs:
             assert page.get_by_role('heading',name='الأساسي المجاني').is_visible()
             assert page.get_by_role('heading',name='المزايا المدفوعة الاختيارية').is_visible()
             assert page.get_by_text('لا توجد عملية شراء أو اشتراك مفعّل.',exact=False).is_visible()
-            assert page.get_by_role('button').count()==0
+            assert page.get_by_text('استوديو الصور والفيديو والكرتون: برنامج مستقل مؤجل').is_visible()
+            assert page.get_by_text('لا يلزم الدفع لاستخدام الأساسي.',exact=False).is_visible()
+            assert page.locator('section ul li').count() >= 12
+            assert page.get_by_role('button',name='شراء').count()==0
             page.screenshot(path='plans-mobile.png',full_page=True)
             page.get_by_role('link',name='العودة للرئيسية').click()
             page.wait_for_url('**/home.html')

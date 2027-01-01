@@ -8,7 +8,7 @@
 .top{position:sticky;top:0;z-index:4;padding:calc(14px + env(safe-area-inset-top)) 4% 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#160f25;border-bottom:1px solid #59416f}
 .wrap{max-width:1100px;margin:auto;padding:20px 14px calc(48px + env(safe-area-inset-bottom))}.muted{color:#c4b7d4;line-height:1.65;font-size:13px}
 h1{margin:6px 0;color:#f2d79e;font-size:clamp(25px,5vw,36px)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .stat,.project{background:linear-gradient(145deg,#261a3b,#191429);border:1px solid #604a76;border-radius:16px;padding:14px}
 .stat strong{display:block;font-size:25px;color:#f2cc7b}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -65,22 +65,22 @@ button.danger{border-color:#87536a!important}
 <section class="stats" aria-label="إحصائيات المشروعات">
  <article class="stat"><span class="muted">مشروعات البرامج</span><strong id="programCount">0</strong></article>
  <article class="stat"><span class="muted">مشروعات الألعاب</span><strong id="gameCount">0</strong></article>
- <article class="stat"><span class="muted">مشروعات التصميمات</span><strong id="designCount">0</strong></article>
+ 
 </section>
-<div class="toolbar"><button class="primary" id="newProgram">＋ مشروع برنامج</button><button class="primary" id="newGame">＋ مشروع لعبة</button><button class="primary" id="newDesign">＋ تصميم جديد</button></div>
+<div class="toolbar"><button class="primary" id="newProgram">＋ مشروع برنامج</button><button class="primary" id="newGame">＋ مشروع لعبة</button></div>
 <div class="toolbar" role="search" aria-label="البحث في المشروعات">
 <label for="projectSearch">بحث في المشروعات</label><input id="projectSearch" type="search" placeholder="اسم المشروع" autocomplete="off">
-<label for="projectKind">النوع</label><select id="projectKind"><option value="all">الكل</option><option value="program">برامج</option><option value="game">ألعاب</option><option value="design">تصميمات</option></select>
+<label for="projectKind">النوع</label><select id="projectKind"><option value="all">الكل</option><option value="program">برامج</option><option value="game">ألعاب</option></select>
 <label for="projectSort">الترتيب</label><select id="projectSort"><option value="default">الافتراضي</option><option value="az">الاسم تصاعديًا</option><option value="za">الاسم تنازليًا</option></select>
 <button id="clearSearch" type="button">مسح الفلاتر</button></div>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <section class="group"><h2>مشروعات البرامج</h2><div class="list" id="programs"></div></section>
 <section class="group"><h2>مشروعات الألعاب</h2><div class="list" id="games"></div></section>
-<section class="group"><h2>مشروعات التصميمات</h2><div class="list" id="designs"></div></section>
+
 </main>
 <script>
 (()=>{"use strict";
-const $=id=>document.getElementById(id),PROGRAM_KEY="joker.studio.v2",GAME_KEY="joker.game.projects.v2",DESIGN_KEY="joker.design.projects.v1";
+const $=id=>document.getElementById(id),PROGRAM_KEY="joker.studio.v2",GAME_KEY="joker.game.projects.v2";
 const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch{return[]}};
 function status(message){$("status").textContent=String(message||"");}
 function card(title,description,actions){const el=document.createElement("article");el.className="project";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=description;const row=document.createElement("div");row.className="actions";for(const action of actions){const b=document.createElement("button");b.type="button";b.textContent=action.label;if(action.danger)b.className="danger";b.addEventListener("click",action.run);row.append(b)}el.append(h,p,row);return el}
@@ -93,14 +93,8 @@ function previewProject(item,kind){
  try{frame.srcdoc=kind==="program"?JokerStudio.render(JokerStudio.validate(item.spec)):item.html;}catch(e){status("تعذر فتح المعاينة: "+e.message);return;}
  overlay.append(bar,frame);document.body.append(overlay);close.focus();
 }
-function previewDesign(item){const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:9999;background:#10091d;display:flex;flex-direction:column;padding:12px;gap:10px";const close=document.createElement("button");close.textContent="إغلاق المعاينة";const url=URL.createObjectURL(new Blob([item.svg],{type:"image/svg+xml"}));close.onclick=()=>{overlay.remove();URL.revokeObjectURL(url)};const image=document.createElement("img");image.src=url;image.alt=item.name||"تصميم محفوظ";image.style.cssText="max-width:100%;max-height:85vh;object-fit:contain;align-self:center";overlay.append(close,image);document.body.append(overlay);}
 function renderList(target,items,kind){const box=$(target);box.replaceChildren();if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=($("projectSearch").value.trim()||$("projectKind").value!=="all")?"لا توجد نتائج مطابقة للفلاتر.":"لا توجد مشروعات محفوظة هنا حتى الآن.";box.append(e);return}
- for(const item of items){if(kind==="design"){box.append(card(item.name||"تصميم بدون اسم","تصميم محفوظ على هذا الجهاز",[
-  {label:"معاينة التصميم",run:()=>previewDesign(item)},
-  {label:"تعديل التصميم",run:()=>location.href="./design-studio.html?project="+encodeURIComponent(item.id)},
-  {label:"تصدير SVG",run:()=>downloadSvg(item.name||"joker-design",item.svg||"")},
-  {label:"حذف",danger:true,run:()=>remove(DESIGN_KEY,item.id)}
- ]));}else if(kind==="program"){const spec=item.spec||{},pages=Array.isArray(spec.pages)?spec.pages.length:0;box.append(card(spec.name||"مشروع بدون اسم",pages+" صفحات · محفوظ على هذا الجهاز",[
+ for(const item of items){if(kind==="program"){const spec=item.spec||{},pages=Array.isArray(spec.pages)?spec.pages.length:0;box.append(card(spec.name||"مشروع بدون اسم",pages+" صفحات · محفوظ على هذا الجهاز",[
   {label:"تشغيل المعاينة",run:()=>previewProject(item,"program")},
   {label:"تصدير بيانات المشروع",run:()=>downloadJSON(spec.name||"joker-program",item)},
   {label:"تعديل المشروع",run:()=>location.href="./program-studio.html?project="+encodeURIComponent(item.id)},
@@ -116,16 +110,15 @@ function downloadJSON(name,item){const blob=new Blob([JSON.stringify(item,null,2
 function downloadSvg(name,svg){if(!svg){status("لا يوجد تصميم صالح للتصدير.");return}const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=String(name||"joker-design").replace(/[^\\p{L}\\p{N}_-]+/gu,"-")+".svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);status("بدأ تصدير ملف SVG.");}
 function download(name,html){if(!html){status("لا يوجد ملف HTML صالح للتصدير.");return}const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name.replace(/[^\p{L}\p{N}_-]+/gu,"-")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("بدأ تصدير نسخة HTML.");}
 function remove(key,id){if(!id)return;const label=key===PROGRAM_KEY?"البرنامج":key===GAME_KEY?"اللعبة":"التصميم";if(!confirm("حذف "+label+" من التخزين المحلي؟"))return;const items=read(key).filter(x=>x.id!==id);localStorage.setItem(key,JSON.stringify(items));render();status("تم حذف المشروع من هذا الجهاز.");}
-function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x.id==="string"),games=read(GAME_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.html==="string"),designs=read(DESIGN_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.svg==="string");$("programCount").textContent=programs.length;$("gameCount").textContent=games.length;$("designCount").textContent=designs.length;const query=$("projectSearch").value.trim().toLocaleLowerCase("ar"),kind=$("projectKind").value;
+function render(){const programs=read(PROGRAM_KEY).filter(x=>x&&x.spec&&typeof x.id==="string"),games=read(GAME_KEY).filter(x=>x&&typeof x.id==="string"&&typeof x.html==="string");$("programCount").textContent=programs.length;$("gameCount").textContent=games.length;const query=$("projectSearch").value.trim().toLocaleLowerCase("ar"),kind=$("projectKind").value;
 const matches=name=>String(name||"").toLocaleLowerCase("ar").includes(query);
-const shownPrograms=kind==="game"||kind==="design"?[]:programs.filter(x=>matches(x.spec.name));
-const shownGames=kind==="program"||kind==="design"?[]:games.filter(x=>matches(x.name));
-const shownDesigns=kind==="program"||kind==="game"?[]:designs.filter(x=>matches(x.name));
+const shownPrograms=kind==="game"?[]:programs.filter(x=>matches(x.spec.name));
+const shownGames=kind==="program"?[]:games.filter(x=>matches(x.name));
 const sort=$("projectSort").value;
-if(sort!=="default"){const compare=(a,b)=>String(a||"").localeCompare(String(b||""),"ar")*(sort==="az"?1:-1);shownPrograms.sort((a,b)=>compare(a.spec.name,b.spec.name));shownGames.sort((a,b)=>compare(a.name,b.name));shownDesigns.sort((a,b)=>compare(a.name,b.name));}
-renderList("programs",shownPrograms,"program");renderList("games",shownGames,"game");renderList("designs",shownDesigns,"design");
-$("programs").closest("section").hidden=kind==="game"||kind==="design";$("games").closest("section").hidden=kind==="program"||kind==="design";$("designs").closest("section").hidden=kind==="program"||kind==="game";
-status(query||kind!=="all"?"النتائج المطابقة: "+(shownPrograms.length+shownGames.length+shownDesigns.length):"");}
+if(sort!=="default"){const compare=(a,b)=>String(a||"").localeCompare(String(b||""),"ar")*(sort==="az"?1:-1);shownPrograms.sort((a,b)=>compare(a.spec.name,b.spec.name));shownGames.sort((a,b)=>compare(a.name,b.name));}
+renderList("programs",shownPrograms,"program");renderList("games",shownGames,"game");
+$("programs").closest("section").hidden=kind==="game";$("games").closest("section").hidden=kind==="program";
+status(query||kind!=="all"?"النتائج المطابقة: "+(shownPrograms.length+shownGames.length):"");}
 $("projectSort").addEventListener("change",render);$("projectSearch").addEventListener("input",render);$("projectKind").addEventListener("change",render);$("clearSearch").onclick=()=>{$("projectSearch").value="";$("projectKind").value="all";$("projectSort").value="default";status("");render();};
 const videoGroup=document.createElement("section");videoGroup.className="group";const videoTitle=document.createElement("h2");videoTitle.textContent="فيديوهات Runway";const videoList=document.createElement("div");videoList.className="list";videoGroup.append(videoTitle,videoList);$("games").closest("section").after(videoGroup);
 async function openVideo(item){
@@ -139,6 +132,6 @@ async function openVideo(item){
  overlay.append(close,video,note);document.body.append(overlay);
 }
 function renderVideos(){videoList.replaceChildren();const items=read("joker.video.projects.v1");if(!items.length){videoList.textContent="لا توجد فيديوهات محفوظة.";return;}for(const item of items){if(!item||!item.id)continue;if(!item.localFile){let url;try{url=new URL(item.url);if(url.protocol!=="https:")continue;}catch{continue;}}videoList.append(card(item.name||"فيديو",item.localFile?"ملف محلي + رابط المزود":"رابط المزود فقط؛ قد تنتهي صلاحيته.",[{label:"تشغيل الفيديو",run:()=>openVideo(item)}]))}}
-$("refresh").onclick=()=>{render();renderVideos();};renderVideos();$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";$("newDesign").onclick=()=>location.href="./design-studio.html";render();
+$("refresh").onclick=()=>{render();renderVideos();};renderVideos();$("newProgram").onclick=()=>location.href="./program-studio.html";$("newGame").onclick=()=>location.href="./game-studio.html";render();
 })();
 </script></body></html>
