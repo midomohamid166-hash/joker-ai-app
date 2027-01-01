@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Run ten independent functional checks
         run: node --test tests/software-engineering-ten-senses.functional.test.cjs
+      - name: Verify specialist outputs inside the actual development-task route
+        run: node --test server/tests/dev-task.test.js
