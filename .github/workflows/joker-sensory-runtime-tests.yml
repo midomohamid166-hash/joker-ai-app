@@ -18,6 +18,8 @@ on:
       - 'mimo-chat-state.js'
       - 'mimo-rig.js'
       - 'api/chat.js'
+      - 'lib/joker-specialist-executors.js'
+      - 'tests/joker-specialist-executors.test.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
   pull_request:
@@ -56,5 +58,8 @@ jobs:
           node --check joker-game-art-bridge.js
           node --check mimo-chat-state.js
           node --check api/chat.js
+          node --check lib/joker-specialist-executors.js
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test tests/joker-sensory-runtime.test.cjs
+      - name: Test twelve functional specialist executors
+        run: node --test tests/joker-specialist-executors.test.cjs
