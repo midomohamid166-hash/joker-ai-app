@@ -15,7 +15,8 @@ const files = {
     "export const video = 'video metadata';",
     "export const response_format = 'json_schema';",
     "export function evaluateAnswer(answer) { return assert(answer); }",
-    "export const accuracy = 'source coverage';"
+    "export const accuracy = 'source coverage';",
+    "// الذكاء الاصطناعي المدخلات السياق التخطيط الأدوات تعدد الوسائط قياس الدقة تقييم الإجابات"
   ].join("\n"),
   "src/ai/memory.js": "// الذاكرة المحلية\nexport function retrieveMemory(memoryContext, query) { return memoryContext; }",
   "assets/brief.png": "image metadata only",
@@ -56,11 +57,11 @@ test("AI specialist executes all ten distinct senses with evidence-backed result
 });
 
 test("AI memory retrieval uses only supplied memory and matching workspace memory files", () => {
-  const result = run({ memory: ["قرار سابق: احتفظ بإجابة مختصرة وواضحة", { text: "لا تستخدم مزودًا مدفوعًا" }] });
+  const result = run({ memory: ["الذاكرة: الرد مختصر", { text: "الأدوات: استخدم الأدوات المسموحة" }] });
   assert.equal(result.artifacts.memory.sources.length, 1);
   assert.ok(result.artifacts.memory.hits.length >= 1);
   assert.ok(result.artifacts.memory.suppliedHits >= 1);
-  assert.match(result.senses.find(s => s.name === "الذاكرة").actual, /^hits:2;sources:3$/);
+  assert.match(result.senses.find(s => s.name === "الذاكرة").actual, /^hits:3;sources:3$/);
 });
 
 test("AI tool use is allowlisted and refuses shell or network requests", () => {
