@@ -371,8 +371,11 @@ async function streamGroq(res, key, model, messages, parsed, deadline) {
       body: JSON.stringify({model, messages, temperature: 0.7, max_tokens: parsed.maxTokens, stream: true}),
       signal: AbortSignal.timeout(Math.max(1, Math.min(25000, deadline - Date.now())))
     });
-  } catch (_) { return false; }
-  if (!upstream.ok || !upstream.body) return false;
+  } catch (error) { return { networkError: true, error: String(error?.name || "NETWORK_ERROR") }; }
+  if (!upstream.ok || !upstream.body) {
+    const responseText=await upstream.text().catch(()=>"");let data={};try{data=responseText?JSON.parse(responseText):{};}catch(_){}
+    return {ok:false,status:upstream.status,headers:upstream.headers,data,responseText};
+  }
   const reader = upstream.body.getReader(), decoder = new TextDecoder();
   let buffer = "", started = false, complete = false;
   const cancel = () => { reader.cancel().catch(()=>{}); };
@@ -401,11 +404,11 @@ async function streamGroq(res, key, model, messages, parsed, deadline) {
       }
       if (complete) break;
     }
-    if (!started) return false;
+    if (!started) return {ok:true,status:upstream.status,headers:upstream.headers,data:{},responseText:"empty stream"};
     send(complete ? {type:"done"} : {type:"error", message:"انقطع البث قبل اكتمال الرد."});
     res.end(); return true;
   } catch (_) {
-    if (!started) return false;
+    if (!started) return {networkError:true,error:"STREAM_READ_ERROR"};
     if (!res.destroyed) { send({type:"error",message:"انقطع البث قبل اكتمال الرد."}); res.end(); }
     return true;
   } finally { res.removeListener("close",cancel); cancel(); }
@@ -582,7 +585,20 @@ module.exports = async function handler(req, res) {
     try {
       if (body.stream === true) {
         const streamed = await streamGroq(res, key, model, groqMessages, parsed, groqDeadline);
-        if (streamed) return;
+        if (streamed === true) return;
+        if (streamed && streamed.networkError) { providerAttempts.push({provider:"Groq",model,keyIndex:keyIndex+1,status:"NETWORK_ERROR"}); continue; }
+        if (streamed && streamed.status) {
+          const streamData=streamed.data||{};
+          providerAttempts.push({provider:"Groq",model,keyIndex:keyIndex+1,status:streamed.status,...(streamed.ok?{}:{error:safeProviderError(streamed,groqKeys)})});
+          if(streamed.status===401||streamed.status===403)authFailureCount++;
+          if(streamed.status===429){
+            sawRateLimit=true;retryAfter=Math.max(retryAfter,retrySeconds(streamed,streamData));
+            const rateMessage=streamData?.error?.message||"";
+            const dailyQuota=streamData?.error?.code==="rate_limit_exceeded"&&/requests per day|\\bRPD\\b/i.test(rateMessage);
+            if(dailyQuota){sawDailyQuota=true;break;}
+          }
+          continue;
+        }
       }
       const upstream = await providerFetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
