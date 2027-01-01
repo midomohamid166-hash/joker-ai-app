@@ -48,8 +48,13 @@ test("Mimo enters loading, transitions to thinking, speaks for a bounded duratio
   const [id, timer] = [...h.timers.entries()][0];
   assert.equal(timer.ms, 100);
   h.fire(id);
+  assert.equal(h.controller.state, "success");
+  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل", "بيفكر", "بيتكلم", "سعيد"]);
+  const [idleId, idleTimer] = [...h.timers.entries()][0];
+  assert.equal(idleTimer.ms, 1800);
+  h.fire(idleId);
   assert.equal(h.controller.state, "idle");
-  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل", "بيفكر", "بيتكلم", "ساكت"]);
+  assert.deepEqual(h.events.map(x => x.label), ["بيحمّل", "بيفكر", "بيتكلم", "سعيد", "ساكت"]);
 });
 
 test("Mimo caps long replies and does not allow stale requests to change the face", () => {
