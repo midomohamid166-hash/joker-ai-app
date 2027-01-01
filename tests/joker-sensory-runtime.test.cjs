@@ -50,7 +50,7 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.ok(ai.every(x=>x.status==="verified"&&x.evidence.includes("53153204160")&&x.evidence.includes("53153203911")));
  assert.equal(api.snapshot().verifiedCount,73);
  assert.equal(api.forAgent("software-engineering").senses.filter(x=>x.status==="verified"&&x.evidence).length,10);
- assert.equal(api.forAgent("joker").senses.filter(x=>x.status==="verified").length,0);
+ assert.equal(api.forAgent("joker").senses.filter(x=>x.status==="verified").length,1);
  assert.equal(api.forAgent("software-engineering").senses.length,10);
  assert.equal(api.forAgent("project-security").senses.length,10);
  for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);}
@@ -167,7 +167,7 @@ test("retained observations restore only their own sense counts after reload",()
 
 test("registered functional checks produce candidates but cannot create official verification",async()=>{
  const {api}=fixture();api.install();
- const sense="الثبات";
+ const sense="الصوت";
  assert.equal((await api.runCheck("mimo",sense)).passed,false);
  api.registerCheck("mimo",sense,()=>({passed:true,source:"mimo.rig.computed-style",expected:"animation:none;transform:none",actual:"animation:none;transform:none",details:"all joints inspected"}));
  const result=await api.runCheck("mimo",sense);
