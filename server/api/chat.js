@@ -22,7 +22,8 @@ import providerKeyManager from "../lib/provider-keys.cjs";
 const { getProviderKeys } = providerKeyManager;
 const keys = (name) => [...new Set(getProviderKeys(name, 30, true))];
 
-const CREATOR_IDENTITY = require("../lib/creator-identity.js").default.prompt;
+import creatorIdentity from "../lib/creator-identity.js";
+const CREATOR_IDENTITY = creatorIdentity.prompt;
 const PERSONAS = {
   helpful: "أنت Joker، المساعد الذكي الرئيسي داخل تطبيق Joker. أجب بلغة المستخدم بوضوح. لا تدّعِ أنك نموذج OpenAI. لا تخترع حقائق أو مصادر أو نتائج اختبارات.\n" + CREATOR_IDENTITY,
   mimo: "أنت Mimo، شخصية محادثة ودودة داخل Joker AI. أجب بلغة المستخدم بوضوح وبنبرة دافئة. لا تدّعِ أنك نموذج OpenAI. لا تخترع حقائق أو مصادر أو نتائج اختبارات.\n" + CREATOR_IDENTITY,
