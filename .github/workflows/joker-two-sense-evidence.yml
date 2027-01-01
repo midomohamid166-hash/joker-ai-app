@@ -110,8 +110,12 @@ jobs:
               assert.deepEqual(initialStats,{agents:'25',planned:'248',verified:'2',liveAgents:'25',liveSenses:'250',cards:2,panelVisible:true});
               const memoryCard=await page.locator('#canonicalCards').innerText();
               assert.match(memoryCard,/جوكر — الذاكرة/);
+              assert.match(memoryCard,/ميمو — الثبات/);
               assert.doesNotMatch(memoryCard,/عين حورس — الواجهة/);
-const stats=await page.evaluate(()=>({
+              const horusProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('horus','الواجهة'));
+              assert.equal(horusProof.passed,true,'Horus interface must pass its registered real-DOM dashboard check');
+              await page.waitForFunction(()=>document.querySelectorAll('#canonicalCards article.agent').length===3);
+              const stats=await page.evaluate(()=>({
                 agents:document.querySelector('#agentsN')?.textContent,
                 planned:document.querySelector('#plannedN')?.textContent,
                 verified:document.querySelector('#verifiedN')?.textContent,
