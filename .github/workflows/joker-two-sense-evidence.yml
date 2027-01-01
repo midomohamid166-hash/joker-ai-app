@@ -7,6 +7,7 @@ on:
       - 'joker-memory.js'
       - 'joker-sensory-registry.js'
       - 'joker-sensory-runtime.js'
+      - 'mimo-rig.js'
       - 'joker-horus-evidence.js'
       - 'horus-eye.html'
       - 'home.html'
