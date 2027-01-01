@@ -362,6 +362,27 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 .composer-wrap{padding:5px 6px max(5px,env(safe-area-inset-bottom))}
 .feed{padding:10px 7px}
 }
+
+/* Mobile header hit-target containment: keep the menu inside the viewport beside the identity pair. */
+@media(max-width:760px){
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 54px;align-items:center;min-width:0;overflow:visible}
+ .topbar>.top-left:first-child{grid-column:1;grid-row:1;min-width:0;width:100%;flex:initial}
+ .topbar>.joker-identity-pair{grid-column:2;grid-row:1;max-width:100%;min-width:0}
+ .topbar #menuBtn{display:grid;flex:0 0 34px;width:34px;min-width:34px;height:34px;place-items:center}
+ .topbar .top-title{max-width:100%;min-width:0}
+ .topbar .status{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:420px){
+ .topbar{grid-template-columns:minmax(0,1fr) auto;column-gap:4px;padding-inline:6px}
+ .topbar>.top-left:first-child{gap:5px}
+ .topbar .top-title{font-size:12px}
+ .topbar .status{font-size:9px}
+ .joker-identity-pair{gap:3px;padding:2px}
+ .joker-identity-pair .identity-portrait{width:39px;height:49px}
+ .joker-identity-pair .identity-portrait img{height:35px}
+ .joker-identity-pair .identity-portrait figcaption{font-size:8px;line-height:11px}
+}
+
 </style>
 
 <style id="joker-static-identity-pair">
