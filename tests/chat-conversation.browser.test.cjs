@@ -73,7 +73,7 @@ const assert = require("node:assert/strict");
     const composerBox=await page.locator("#composer").boundingBox();
     await page.mouse.move(composerBox.x+12,composerBox.y+12);await page.mouse.down();await page.mouse.move(composerBox.x+36,composerBox.y+12);await page.mouse.up();
     const observedSenses=await page.evaluate(()=>Object.fromEntries((window.JokerSensoryRuntime?.forAgent("joker")?.senses||[]).map(s=>[s.name,s.count])));
-    for(const sense of ["العين","اللمس والتفاعل","المكان","الحركة","التوازن والفيزياء","الكلام واللغة","الوقت والإيقاع","الجودة"])assert.ok((observedSenses[sense]||0)>0,"chat interaction must emit an actual "+sense+" observation");
+    for(const sense of ["العين","اللمس والتفاعل","المكان","الحركة","التوازن والفيزياء","الذاكرة","الكلام واللغة","الوقت والإيقاع","الجودة"])assert.ok((observedSenses[sense]||0)>0,"chat interaction must emit an actual "+sense+" observation");
     console.log("PASS Joker in-chat sensory telemetry: "+JSON.stringify(observedSenses));
 
 
