@@ -288,11 +288,16 @@ async function openRouterFallback(parsed, res, attempts, configured, reason, dea
   for (let index = 0; index < keys.length && Date.now() < deadline; index++) {
     const key = keys[index];
     try {
-      if(parsed.stream && await streamCloudSSE(res,{
-        url:"https://openrouter.ai/api/v1/chat/completions",
-        headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":process.env.OPENROUTER_SITE_URL||"https://joker-ai.app","X-Title":"Joker AI"},
-        body:{model,messages,temperature:0.7,max_tokens:parsed.maxTokens,stream:true}
-      },"OpenRouter",model,event=>event.choices?.[0]?.delta?.content,deadline))return true;
+      if(parsed.stream){
+        const streamed=await streamCloudSSE(res,{
+          url:"https://openrouter.ai/api/v1/chat/completions",
+          headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":process.env.OPENROUTER_SITE_URL||"https://joker-ai.app","X-Title":"Joker AI"},
+          body:{model,messages,temperature:0.7,max_tokens:parsed.maxTokens,stream:true}
+        },"OpenRouter",model,event=>event.choices?.[0]?.delta?.content,deadline);
+        if(streamed===true)return true;
+        if(streamed?.networkError){attempts.push({provider:"OpenRouter",model,status:"NETWORK_ERROR"});continue;}
+        if(streamed?.status){attempts.push({provider:"OpenRouter",model,status:streamed.status,...(streamed.ok?{}:{error:safeProviderError(streamed,keys)})});continue;}
+      }
       const upstream = await providerFetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "HTTP-Referer": process.env.OPENROUTER_SITE_URL || "https://joker-ai.app", "X-Title": "Joker AI" },
@@ -327,11 +332,16 @@ async function geminiFallback(parsed, res, attempts, configured, reason, deadlin
   for (let keyIndex = 0; keyIndex < keys.length && Date.now() < deadline; keyIndex++) {
     const key = keys[keyIndex];
     try {
-      if(parsed.stream && await streamCloudSSE(res,{
-        url:"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":streamGenerateContent?alt=sse",
-        headers:{"x-goog-api-key":key,"Content-Type":"application/json"},
-        body:{systemInstruction:{parts:[{text:parsed.persona}]},contents,generationConfig:{maxOutputTokens:parsed.maxTokens}}
-      },"Gemini",model,event=>(event.candidates?.[0]?.content?.parts||[]).map(part=>typeof part.text==="string"?part.text:"").join(""),deadline))return true;
+      if(parsed.stream){
+        const streamed=await streamCloudSSE(res,{
+          url:"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":streamGenerateContent?alt=sse",
+          headers:{"x-goog-api-key":key,"Content-Type":"application/json"},
+          body:{systemInstruction:{parts:[{text:parsed.persona}]},contents,generationConfig:{maxOutputTokens:parsed.maxTokens}}
+        },"Gemini",model,event=>(event.candidates?.[0]?.content?.parts||[]).map(part=>typeof part.text==="string"?part.text:"").join(""),deadline);
+        if(streamed===true)return true;
+        if(streamed?.networkError){attempts.push({provider:"Gemini",model,status:"NETWORK_ERROR"});continue;}
+        if(streamed?.status){attempts.push({provider:"Gemini",model,status:streamed.status,...(streamed.ok?{}:{error:safeProviderError(streamed,keys)})});continue;}
+      }
       const upstream = await providerFetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
@@ -419,8 +429,8 @@ async function streamCloudSSE(res, request, provider, model, extract, deadline) 
   try {
     upstream = await fetch(request.url, { method:"POST", headers:request.headers, body:JSON.stringify(request.body),
       signal:AbortSignal.timeout(Math.max(1, Math.min(25000, deadline-Date.now()))) });
-  } catch (_) { return false; }
-  if (!upstream.ok || !upstream.body) return false;
+  } catch (error) { return {networkError:true,error:String(error?.name||"NETWORK_ERROR")}; }
+  if (!upstream.ok || !upstream.body) {const responseText=await upstream.text().catch(()=>"");let data={};try{data=responseText?JSON.parse(responseText):{};}catch(_){}return {ok:false,status:upstream.status,headers:upstream.headers,data,responseText};}
   const reader=upstream.body.getReader(), decoder=new TextDecoder();
   let buffer="", started=false, terminal=false;
   const cancel=()=>{reader.cancel().catch(()=>{});};
@@ -450,10 +460,10 @@ async function streamCloudSSE(res, request, provider, model, extract, deadline) 
       }
       if(terminal)break;
     }
-    if(!started)return false;
+    if(!started)return {ok:true,status:upstream.status,headers:upstream.headers,data:{},responseText:"empty stream"};
     send({type:"done"});res.end();return true;
   }catch(_){
-    if(!started)return false;
+    if(!started)return {networkError:true,error:"STREAM_READ_ERROR"};
     if(!res.destroyed){send({type:"error",message:"انقطع البث قبل اكتمال الرد."});res.end();}
     return true;
   }finally{res.removeListener("close",cancel);cancel();}
