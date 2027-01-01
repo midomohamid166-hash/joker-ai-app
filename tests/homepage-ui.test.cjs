@@ -10,12 +10,12 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  const allCardNames=(await page.locator(".cards .card strong").allTextContents()).map(name=>name.trim()).sort();
  const visibleCardNames=(await page.locator(".cards .card:not([hidden]) strong").allTextContents()).map(name=>name.trim()).sort();
  const hiddenCardNames=(await page.locator(".cards .card[hidden] strong").allTextContents()).map(name=>name.trim()).sort();
- assert.equal(await page.locator(".cards .card").count(),10,"homepage contains exactly eight public cards and two owner-only cards");
- assert.equal(await page.locator(".cards .card:not([hidden])").count(),8,"exactly eight approved public feature cards are visible");
+ assert.equal(await page.locator(".cards .card").count(),11,"eight public cards, approved Horus entry, and two owner-only cards");
+ assert.equal(await page.locator(".cards .card:not([hidden])").count(),9,"eight approved public cards plus Horus");
  assert.equal(await page.locator(".cards .card[hidden]").count(),2,"exactly two owner-only cards remain hidden");
- assert.deepEqual(visibleCardNames,["الأمان والاختبار","الحفظ والمزامنة","المجاني والمدفوع","المتجر","الوكلاء","صانع البرامج","مكتبة الكتب","مشاريعي"].sort(),"visible homepage cards must match the approved names");
+ assert.deepEqual(visibleCardNames,["الأمان والاختبار","الحفظ والمزامنة","المجاني والمدفوع","𓂀 عين حورس 𓂀","المتجر","الوكلاء","صانع البرامج","مكتبة الكتب","مشاريعي"].sort(),"visible homepage cards must match the approved names");
  assert.deepEqual(hiddenCardNames,["بيانات النظام","لوحة الإدارة"].sort(),"only system status and admin dashboard are owner-only");
- assert.deepEqual(allCardNames,[...visibleCardNames,...hiddenCardNames].sort(),"all ten card names are accounted for");
+ assert.deepEqual(allCardNames,[...visibleCardNames,...hiddenCardNames].sort(),"all eleven card names are accounted for");
  assert.equal(await page.locator('.cards .card[href="game-studio.html"],.cards .card[href*="video-studio"],.cards .card[href*="media-studio"],.cards .card[href*="design-studio"]').count(),0,"paused game, video, and media/design studio cards must not appear; the approved program maker remains");
  assert.equal(await page.locator("#ownerDataStatus").isVisible(),false,"system stats link must stay hidden until owner verification");
  assert.equal(await page.locator("#ownerAdminDashboard").isVisible(),false,"admin dashboard link must stay hidden until owner verification");

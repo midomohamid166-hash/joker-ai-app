@@ -166,7 +166,12 @@ function validate(body) {
   const clientReference = referenceMatch ? { id: Number(referenceMatch[1]), title: referenceMatch[2].trim(), path: sourcePathMatch?.[1]?.trim() || "" } : null;
   const currentUserText = [...messages].reverse().find(message => message.role === "user")?.content || "";
   const explicitReference = explicitBookIntent(currentUserText);
-  const trustedBook = explicitReference ? resolveBookFromMessages(messages) : null;
+  const matchedClientBook = clientReference && JokerLearning?.books?.().find(book =>
+    Number(book.id) === clientReference.id && book.title === clientReference.title && book.path === clientReference.path);
+  // A client reference is only a selector; content is always read from the approved local catalog.
+  const trustedBook = explicitReference ? resolveBookFromMessages(messages) :
+    matchedClientBook && /(?:المرجع|مرجع|من الكتاب|from the reference)/i.test(currentUserText)
+      ? resolveBookFromMessages([{role:"user",content:"كتاب " + matchedClientBook.id}]) : null;
   const learningReference = trustedBook ? { id: trustedBook.id, title: trustedBook.title, path: trustedBook.path } : null;
   const activeLearningContext = explicitReference ? learningContext : "";
   const citationInstruction = learningReference

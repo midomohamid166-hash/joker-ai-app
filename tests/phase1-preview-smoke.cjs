@@ -49,7 +49,6 @@ const fs = require("node:fs");
     const pageErrors = [];
     browserPage.on("pageerror", error => pageErrors.push(error.message));
     await browserPage.goto(base + "/home.html", { waitUntil: "domcontentloaded" });
-    await browserPage.locator("#settingsBtn").click();
     const stamp = browserPage.locator('[data-testid="commit-sha"]');
     await stamp.waitFor({ state: "visible" });
     await browserPage.waitForFunction(value => document.querySelector('[data-testid="commit-sha"]')?.textContent.trim() === "Commit: " + value, expected, { timeout: 15000 });
