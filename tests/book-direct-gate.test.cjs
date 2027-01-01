@@ -34,14 +34,14 @@ test("server treats an ordinary question after an old book turn as normal chat",
  const warnings=[];
  console.warn=(...args)=>warnings.push(args.join(" "));
  try{
-  let status=0,payload;
-  const res={setHeader(){},status(n){status=n;return this;},json(value){payload=value;return this;}};
-  await handler({method:"POST",body:{messages:[
+  let status=0,payload,statusCalls=[],jsonCalls=0;
+  const res={setHeader(){},status(n){status=n;statusCalls.push(n);return this;},json(value){payload=value;jsonCalls++;return this;}};
+  const handlerResult=await handler({method:"POST",body:{messages:[
    {role:"user",content:"كتاب 166"},
    {role:"assistant",content:"الكتاب غير موجود"},
    {role:"user",content:"انت مين"}
   ],learning_context:"الكتاب المرجعي: 166 — stale context"}},res);
-  assert.equal(status,200,JSON.stringify({status,payload,warnings}));
+  assert.equal(status,200,JSON.stringify({status,payload,warnings,statusCalls,jsonCalls,handlerReturnedResponse:handlerResult===res}));
   assert.equal(payload.provider,"Joker Identity");
   assert.doesNotMatch(payload.reply,/الكتاب المطلوب|BOOK_NOT_AVAILABLE/);
   assert.ok(!warnings.some(line=>line.includes("BOOK_GATE_REJECTED")));
