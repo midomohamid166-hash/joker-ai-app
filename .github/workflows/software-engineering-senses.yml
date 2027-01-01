@@ -20,6 +20,7 @@ on:
       - 'tests/joker-sensory-runtime.test.cjs'
       - 'tests/specialist-workbench.browser.cjs'
       - '.github/workflows/software-engineering-senses.yml'
+      - '.github/workflows/joker-ten-senses.yml'
   pull_request:
     branches:
       - feature/joker-full-upgrade
