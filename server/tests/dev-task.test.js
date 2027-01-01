@@ -227,6 +227,7 @@ test("Android specialist produces all ten artifacts inside the real development-
   const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
   process.env.GROQ_API_KEY = "test-only";
   let capturedRequest = null;
+  const traceStart = runtime.recent().length;
   t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-android" }) };
@@ -256,5 +257,48 @@ test("Android specialist produces all ten artifacts inside the real development-
   assert.ok(a.performanceMarkers.includes("RecyclerView"));
   assert.deepEqual(a.testFiles, ["app/src/androidTest/MainTest.kt"]);
   assert.equal(r.payload.specialistExecution.senses.length, 10);
+  const expectedActuals = [
+    "files:3;elements:2", "events:ontouchlistener", "targets:1",
+    "viewport:true;responsive:1", "callbacks:1", "apis:RoomDatabase",
+    "apis:OkHttpClient", "declared:2", "markers:1", "files:1;assertions:1"
+  ];
+  assert.deepEqual(r.payload.specialistExecution.senses.map(s => s.actual), expectedActuals);
+  const trace = runtime.recent().slice(traceStart).filter(e => e.meta.agentId === "android-apps");
+  assert.equal(trace.length, 10);
+  assert.deepEqual(trace.map(e => e.meta.actual), expectedActuals);
+  assert.ok(trace.every(e => e.meta.source.startsWith("dev-workbench.android-apps.")));
   assert.equal(r.payload.applied, false);
+});
+
+test("Android specialist audits a constrained app as a second compound task", async t => {
+  const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-only";
+  const traceStart = runtime.recent().length;
+  let execution = null;
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-android-audit" }) };
+    const sent = JSON.parse(options.body);
+    execution = JSON.parse(sent.messages[1].content).specialistExecution;
+    return jsonResponse(proposal([{ path: "app/src/main/res/layout/login.xml", content: "<LinearLayout><Button/></LinearLayout>" }]));
+  };
+  const files = [
+    { path: "app/src/main/res/layout/login.xml", content: "<LinearLayout><Button/></LinearLayout>" },
+    { path: "app/src/main/MainActivity.kt", content: "override fun onCreate(){}; navController.navigate(\"home\")" },
+    { path: "app/src/main/AndroidManifest.xml", content: "<manifest></manifest>" }
+  ];
+  const r = await call({ task: "راجع تطبيق أندرويد قائمًا يواجه مشاكل في شاشة الدخول والتنقل، وحدد ما هو موجود وما ينقص قبل اقتراح إصلاح محدود", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
+  assert.equal(r.code, 200);
+  assert.equal(execution.agentId, "android-apps");
+  const expectedActuals = [
+    "files:2;elements:1", "events:", "targets:1", "viewport:false;responsive:0",
+    "callbacks:1", "apis:", "apis:", "declared:0", "markers:0", "files:0;assertions:0"
+  ];
+  assert.deepEqual(execution.senses.map(s => s.actual), expectedActuals);
+  const trace = runtime.recent().slice(traceStart).filter(e => e.meta.agentId === "android-apps");
+  assert.equal(trace.length, 10);
+  assert.deepEqual(trace.map(e => e.meta.actual), expectedActuals);
+  assert.ok(trace.every(e => e.meta.source.startsWith("dev-workbench.android-apps.")));
+  assert.equal(r.payload.applied, false);
+  assert.equal(r.payload.deployed, false);
 });
