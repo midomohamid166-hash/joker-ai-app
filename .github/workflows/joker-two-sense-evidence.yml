@@ -111,6 +111,7 @@ jobs:
               const memoryCard=await page.locator('#canonicalCards').innerText();
               assert.match(memoryCard,/جوكر — الذاكرة/);
               assert.match(memoryCard,/ميمو — الثبات/);
+              assert.match(memoryCard,/ميمو — الثبات/);
               assert.doesNotMatch(memoryCard,/عين حورس — الواجهة/);
               const horusProof=await page.evaluate(()=>window.JokerSensoryRuntime.runCheck('horus','الواجهة'));
               assert.equal(horusProof.passed,true,'Horus interface must pass its registered real-DOM dashboard check');
