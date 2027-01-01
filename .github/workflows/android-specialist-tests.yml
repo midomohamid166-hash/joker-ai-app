@@ -22,3 +22,5 @@ jobs:
         run: node tests/android-workspace-navigation.cjs
       - name: Test the real native Android app source
         run: node --test tests/android-apps-ten-senses.functional.test.cjs
+      - name: Validate local sensory proof runner syntax
+        run: node --check scripts/local-sensory-proof.cjs
