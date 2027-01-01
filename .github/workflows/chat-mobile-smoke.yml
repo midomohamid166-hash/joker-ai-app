@@ -58,6 +58,17 @@ jobs:
               const response=await page.goto('http://127.0.0.1:8766/chat.html?chat=1');
               assert.ok(response&&response.ok(),'chat page loads locally');
               await page.locator('.chat-character-stage').waitFor({state:'visible',timeout:20000});
+
+              const menu=page.locator('#menuBtn');
+              await menu.waitFor({state:'visible'});
+              const menuRect=await menu.boundingBox();
+              assert.ok(menuRect&&menuRect.x>=0&&menuRect.y>=0&&menuRect.x+menuRect.width<=390&&menuRect.y+menuRect.height<=844,'menu button must be fully inside 390x844 viewport: '+JSON.stringify(menuRect));
+              await menu.tap();
+              await page.locator('#drawer.show').waitFor({state:'visible'});
+              await page.locator('#overlay.show').waitFor({state:'visible'});
+              await page.locator('#overlay').tap({position:{x:380,y:820}});
+              await page.locator('#drawer:not(.show)').waitFor({state:'attached'});
+
               await page.waitForFunction(()=>[...document.querySelectorAll('.chat-character-stage img')].length===2&&[...document.querySelectorAll('.chat-character-stage img')].every(x=>x.complete&&x.naturalWidth>0),null,{timeout:20000});
               const dimensions=await page.locator('.chat-character-stage img').evaluateAll(items=>items.map(img=>{const r=img.getBoundingClientRect(),s=getComputedStyle(img);return {name:img.alt,width:r.width,height:r.height,display:s.display,animation:s.animationName,transform:s.transform};}));
               assert.equal(dimensions.length,2);
