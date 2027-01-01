@@ -12,6 +12,11 @@ on:
       - 'agents.html'
       - 'api/**'
       - 'tests/joker-ten-senses.browser.cjs'
+      - 'tests/specialist-workbench.browser.cjs'
+      - 'dev-workbench.js'
+      - 'lib/api-handlers/dev-task.js'
+      - 'lib/joker-specialist-executors.js'
+      - 'server/tests/dev-task.test.js'
       - '.github/workflows/joker-ten-senses.yml'
   workflow_dispatch:
 permissions:
@@ -39,6 +44,8 @@ jobs:
           exit 1
       - name: Test all ten senses honestly in the app
         run: node tests/joker-ten-senses.browser.cjs
+      - name: Verify ten specialist results through the actual mobile development workbench
+        run: node tests/specialist-workbench.browser.cjs
       - name: Upload screenshot and ten-senses report
         if: always()
         uses: actions/upload-artifact@v4
