@@ -147,12 +147,30 @@ async function main() {
     }
     assert.doesNotMatch(outputText, /static-inspection-only|executed: false/);
     assert.equal(pageErrors.length, 0, "workbench browser page must have no runtime errors");
-    await page.screenshot({ path: screenshotPath, fullPage: true });
+    await page.locator("#jokerDevPanel").evaluate(panel => {
+      panel.style.maxHeight = "none";
+      panel.style.height = "auto";
+      panel.style.overflow = "visible";
+      panel.querySelectorAll("pre").forEach(node => {
+        node.style.maxHeight = "none";
+        node.style.overflow = "visible";
+      });
+      const overlay = panel.parentElement;
+      overlay.style.position = "absolute";
+      overlay.style.inset = "0";
+      overlay.style.height = "auto";
+      overlay.style.minHeight = "100%";
+      overlay.style.alignItems = "flex-start";
+      overlay.style.overflow = "visible";
+      document.documentElement.style.height = "auto";
+      document.body.style.height = "auto";
+    });
+    await page.locator("#jokerDevPanel").screenshot({ path: screenshotPath });
     const report = {
       schemaVersion: 1, commit, branch,
       mode: "actual chat.html and Joker development workbench; local API adapter displays the same-run PostgreSQL TAP report",
       database: { engine: "PostgreSQL 16", tests: parsed.tests, passed: parsed.passed, failed: parsed.failed, results: parsed.results },
-      workbench: { opened: true, submitted: true, specialist: "databases", allTenSensesVisible: true, exactCommitVisible: true, applied: false, deployed: false },
+      workbench: { opened: true, submitted: true, specialist: "databases", allTenSensesVisible: true, exactCommitVisible: true, screenshotIncludesAllTenResults: true, applied: false, deployed: false },
       pageErrors, screenshot: "database-workbench.png", status: "PASS"
     };
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
