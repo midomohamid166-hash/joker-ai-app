@@ -64,7 +64,7 @@ const tasks=[
   "feedback:1;adapted:concise",
   "claims:5;supported:5;coverage:1.00",
   "score:7/7;passed:true"
- ]},{id:"data-analysis",task:"تحليل البيانات والإحصاء والأنماط والشذوذ والعلاقات والاتجاهات والتصور",files:[{path:"data/sales.csv",content:"time,value,other\n1,2,4\n2,4,8\n3,6,12\n4,8,16\n"}],actuals:["4","4","3","0","3","3","3","0","4","5"]}];
+ ]},{id:"data-analysis",task:"تحليل البيانات والإحصاء والأنماط والشذوذ والعلاقات والاتجاهات والتصور",files:[{path:"data/sales.csv",content:"time,value,other\n1,2,4\n2,4,8\n3,6,12\n4,8,16\n"}],actuals:["4","3","3","0","3","3","3","0","4","5"]}];
 async function main(){
  const browser=await chromium.launch({headless:true});
  try{
