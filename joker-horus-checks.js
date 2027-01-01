@@ -3,7 +3,9 @@
 document.addEventListener('DOMContentLoaded',()=>{
 const data=window.JokerSensoryRegistry?.getData(),host=document.getElementById('senseTests');if(!data||!host)return;
 const key='joker.horus.checks.v1', baseline=['القراءة','الإيد','الرجل','الذاكرة','الأخطاء','التجربة'];
-let results={},stop=false,running=false;try{results=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+let results={},stop=false,running=false;
+// Canonical accepted evidence is versioned in the repository; session probes are not approvals.
+const accepted=Object.freeze([]);
 let buildSha='غير معروف';
 const commit=()=>buildSha;
 const warning=document.getElementById('horusWarning');
@@ -23,10 +25,10 @@ if(runButton)runButton.disabled=false;
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 const log=document.getElementById('senseLog'),progress=document.getElementById('senseProgress'),count=document.getElementById('senseCount');
 const all=data.agents.flatMap(a=>a.senses.map((s,i)=>({a,s,i,id:a.id+':'+i})));
-function save(){try{localStorage.setItem(key,JSON.stringify(results))}catch{const w=document.getElementById('horusWarning');if(w){w.hidden=false;w.textContent='تعذر حفظ النتائج محليًا؛ لا تغلق الصفحة قبل مراجعتها.'}}}
+function save(){ /* Session results do not change canonical approvals. */ }
 function line(t){log.prepend(el('p',new Date().toLocaleTimeString()+' · '+t));while(log.children.length>150)log.lastChild.remove()}
-function status(x){return (results[x.id]?.commit===buildSha?results[x.id]?.status:null)||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
-function refresh(){count.dir='rtl';count.textContent='المثبتة: '+all.filter(x=>status(x)==='ناجحة').length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id]?.commit===buildSha?results[x.id]:null;n.textContent=status(x)==='ناجحة'?'مثبتة':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(status(x)==='ناجحة'?'مثبتة':status(x))+(v?' — '+v.detail+' · '+v.at+' · '+v.commit:' — لا يوجد دليل محفوظ');if(v)n.title=v.detail+' · '+v.at}}}
+function status(x){return (accepted.some(a=>a.id===x.id)?'ناجحة':null)|| (results[x.id]?.commit===buildSha?results[x.id]?.status:null)||((x.a.id==='joker'&&x.i===0)?'جزئية':(x.a.id==='horus'&&x.i===7)?'متعطلة':'بانتظار حدث')}
+function refresh(){count.dir='rtl';count.textContent='المثبتة: '+accepted.length+' من '+all.length;for(const x of all){const n=document.getElementById('check-'+x.id);if(n){const v=results[x.id]?.commit===buildSha?results[x.id]:null;n.textContent=accepted.some(a=>a.id===x.id)?'مثبتة':status(x)==='ناجحة'?'نجاح فحص غير معتمد':status(x);const badge=n.closest('details')?.querySelector('.senseBadge');if(badge)badge.textContent=n.textContent;n.textContent=(accepted.some(a=>a.id===x.id)?'مثبتة':status(x)==='ناجحة'?'نجاح فحص غير معتمد':status(x))+(v?' — '+v.detail+' · '+v.at+' · '+v.commit:' — لا يوجد دليل محفوظ');if(v)n.title=v.detail+' · '+v.at}}}
 async function check(x){
 const base={at:new Date().toISOString(),commit:commit()};let status='متعطلة',detail='لا يوجد موصل اختبار فعلي لهذه الوظيفة داخل التطبيق';
 try{
