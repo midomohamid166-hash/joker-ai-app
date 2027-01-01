@@ -1,0 +1,64 @@
+name: Joker chat and brain functional CI
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths:
+      - 'chat.html'
+      - 'api/chat.js'
+      - 'joker-brain-router.js'
+      - 'joker-central-brain.js'
+      - 'joker-memory.js'
+      - 'joker-understanding.js'
+      - 'joker-planning.js'
+      - 'joker-sensory-*.js'
+      - 'tests/chat-*.test.*'
+      - 'tests/chat-conversation.browser.test.cjs'
+      - 'tests/joker-brain-router.test.cjs'
+      - 'tests/joker-sensory-runtime.test.cjs'
+      - '.github/workflows/joker-chat-functional-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chat-and-brain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify exact source revision
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Tested commit: $GITHUB_SHA"
+      - name: Check server and brain syntax
+        run: |
+          node --check api/chat.js
+          node --check joker-brain-router.js
+          node --check joker-central-brain.js
+          node --check joker-memory.js
+          node --check joker-understanding.js
+          node --check joker-planning.js
+          node --check joker-sensory-runtime.js
+          node --check joker-sensory-registry.js
+      - name: Run provider, stream, fallback, chat UI, and brain tests
+        run: |
+          node --test tests/chat-fallback.test.js
+          node --test tests/chat-error-ui.test.cjs tests/chat-identity-ui.test.cjs
+          node --test tests/joker-brain-router.test.cjs
+          node --test tests/joker-sensory-runtime.test.cjs
+          node --test tests/chat-central-static.test.cjs tests/joker-central-brain.test.cjs tests/joker-understanding.test.cjs tests/joker-memory.test.cjs tests/joker-planning.test.cjs tests/joker-agent-router.test.cjs tests/joker-book-retrieval.test.cjs
+      - name: Install mobile browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run mobile conversation, memory restore, and image attachment proof
+        run: |
+          python3 -m http.server 8765 >/tmp/joker-chat-functional.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/chat.html >/dev/null && break; sleep 1; done
+          node tests/chat-conversation.browser.test.cjs
