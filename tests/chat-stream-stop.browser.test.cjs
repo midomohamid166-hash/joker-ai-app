@@ -5,10 +5,10 @@ const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
 const root=path.resolve(__dirname,"..");
-let requests=0,firstClosed=false,server;
+let requests=0,firstClosed=false,server,port;
 function send(res,event){if(!res.destroyed)res.write("data: "+JSON.stringify(event)+"\\n\\n");}
 server=http.createServer((req,res)=>{
- const url=new URL(req.url,"http://127.0.0.1:8765");
+ const url=new URL(req.url,"http://127.0.0.1");
  if(url.pathname==="/api/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,providers:{groq:true,gemini:true,openrouter:true}}));}
  if(url.pathname==="/api/chat"&&req.method==="POST"){
   let raw="";req.on("data",chunk=>raw+=chunk);req.on("end",()=>{
@@ -32,12 +32,13 @@ server=http.createServer((req,res)=>{
  res.writeHead(200,{"content-type":type});fs.createReadStream(file).pipe(res);
 });
 (async()=>{
- await new Promise(resolve=>server.listen(8765,"127.0.0.1",resolve));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ port=server.address().port;
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  try{
-  const response=await page.goto("http://127.0.0.1:8765/chat.html?chat=stream-stop",{waitUntil:"domcontentloaded"});
+  const response=await page.goto("http://127.0.0.1:"+port+"/chat.html?chat=stream-stop",{waitUntil:"domcontentloaded"});
   assert.ok(response&&response.ok());
   await page.locator("#prompt").waitFor();
   await page.locator("#prompt").fill("اختبر البث ثم أوقفه");
