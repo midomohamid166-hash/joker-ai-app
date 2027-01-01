@@ -151,7 +151,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(sense.status!=="verified"||!sense.evidence)continue;
     const card=document.createElement("article");card.className="agent";
     const title=document.createElement("h3");title.textContent=agent.name+" — "+sense.name+" — مثبت باختبار وظيفي";
-    const detail=document.createElement("p");detail.textContent="المصدر: "+sense.evidence.source+" · المتوقع: "+sense.evidence.expected+" · الفعلي: "+sense.evidence.actual+" · "+sense.evidence.details;
+    const detail=document.createElement("p");detail.textContent=typeof sense.evidence==="string"?sense.evidence:("المصدر: "+(sense.evidence.source||"غير مسجل")+" · المتوقع: "+(sense.evidence.expected||"غير مسجل")+" · الفعلي: "+(sense.evidence.actual||"غير مسجل")+" · "+(sense.evidence.details||""));
     card.append(title,detail);host.append(card);
    }
   }
