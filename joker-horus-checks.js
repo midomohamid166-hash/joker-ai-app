@@ -12,10 +12,12 @@ if(warning)warning.textContent='جاري التحقق';
 if(runButton)runButton.disabled=true;
 const buildReady=(async()=>{try{
  const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();
- if(!r.ok||!d.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||''))throw Error('تعذر التحقق من بصمة النشر');
+ if(!r.ok||!d.ok||!/^[a-f0-9]{7,40}$/i.test(d.commitSha||'')||d.branch!=='feature/joker-full-upgrade'||d.deployment?.environment!=='preview')throw Error('بيانات نشر غير مطابقة');
  buildSha=d.commitSha;
- if(warning)warning.textContent='لا يُحتسب النجاح دون دليل فعلي. البيئة: '+(d.deployment?.environment||'غير معروفة')+' · الفرع: '+(d.branch||'غير معروف')+' · Commit: '+buildSha+' · حالة النشر التلقائي غير متحققة.';
-}catch(e){if(warning)warning.textContent='تعذر التحقق من بيانات النشر';}
+ if(warning){warning.replaceChildren();warning.classList.remove('health-error');
+ const summary=document.createElement('div');summary.textContent='preview · '+d.branch+' · Commit: '+buildSha.slice(0,7);warning.append(summary);
+ const note=document.createElement('span');note.className='health-note';note.textContent='حالة النشر التلقائي غير متحققة';warning.append(note);}
+}catch(e){if(warning){warning.classList.add('health-error');warning.textContent='تعذر التحقق من بيانات النشر';}}
 if(runButton)runButton.disabled=false;
 })();
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
