@@ -9,7 +9,7 @@ function fixture(){
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-sensory-runtime.js"),"utf8"),sandbox);
  return {api:sandbox.JokerSensoryRuntime,data,store};
 }
-test("runtime indexes every specialist and all 130 tailored senses without falsely verifying them",()=>{
+test("runtime indexes every specialist and all 250 tailored senses without falsely verifying them",()=>{
  const {api,data}=fixture();api.install();
  const s=api.snapshot();assert.equal(s.agentCount,25);assert.equal(s.senseCount,250);
  const senses=data.agents.flatMap(agent=>agent.senses.map(sense=>({agentId:agent.id,...sense})));
