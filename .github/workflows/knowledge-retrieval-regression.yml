@@ -5,6 +5,7 @@ on:
     paths:
       - lib/joker-specialist-executors.js
       - tests/knowledge-token-retrieval.test.cjs
+      - tests/quality-unicode-requirements.test.cjs
       - tests/quality-inventory.test.cjs
       - tests/knowledge-ranked-retrieval.test.cjs
       - .github/workflows/knowledge-retrieval-regression.yml
@@ -18,4 +19,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/knowledge-token-retrieval.test.cjs tests/quality-inventory.test.cjs tests/knowledge-ranked-retrieval.test.cjs tests/project-management-dependencies.test.cjs
+      - run: node --test tests/quality-unicode-requirements.test.cjs tests/knowledge-token-retrieval.test.cjs tests/quality-inventory.test.cjs tests/knowledge-ranked-retrieval.test.cjs tests/project-management-dependencies.test.cjs
