@@ -177,9 +177,9 @@ test("Android specialist produces all ten artifacts inside the real development-
   };
   const files = [
     { path: "app/src/main/res/layout/main.xml", content: "<LinearLayout><Button/><EditText/></LinearLayout>" },
-    { path: "app/src/main/res/layout/main.html", content: "<meta name="viewport" content="width=device-width"><style>@media(max-width:600px){}</style>" },
+    { path: "app/src/main/res/layout/main.html", content: '<meta name="viewport" content="width=device-width"><style>@media(max-width:600px){}</style>' },
     { path: "app/src/main/MainActivity.kt", content: "view.setOnTouchListener { _, event -> true }; override fun onCreate(){}; val db=RoomDatabase(); val client=OkHttpClient(); RecyclerView(); navController.navigate('profile')" },
-    { path: "app/src/main/AndroidManifest.xml", content: "<manifest><uses-permission android:name="android.permission.CAMERA"/></manifest>" },
+    { path: "app/src/main/AndroidManifest.xml", content: '<manifest><uses-permission android:name="android.permission.CAMERA"/></manifest>' },
     { path: "app/src/androidTest/MainTest.kt", content: "assertEquals(2, add(1,1))" }
   ];
   const r = await call({ task: "طوّر تطبيق أندرويد مع اللمس والتنقل والتوافق والتخزين والشبكة والأذونات والأداء والاختبارات", files, auth: { url: "https://test.supabase.co", anonKey: "test-anon-key", accessToken: "test-access-token-long-enough-for-validation" } });
