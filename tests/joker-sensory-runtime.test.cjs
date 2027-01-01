@@ -11,9 +11,9 @@ function fixture(){
 }
 test("runtime indexes every specialist and all 130 tailored senses without falsely verifying them",()=>{
  const {api,data}=fixture();api.install();
- const s=api.snapshot();assert.equal(s.agentCount,13);assert.equal(s.senseCount,130);
+ const s=api.snapshot();assert.equal(s.agentCount,25);assert.equal(s.senseCount,250);
  const senses=data.agents.flatMap(agent=>agent.senses.map(sense=>({agentId:agent.id,...sense})));
- assert.equal(senses.length,130);
+ assert.equal(senses.length,250);
  const verified=senses.filter(x=>x.status==="verified");
  assert.equal(verified.length,2);
  for(const [agentId,name] of [["joker","الذاكرة"],["horus","الواجهة"]]){
@@ -23,7 +23,7 @@ test("runtime indexes every specialist and all 130 tailored senses without false
   assert.ok(sense.evidence.includes("ab06b05cef79b9e164c8bea5d63a18a1d6afc16b"));
   assert.ok(sense.evidence.includes("https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/53076327521/artifacts/18375962030"));
  }
- assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,128);
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,248);\n assert.equal(api.snapshot().verifiedCount,0);\n assert.equal(api.forAgent("software-engineering").senses.length,10);\n assert.equal(api.forAgent("project-security").senses.length,10);
  for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);}
 });
 test("real app observations update only matching agent sense channels and retain safe metadata",()=>{
@@ -67,7 +67,7 @@ test("speech and rhythm are classified separately from audio and movement",()=>{
  assert.ok(api.forAgent("joker").senses.find(x=>x.name==="الكلام واللغة").count===1);
  assert.ok(api.forAgent("joker").senses.find(x=>x.name==="الودن").count===0);
  assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="التوقيت").count===1);
- assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="الحركة").count===0);
+ assert.ok(api.forAgent("mimo").senses.find(x=>x.name==="الثبات").count===0);
 });
 
 test("all ten lab specialists emit scoped task, language, and output-validation observations",()=>{
@@ -134,4 +134,24 @@ test("retained observations restore only their own sense counts after reload",()
  assert.equal(senses.find(s=>s.name==="اللمس والتفاعل").count,1);
  assert.equal(senses.find(s=>s.name==="الودن").count,0);
  assert.ok(sandbox.JokerSensoryRuntime.forAgent("mimo").senses.every(s=>s.count===0));
+});
+
+test("registered functional checks alone can create runtime verification evidence",async()=>{
+ const {api}=fixture();api.install();
+ const sense="الثبات";
+ assert.equal((await api.runCheck("mimo",sense)).passed,false);
+ const off=api.registerCheck("mimo",sense,()=>({passed:true,source:"mimo.rig.computed-style",expected:"animation:none;transform:none",actual:"animation:none;transform:none",details:"all joints inspected"}));
+ const result=await api.runCheck("mimo",sense);
+ assert.equal(result.passed,true);
+ assert.equal(api.snapshot().verifiedCount,1);
+ assert.equal(api.forAgent("mimo").senses.find(x=>x.name===sense).status,"verified");
+ off();
+});
+test("Mimo registry has no movement sense and rig forcibly disables motion",()=>{
+ const {data}=fixture();
+ const mimo=data.agents.find(a=>a.id==="mimo");
+ assert.ok(mimo.senses.some(s=>s.name==="الثبات"));
+ assert.ok(!mimo.senses.some(s=>s.name==="الحركة"));
+ const rig=fs.readFileSync(path.join(__dirname,"..","mimo-rig.js"),"utf8");
+ assert.match(rig,/animation:none!important;transition:none!important;transform:none!important/);
 });
