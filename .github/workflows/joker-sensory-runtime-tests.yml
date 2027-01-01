@@ -4,6 +4,7 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'home.html'
       - 'tests/homepage-ui.test.cjs'
       - 'server/tests/**'
       - 'joker-personas.js'
@@ -20,6 +21,7 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - 'home.html'
       - 'tests/homepage-ui.test.cjs'
       - 'server/tests/**'
       - 'joker-personas.js'
