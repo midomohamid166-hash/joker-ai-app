@@ -32,6 +32,9 @@ test("all twelve specialist executors perform separate deterministic domain anal
   if(id==="databases"){
    assert.ok(out.senses.every(sense=>sense.executed===false),"database source inspection must not be misreported as live PostgreSQL execution");
    assert.equal(out.artifacts.executionMode,"static-inspection-only");
+  }else if(["project-management","library-knowledge","quality-testing"].includes(id)){
+   assert.ok(out.senses.some(sense=>sense.executed===true));
+   assert.ok(out.senses.some(sense=>sense.executed===false),"unavailable capabilities must not be reported as executed");
   }else{
    assert.ok(out.senses.every(sense=>sense.executed===true),id+" must execute all ten deterministic senses");
   }
