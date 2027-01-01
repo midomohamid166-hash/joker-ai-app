@@ -1,15 +1,15 @@
 (function(root){"use strict";
 const WORKERS=Object.freeze([
-{id:"character",agentId:"staff-1",name:"رسام الشخصيات",kind:"raster",senses:["فحص الجودة"]},
-{id:"buildings",agentId:"staff-2",name:"رسام المباني",kind:"raster",senses:["فحص الجودة"]},
-{id:"world",agentId:"staff-3",name:"رسام المدن والعوالم",kind:"raster",senses:["فحص الجودة"]},
-{id:"animals",agentId:"staff-4",name:"رسام الحيوانات",kind:"raster",senses:["فحص الجودة"]},
-{id:"materials",agentId:"staff-5",name:"فنان الخامات",kind:"raster",senses:["فحص الجودة"]},
-{id:"weather",agentId:"staff-6",name:"فنان الطبيعة والطقس",kind:"raster",senses:["فحص الجودة"]},
-{id:"maps",agentId:"staff-7",name:"رسام الخرائط",kind:"raster",senses:["فحص الجودة"]},
-{id:"motion",agentId:"staff-8",name:"محرك الشخصيات",kind:"motion",senses:["قراءة الحركات"]},
-{id:"audio",agentId:"staff-9",name:"مهندس الصوت",kind:"audio",senses:["فهم الكلام"]},
-{id:"qa",agentId:"staff-10",name:"المراجع والمختبر",kind:"qa",senses:["فهم المتطلبات","اعتماد الجودة"]}
+{id:"character",agentId:"staff-1",name:"رسام الشخصيات",kind:"raster",senses:["رؤية التفاصيل","تمييز الألوان","سماع الصوت","اللمس","الوضعيات","الحركة","التوازن","ذاكرة التصميم","التعبير","فحص الجودة"]},
+{id:"buildings",agentId:"staff-2",name:"رسام المباني",kind:"raster",senses:["رؤية الواجهات","قراءة اللافتات","تمييز الخامات","قياس الأبعاد","تحديد الموقع","حركة الأبواب","الإضاءة","ذاكرة المباني","فهم الطلب","فحص الجودة"]},
+{id:"world",agentId:"staff-3",name:"رسام المدن والعوالم",kind:"raster",senses:["رؤية المشهد","قراءة التضاريس","تحديد المواقع","قياس المسافات","إدراك العمق","الحركة","الطقس","ذاكرة العالم","ترتيب الأحداث","فحص الجودة"]},
+{id:"animals",agentId:"staff-4",name:"رسام الحيوانات",kind:"raster",senses:["رؤية التشريح","تمييز الفرو","سماع الأصوات","وضعيات الجسم","تحديد الموقع","الحركة","التوازن","ذاكرة الأنواع","التعبير","فحص الجودة"]},
+{id:"materials",agentId:"staff-5",name:"فنان الخامات",kind:"raster",senses:["رؤية التفاصيل","تمييز الألوان","إدراك الملمس","قياس الانعكاس","الإضاءة","تحديد السطح","الحركة","ذاكرة الخامات","فهم المواصفات","فحص الجودة"]},
+{id:"weather",agentId:"staff-6",name:"فنان الطبيعة والطقس",kind:"raster",senses:["رؤية الطقس","تمييز الضوء","سماع البيئة","قياس الرياح","تحديد المكان","إدراك الفصول","حركة المطر والثلج","ذاكرة المناخ","توقيت المؤثرات","فحص الجودة"]},
+{id:"maps",agentId:"staff-7",name:"رسام الخرائط",kind:"raster",senses:["قراءة الخرائط","تحديد الإحداثيات","قياس المسافات","إدراك الاتجاهات","كشف العوائق","تتبع المسارات","تحليل التضاريس","ذاكرة المواقع","فهم التعليمات","فحص الدقة"]},
+{id:"motion",agentId:"staff-8",name:"محرك الشخصيات",kind:"motion",senses:["رؤية الهيكل","قراءة الحركات","إدراك المفاصل","سماع التوقيت","اللمس والتفاعل","التوازن","الفيزياء","ذاكرة الحركات","مزامنة الإيقاع","فحص الأداء"]},
+{id:"audio",agentId:"staff-9",name:"مهندس الصوت",kind:"audio",senses:["سماع الأصوات","تمييز النغمات","قياس التردد","قياس مستوى الصوت","تحديد الاتجاه","كشف الضوضاء","مزامنة الصوت","ذاكرة المقاطع","فهم الكلام","فحص الجودة"]},
+{id:"qa",agentId:"staff-10",name:"المراجع والمختبر",kind:"qa",senses:["رؤية العيوب","فهم المتطلبات","اختبار التفاعل","اختبار المسارات","اكتشاف الأخطاء","قياس الأداء","اختبار التوافق","إعادة الاختبار","توثيق الأدلة","اعتماد الجودة"]}
 ]);
 const active=new Map();let sequence=0;
 function worker(id){return WORKERS.find(item=>item.id===id)||null;}
@@ -24,11 +24,11 @@ try{measurements=selected.kind==="raster"?rasterEvidence(output):structuredEvide
 const observations=[];
 if(selected.kind==="raster")observations.push({sense:"فحص الجودة",channel:"quality",source:"joker.lab."+selected.id+".raster-validation",expected:"valid-raster",actual:"valid-raster",details:measurements.format+" "+measurements.bytes+" bytes"});
 if(selected.id==="motion")observations.push({sense:"قراءة الحركات",channel:"motion",source:"joker.lab.motion.animations",expected:"animations-present",actual:"animations-present",details:String(measurements.animations)+" animation entries"});
-if(selected.id==="audio")observations.push({sense:"فهم الكلام",channel:"language",source:"joker.lab.audio.sound-list",expected:"sound-list-present",actual:"sound-list-present",details:String(measurements.sounds)+" sound entries"});
+if(selected.id==="audio")observations.push({sense:"فحص الجودة",channel:"quality",source:"joker.lab.audio.sound-contract",expected:"sound-contract-valid",actual:"sound-contract-valid",details:String(measurements.sounds)+" sound entries"});
 if(selected.id==="qa"){observations.push({sense:"فهم المتطلبات",channel:"quality",source:"joker.lab.qa.check-list",expected:"checks-present",actual:"checks-present",details:String(measurements.checks)+" checks"});observations.push({sense:"اعتماد الجودة",channel:"quality",source:"joker.lab.qa.acceptance-gates",expected:"acceptance-and-rejection-defined",actual:"acceptance-and-rejection-defined",details:"Both acceptance and rejection criteria exist"});}
 for(const item of observations)root.JokerSensoryRuntime?.observe(item.channel,{agentId:selected.agentId,sense:item.sense,source:item.source,expected:item.expected,actual:item.actual,status:"executed",details:item.details});
 active.delete(ticket.id);
-return Object.freeze({workerId:selected.id,agentId:selected.agentId,status:"executed",valid:true,measurements,senseObservations:observations,source:"joker-lab-orchestrator"});
+return Object.freeze({workerId:selected.id,agentId:selected.agentId,status:"executed",valid:true,measurements,workerSenses:selected.senses.slice(),senseObservations:observations,source:"joker-lab-orchestrator"});
 }
 function fail(ticket,error){const state=ticket&&active.get(ticket.id);if(!state)return false;active.delete(ticket.id);root.JokerSensoryRuntime?.observe("quality",{agentId:state.worker.agentId,source:"joker.lab."+state.worker.id+".failed",status:"failed",reason:String(error?.message||error).slice(0,180)});return true;}
 function snapshot(){return Object.freeze({workerCount:WORKERS.length,activeTasks:active.size,workers:WORKERS.map(w=>({id:w.id,agentId:w.agentId,name:w.name,kind:w.kind,senses:w.senses.slice()}))});}
