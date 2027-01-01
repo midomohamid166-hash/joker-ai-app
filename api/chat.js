@@ -525,7 +525,7 @@ function validationReason(body) {
   return null;
 }
 
-module.exports = async function localOllamaFallback(parsed, res, attempts, reason) {
+async function localOllamaFallback(parsed, res, attempts, reason) {
   const rawUrl = process.env.JOKER_LOCAL_MODEL_URL;
   if (process.env.JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK !== "1" || !rawUrl) return false;
   const environment = process.env.VERCEL_ENV || process.env.NODE_ENV || "development";
@@ -735,5 +735,6 @@ async function handler(req, res) {
   return rejectChat(res, 503, "GROQ_UNAVAILABLE");
 };
 
-// Expose the same request validation path for integration tests.
+// Export the actual chat handler and its shared validation path.
+module.exports = handler;
 module.exports.validateChatRequest = validate;
