@@ -26,6 +26,8 @@ on:
       - 'dev-workbench.js'
       - 'lib/api-handlers/dev-task.js'
       - 'lib/joker-specialist-executors.js'
+      - 'lib/joker-ai-specialist.js'
+      - 'tests/joker-ai-specialist.test.cjs'
       - 'server/tests/dev-task.test.js'
       - '.github/workflows/joker-ten-senses.yml'
       - '.github/workflows/software-engineering-senses.yml'
