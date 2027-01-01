@@ -38,6 +38,30 @@ test("routes all twelve named specialist agents to their own ten-sense profile",
   for(const sense of result.specialist.senses)assert.ok(instruction.includes(sense),id+":"+sense);
  }
 });
+test("each routed specialist is the only active specialist and receives its own function and ten capabilities",()=>{
+ for(const [request,id] of [
+  ["راجع كود المشروع","software-engineering"],
+  ["ابني تطبيق أندرويد","android-apps"],
+  ["صمم لعبة","game-development"],
+  ["صمم واجهة","ui-design"],
+  ["راجع خدمات backend","backend-services"],
+  ["افحص قاعدة بيانات SQL","databases"],
+  ["استخدم الذكاء الاصطناعي","artificial-intelligence"],
+  ["حلل بيانات CSV","data-analysis"],
+  ["رتب مهام المشروع","project-management"],
+  ["راجع كتابًا ومرجعًا","library-knowledge"],
+  ["اختبر الجودة","quality-testing"],
+  ["افحص حماية المشروع","project-security"]
+ ]){
+  const selected=router.route(request);
+  assert.equal(selected.specialistId,id);
+  assert.equal(selected.parallelAgents,0);
+  assert.equal(selected.manager,"joker");
+  const instruction=router.systemInstruction(selected);
+  assert.ok(instruction.includes(selected.specialist.role));
+  assert.equal(selected.specialist.senses.length,10);
+ }
+});
 test("keeps general requests with Joker manager only",()=>{
  const result=router.route("اشرح لي الفكرة ببساطة");
  assert.equal(result.id,"joker-manager");assert.equal(result.parallelAgents,0);
