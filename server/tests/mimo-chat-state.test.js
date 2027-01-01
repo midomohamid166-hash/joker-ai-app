@@ -61,6 +61,7 @@ test("Mimo caps long replies and does not allow stale requests to change the fac
   const h = harness({ msPerChar: 100, maxTalkMs: 500 });
   const first = h.controller.startRequest();
   const second = h.controller.startRequest();
+  second.thinking();
   first.reply("old response");
   assert.equal(h.controller.state, "think");
   second.reply("x".repeat(100));
