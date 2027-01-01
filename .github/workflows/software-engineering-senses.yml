@@ -25,16 +25,21 @@ on:
 permissions:
   contents: read
 jobs:
-  software-engineering-senses:
+  specialist-functional-suites:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        suite:
+          - tests/software-engineering-ten-senses.functional.test.cjs
+          - server/tests/dev-task.test.js
+          - tests/android-apps-ten-senses.functional.test.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run ten independent functional checks
-        run: node --test tests/software-engineering-ten-senses.functional.test.cjs
-      - name: Verify specialist outputs inside the actual development-task route
-        run: node --test server/tests/dev-task.test.js
-      - name: Run ten independent Android specialist functional checks
-        run: node --test tests/android-apps-ten-senses.functional.test.cjs
+      - name: Run bounded functional suite
+        run: node --test --test-timeout=30000 ${{ matrix.suite }}
