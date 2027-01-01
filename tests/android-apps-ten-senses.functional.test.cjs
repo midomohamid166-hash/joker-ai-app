@@ -52,9 +52,9 @@ test("sense 10 — finds Android test files and assertion operations",()=>{
  assert.equal(out.artifacts.assertions,2);
 });
 
-test("registry records ten reviewed Android senses with two compound task traces",()=>{
+test("registry keeps fixture-tested Android senses pending live app proof",()=>{
  require("../joker-sensory-registry.js");
  const agent=globalThis.JokerSensoryRegistry.getAgent("android-apps");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(sense=>sense.status==="verified"&&sense.evidence.includes("53141774976")&&sense.evidence.includes("two Android compound tasks")));
+ assert.ok(agent.senses.every(sense=>sense.status==="planned_not_tested"&&sense.evidence===null));
 });
