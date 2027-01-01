@@ -59,14 +59,6 @@ function drawMotionEvidence(){
  for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:4 · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual+' · '+e.meta.status;motionHost.append(p);}
 }
 drawMotionEvidence();window.JokerSensoryRuntime?.subscribe?.(drawMotionEvidence);
-const memoryHost=document.createElement('section');if(panel)panel.append(memoryHost);
-function drawMemoryEvidence(){
- const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الذاكرة'&&e.meta?.source==='joker.memory.search');
- memoryHost.replaceChildren();const h=document.createElement('h4');h.textContent='بحث ذاكرة جوكر — غير معتمد';memoryHost.append(h);
- if(!rows.length){const p=document.createElement('p');p.textContent='ابحث في ذاكرة جوكر من المحادثة ثم ارجع إلى حورس.';memoryHost.append(p);return;}
- for(const e of rows.slice(-5).reverse()){const p=document.createElement('p');p.textContent='joker:6 · '+new Date(e.at).toLocaleString()+' · '+e.meta.actual+' · '+e.meta.status+' · دون حفظ نص البحث';memoryHost.append(p);}
-}
-drawMemoryEvidence();window.JokerSensoryRuntime?.subscribe?.(drawMemoryEvidence);
 const languageHost=document.createElement('section');if(panel)panel.append(languageHost);
 function drawLanguage(){
  const rows=(window.JokerSensoryRuntime?.recent?.()||[]).filter(e=>e.meta?.agentId==='joker'&&e.meta?.sense==='الكلام واللغة'&&e.meta?.source==='joker.reply.received');
