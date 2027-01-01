@@ -15,7 +15,7 @@ on:
       - 'joker-sensory-runtime.js'
       - 'joker-sensory-registry.js'
       - 'joker-game-art-bridge.js'
-      - 'mimo-chat-state.js'
+      - 'mimo-chat-state.js'\n      - 'mimo-rig.js'
       - 'api/chat.js'
       - 'tests/joker-sensory-runtime.test.cjs'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
@@ -54,5 +54,5 @@ jobs:
           node --check joker-game-art-bridge.js
           node --check mimo-chat-state.js
           node --check api/chat.js
-      - name: Test 13 agents and 130 scoped sense channels
+      - name: Test 25 agents and 250 scoped sense channels
         run: node --test tests/joker-sensory-runtime.test.cjs
