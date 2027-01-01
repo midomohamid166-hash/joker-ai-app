@@ -2,17 +2,29 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
 function fixture(){
- const data=JSON.parse(fs.readFileSync(path.join(__dirname,"..","joker-sensory-registry.js"),"utf8").match(/const DATA=(\{.*\});root\.JokerSensoryRegistry/s)[1]);
  const store=new Map(),sandbox={Date,Math,JSON,String,Object,Array,RegExp,Set,Map,Promise,Error,console};
  sandbox.globalThis=sandbox;sandbox.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};
- sandbox.JokerSensoryRegistry={getData:()=>data};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-sensory-registry.js"),"utf8"),sandbox);
+ const data=sandbox.JokerSensoryRegistry.getData();
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","joker-sensory-runtime.js"),"utf8"),sandbox);
  return {api:sandbox.JokerSensoryRuntime,data,store};
 }
 test("runtime indexes every specialist and all 130 tailored senses without falsely verifying them",()=>{
  const {api,data}=fixture();api.install();
  const s=api.snapshot();assert.equal(s.agentCount,13);assert.equal(s.senseCount,130);
- for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);assert.ok(row.senses.every(x=>x.status==="planned_not_tested"));}
+ const senses=data.agents.flatMap(agent=>agent.senses.map(sense=>({agentId:agent.id,...sense})));
+ assert.equal(senses.length,130);
+ const verified=senses.filter(x=>x.status==="verified");
+ assert.equal(verified.length,2);
+ for(const [agentId,name] of [["joker","الذاكرة"],["horus","الواجهة"]]){
+  const sense=verified.find(x=>x.agentId===agentId&&x.name===name);
+  assert.ok(sense,agentId+" "+name);
+  assert.equal(sense.status,"verified");
+  assert.ok(sense.evidence.includes("ab06b05cef79b9e164c8bea5d63a18a1d6afc16b"));
+  assert.ok(sense.evidence.includes("https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/53076327521/artifacts/18375962030"));
+ }
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,128);
+ for(const agent of data.agents){const row=api.forAgent(agent.id);assert.equal(row.senses.length,10);}
 });
 test("real app observations update only matching agent sense channels and retain safe metadata",()=>{
  const {api}=fixture();api.install();
