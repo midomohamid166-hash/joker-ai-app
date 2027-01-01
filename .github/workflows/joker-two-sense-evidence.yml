@@ -1,0 +1,101 @@
+name: Joker two-sense evidence
+on:
+  push:
+    branches: [feature/joker-full-upgrade]
+    paths: [.github/workflows/joker-two-sense-evidence.yml]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ab06b05cef79b9e164c8bea5d63a18a1d6afc16b
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run real UI evidence
+        run: |
+          mkdir -p test-results/two-senses
+          python3 -m http.server 8765 --bind 127.0.0.1 >test-results/two-senses/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const dir='test-results/two-senses';
+          const commit='ab06b05cef79b9e164c8bea5d63a18a1d6afc16b';
+          const report={commit,mode:'local server, real application UI, no provider calls',counter:'0/130 pending user approval',steps:[],results:{}};
+          const log=(step,data={})=>{const row={at:new Date().toISOString(),step,...data};report.steps.push(row);console.log(JSON.stringify(row));};
+          (async()=>{
+            const actual=require('node:child_process').execSync('git rev-parse HEAD').toString().trim();
+            assert.equal(actual,commit);
+            const browser=await chromium.launch({headless:true});
+            const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const page=await context.newPage();
+            const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+            const base='http://127.0.0.1:8765';
+            try{
+              await page.goto(base+'/chat.html',{waitUntil:'domcontentloaded'});
+              await page.locator('#menuBtn').click();
+              await page.locator('#drawerNew').click();
+              const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.local.v1')));
+              const id=saved.activeId;
+              assert.ok(id && saved.chats.some(c=>c.id===id));
+              log('Created unique conversation through UI',{id});
+              await page.reload({waitUntil:'domcontentloaded'});
+              const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('joker.local.v1')));
+              assert.equal(restored.activeId,id);
+              assert.ok(restored.chats.some(c=>c.id===id));
+              await page.locator('#menuBtn').click();
+              const active=page.locator('#drawerHistory .history-item.active');
+              await active.waitFor({state:'visible'});
+              assert.equal(await active.count(),1);
+              await page.screenshot({path:dir+'/joker-local-storage.png'});
+              log('Reload restored active conversation',{id,visibleHistory:await active.innerText()});
+              // Remove only the test conversation from this isolated browser context.
+              await page.evaluate(id=>{const k='joker.local.v1',d=JSON.parse(localStorage.getItem(k));d.chats=d.chats.filter(c=>c.id!==id);d.activeId=d.chats[0]?.id||null;localStorage.setItem(k,JSON.stringify(d));},id);
+              const cleaned=await page.evaluate(id=>!JSON.parse(localStorage.getItem('joker.local.v1')).chats.some(c=>c.id===id),id);
+              assert.ok(cleaned);log('Test conversation removed',{cleaned});
+              report.results.jokerLocalStorage={status:'PASS',id,restored:true,cleaned,screenshot:'joker-local-storage.png',scope:'Joker chat conversation persistence, not cross-device memory'};
+            }catch(e){report.results.jokerLocalStorage={status:'FAIL',error:String(e)};log('Storage failure',{error:String(e)});}
+            try{
+              await page.goto(base+'/home.html',{waitUntil:'domcontentloaded'});
+              await page.locator('a.horus-entry').click();
+              await page.waitForURL('**/horus-eye.html');
+              await page.locator('#sensoryLivePanel').waitFor({state:'visible'});
+              const title=await page.title();
+              assert.match(title,/حورس/);
+              const panel=page.locator('#sensoryLivePanel');
+              const text=await panel.innerText();
+              assert.ok(text.trim());
+              const agents=await page.locator('#sensoryAgentsLive').innerText();
+              const senses=await page.locator('#sensorySensesLive').innerText();
+              assert.equal(agents,'13');assert.equal(senses,'130');
+              await panel.screenshot({path:dir+'/horus-live-panel.png'});
+              await page.screenshot({path:dir+'/horus-navigation.png',fullPage:true});
+              log('Horus opened via home card',{title,agents,senses,panelText:text.slice(0,2000)});
+              report.results.horusEye={status:'PASS',title,agents,senses,screenshot:'horus-live-panel.png',navigationScreenshot:'horus-navigation.png'};
+            }catch(e){report.results.horusEye={status:'FAIL',error:String(e)};log('Horus failure',{error:String(e)});}
+            report.pageErrors=errors;
+            await browser.close();
+            fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));
+            console.log(JSON.stringify(report,null,2));
+            if(Object.values(report.results).some(x=>x.status!=='PASS'))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-two-senses-ab06b05
+          path: test-results/two-senses/
+          if-no-files-found: error
+          retention-days: 14
