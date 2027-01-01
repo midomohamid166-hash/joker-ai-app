@@ -55,10 +55,13 @@ test("dev task endpoint never returns a fabricated proposal without a key", asyn
 test("dev task endpoint returns bounded proposal and explicitly does not apply it", async t => {
   const oldKey = process.env.GROQ_API_KEY, oldFetch = globalThis.fetch;
   process.env.GROQ_API_KEY = "test-only";
-  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey; globalThis.fetch = oldFetch; });
+  const traceStart = runtime.recent().length;
+  let routeExecution = null;
+  t.after(() => { if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldFetch; globalThis.fetch = oldFetch; });
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
     const sent = JSON.parse(options.body);
+    routeExecution = JSON.parse(sent.messages[1].content).specialistExecution;
     assert.equal(sent.messages[0].role, "system");
     assert.match(sent.messages[0].content, /do NOT execute code/i);
     const request = JSON.parse(sent.messages[1].content);
@@ -83,9 +86,19 @@ test("dev task endpoint returns bounded proposal and explicitly does not apply i
   assert.deepEqual(r.payload.specialistExecution.artifacts.requirements, ["المطلوب: يجب الحفاظ على صحة ناتج الجمع"]);
   assert.deepEqual(r.payload.specialistExecution.artifacts.testFiles, ["tests/agent.test.js"]);
   assert.equal(r.payload.specialistExecution.artifacts.quality.passed, true);
+  const expectedActuals = [
+    "declarations:1", "modules:3", "requirements:1", "resolved:1/1",
+    "diagnostics:0", "recommendations:0", "indexed:3", "tests:1;assertions:2",
+    "snapshot-files:3", "gate:passed"
+  ];
+  assert.deepEqual(routeExecution.senses.map(s => s.actual), expectedActuals);
+  const trace = runtime.recent().slice(traceStart).filter(e => e.meta.agentId === "software-engineering");
+  assert.equal(trace.length, 10, "the natural task route must emit one trace event per executed sense");
+  assert.deepEqual(trace.map(e => e.meta.actual), expectedActuals, "trace must contain each actual sense result, not a generic SUCCESS label");
+  assert.ok(trace.every(e => e.meta.source.startsWith("dev-workbench.software-engineering.")));
   const senses = runtime.forAgent("software-engineering").senses;
   assert.equal(senses.length, 10);
-  assert.ok(senses.every(sense => sense.count > 0), "all ten specialist senses receive the file-analysis execution event");
+  assert.ok(senses.every(sense => sense.count > 0), "all ten specialist senses receive task-specific trace events");
 });
 
 test("dev task endpoint rejects model output that escapes the exact allowed file list", async t => {
