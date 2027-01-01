@@ -6,6 +6,7 @@ on:
       - 'tests/databases-postgres.integration.test.cjs'
       - 'tests/database-workbench.browser.cjs'
       - 'dev-workbench.js'
+      - 'joker-sensory-registry.js'
       - '.github/workflows/database-postgres-integration.yml'
   pull_request:
     branches: [feature/joker-full-upgrade]
