@@ -369,7 +369,7 @@ async function streamGroq(res, key, model, messages, parsed, deadline) {
     upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({model, messages, temperature: 0.7, max_tokens: parsed.maxTokens, stream: true}),
-      signal: AbortSignal.timeout(Math.max(1, Math.min(25000, deadline - Date.now() + 16000)))
+      signal: AbortSignal.timeout(Math.max(1, Math.min(25000, deadline - Date.now())))
     });
   } catch (_) { return false; }
   if (!upstream.ok || !upstream.body) return false;
