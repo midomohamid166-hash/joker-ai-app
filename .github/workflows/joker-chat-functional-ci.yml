@@ -32,7 +32,7 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Verify exact source revision
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -56,8 +56,8 @@ jobs:
           node --test tests/chat-central-static.test.cjs tests/joker-central-brain.test.cjs tests/joker-understanding.test.cjs tests/joker-memory.test.cjs tests/joker-planning.test.cjs tests/joker-agent-router.test.cjs tests/joker-book-retrieval.test.cjs
       - name: Install mobile browser
         run: |
-          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.55.0
-          npx playwright install chromium
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Run mobile conversation, memory restore, and image attachment proof
         run: |
           python3 -m http.server 8765 >/tmp/joker-chat-functional.log 2>&1 &
