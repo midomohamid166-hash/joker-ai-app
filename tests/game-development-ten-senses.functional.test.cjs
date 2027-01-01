@@ -57,9 +57,9 @@ test("second compound game audit verifies present and missing systems across all
  assert.equal(out.artifacts.audio,0);
  assert.equal(out.artifacts.levels,2);
 });
-test("game specialist remains unverified until its mobile workbench evidence is reviewed",()=>{
+test("game specialist registry records all ten mobile workbench proofs",()=>{
  require("../joker-sensory-registry.js");
  const agent=globalThis.JokerSensoryRegistry.getAgent("game-development");
  assert.equal(agent.senses.length,10);
- assert.ok(agent.senses.every(s=>s.status==="planned_not_tested"&&s.evidence===null));
+ assert.ok(agent.senses.every(s=>s.status==="verified"&&s.evidence.includes("53144586309")&&s.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
 });
