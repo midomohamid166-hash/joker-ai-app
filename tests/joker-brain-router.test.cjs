@@ -126,3 +126,21 @@ test("retries cloud immediately after internet returns, even during cooldown",as
   assert.equal((await router.generate({messages:[]})).provider,"Cloud");
   assert.equal(cloudCalls,2);
 });
+
+test("a user-cancelled cloud stream does not cool down the next real-provider request",async()=>{
+  let calls=0,clock=1000;
+  const router=Router.create({
+    isOnline:()=>true,now:()=>clock,cooldownMs:60000,local:null,
+    cloud:async()=>{
+      calls++;
+      if(calls===1){const error=new Error("user stopped stream");error.name="AbortError";throw error;}
+      return {reply:"عاد الرد السحابي",provider:"Gemini",model:"flash-lite"};
+    }
+  });
+  await assert.rejects(router.generate({messages:[{role:"user",content:"أوقف"}]}),error=>error.name==="AbortError");
+  assert.equal(router.status().lastRoute.reason,"user_cancelled");
+  const result=await router.generate({messages:[{role:"user",content:"تابع"}]});
+  assert.equal(calls,2);
+  assert.equal(result.provider,"Gemini");
+  assert.equal(result.result.reply,"عاد الرد السحابي");
+});
