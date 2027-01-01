@@ -1,0 +1,28 @@
+name: Joker Software Engineering Ten-Sense Functional Tests
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+    paths:
+      - 'lib/joker-specialist-executors.js'
+      - 'tests/software-engineering-ten-senses.functional.test.cjs'
+      - '.github/workflows/software-engineering-senses.yml'
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+    paths:
+      - 'lib/joker-specialist-executors.js'
+      - 'tests/software-engineering-ten-senses.functional.test.cjs'
+      - '.github/workflows/software-engineering-senses.yml'
+permissions:
+  contents: read
+jobs:
+  software-engineering-senses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run ten independent functional checks
+        run: node --test tests/software-engineering-ten-senses.functional.test.cjs
