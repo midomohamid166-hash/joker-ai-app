@@ -15,6 +15,8 @@ on:
       - 'joker-sensory-runtime.js'
       - 'joker-sensory-registry.js'
       - 'joker-game-art-bridge.js'
+      - 'joker-lab-orchestrator.js'
+      - 'tests/joker-lab-orchestrator.test.cjs'
       - 'mimo-chat-state.js'
       - 'mimo-rig.js'
       - 'api/chat.js'
@@ -56,6 +58,7 @@ jobs:
         run: |
           node --check joker-sensory-runtime.js
           node --check joker-game-art-bridge.js
+          node --check joker-lab-orchestrator.js
           node --check mimo-chat-state.js
           node --check api/chat.js
           node --check lib/joker-specialist-executors.js
@@ -63,3 +66,5 @@ jobs:
         run: node --test tests/joker-sensory-runtime.test.cjs
       - name: Test twelve functional specialist executors
         run: node --test tests/joker-specialist-executors.test.cjs
+      - name: Test ten lab worker dispatch and sensory output mapping
+        run: node --test tests/joker-lab-orchestrator.test.cjs
