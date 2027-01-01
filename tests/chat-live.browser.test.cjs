@@ -58,8 +58,24 @@ async function readJson(response, label) {
       await route.fulfill({ status: 504, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: false, error: "Live API request timed out." }) });
       return;
     }
-    let data = {};
-    try { data = JSON.parse(body); } catch {}
+    let data = {}, contentType = upstream.headers.get("content-type") || "application/json";
+    if (contentType.includes("text/event-stream")) {
+      let reply = "", meta = {};
+      for (const line of body.split(/\\r?\\n/)) {
+        if (!line.startsWith("data:")) continue;
+        const raw = line.slice(5).trim();
+        if (!raw || raw === "[DONE]") continue;
+        try {
+          const event = JSON.parse(raw);
+          if (event.type === "meta") meta = event;
+          if (event.type === "delta") reply += event.text || "";
+          if (event.type === "error") data.error = event.message;
+        } catch {}
+      }
+      data = { ...data, provider: meta.provider || null, model: meta.model || null, reply };
+    } else {
+      try { data = JSON.parse(body); } catch {}
+    }
     upstreamCalls.push({ status: upstream.status, provider: data.provider || null, model: data.model || null, reply: data.reply || null, error: data.error || null, payload });
     console.log("LIVE_CHAT_UPSTREAM " + JSON.stringify({
       status: upstream.status, provider: data.provider || null, model: data.model || null,
@@ -67,7 +83,7 @@ async function readJson(response, label) {
       imageAttached: !!payload.messages?.some(message => !!message.image),
       providerAttempts: data.diagnostics?.attempts || []
     }));
-    await route.fulfill({ status: upstream.status, headers: { "content-type": "application/json" }, body });
+    await route.fulfill({ status: upstream.status, headers: { "content-type": contentType, "cache-control": "no-cache" }, body });
   });
 
   try {
