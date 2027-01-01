@@ -13,6 +13,8 @@ on:
       - 'tests/software-engineering-ten-senses.functional.test.cjs'
       - 'tests/android-apps-ten-senses.functional.test.cjs'
       - 'tests/joker-specialist-executors.test.cjs'
+      - 'tests/joker-sensory-runtime.test.cjs'
+      - 'tests/specialist-workbench.browser.cjs'
       - '.github/workflows/software-engineering-senses.yml'
   pull_request:
     branches:
