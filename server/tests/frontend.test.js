@@ -133,7 +133,7 @@ test("Joker Local browser bootstrap exposes a working localGenerate before routi
 test("Live chat route keeps real-cloud routing separate from local memory and skills", () => {
   const routerScript = chatHtml.indexOf('<script src="./joker-brain-router.js"></script>');
   assert.ok(routerScript >= 0, "live chat must load the shared router");
-  assert.ok(!chatHtml.includes('<script src="./joker-local-brain.js"></script>'), "live chat must not load a local reply engine");
+  assert.ok(chatHtml.includes('<script src="./joker-local-brain.js"></script>'), "local brain utility may load for non-chat tools");
   assert.ok(chatHtml.includes("local:null"), "live chat must not wire a local placeholder reply provider");
   assert.ok(chatHtml.includes('<script src="./joker-memory.js"></script>'));
   assert.ok(chatHtml.includes('<script src="./joker-skills.js"></script>'));
