@@ -88,11 +88,11 @@ test("same-origin chat rejects malformed JSON and invalid messages", async () =>
 test("same-origin chat reports missing provider configuration without leaking secrets", async t => {
   isolateKeys(t);
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.ok, true);
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.headers["x-joker-brain"], "local");
+  assert.equal(r.code, 503);
+  assert.equal(r.payload.ok, false);
+  assert.equal(r.payload.code, "AI_PROVIDERS_UNAVAILABLE");
+  assert.equal(r.payload.reply, undefined);
+  assert.equal(r.headers["x-joker-brain"], undefined);
   assert.doesNotMatch(JSON.stringify(r.payload), /test-key|Bearer/);
 });
 
@@ -161,13 +161,13 @@ test("GPT mode reports missing providers without requiring an OpenAI key", async
     persona: "gpt",
     messages: [{ role: "user", content: "hello" }]
   }});
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.ok, true);
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.payload.provider, "Joker Local");
+  assert.equal(r.code, 503);
+  assert.equal(r.payload.ok, false);
+  assert.equal(r.payload.code, "AI_PROVIDERS_UNAVAILABLE");
+  assert.equal(r.payload.reply, undefined);
 });
 
-test("same-origin chat uses Joker Local when Groq fails without calling another provider", async t => {
+test("same-origin chat fails clearly when Groq and all cloud fallbacks fail", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
@@ -181,10 +181,9 @@ test("same-origin chat uses Joker Local when Groq fails without calling another 
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
   assert.equal(seen.length, 1);
   assert.match(seen[0], /api\.groq\.com/);
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.headers["x-joker-fallback"], "groq_unavailable");
+  assert.equal(r.code, 503);
+  assert.equal(r.payload.code, "GROQ_UNAVAILABLE");
+  assert.equal(r.payload.reply, undefined);
 });
 
 test("same-origin chat preserves retry timing after provider rate limits", async t => {
@@ -194,15 +193,14 @@ test("same-origin chat preserves retry timing after provider rate limits", async
   process.env.GROQ_API_KEY = "rate-limited-key";
   globalThis.fetch = async () => jsonResponse({ error: "rate limited" }, 429, { "retry-after": "9" });
   const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: "hello" }] } });
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.ok, true);
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
+  assert.equal(r.code, 429);
+  assert.equal(r.payload.code, "GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(r.payload.reply, undefined);
+  assert.equal(r.headers["retry-after"], "9");
 });
 
 
-test("same-origin chat uses Joker Local after a Groq 429 without calling another provider", async t => {
+test("same-origin chat rejects local fallback after a Groq 429 when no cloud alternative is configured", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
@@ -218,12 +216,12 @@ test("same-origin chat uses Joker Local after a Groq 429 without calling another
   const r = await call(chat, { method: "POST", body: {
     messages: [{ role: "user", content: "hello" }]
   } });
-  assert.equal(seen.length, 1); // Groq only; local fallback handles the quota error.
+  assert.equal(seen.length, 1); // Groq was tried; no local substitute is allowed.
   assert.match(seen[0], /api\.groq\.com/);
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
+  assert.equal(r.code, 429);
+  assert.equal(r.payload.code, "GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(r.payload.reply, undefined);
+  assert.equal(r.headers["retry-after"], "864");
 });
 
 test("image messages route to Groq's free Qwen vision model", async t => {
@@ -249,7 +247,7 @@ test("image messages route to Groq's free Qwen vision model", async t => {
   assert.equal(r.payload.reply, "A test image.");
 });
 
-test("image messages stay Groq-only after a vision rate limit", async t => {
+test("image messages fail clearly after a vision rate limit when no cloud vision fallback is configured", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = oldFetch; });
@@ -277,12 +275,9 @@ test("image messages stay Groq-only after a vision rate limit", async t => {
   } });
   assert.equal(seen.length, 1);
   assert.match(seen[0], /api\.groq\.com/);
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
-  assert.equal(r.payload.diagnostics, undefined);
-  assert.match(r.payload.notice, /الحصة المتاحة حاليًا/);
+  assert.equal(r.code, 429);
+  assert.equal(r.payload.code, "GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(r.payload.reply, undefined);
   assert.equal(r.headers["retry-after"], "120");
 });
 
@@ -341,7 +336,7 @@ test("all Joker personas share truthful, context-aware base instructions", async
   }
 });
 
-test("two dummy Groq keys each return 429, then Joker Local responds without leaking credentials", async t => {
+test("two dummy Groq keys that return 429 produce a clear failure without leaking credentials", async t => {
   isolateKeys(t);
   const oldFetch = globalThis.fetch;
   const oldConsole = { log: console.log, info: console.info, warn: console.warn, error: console.error };
@@ -367,18 +362,14 @@ test("two dummy Groq keys each return 429, then Joker Local responds without lea
     throw new Error("Unexpected upstream host");
   };
   const r = await call(chat, { method: "POST", body: {
-    messages: [{ role: "user", content: "اختبار تبديل المزودات ثم العقل المحلي" }]
+    messages: [{ role: "user", content: "اختبار تبديل مزودي السحابة" }]
   }});
   assert.deepEqual(attempts, { groqA: 1, groqB: 1 });
-  assert.equal(r.code, 200);
-  assert.equal(r.payload.ok, true);
-  assert.equal(r.payload.fallback, true);
-  assert.equal(r.payload.provider, "Joker Local");
-  assert.equal(r.headers["x-joker-brain"], "local");
-  assert.equal(r.headers["x-joker-fallback"], "groq_rate_limited");
+  assert.equal(r.code, 429);
+  assert.equal(r.payload.code, "GROQ_DAILY_QUOTA_EXHAUSTED");
+  assert.equal(r.payload.reply, undefined);
   const exposed = JSON.stringify({ payload: r.payload, headers: r.headers, logs });
   for (const secret of [dummyGroqA, dummyGroqB]) assert.equal(exposed.includes(secret), false);
-  assert.match(r.payload.reply, /محلي|أقدر|Joker|جوكر/);
 });
 
 const testAuth = { url: "https://joker-test.supabase.co", anonKey: "public-anon-key", accessToken: "test-access-token" };
@@ -401,7 +392,7 @@ test("paid media API stays disabled without contacting any external provider", a
   assert.equal(process.env.RUNWAY_API_KEY, undefined);
 });
 
-test("Joker Local performs safe offline arithmetic with Arabic digits and precedence", async t => {
+test("chat does not fabricate offline arithmetic replies when no real cloud provider is configured", async t => {
   isolateKeys(t);
   const cases = [
     ["احسب 12 * (3 + 2)", "60"],
@@ -410,9 +401,9 @@ test("Joker Local performs safe offline arithmetic with Arabic digits and preced
   ];
   for (const [message, expected] of cases) {
     const r = await call(chat, { method: "POST", body: { messages: [{ role: "user", content: message }] } });
-    assert.equal(r.code, 200);
-    assert.equal(r.payload.provider, "Joker Local");
-    assert.match(r.payload.reply, new RegExp(expected + "$"));
+    assert.equal(r.code, 503);
+    assert.equal(r.payload.code, "AI_PROVIDERS_UNAVAILABLE");
+    assert.equal(r.payload.reply, undefined);
   }
 });
 
