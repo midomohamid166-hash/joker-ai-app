@@ -119,6 +119,14 @@
       if ((match = text.match(/^اسأل\s+ذاكرتي\s*[:：]\s*([\s\S]+)$/i))) return { type: "ask", query: clean(match[1]) };
       return null;
     }
+    function verifyStorageRoundTrip() {
+      const marker = "joker-memory-functional-proof-" + now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      const saved = remember(marker);
+      const restored = saved ? create({ storage, key, now }).search(marker, 1).find(item => item.id === saved.id) : null;
+      const removed = saved ? remove(saved.id) : false;
+      const passed = !!saved && !!restored && restored.text === marker && removed;
+      return { passed, expected: marker, actual: restored ? restored.text : "", source: "joker.memory.storage-round-trip", details: "save -> fresh instance read -> exact match -> cleanup" };
+    }
     function exportSnapshot() { return { version: VERSION, items: read() }; }
     function mergeSnapshot(snapshot) {
       if (!snapshot || snapshot.version !== VERSION || !Array.isArray(snapshot.items)) return false;
@@ -132,7 +140,12 @@
       }
       return write(Array.from(merged.values()).sort((a,b) => Number(a.updatedAt||0)-Number(b.updatedAt||0)));
     }
-    return Object.freeze({ remember, rememberRecord, rememberProjectSnapshot, search, contextFor, remove, clear, list, parseCommand, exportSnapshot, mergeSnapshot });
+    return Object.freeze({ remember, rememberRecord, rememberProjectSnapshot, search, contextFor, remove, clear, list, parseCommand, verifyStorageRoundTrip, exportSnapshot, mergeSnapshot });
   }
   root.JokerMemory = Object.freeze({ create, version: VERSION });
+  if (root.document?.addEventListener) root.document.addEventListener("DOMContentLoaded", () => {
+    try {
+      root.JokerSensoryRuntime?.registerCheck?.("joker", "الذاكرة", () => create().verifyStorageRoundTrip());
+    } catch (_) {}
+  }, { once: true });
 })(globalThis);
