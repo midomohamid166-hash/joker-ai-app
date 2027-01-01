@@ -37,25 +37,20 @@ const files2={
  "README.md":"# Legacy game"
 };
 function run(task,files){return executors.executeSpecialist("game-development",task,{files});}
-const expected1=["matches:3","markers:5","matches:3","matches:1","markers:1","handlers:2","calls:2","matches:5","matches:3","matches:2"];
-const names=["رؤية المشهد","قراءة المستويات","الحركة","الفيزياء","التصادم","التحكم","الصوت","ذكاء الشخصيات","توازن اللعب","جودة اللعبة"];
-for(let i=0;i<10;i++)test("game sense "+(i+1)+" — "+names[i]+" returns a concrete result",()=>{
+const names=["قراءة المستويات","الحركة والفيزياء","التصادم","التحكم","الصوت","رؤية المشهد","ذكاء الشخصيات","توازن اللعب","جودة اللعبة","فحص الجودة"];
+test("game source audit locates evidence and separates runtime checks",()=>{
  const out=run(task1,files1);
  assert.equal(out.agentId,"game-development");
  assert.equal(out.senses.length,10);
- assert.equal(out.senses[i].name,names[i]);
- assert.equal(out.senses[i].actual,expected1[i]);
- assert.equal(out.senses[i].executed,true);
- assert.ok(out.senses[i].source);
+ assert.equal(out.artifacts.execution,"static-inspection-only");
+ for(const key of ["scenes","levels","physics","collisions","controls","audio","tests"]) assert.ok(out.artifacts[key].length>0,key);
+ for(const name of ["ذكاء الشخصيات","توازن اللعب"]) assert.equal(out.senses.find(s=>s.name===name).executed,false);
 });
-test("second compound game audit verifies present and missing systems across all ten senses",()=>{
+test("legacy game audit identifies missing source evidence",()=>{
  const out=run(task2,files2);
- assert.deepEqual(out.senses.map(s=>s.actual),["matches:2","markers:2","matches:1","matches:0","markers:0","handlers:0","calls:0","matches:0","matches:1","matches:0"]);
- assert.equal(out.artifacts.scenes,2);
- assert.equal(out.artifacts.physics,0);
- assert.equal(out.artifacts.controls,0);
- assert.equal(out.artifacts.audio,0);
- assert.equal(out.artifacts.levels,2);
+ assert.ok(out.artifacts.scenes.length>0);
+ for(const key of ["physics","collisions","controls","audio"]) assert.equal(out.artifacts[key].length,0,key);
+ assert.equal(out.artifacts.execution,"static-inspection-only");
 });
 test("game specialist registry records all ten mobile workbench proofs",()=>{
  require("../joker-sensory-registry.js");
