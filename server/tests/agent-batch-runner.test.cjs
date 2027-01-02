@@ -80,3 +80,18 @@ test("rejects unsafe batch shapes, duplicate agents and non-allowlisted handlers
     { id: "1", agentId: "a", handler: "work" }
   ], handlers, { maxAgents: 99 }), /between 2 and 5/);
 });
+
+test("runs multiple real specialist executors in one batch", async () => {
+  const { runSpecialistBatch } = require("../../lib/joker-agent-batch-runner.js");
+  const result = await runSpecialistBatch([
+    { id: "software", agentId: "software-engineering", task: "راجع بنية المشروع والاختبارات", files: { "src/app.js": "function start() {}\nmodule.exports = { start };", "tests/app.test.js": "test('start',()=>assert.ok(true));" } },
+    { id: "android", agentId: "android-apps", task: "افحص واجهة الهاتف واللمس", files: { "index.html": "<meta name='viewport'><button>Run</button><script>button.addEventListener('touchstart',()=>{});</script>" } }
+  ], { maxAgents: 2 });
+  assert.equal(result.executed, true);
+  assert.equal(result.parallel, true);
+  assert.equal(result.fulfilled, 2);
+  assert.equal(result.results[0].value.agentId, "software-engineering");
+  assert.equal(result.results[1].value.agentId, "android-apps");
+  assert.equal(result.results[0].value.senses.length, 10);
+  assert.equal(result.results[1].value.senses.length, 10);
+});
