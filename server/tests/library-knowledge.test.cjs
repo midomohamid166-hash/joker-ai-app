@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const source=fs.readFileSync("joker-library.js","utf8");
+const source=fs.readFileSync(require("node:path").join(__dirname,"../../joker-library.js"),"utf8");
 function create(store){const c={Date,Math,JSON,String,Object,Array,Set,Map,RegExp,Error,URL};c.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};vm.runInNewContext(source,c);return c.JokerLibrary;}
 test("library sources persist and can be retrieved after a fresh page context",()=>{
  const store=new Map(),a=create(store),item=a.add({title:"Groq setup",content:"The project uses Groq as its primary inference provider.",sourceUrl:"https://example.test/docs"});
