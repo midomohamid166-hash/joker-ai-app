@@ -1,4 +1,4 @@
-name: Joker sensory batch 27 and recheck 20
+name: Joker sensory batch 27 and recheck 20 - behavioral gate
 on:
   push:
     branches:
