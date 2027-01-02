@@ -8,7 +8,9 @@ test("catalog defines every one of the 73 registered verified senses with distin
  const rows=catalog.build(data);
  assert.equal(rows.length,73);
  for(const row of rows){
-  assert.ok(row.function&&row.function!=="غير محدد",row.agentId+"/"+row.sense+" function");\n  assert.ok(row.operationalState,row.agentId+"/"+row.sense+" operational state");\n  assert.ok(row.input&&row.input!=="غير محدد",row.agentId+"/"+row.sense+" input");
+  assert.ok(row.function&&row.function!=="غير محدد",row.agentId+"/"+row.sense+" function");
+  assert.ok(row.operationalState,row.agentId+"/"+row.sense+" operational state");
+  assert.ok(row.input&&row.input!=="غير محدد",row.agentId+"/"+row.sense+" input");
   assert.ok(row.output&&row.output!=="غير محدد",row.agentId+"/"+row.sense+" output");
   assert.ok(row.success&&row.success!=="غير محدد",row.agentId+"/"+row.sense+" success");
   assert.ok(row.evidence&&row.evidence.length>0,row.agentId+"/"+row.sense+" evidence");
@@ -31,7 +33,8 @@ test("Joker chat answer is registry-derived and does not claim all ten Joker sen
  const answer=catalog.answer(data);
  assert.match(answer,/73\/250/);
  assert.match(answer,/10 إثبات قوي، 63 إثبات محدود، 0 ناقصة/);
- assert.match(answer,/جوكر: 1 من 10 حواس ضمن العدد/);\n assert.match(answer,/الذاكرة — إثبات محدود/);
+ assert.match(answer,/جوكر: 1 من 10 حواس ضمن العدد/);
+ assert.match(answer,/الذاكرة — إثبات محدود/);
 });
 test("missing definition or missing evidence is classified incomplete and cannot inflate count",()=>{
  const clone=JSON.parse(JSON.stringify(data));
@@ -44,7 +47,9 @@ test("missing definition or missing evidence is classified incomplete and cannot
 test("chat prompt reads the catalog and no longer falls back to legacy lab sensory names",()=>{
  const fs=require("node:fs");
  const chat=fs.readFileSync(require("node:path").join(__dirname,"..","api","chat.js"),"utf8");
- assert.match(chat,/JokerSensoryCatalog\.report\(sensoryData\)/);\n assert.match(chat,/JokerSensoryCatalog\.answer\(sensoryData\)/);\n assert.match(chat,/Joker Sensory Registry/);
+ assert.match(chat,/JokerSensoryCatalog\.report\(sensoryData\)/);
+ assert.match(chat,/JokerSensoryCatalog\.answer\(sensoryData\)/);
+ assert.match(chat,/Joker Sensory Registry/);
  assert.match(chat,/الحواس تُقرأ حصريًا من joker-sensory-registry\.js/);
  assert.doesNotMatch(chat,/تعريف الحواس غير مكتمل في السجل؛ لا تخترع أسماء أو عددًا/);
 });
