@@ -630,12 +630,11 @@ async function handler(req, res) {
   if (intent.kind === "book" && intent.book && !parsed.trustedBook) return bookGateIncident(res, intent, latestText, "BOOK_SOURCE_UNAVAILABLE");
   const identityText = String(latestText || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
   // Sensory inventory answers are deterministic and sourced from the approved registry, not the model's free-form memory.
-  if (!parsed.hasImage && /(?:حواس|حاسة)/.test(identityText) &&
-      /(?:جوكر|انت|أنت|حواسك|الحواس)/.test(identityText)) {
+  if (!parsed.hasImage && JokerSensoryCatalog.sensoryContextIntent(parsed.messages)) {
     const sensoryData = globalThis.JokerSensoryRegistry?.getData?.() || {};
     return res.status(200).json({
       ok: true,
-      reply: JokerSensoryCatalog.answer(sensoryData),
+      reply: JokerSensoryCatalog.contextualAnswer(sensoryData, parsed.messages),
       provider: "Joker Sensory Registry",
       model: "registry-derived",
       fallback: false
