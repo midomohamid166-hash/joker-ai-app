@@ -8,6 +8,8 @@ const {executeSpecialist}=require("../lib/joker-specialist-executors.js");
 const root=path.join(__dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const registry=require("../joker-sensory-registry.js");
+const runtime=require("../joker-sensory-runtime.js");
+runtime.install();
 const data=registry.getData();
 const pending=["joker","mimo","horus","backend-services","project-management","library-knowledge","quality-testing","project-security","staff-1","staff-2","staff-3","staff-4","staff-5","staff-6","staff-7","staff-8","staff-9","staff-10"];
 const approved=data.agents.flatMap(a=>a.senses).filter(s=>s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.length>0);
@@ -85,8 +87,7 @@ test("library page reads indexed books and uses textContent for retrieved conten
  assert.doesNotMatch(html,/readerText\.innerHTML\s*=/);
 });
 test("preflight, telemetry, and synthetic checks cannot promote any uncounted sense",async()=>{
- const {JokerSensoryRuntime}=globalThis;
- assert.ok(JokerSensoryRuntime);
+ const JokerSensoryRuntime=runtime;
  const baseline=approved.length;assert.equal(baseline,73);
  const stop=JokerSensoryRuntime.registerCheck("project-management","قراءة المهام",async()=>({passed:true,source:"synthetic",expected:"ok",actual:"ok"}));
  const result=await JokerSensoryRuntime.runCheck("project-management","قراءة المهام");stop();
