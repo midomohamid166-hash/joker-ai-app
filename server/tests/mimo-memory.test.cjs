@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const source=fs.readFileSync("mimo-memory.js","utf8");
+const source=fs.readFileSync(require("node:path").join(__dirname,"../../mimo-memory.js"),"utf8");
 function create(store){const localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,v)};const c={localStorage,Date,Math};vm.runInNewContext(source,c);return c.JokerMimoMemory;}
 test("Mimo memory saves, survives a fresh page context, and retrieves matching context",()=>{
  const store=new Map(),a=create(store);a.add("المشروع يستخدم Groq أولًا وبدون OpenAI مدفوع");
