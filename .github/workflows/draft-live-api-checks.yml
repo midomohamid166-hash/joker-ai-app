@@ -1,0 +1,139 @@
+name: Draft live API checks (Groq + Supabase, no deployment)
+on:
+  push:
+    branches:
+      - batch/joker-matrix-five-groups
+permissions:
+  contents: read
+  actions: read
+jobs:
+  groq-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      key_status: ${{ steps.key.outputs.status }}
+    steps:
+      - id: key
+        name: Check GROQ_API_KEY presence only
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set +x
+          if [ -n "${GROQ_API_KEY:-}" ]; then
+            echo "status=PRESENT" >> "$GITHUB_OUTPUT"
+            echo "GROQ_API_KEY: PRESENT (value hidden)"
+            echo "GROQ_API_KEY: PRESENT (value hidden)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "status=MISSING" >> "$GITHUB_OUTPUT"
+            echo "GROQ_API_KEY: MISSING"
+            echo "GROQ_API_KEY: MISSING" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Test real Groq chat API
+        if: steps.key.outputs.status == 'PRESENT'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          jq -n '{model:"llama-3.1-8b-instant",messages:[{role:"user",content:"Reply with exactly: JOKER_CHAT_OK"}],max_tokens:20,temperature:0}' > /tmp/chat.json
+          code="$(curl --silent --show-error --max-time 45 -o /tmp/chat-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/chat.json)"
+          echo "Groq chat HTTP: $code"
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/chat-response.json'))
+          if not d.get('choices'): raise SystemExit('Groq chat returned no completion')
+          reply=d['choices'][0]['message'].get('content','')
+          print('Groq chat reply: '+reply[:300])
+          if 'JOKER_CHAT_OK' not in reply: raise SystemExit('Unexpected chat response')
+          PY
+          test "$code" = 200
+          echo "Groq live chat API: PASS" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test real Groq Qwen vision API with generated image
+        if: steps.key.outputs.status == 'PRESENT'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          python3 - <<'PY'
+          import base64,struct,zlib
+          w=h=64
+          raw=b''.join(b'\\x00'+b''.join(bytes((220,20,20,255)) for _ in range(w)) for _ in range(h))
+          def chunk(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+          png=b'\\x89PNG\\r\\n\\x1a\\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+          open('/tmp/red.png.b64','w').write(base64.b64encode(png).decode())
+          PY
+          IMAGE="$(cat /tmp/red.png.b64)"
+          jq -n --arg image "$IMAGE" '{model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:"What is the dominant color? Answer with one color only."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:20,temperature:0}' > /tmp/vision.json
+          code="$(curl --silent --show-error --max-time 60 -o /tmp/vision-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/vision.json)"
+          echo "Groq vision HTTP: $code"
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/vision-response.json'))
+          if not d.get('choices'): raise SystemExit('Groq vision returned no completion')
+          reply=d['choices'][0]['message'].get('content','')
+          print('Groq vision reply: '+reply[:300])
+          if 'red' not in reply.lower() and 'أحمر' not in reply: raise SystemExit('Vision did not identify the red test image')
+          PY
+          test "$code" = 200
+          echo "Groq Qwen vision API: PASS" >> "$GITHUB_STEP_SUMMARY"
+      - name: Mark provider checks as not run when key is missing
+        if: steps.key.outputs.status == 'MISSING'
+        run: |
+          echo "Groq chat: NOT RUN (GROQ_API_KEY missing)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Groq Qwen vision: NOT RUN (GROQ_API_KEY missing)." >> "$GITHUB_STEP_SUMMARY"
+
+  supabase-memory-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Test real Supabase auth and cloud-memory API round-trip
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, uuid, sys
+          base="https://rkhyfpbmqjtoplomsmgt.supabase.co"
+          key="sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA"
+          token=None
+          def call(path,method="GET",data=None,prefer=None):
+              headers={"apikey":key,"Content-Type":"application/json"}
+              if token: headers["Authorization"]="Bearer "+token
+              if prefer: headers["Prefer"]=prefer
+              req=urllib.request.Request(base+path,data=None if data is None else json.dumps(data).encode(),headers=headers,method=method)
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as r:
+                      raw=r.read()
+                      return json.loads(raw) if raw else None
+              except urllib.error.HTTPError as e:
+                  print("Supabase HTTP status: "+str(e.code))
+                  raise RuntimeError("Supabase request failed") from None
+          try:
+              health=call("/auth/v1/health")
+              print("Supabase API health: PASS")
+              session=call("/auth/v1/signup","POST",{})
+              if not session or not session.get("access_token") or not session.get("user",{}).get("id"):
+                  raise RuntimeError("Anonymous sign-in did not return a valid session")
+              token=session["access_token"]; uid=session["user"]["id"]
+              marker="joker-memory-"+uuid.uuid4().hex
+              payload={"marker":marker,"note":"live API memory round-trip","locale":"ar"}
+              path="/rest/v1/app_records"
+              rows=call(path,"POST",{"owner_id":uid,"app_key":"joker-live-memory-check","record_key":marker,"data":payload},"return=representation")
+              if not rows or rows[0].get("data")!=payload or rows[0].get("owner_id")!=uid:
+                  raise RuntimeError("Cloud memory write failed validation")
+              found=call(path+"?select=owner_id,app_key,record_key,data&owner_id=eq."+uid+"&app_key=eq.joker-live-memory-check&record_key=eq."+marker)
+              if len(found)!=1 or found[0].get("data")!=payload or found[0].get("owner_id")!=uid:
+                  raise RuntimeError("Cloud memory read-back failed validation")
+              print("Supabase cloud memory write/read + owner isolation: PASS")
+              call(path+"?owner_id=eq."+uid+"&app_key=eq.joker-live-memory-check&record_key=eq."+marker,"DELETE")
+              remaining=call(path+"?select=record_key&owner_id=eq."+uid+"&app_key=eq.joker-live-memory-check&record_key=eq."+marker)
+              if remaining: raise RuntimeError("Test record cleanup failed")
+              print("Supabase test record cleanup: PASS")
+              print("FINAL: Supabase real API memory round-trip PASS")
+          except Exception as e:
+              print("FINAL: Supabase real API memory round-trip FAIL: "+str(e))
+              sys.exit(1)
+          PY
+          echo "Supabase live API memory round-trip: PASS (if this job succeeds)." >> "$GITHUB_STEP_SUMMARY"
