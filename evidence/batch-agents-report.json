@@ -8,26 +8,26 @@
     "functionalBehaviorPassed": 7,
     "simulatedOnlyPassed": 1,
     "weakOrMissingProof": 19,
-    "failedAssertions": 19,
-    "notRun": 0,
+    "strictBehavioralRerun": "pending",
     "formallyApproved": 0,
     "rechecks": 20,
     "rechecksPassed": 20,
-    "rechecksFailed": 0,
-    "rechecksNotRun": 0,
     "rechecksClassification": "deterministic static analysis only; not sensory verification",
-    "officialVerifiedSenseCount": 73
+    "officialVerifiedSenseCount": 73,
+    "sourceRunId": 53276455498,
+    "sourceRunCommitSha": "458231b8c7851e9341e491207889f1c41a5f991b",
+    "note": "Original 47/47 TAP success is not 47 functional proofs. The 19 weak cases were replaced with fail-closed behavioral gates in the next draft revision; that revision has not yet produced a new Actions run."
   },
   "senses": [
     {
       "senseId": "joker:0",
       "agentId": "joker",
       "senseName": "العين",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / العين",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:0",
       "approvalEligible": false
@@ -36,11 +36,11 @@
       "senseId": "joker:1",
       "agentId": "joker",
       "senseName": "الودن",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / الودن",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:1",
       "approvalEligible": false
@@ -49,11 +49,11 @@
       "senseId": "joker:2",
       "agentId": "joker",
       "senseName": "اللمس والتفاعل",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / اللمس والتفاعل",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:2",
       "approvalEligible": false
@@ -62,11 +62,11 @@
       "senseId": "joker:3",
       "agentId": "joker",
       "senseName": "المكان",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / المكان",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:3",
       "approvalEligible": false
@@ -75,11 +75,11 @@
       "senseId": "joker:4",
       "agentId": "joker",
       "senseName": "الحركة",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / الحركة",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:4",
       "approvalEligible": false
@@ -88,11 +88,11 @@
       "senseId": "joker:5",
       "agentId": "joker",
       "senseName": "التوازن والفيزياء",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / التوازن والفيزياء",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:5",
       "approvalEligible": false
@@ -127,11 +127,11 @@
       "senseId": "joker:8",
       "agentId": "joker",
       "senseName": "الوقت والإيقاع",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / الوقت والإيقاع",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:8",
       "approvalEligible": false
@@ -140,11 +140,11 @@
       "senseId": "joker:9",
       "agentId": "joker",
       "senseName": "الجودة",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Joker / الجودة",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#joker:9",
       "approvalEligible": false
@@ -179,11 +179,11 @@
       "senseId": "mimo:2",
       "agentId": "mimo",
       "senseName": "الثبات",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Mimo / الثبات",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:2",
       "approvalEligible": false
@@ -192,11 +192,11 @@
       "senseId": "mimo:3",
       "agentId": "mimo",
       "senseName": "اللمس",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Mimo / اللمس",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:3",
       "approvalEligible": false
@@ -205,11 +205,11 @@
       "senseId": "mimo:4",
       "agentId": "mimo",
       "senseName": "المشهد",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Mimo / المشهد",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:4",
       "approvalEligible": false
@@ -218,11 +218,11 @@
       "senseId": "mimo:5",
       "agentId": "mimo",
       "senseName": "المكان",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Mimo / المكان",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:5",
       "approvalEligible": false
@@ -283,11 +283,11 @@
       "senseId": "horus:0",
       "agentId": "horus",
       "senseName": "الأخطاء",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / الأخطاء",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:0",
       "approvalEligible": false
@@ -296,11 +296,11 @@
       "senseId": "horus:1",
       "agentId": "horus",
       "senseName": "الشبكة والمزود",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / الشبكة والمزود",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:1",
       "approvalEligible": false
@@ -309,11 +309,11 @@
       "senseId": "horus:2",
       "agentId": "horus",
       "senseName": "الهوية",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / الهوية",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:2",
       "approvalEligible": false
@@ -322,11 +322,11 @@
       "senseId": "horus:3",
       "agentId": "horus",
       "senseName": "التوجيه",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / التوجيه",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:3",
       "approvalEligible": false
@@ -335,11 +335,11 @@
       "senseId": "horus:4",
       "agentId": "horus",
       "senseName": "الواجهة",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / الواجهة",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:4",
       "approvalEligible": false
@@ -348,11 +348,11 @@
       "senseId": "horus:5",
       "agentId": "horus",
       "senseName": "الخصوصية",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / الخصوصية",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:5",
       "approvalEligible": false
@@ -361,11 +361,11 @@
       "senseId": "horus:6",
       "agentId": "horus",
       "senseName": "المفاتيح",
-      "status": "failed",
+      "status": "not_proven",
       "commitSha": "e75b320c3b780ddae13a734f639f6f0c7edce331",
       "timestamp": "2027-01-02T09:15:10.966Z",
       "testName": "Horus / المفاتيح",
-      "testOutcome": "failed",
+      "testOutcome": "passed",
       "classification": "static_or_missing_behavioral_proof",
       "evidenceRef": "evidence/batch-agents-report.json#horus:6",
       "approvalEligible": false
@@ -383,7 +383,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:0",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:1",
@@ -396,7 +397,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:1",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:2",
@@ -409,7 +411,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:2",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:3",
@@ -422,7 +425,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:3",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:4",
@@ -435,7 +439,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:4",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:5",
@@ -448,7 +453,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:5",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:6",
@@ -461,7 +467,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:6",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:7",
@@ -474,7 +481,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:7",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:8",
@@ -487,7 +495,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:8",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "software-engineering:9",
@@ -500,7 +509,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-software-engineering:9",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:0",
@@ -513,7 +523,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:0",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:1",
@@ -526,7 +537,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:1",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:2",
@@ -539,7 +551,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:2",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:3",
@@ -552,7 +565,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:3",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:4",
@@ -565,7 +579,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:4",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:5",
@@ -578,7 +593,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:5",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:6",
@@ -591,7 +607,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:6",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:7",
@@ -604,7 +621,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:7",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:8",
@@ -617,7 +635,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:8",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     },
     {
       "senseId": "android-apps:9",
@@ -630,7 +649,8 @@
       "classification": "deterministic_static_analysis_only",
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:9",
       "countedAsNewApproval": false,
-      "eligibleForLastReverifiedSha": false
+      "eligibleForLastReverifiedSha": false,
+      "approvalEligible": false
     }
   ]
 }
