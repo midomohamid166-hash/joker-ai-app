@@ -31,5 +31,7 @@ jobs:
           npx playwright install chromium --only-shell
       - name: Verify exact revision
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Syntax-check sensory registry before browser tests
+        run: node --check joker-sensory-registry.js
       - name: Run real Chromium browser integration against local app and isolated health stub
         run: node --test tests/sensory-browser.cjs
