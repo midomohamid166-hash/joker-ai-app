@@ -28,7 +28,7 @@ jobs:
       - name: Install browser test dependency
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium --only-shell
       - name: Verify exact revision
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Run real Chromium browser integration against local app and isolated health stub
