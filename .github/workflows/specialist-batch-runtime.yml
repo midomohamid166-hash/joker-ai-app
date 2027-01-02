@@ -6,12 +6,15 @@ on:
     paths:
       - "lib/joker-agent-batch-runner.js"
       - "lib/joker-specialist-worker.js"
+      - "lib/joker-project-management-runtime.js"
+      - "joker-project-manager.js"
       - "lib/joker-specialist-executors.js"
       - "server/tests/agent-batch-runner.test.cjs"
       - "lib/joker-data-analysis.js"
       - "server/tests/data-analysis-runtime.test.cjs"
       - "docs/sensory-approval-ledger.json"
-      - "tests/sensory-approval-ledger.test.cjs"
+      - "tests/sensory-approval-ledger.test.cjs server/tests/project-management-runtime-senses.test.cjs"
+      - "server/tests/project-management-runtime-senses.test.cjs"
       - ".github/workflows/specialist-batch-runtime.yml"
   pull_request:
     branches:
