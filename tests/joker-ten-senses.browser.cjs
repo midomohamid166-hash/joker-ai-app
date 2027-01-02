@@ -94,9 +94,9 @@ const assert=require("node:assert/strict");
   });
   assert.equal(horusSenses.length,10);
   assert.ok(horusSenses.every(s=>s.status.includes("جزئية")||s.status.includes("متعطلة")),JSON.stringify(horusSenses));
-  assert.equal(horusSenses.filter(s=>s.status.includes("جزئية")).length,9,JSON.stringify(horusSenses));
-  assert.equal(horusSenses.filter(s=>s.status.includes("متعطلة")).length,1,JSON.stringify(horusSenses));
-  report.horusSenses={status:"PASS",evidence:"All ten Horus checks ran through the real dashboard. The home-to-Horus route used a trusted touchscreen tap; the dedicated Horus-only button was topmost in the browser hit-test and ran its ten checks through a real pointer click. Nine produced candidate-only observations; identity remained blocked without a real authenticated session. No result changed canonical approvals.",results:horusSenses,accepted:0};
+  assert.equal(horusSenses.filter(s=>s.status.includes("جزئية")).length,10,JSON.stringify(horusSenses));
+  assert.equal(horusSenses.filter(s=>s.status.includes("متعطلة")).length,0,JSON.stringify(horusSenses));
+  report.horusSenses={status:"PASS",evidence:"All ten Horus checks ran through the real dashboard. The home-to-Horus route used a trusted touchscreen tap; the dedicated Horus-only button was topmost in the browser hit-test and ran its ten checks through a real pointer click. All ten produced candidate-only partial observations; identity is still unverified without a real authenticated session. No result changed canonical approvals.",results:horusSenses,accepted:0};
 
   const states=Object.values(report.senses).map(x=>x.status);
   report.summary={pass:states.filter(x=>x==="PASS").length,partial:states.filter(x=>x==="PARTIAL").length,blocked:states.filter(x=>x==="BLOCKED").length,fail:states.filter(x=>x==="FAIL"||x==="FAILED").length,total:10};

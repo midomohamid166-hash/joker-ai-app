@@ -28,7 +28,6 @@ test("all twelve core specialist executors and ten lab workers are registered",(
  const expected=[...tasks.map(x=>x[0]),...Array.from({length:10},(_,i)=>"staff-"+(i+1))].sort();
  assert.deepEqual(listExecutors().sort(),expected);
  for(const [id,task,expected] of tasks){
- for(const [id,task,expected] of tasks){
   const out=executeSpecialist(id,task,{files,csv:"name,value\nA,2\nB,4\nC,6"});
   assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.equal(out.senses.length,10);
   if(["databases","backend-services","project-security","quality-testing"].includes(id)){
