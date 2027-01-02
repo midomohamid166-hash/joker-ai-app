@@ -10,3 +10,16 @@ test("Excluded books 174, 175, 176, 177, 178, 180 cannot be retrieved",()=>{
  }
 });
 
+test("ordinary chat containing a book-topic fragment does not trigger the book gate",()=>{
+ const query="اكتب جملة عربية قصيرة تشرح أهمية حماية البيانات الشخصية على الإنترنت.";
+ const request=learning.bookRequest(query);
+ assert.equal(request.explicit,false);
+ assert.equal(request.book,null);
+ assert.equal(learning.bookFor(query),null);
+});
+test("an action verb followed by an exact approved title still routes to that book",()=>{
+ const book=learning.books()[0];
+ const request=learning.bookRequest("لخص "+book.title);
+ assert.equal(request.explicit,true);
+ assert.equal(request.book.id,book.id);
+});
