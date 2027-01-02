@@ -117,3 +117,5 @@ test("Horus / الحماية",()=>{
  const api=(config.headers||[]).find(x=>x.source==="/api/(.*)");
  assert.ok(api?.headers?.some(x=>x.key.toLowerCase()==="cache-control"&&/no-store/.test(x.value)));
 });
+
+// Five-way matrix suite: each agent is filtered into its own independent runner.
