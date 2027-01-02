@@ -54,4 +54,4 @@ jobs:
       - name: Enforce test results
         if: always()
         run: |
-          node -e "const r=require('./evidence/batch-agents-report.json');if(r.summary.failed||r.summary.notRun||r.summary.rechecksFailed||r.summary.rechecksNotRun)process.exit(1)"
+          node -e "const r=require('./evidence/batch-agents-report.json');if(r.summary.failedAssertions||r.summary.notRun||r.summary.weakOrMissingProof||r.summary.simulatedOnlyPassed||r.summary.rechecksFailed||r.summary.rechecksNotRun)process.exit(1)"
