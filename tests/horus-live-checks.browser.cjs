@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844}});
-  page.on('pageerror',error=>{throw error;});
+  const pageErrors=[];page.on('pageerror',error=>pageErrors.push(error.message));
   await page.route('**/api/health',route=>route.fulfill({status:200,headers:{'cache-control':'no-store'},json:{
    ok:true,commitSha:'abcdef1234567890abcdef1234567890abcdef12',branch:'feature/joker-full-upgrade',
    deployment:{environment:'preview',developmentPreview:true},provider:'Groq',
@@ -22,6 +22,7 @@ const assert=require('node:assert/strict');
   assert.equal(all.length,10,'all ten Horus checks must execute');
   assert.ok(all.some(x=>x.includes('نجاح فحص غير معتمد')||x.includes('جزئية')),'functional candidates must be reported honestly');
   assert.ok(!all.some(x=>x.includes('متعطلة')&&x.includes('هوية')),'Horus identity check must no longer be hard-coded blocked');
+  assert.ok(pageErrors.every(message=>message.includes('horus-controlled-error-')),'only the deliberately generated Horus error may reach pageerror');
   console.log('PASS: Horus Preview gate, ten real page checks, and rendered identity card verification');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
