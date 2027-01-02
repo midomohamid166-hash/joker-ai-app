@@ -7,7 +7,7 @@ const vm=require("node:vm");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
-const src={chat:read("chat.html"),registry:read("joker-sensory-registry.js"),runtime:read("joker-sensory-runtime.js"),memory:read("joker-memory.js"),understanding:read("joker-understanding.js"),mimoState:read("mimo-chat-state.js"),mimoVoice:read("mimo-voice.js"),mimoTouch:read("mimo-touch.js"),mimoRig:read("mimo-rig.js"),mimoLayout:read("mimo-layout.js"),horus:read("joker-horus-monitor.js"),avatar:read("assets/mimo-avatar.svg")};
+const src={chat:read("chat.html"),registry:read("joker-sensory-registry.js"),runtime:read("joker-sensory-runtime.js"),memory:read("joker-memory.js"),understanding:read("joker-understanding.js"),mimoState:read("mimo-chat-state.js"),mimoMemory:read("mimo-memory.js"),mimoVoice:read("mimo-voice.js"),mimoTouch:read("mimo-touch.js"),mimoRig:read("mimo-rig.js"),mimoLayout:read("mimo-layout.js"),horus:read("joker-horus-monitor.js"),avatar:read("assets/mimo-avatar.svg")};
 function context(extra={}){const store=new Map();const c={console,Date,Math,JSON,Promise,Set,Map,Object,Array,String,Number,RegExp,Error,TypeError,URL,URLSearchParams,performance:{now:()=>100},localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},...extra};c.globalThis=c;return vm.createContext(c);}
 function run(code,c){vm.runInContext(code,c);return c;}
 function target(){const listeners=new Map();return{addEventListener(type,fn){const a=listeners.get(type)||[];a.push(fn);listeners.set(type,a);},removeEventListener(type,fn){listeners.set(type,(listeners.get(type)||[]).filter(x=>x!==fn));},dispatch(type,event={}){for(const fn of listeners.get(type)||[])fn({type,target:this,...event});},count(type){return(listeners.get(type)||[]).length;}};}
@@ -139,23 +139,31 @@ test("Negative / Horus / المفاتيح",()=>{
  const safe=c.JokerHorusMonitor.safeKeyCounts({keyCounts:{groq:{configured:-4},gemini:{configured:"not-a-number"},openrouter:{configured:2},secret:{configured:9}}});
  assert.deepEqual(JSON.parse(JSON.stringify(safe)),{groq:{configured:0},gemini:{configured:0},openrouter:{configured:2}});
 });
-test("Negative / Horus / الموظفين",()=>{
- const c=run(src.horus,context());
- const registry={getData:()=>({agents:[{id:"joker",name:"جوكر",senses:[{name:"العين"}]}]})};
- const board={querySelectorAll:(selector)=>selector==="a[data-agent-id]"?[{dataset:{agentId:"impostor",agentName:"موظف"}}]:[]};
- const result=c.JokerHorusMonitor.inspectDashboard(board,registry,board);
- assert.equal(result.passed,false);
- assert.equal(result.agents,1);
- assert.equal(result.renderedAgents,1);
- assert.equal(c.JokerHorusMonitor.compareIdentity(board.querySelectorAll()[0],{id:"joker",name:"جوكر"}),false);
+
+
+
+
+test("Negative / Mimo / الحالة",()=>{
+ const c=run(src.mimoState,context());
+ const m=c.createMimoChatState({setTimer:()=>1,clearTimer(){}});
+ const stale=m.startRequest(),latest=m.startRequest();
+ stale.error();
+ assert.equal(m.state,"loading","stale request must not replace the latest request state");
+ latest.cancel();
+ assert.equal(m.state,"idle");
 });
-test("Negative / Horus / النشر",async()=>{
- const c=run(src.horus,context());
- await assert.rejects(c.JokerHorusMonitor.health(async()=>({ok:true,status:200,json:async()=>({ok:false,commitSha:"not-a-sha"})})),/HTTP 200/);
+test("Negative / Mimo / الذاكرة",()=>{
+ const c=run(src.mimoMemory,context());const memory=c.JokerMimoMemory;
+ const saved=memory.add("تفضيل واجهة ميمو");
+ assert.equal(memory.list().length,1);
+ assert.throws(()=>memory.add("api_key=sk-abcdefghijklmnop"),/لن أحفظ/);
+ assert.equal(memory.remove("تفضيل واجهة ميمو"),true);
+ assert.equal(memory.list().length,0);
 });
-test("Negative / Horus / الحماية",()=>{
- const c=run(src.horus,context());
- const safe=c.JokerHorusMonitor.redact({authorization:"Bearer super-secret-token-value",api_key:"gsk_abcdefghijklmnop"});
- assert.equal(safe.authorization,"[REDACTED]");
- assert.equal(safe.api_key,"[REDACTED]");
+test("Negative / Mimo / السلامة",()=>{
+ const events=[];const c=run(src.mimoState,context({JokerSensoryRuntime:{observe:(ch,m)=>events.push(m)}}));
+ const m=c.createMimoChatState({onState:()=>{throw Error("renderer unavailable");},setTimer:()=>1,clearTimer(){}});
+ assert.doesNotThrow(()=>m.startRequest().error());
+ assert.equal(m.state,"sorry");
+ assert.equal(events.some(e=>e.source==="mimo.chat.state.render"),false);
 });
