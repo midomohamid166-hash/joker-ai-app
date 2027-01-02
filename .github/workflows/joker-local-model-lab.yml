@@ -102,6 +102,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - uses: actions/cache@v4
         with:
           path: ~/.cache/joker-faster-whisper
@@ -162,6 +165,9 @@ jobs:
           if ! command -v ollama >/dev/null 2>&1; then
             curl --fail --location https://ollama.com/install.sh | sh
           fi
+          export OLLAMA_NUM_PARALLEL=1
+          export OLLAMA_MAX_LOADED_MODELS=1
+          export OLLAMA_KEEP_ALIVE=10m
           ollama serve >/tmp/ollama.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
           curl -fsS http://127.0.0.1:11434/api/tags >/dev/null

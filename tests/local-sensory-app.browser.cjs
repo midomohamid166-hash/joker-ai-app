@@ -85,7 +85,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     };
     await page.screenshot({ path: path.join(root, "chat-local-text.png"), fullPage: true });
 
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="256" height="256" fill="#fff"/><path d="M128 74 C120 47 137 34 157 30" fill="none" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/><path d="M145 49 C175 17 209 35 202 65 C181 82 157 76 145 49Z" fill="#278b43"/><path d="M128 77 C91 52 47 85 53 143 C59 205 98 226 128 205 C158 226 197 205 203 143 C209 85 165 52 128 77Z" fill="#d71920" stroke="#8f1017" stroke-width="5"/><ellipse cx="99" cy="116" rx="12" ry="22" fill="#f36a68" opacity=".7"/></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256"><rect width="256" height="256" fill="#fff"/><path d="M128 74 C120 47 137 34 157 30" fill="none" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/><path d="M145 49 C175 17 209 35 202 65 C181 82 157 76 145 49Z" fill="#278b43"/><path d="M128 77 C91 52 47 85 53 143 C59 205 98 226 128 205 C158 226 197 205 203 143 C209 85 165 52 128 77Z" fill="#d71920" stroke="#8f1017" stroke-width="5"/><ellipse cx="99" cy="116" rx="12" ry="22" fill="#f36a68" opacity=".7"/></svg>';
     const pngDataUrl = await page.evaluate(async source => {
       const blob = new Blob([source], { type: "image/svg+xml" });
       const url = URL.createObjectURL(blob);
