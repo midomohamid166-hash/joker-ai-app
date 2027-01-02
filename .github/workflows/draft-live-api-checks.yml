@@ -8,6 +8,7 @@ permissions:
   actions: read
 jobs:
   groq-live:
+    if: false # Paused: Gemini-only validation requested; prevent any Groq inference.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -95,6 +96,7 @@ jobs:
           echo "Groq Qwen vision: NOT RUN (GROQ_API_KEY missing)." >> "$GITHUB_STEP_SUMMARY"
 
   supabase-memory-live:
+    if: false # Paused: use isolated local database tests only.
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
