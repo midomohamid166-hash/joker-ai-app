@@ -1,0 +1,30 @@
+name: Unbuilt 22 sensory runtime tests
+on:
+  push:
+    branches:
+      - batch/joker-matrix-five-groups
+    paths:
+      - 'joker-sensory-runtime.js'
+      - 'joker-unbuilt-22-handlers.js'
+      - 'tests/unbuilt-22-senses.test.cjs'
+      - '.github/workflows/unbuilt-22-senses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unbuilt-22:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run all 22 runtime happy and negative paths
+        run: node tests/unbuilt-22-senses.test.cjs
+      - name: Preserve generated evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unbuilt-22-runtime-evidence
+          path: evidence/unbuilt-22-runtime-evidence.json
+          if-no-files-found: error
