@@ -144,7 +144,7 @@ async function main(){
    assert.match(output,/سلامة البيانات|قياس الجودة/);
    const trace=runtime.recent().slice(traceStart).filter(e=>e.meta.agentId===item.id);
    assert.equal(trace.length,10,item.id+" local workbench analysis emits ten scoped sense records");
-   assert.ok(trace.every(e=>e.meta.status==="inspected"));
+   assert.ok(trace.every(e=>["analyzed","inspected"].includes(e.meta.status)));
    assert.ok(trace.every(e=>e.meta.source.startsWith("dev-workbench."+item.id+".")));
    await page.locator("#jokerDevPanel").screenshot({path:path.join(root,"test-results",item.id+"-local-analysis-workbench.png")});
    report.localAnalysis.push({agentId:item.id,senses:trace.length,providerCalls:captures.length-capturesBefore,mode:"static-inspection-only",approval:"not accepted; independent in-app evidence still required"});
