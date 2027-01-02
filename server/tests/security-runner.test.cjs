@@ -7,5 +7,5 @@ test("security runner rejects unknown suites",()=>assert.throws(()=>runner.runSu
 
 test("project-security specialist can execute the allowlisted runtime suite and reports real results",()=>{
  const result=executors.executeSpecialist("project-security","اختبر أمان API ومسارات الشبكة",{runSuite:true,timeoutMs:30000});
- const metric=result.senses.find(x=>x.name==="اختبار API حي");assert.ok(metric);assert.equal(metric.executed,true);assert.match(metric.actual,/tests:/);assert.equal(result.artifacts.run.passed,true);
+ const metric=result.senses.find(x=>x.name==="التحقق الأمني");assert.ok(metric);assert.equal(metric.executed,true);assert.match(metric.actual,/tests:/);assert.equal(result.artifacts.run.passed,true);
 });
