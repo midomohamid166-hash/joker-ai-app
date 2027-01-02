@@ -1,4 +1,5 @@
 "use strict";
+// Keep this suite pinned to the exact draft SHA; no live provider requests.
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
