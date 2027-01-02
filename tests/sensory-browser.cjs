@@ -26,8 +26,8 @@ after(async()=>{await browser?.close();if(server)await new Promise(resolve=>serv
 async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  await page.goto(base+"/horus-eye.html",{waitUntil:"networkidle"});
- await page.waitForSelector("#agentBoard a[data-agent-id]");
- await page.waitForFunction(()=>document.querySelectorAll("#agentBoard a[data-agent-id]").length===25);
+ await page.waitForSelector("#sensoryAgentLiveList .agent");
+ await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25);
  return page;
 }
 async function runHorus(page,sense){

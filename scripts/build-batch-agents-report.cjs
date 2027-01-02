@@ -5,19 +5,20 @@ const data=JSON.parse(match[1]),commitSha=process.env.GITHUB_SHA,timestamp=new D
 if(!/^[a-f0-9]{40}$/i.test(commitSha||""))throw Error("Missing tested commit SHA");
 const expected=[["joker",0,"العين"],["joker",1,"الودن"],["joker",2,"اللمس والتفاعل"],["joker",3,"المكان"],["joker",4,"الحركة"],["joker",5,"التوازن والفيزياء"],["joker",6,"الذاكرة"],["joker",7,"الكلام واللغة"],["joker",8,"الوقت والإيقاع"],["joker",9,"الجودة"],["mimo",0,"التعبير"],["mimo",1,"الصوت"],["mimo",2,"الثبات"],["mimo",3,"اللمس"],["mimo",4,"المشهد"],["mimo",5,"المكان"],["mimo",6,"الحالة"],["mimo",7,"الذاكرة"],["mimo",8,"التوقيت"],["mimo",9,"السلامة"],["horus",0,"الأخطاء"],["horus",1,"الشبكة والمزود"],["horus",2,"الهوية"],["horus",3,"التوجيه"],["horus",4,"الواجهة"],["horus",5,"الخصوصية"],["horus",6,"المفاتيح"]];
 const functional=new Set(["joker:6","joker:7","mimo:0","mimo:6","mimo:7","mimo:8","mimo:9"]),simulated=new Set(["mimo:1"]);
+const browserSet=new Set(Array.from({length:7},(_,index)=>"horus:"+index));
 function result(name){const ok=lines.some(x=>x.startsWith("ok ")&&x.endsWith(" - "+name)),bad=lines.some(x=>x.startsWith("not ok ")&&x.endsWith(" - "+name));return bad?"failed":ok?"passed":"not_run";}
 function browserResult(name){const full="Browser / "+name;const ok=lines.some(x=>x.startsWith("ok ")&&x.endsWith(" - "+full)),bad=lines.some(x=>x.startsWith("not ok ")&&x.endsWith(" - "+full));return bad?"failed":ok?"passed":"not_run";}
 const records=expected.map(([agentId,index,name])=>{
  const senseId=agentId+":"+index,testName=(agentId==="horus"?"Horus":agentId==="mimo"?"Mimo":"Joker")+" / "+name,r=result(testName);
- const browserOutcome=browserSet.has(senseId)?browserResult(testName):"not_run";const classification=functional.has(senseId)?"behavioral_module_test":simulated.has(senseId)?"simulated_api_only":browserOutcome==="passed"?"browser_integration_test":"static_or_missing_behavioral_proof";
+ const browserOutcome=browserSet.has(senseId)?browserResult(testName):"not_run";const outcome=browserSet.has(senseId)?browserOutcome:r;const classification=functional.has(senseId)?"behavioral_module_test":simulated.has(senseId)?"simulated_api_only":browserSet.has(senseId)&&browserOutcome==="passed"?"browser_integration_test":"static_or_missing_behavioral_proof";
  const sense=data.agents.find(x=>x.id===agentId)?.senses[index];if(!sense||sense.name!==name)throw Error("Registry mismatch "+senseId);
  let status="planned_not_tested";
- if((classification==="behavioral_module_test"||classification==="browser_integration_test")&&r==="passed")status="partial";
- else if(classification==="simulated_api_only"&&r==="passed")status="partial";
- else if(r==="failed")status="failed";
+ if((classification==="behavioral_module_test"||classification==="browser_integration_test")&&outcome==="passed")status="partial";
+ else if(classification==="simulated_api_only"&&outcome==="passed")status="partial";
+ else if(outcome==="failed")status="failed";
  sense.status=status;
  sense.evidence={ref:"evidence/batch-agents-report.json#"+senseId,commitSha,timestamp,testName,testOutcome:r,classification,approvalEligible:false,reason:classification==="behavioral_module_test"?"isolated module behavior passed; independent review and integration/device proof still required":classification==="browser_integration_test"?"real browser integration behavior passed; independent review and target-device evidence still required":classification==="simulated_api_only"?"speech API invocation was simulated; audible device output was not tested":"static checks or missing capability cannot establish functional sensory behavior"};
- return {senseId,agentId,senseName:name,status,commitSha,timestamp,testName,testOutcome:r,classification,evidenceRef:"evidence/batch-agents-report.json#"+senseId,approvalEligible:false};
+ return {senseId,agentId,senseName:name,status,commitSha,timestamp,testName,testOutcome:outcome,classification,evidenceRef:"evidence/batch-agents-report.json#"+senseId,approvalEligible:false};
 });
 const rechecks=[];
 for(const [agentId,names,prefix] of [["software-engineering",["قراءة الكود","فهم البنية","تحليل المتطلبات","تتبع الاعتماديات","اكتشاف الأخطاء","تصميم الحلول","إدارة الملفات","مراجعة الكود","الذاكرة التقنية","جودة التنفيذ"],"Recheck software-engineering / "],["android-apps",["فهم الواجهة","اللمس","التنقل","توافق الأجهزة","دورة حياة التطبيق","التخزين","الشبكة","الأذونات","الأداء","اختبار التطبيق"],"Recheck android-apps / "]]) {
