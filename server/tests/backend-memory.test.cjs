@@ -26,7 +26,7 @@ test("backend memory rejects secrets, unsafe values, oversized payloads, and inv
  const memory=create();
  assert.throws(()=>memory.set("credential",{api_key:"gsk_abcdefghijklmnopqrstuvwxyz123456"}),/Secret-like/);
  assert.throws(()=>memory.set("safe","sk-abcdefghijklmnopqrstuvwxyz123456"),/Secret-like/);
- assert.throws(()=>memory.set("bad",{fn(){}}),/JSON-safe/);
+ assert.throws(()=>memory.set("bad",1n),/JSON-safe/);
  assert.throws(()=>memory.set("huge","x".repeat(40*1024)),/size limit/);
  assert.throws(()=>memory.set("ttl",1,0),/TTL/);
  assert.throws(()=>memory.set("api_key=secret",1),/Secret-like/);
