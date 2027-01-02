@@ -41,7 +41,8 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     schema: "joker-local-app-inference/v1",
     commit: process.env.GITHUB_SHA || "unknown",
     branch: process.env.GITHUB_REF_NAME || "feature/joker-full-upgrade",
-    senses: {}
+    senses: {},
+    capabilities: {}
   };
 
   try {
@@ -67,7 +68,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
       .map(item => ({ source: item.meta.source, actual: item.meta.actual, status: item.meta.status })));
     assert.ok(microphoneEvidence.some(item => item.source === "joker.microphone.capture.start" && item.actual === "live" && item.status === "observed"),
       "the actual Joker voice button must obtain a live browser microphone audio track");
-    report.senses.microphoneCapture = { status: "PASS", source: "actual-voice-button-getUserMedia-stream", events: microphoneEvidence };
+    report.capabilities.microphoneCapture = { status: "PASS", source: "actual-voice-button-getUserMedia-stream", events: microphoneEvidence };
 
     // SpeechRecognition is evaluated separately from microphone capture. A live
     // MediaStream is not proof that Arabic speech was recognized.
