@@ -43,12 +43,20 @@ jobs:
           if(manifest.senses.length!==16||new Set(manifest.senses.map(x=>x.senseId)).size!==16)throw Error('Manifest must contain 16 unique senses');
           console.log('Validated 250 stable IDs and 16 independent test bindings');
           NODE
+      - name: Run local functional unit tests (no Studio or Cartoon)
+        run: |
+          mkdir -p test-results
+          node --test tests/joker-sensory-runtime.test.cjs server/tests/mimo-chat-state.test.js server/tests/mimo-wiring.test.js server/tests/horus-health-functional.test.cjs | tee test-results/local-unit-tests.tap
       - name: Run 16 independent browser tests
+        env:
+          SENSORY_BATCH_STARTED_AT: ${{ github.event.head_commit.timestamp }}
         run: node --test tests/sensory-16.browser.cjs
       - name: Upload per-sense evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sensory-16-browser-evidence
-          path: test-results/sensory-16-report.json
+          path: |
+            test-results/sensory-16-report.json
+            test-results/local-unit-tests.tap
           if-no-files-found: warn
