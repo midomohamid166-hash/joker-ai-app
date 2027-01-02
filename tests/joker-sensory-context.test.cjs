@@ -11,8 +11,8 @@ test("Joker inventory separates browser results from approval",()=>{
  assert.equal(rows.filter(r=>r.playwrightResult==="PASS").length,9);
  assert.equal(rows.filter(r=>r.playwrightResult==="PARTIAL").length,1);
  assert.equal(rows.filter(r=>r.approval==="verified").length,1);
- assert.equal(rows.find(r=>r.id==="joker.earRecognition").name,"الودن");
- assert.equal(rows.find(r=>r.id==="joker.memory").approval,"verified");
+ assert.equal(rows.find(r=>r.id==="senses.earRecognition").name,"الودن");
+ assert.equal(rows.find(r=>r.id==="senses.memory").approval,"verified");
  assert.equal(c.summary(d).officialVerifiedCount,73);
 });
 test("follow-up correction uses same canonical names and pending status",()=>{
