@@ -25,47 +25,74 @@ before(async()=>{
 after(async()=>{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));});
 async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
+ const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  await page.goto(base+"/horus-eye.html",{waitUntil:"networkidle"});
- await page.waitForSelector("#sensoryAgentLiveList .agent");
- await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25);
- return page;
-}
-async function runHorus(page,sense){
- const result=await page.evaluate(name=>window.JokerSensoryRuntime.runCheck("horus",name),sense);
- assert.equal(result.candidate,true,JSON.stringify(result));
- assert.equal(result.expected,result.actual);
- return result;
+ await page.waitForFunction(()=>document.querySelectorAll("#agentBoard a[data-agent-id]").length===25,{timeout:10000});
+ await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,{timeout:10000});
+ const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#agentBoard a[data-agent-id]").length,senses:document.querySelectorAll("#agents .sense").length,liveCards:document.querySelectorAll("#sensoryAgentLiveList .agent").length}));
+ assert.equal(diagnostics.runtime,true,JSON.stringify({diagnostics,pageErrors}));
+ assert.equal(diagnostics.registry,true,JSON.stringify({diagnostics,pageErrors}));
+ return {page,pageErrors};
 }
 test("Browser / Horus / الأخطاء",async()=>{
- const p=await horus();try{const r=await runHorus(p,"الأخطاء");assert.match(r.source,/horus\.window\.error/);}finally{await p.close();}
+ const {page,pageErrors}=await horus();try{
+  const marker="horus-browser-error-probe";
+  await page.evaluate(value=>window.dispatchEvent(new ErrorEvent("error",{message:value,filename:"browser-probe.js",lineno:1})),marker);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("joker.horus.incidents.v1")||"[]").some(x=>x.type==="window.error"));
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("joker.horus.incidents.v1")||"[]"));
+  assert.equal(stored.some(x=>String(x.message).includes(marker)),true);
+  assert.equal(pageErrors.length,0,JSON.stringify(pageErrors));
+ }finally{await page.close();}
 });
 test("Browser / Horus / الشبكة والمزود",async()=>{
- const p=await horus();try{const r=await runHorus(p,"الشبكة والمزود");assert.match(r.source,/horus\.health\.fetch-telemetry/);}finally{await p.close();}
+ const {page}=await horus();try{
+  const result=await page.evaluate(async()=>{const r=await fetch("/api/health",{cache:"no-store"});return {status:r.status,cache:r.headers.get("cache-control"),body:await r.json()};});
+  assert.equal(result.status,200);assert.equal(result.body.ok,true);
+  assert.equal(result.body.providers.groq.configured,true);
+  assert.equal(result.body.providers.gemini.configured,true);
+ }finally{await page.close();}
 });
 test("Browser / Horus / الهوية",async()=>{
- const p=await horus();try{const r=await runHorus(p,"الهوية");assert.match(r.source,/rendered-agent-identity-card/);}finally{await p.close();}
+ const {page}=await horus();try{
+  const matches=await page.locator("#agentBoard a[data-agent-id]").evaluateAll(cards=>cards.map(card=>({id:card.dataset.agentId,name:card.dataset.agentName,label:card.querySelector("strong")?.textContent?.trim()})));
+  assert.equal(matches.length,25);
+  assert.equal(matches.every(x=>x.id&&x.name===x.label),true);
+  assert.equal(new Set(matches.map(x=>x.id)).size,25);
+ }finally{await page.close();}
 });
 test("Browser / Horus / التوجيه",async()=>{
- const p=await horus();try{const r=await runHorus(p,"التوجيه");assert.match(r.source,/horus\.route-and-panel/);}finally{await p.close();}
+ const {page}=await horus();try{
+  await page.locator('#agentBoard a[data-agent-id="horus"]').click();
+  await page.waitForFunction(()=>new URLSearchParams(location.search).get("agent")==="horus"&&document.body.classList.contains("agent-detail"));
+  assert.equal(await page.locator("#agents .sense").count(),10);
+  assert.equal(await page.locator("#agentBack").isVisible(),true);
+ }finally{await page.close();}
 });
 test("Browser / Horus / الواجهة",async()=>{
- const p=await horus();try{
-  await p.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25);
-  assert.equal(await p.locator("#sensoryAgentsLive").innerText(),"25");
-  assert.equal(await p.locator("#sensorySensesLive").innerText(),"250");
-  const r=await runHorus(p,"الواجهة");assert.match(r.source,/dashboard\.rendered-live-board/);
- }finally{await p.close();}
+ const {page}=await horus();try{
+  assert.equal(await page.locator("#agentBoard a[data-agent-id]").count(),25);
+  assert.equal(await page.locator("#agents .sense").count(),250);
+  assert.equal(await page.locator("#sensoryLivePanel").isVisible(),true);
+  assert.equal(await page.locator("#sensoryAgentsLive").innerText(),"25");
+  assert.equal(await page.locator("#sensorySensesLive").innerText(),"250");
+ }finally{await page.close();}
 });
 test("Browser / Horus / الخصوصية",async()=>{
- const p=await horus();try{
+ const {page}=await horus();try{
   const secret="gsk_browser_probe_secret_123456789";
-  await p.evaluate(value=>window.dispatchEvent(new ErrorEvent("error",{message:value,filename:"browser-probe.js",lineno:1})),secret);
-  await p.waitForTimeout(50);
-  const stored=await p.evaluate(()=>localStorage.getItem("joker.horus.incidents.v1")||"");
+  await page.evaluate(value=>window.dispatchEvent(new ErrorEvent("error",{message:value,filename:"browser-probe.js",lineno:1})),secret);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("joker.horus.incidents.v1")||"[]").length>0);
+  const stored=await page.evaluate(()=>localStorage.getItem("joker.horus.incidents.v1")||"");
   assert.equal(stored.includes(secret),false);
-  const r=await runHorus(p,"الخصوصية");assert.match(r.source,/privacy\.dom-storage-telemetry/);
- }finally{await p.close();}
+  assert.match(stored,/\[REDACTED\]/);
+ }finally{await page.close();}
 });
 test("Browser / Horus / المفاتيح",async()=>{
- const p=await horus();try{const r=await runHorus(p,"المفاتيح");assert.match(r.source,/provider-key-counts/);assert.equal(JSON.stringify(r).includes("abcdef1234567890"),false);}finally{await p.close();}
+ const {page}=await horus();try{
+  await page.locator("#keyCheck").click();
+  await page.waitForFunction(()=>document.querySelector("#keyState").textContent.includes("فحص الإعداد آمن وناجح"));
+  const state=await page.locator("#keyState").innerText();
+  assert.match(state,/Groq: 2/);assert.match(state,/Gemini: 1/);
+  assert.equal(/gsk_|AIza|service_role/i.test(state),false);
+ }finally{await page.close();}
 });
