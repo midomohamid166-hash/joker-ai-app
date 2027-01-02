@@ -1,8 +1,8 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {execute,haversine,bearing}=require("../../lib/joker-map-specialist-runtime.js");
-const {executeSpecialist}=require("../../lib/joker-specialist-executors.js");
+const {execute,haversine,bearing}=require("../lib/joker-map-specialist-runtime.js");
+const {executeSpecialist}=require("../lib/joker-specialist-executors.js");
 
 const map={
  nodes:[
