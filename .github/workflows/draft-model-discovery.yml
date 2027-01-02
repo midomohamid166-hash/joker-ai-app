@@ -1,4 +1,5 @@
 name: Draft Groq model discovery and Supabase auth diagnosis
+# Diagnostic-only workflow; never deploys or changes project settings.
 on:
   push:
     branches:
