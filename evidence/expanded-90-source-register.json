@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "branch": "batch/joker-matrix-five-groups",
   "expectedCount": 90,
-  "status": "contracts_received_pending_semantic_review",
+  "status": "blocked_contract_details_not_transcribed",
   "sourceDocument": "docs/expanded-90-senses-plan.json",
   "sourceChecks": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "source": "user-provided conversation contracts 251-340",
-      "result": "contract descriptions received in conversation; no unsupported implementation or test evidence asserted."
+      "result": "The user supplied contract specifications in conversation; operation/input/output/positiveTest/negativeTest payloads have not yet been transcribed into this repository file, so they are not claimed as persisted or validated."
     },
     {
       "source": "official 250 registry",
@@ -33,8 +33,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -64,8 +64,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -95,8 +95,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -126,8 +126,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -157,8 +157,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -188,8 +188,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -219,8 +219,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -250,8 +250,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -281,8 +281,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -312,8 +312,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -343,8 +343,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -374,8 +374,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -405,8 +405,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -436,8 +436,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -467,8 +467,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -498,8 +498,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -529,8 +529,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -560,8 +560,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -591,8 +591,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -622,8 +622,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -653,8 +653,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -684,8 +684,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -715,8 +715,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -746,8 +746,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -777,8 +777,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -808,8 +808,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -839,8 +839,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -870,8 +870,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -901,8 +901,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -932,8 +932,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -963,8 +963,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -994,8 +994,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1025,8 +1025,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1056,8 +1056,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1087,8 +1087,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1118,8 +1118,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1149,8 +1149,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1180,8 +1180,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1211,8 +1211,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1242,8 +1242,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1273,8 +1273,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1304,8 +1304,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1335,8 +1335,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1366,8 +1366,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1397,8 +1397,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1428,8 +1428,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1459,8 +1459,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1490,8 +1490,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1521,8 +1521,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1552,8 +1552,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1583,8 +1583,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1614,8 +1614,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1645,8 +1645,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1676,8 +1676,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1707,8 +1707,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1738,8 +1738,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1769,8 +1769,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1800,8 +1800,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1831,8 +1831,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1862,8 +1862,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1893,8 +1893,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1924,8 +1924,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1955,8 +1955,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -1986,8 +1986,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2017,8 +2017,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2048,8 +2048,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2079,8 +2079,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2110,8 +2110,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2141,8 +2141,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2172,8 +2172,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2203,8 +2203,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2234,8 +2234,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2265,8 +2265,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2296,8 +2296,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2327,8 +2327,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2358,8 +2358,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2389,8 +2389,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2420,8 +2420,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2451,8 +2451,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2482,8 +2482,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2513,8 +2513,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2544,8 +2544,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2575,8 +2575,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2606,8 +2606,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2637,8 +2637,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2668,8 +2668,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2699,8 +2699,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2730,8 +2730,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2761,8 +2761,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2792,8 +2792,8 @@
       "status": "designed_not_built",
       "implementationStatus": "not_implemented",
       "contractSource": "user_provided_in_conversation",
-      "contractContentStatus": "received",
-      "semanticReviewStatus": "review_required_before_implementation",
+      "contractContentStatus": "not_transcribed_to_repository",
+      "semanticReviewStatus": "not_completed",
       "acceptanceTest": {
         "status": "not_run",
         "evidence": null
@@ -2811,7 +2811,7 @@
     }
   ],
   "itemCount": 90,
-  "nonFabricationRule": "Only canonical identifiers and metadata are copied from the plan. Conversation contracts are not represented as executed tests or implementation evidence.",
+  "nonFabricationRule": "Canonical IDs and metadata are copied verbatim from the plan. Do not mark contracts complete until every user-supplied operation/input/output/positiveTest/negativeTest is transcribed and validated. Never represent planned tests as executed evidence.",
   "requiredFields": [
     "senseId",
     "agentId",
@@ -2836,11 +2836,15 @@
     "noHardcodedSuccess": true
   },
   "reviewNotes": [
-    "Review semantic distinction between rejection of invalid input and valid negative detection outcomes for senses 258, 262, 263, 269, 279, 303, 306, 307, 315-320, 321-340 where applicable.",
-    "Sense 287 needs trusted HMAC secret/key provenance; comparing two caller-provided digests alone does not verify an HMAC.",
-    "Sense 294 needs a defined bottleneck criterion if both queue size and wait time are intended.",
-    "Sense 298 needs task dependency data or an explicit guarantee that all tasks are independent before scheduling by resource lock.",
-    "Several tests use false/negative result as a successful detection rather than an input rejection; preserve that distinction in executable test assertions."
+    "Blocking: the 90 conversation contracts are not yet represented in this register; this file currently contains canonical identity metadata only.",
+    "Review sense 258: distinguish duplicate detection (valid result hasDuplicates=true) from invalid-input rejection; do not treat a detected duplicate as malformed input.",
+    "Review senses 262, 263 and 269: negative examples may be valid detections/outputs, not invalid-input rejection.",
+    "Review sense 279: allPassed=false is a valid audit-report outcome, not necessarily an invalid-input rejection.",
+    "Review sense 287: HMAC verification requires a trusted secret/key and computed digest; comparing caller-supplied expected and actual strings is insufficient.",
+    "Review sense 294: define whether bottleneck detection is based on queue threshold, average wait, or both.",
+    "Review sense 298: resource locks alone do not establish task dependency/independence; define dependency semantics.",
+    "Review senses 303 and 306-307: conflict, low relevance, and stale-source results are valid negative findings, not necessarily input rejection.",
+    "Review all other negativeTest definitions to ensure the test asserts the specified rejection/result, without confusing valid negative findings with invalid input."
   ],
-  "nextAction": "Complete automated validation, compare against the official 250 registry, and resolve semantic review notes before implementation."
+  "nextAction": "Transcribe all 90 user-provided contracts verbatim from the conversation into the register; then run this validator and resolve semantic review notes before implementation."
 }
