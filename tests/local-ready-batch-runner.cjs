@@ -38,6 +38,37 @@ const cases={
 "staff-2:فهم الطلب":[{brief:{buildingType:"house",style:"modern",scale:"1:100"}},{brief:{buildingType:"house",style:"modern"}}],
 "staff-2:فحص الجودة":[{format:"raster",payload:"image/png;base64,valid",rulesPassed:true},{format:"raster",payload:"",rulesPassed:true}],
 "staff-3:رؤية المشهد":[{layers:["terrain","sky","water"],requiredLayers:["terrain","sky"]},{layers:["terrain"],requiredLayers:["terrain","sky"]}]
+,"staff-3:قراءة التضاريس":[{heightMap:[0,2,4,-1]},{heightMap:[0,NaN,4]}]
+,"staff-3:تحديد المواقع":[{landmarks:[{id:"a",x:0,y:0},{id:"b",x:1,y:1}]},{landmarks:[{id:"a",x:0,y:0},{id:"b",x:0,y:0}]}]
+,"staff-3:قياس المسافات":[{pointA:{x:0,y:0},pointB:{x:3,y:4},minDistance:4},{pointA:{x:0,y:0},pointB:{x:1,y:1},minDistance:4}]
+,"staff-3:إدراك العمق":[{depthLayers:[{name:"near",z:1},{name:"far",z:4}]},{depthLayers:[{name:"far",z:4},{name:"near",z:1}]}]
+,"staff-3:الحركة":[{paths:[{id:"road",waypoints:[{x:0,y:0},{x:1,y:1}],speed:2}]},{paths:[{id:"road",waypoints:[{x:0,y:0}],speed:2}]}]
+,"staff-3:الطقس":[{weatherType:"rain",allowedWeather:["rain","snow"],intensity:0.7},{weatherType:"fog",allowedWeather:["rain","snow"],intensity:0.7}]
+,"staff-3:ذاكرة العالم":[{worldId:"w1",era:"medieval",biome:"forest",baseline:{era:"medieval",biome:"forest"}},{worldId:"w1",era:"modern",biome:"forest",baseline:{era:"medieval",biome:"forest"}}]
+,"staff-3:ترتيب الأحداث":[{events:[{id:"a",orderIndex:1},{id:"b",orderIndex:2}]},{events:[{id:"a",orderIndex:2},{id:"b",orderIndex:1}]}]
+,"staff-3:فحص الجودة":[{format:"json",payload:{terrain:true},rulesPassed:true},{format:"json",payload:{terrain:true},rulesPassed:false}]
+,"staff-4:رؤية التشريح":[{parts:["head","body","legs"],requiredParts:["head","body"]},{parts:["head"],requiredParts:["head","body"]}]
+,"staff-4:تمييز الفرو":[{coatType:"short",allowedCoats:["short","long"],colorHex:"#aa8833"},{coatType:"unknown",allowedCoats:["short","long"],colorHex:"#aa8833"}]
+,"staff-4:سماع الأصوات":[{species:"wolf",soundTag:"howl",durationSec:2},{species:"wolf",soundTag:"",durationSec:2}]
+,"staff-4:وضعيات الجسم":[{stance:"standing",validStances:["standing","sitting"]},{stance:"flying",validStances:["standing","sitting"]}]
+,"staff-4:تحديد الموقع":[{spawnZone:"forest",allowedHabitats:["forest","mountain"]},{spawnZone:"ocean",allowedHabitats:["forest","mountain"]}]
+,"staff-4:الحركة":[{gait:"walk",frames:[0,1,2],fps:24},{gait:"walk",frames:[],fps:24}]
+,"staff-4:التوازن":[{anchorX:0.5,anchorY:0.4},{anchorX:1.5,anchorY:0.4}]
+,"staff-4:ذاكرة الأنواع":[{speciesId:"wolf",scaleRatio:1,expectedRatio:1.05,tolerance:0.1},{speciesId:"wolf",scaleRatio:2,expectedRatio:1,tolerance:0.1}]
+,"staff-4:التعبير":[{behaviorState:"alert",allowedStates:["alert","sleep"]},{behaviorState:"attack",allowedStates:["alert","sleep"]}]
+,"staff-4:فحص الجودة":[{format:"raster",payload:"animal-render",rulesPassed:true},{format:"raster",payload:"animal-render",rulesPassed:false}]
+,"staff-5:رؤية التفاصيل":[{maps:["albedo","normal","roughness"],requiredMaps:["albedo","normal"],resolutionPx:2048},{maps:["albedo"],requiredMaps:["albedo","normal"],resolutionPx:2048}]
+,"staff-5:تمييز الألوان":[{baseColorHex:"#abcdef",saturation:0.6},{baseColorHex:"#GGGGGG",saturation:0.6}]
+,"staff-5:إدراك الملمس":[{roughness:0.4,bumpStrength:0.7},{roughness:1.2,bumpStrength:0.7}]
+,"staff-5:قياس الانعكاس":[{reflectivity:0.8,metallic:0.8,isMetal:true},{reflectivity:0.8,metallic:0.2,isMetal:true}]
+,"staff-5:الإضاءة":[{emissiveStrength:0.5,emissiveHex:"#ffcc88"},{emissiveStrength:-1,emissiveHex:"#ffcc88"}]
+,"staff-5:تحديد السطح":[{surfaceType:"glass",allowedSurfaces:["wood","stone","metal","fabric","glass"]},{surfaceType:"plastic",allowedSurfaces:["wood","stone","metal","fabric","glass"]}]
+,"staff-5:الحركة":[{animated:true,scrollU:0.1,scrollV:0},{animated:true,scrollU:0,scrollV:0}]
+,"staff-5:ذاكرة الخامات":[{materialId:"m1",currentPreset:{roughness:0.4,metallic:0},baselinePreset:{roughness:0.4,metallic:0}},{materialId:"m1",currentPreset:{roughness:0.9,metallic:0},baselinePreset:{roughness:0.4,metallic:0}}]
+,"staff-5:فهم المواصفات":[{spec:{shaderModel:"PBR",tiling:1,resolution:2048}},{spec:{shaderModel:"",tiling:0,resolution:2048}}]
+,"staff-5:فحص الجودة":[{format:"json",payload:{material:"pbr"},rulesPassed:true},{format:"json",payload:{material:"pbr"},rulesPassed:false}]
+,"staff-6:رؤية الطقس":[{visualElements:["clouds","rain"],visibilityMeters:1200},{visualElements:[],visibilityMeters:1200}]
+
 };
 const results=[];
 for(const sense of batch.senses){
