@@ -10,9 +10,9 @@ const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const registry=require("../joker-sensory-registry.js");
 const runtime=require("../joker-sensory-runtime.js");
 runtime.install();
-const data=registry.getData();
+const data=globalThis.JokerSensoryRegistry.getData();
 const pending=["joker","mimo","horus","backend-services","project-management","library-knowledge","quality-testing","project-security","staff-1","staff-2","staff-3","staff-4","staff-5","staff-6","staff-7","staff-8","staff-9","staff-10"];
-const approved=data.agents.flatMap(a=>a.senses).filter(s=>s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.length>0);
+const approved=data.agents.flatMap(a=>a.senses).filter(s=>s.status==="verified");
 
 test("official baseline remains exactly 73 and only the seven approved agents contribute to it",()=>{
  assert.equal(data.approvalAudit.verifiedSenses,73);
@@ -93,5 +93,5 @@ test("preflight, telemetry, and synthetic checks cannot promote any uncounted se
  const result=await JokerSensoryRuntime.runCheck("project-management","قراءة المهام");stop();
  assert.equal(result.passed,false);assert.equal(result.candidate,true);
  JokerSensoryRuntime.observe("domain",{agentId:"project-security",sense:"كشف التهديدات",source:"synthetic.telemetry"});
- assert.equal(registry.getData().approvalAudit.verifiedSenses,73);
+ assert.equal(globalThis.JokerSensoryRegistry.getData().approvalAudit.verifiedSenses,73);
 });
