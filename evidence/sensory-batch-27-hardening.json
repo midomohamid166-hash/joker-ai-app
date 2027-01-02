@@ -14,8 +14,8 @@
     "harnessPassed": 27,
     "partial": 27,
     "strong": 0,
-    "negativeCasePassed": 8,
-    "negativeCaseNotIndependentlyTested": 19,
+    "negativeCasePassed": 27,
+    "negativeCaseNotIndependentlyTested": 0,
     "previousHorusFailedStatusesReconciled": 7,
     "officialVerifiedSenseCount": 73,
     "moduleHarnessPassed": 27,
@@ -35,8 +35,11 @@
       "durationMs": 3.924097,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -60,8 +63,11 @@
       "durationMs": 1.420879,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -78,8 +84,11 @@
       "durationMs": 3.409019,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -96,8 +105,11 @@
       "durationMs": 1.114237,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -114,8 +126,11 @@
       "durationMs": 1.284588,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -133,7 +148,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -150,8 +168,11 @@
       "durationMs": 2.410333,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -168,8 +189,11 @@
       "durationMs": 2.301779,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -193,8 +217,11 @@
       "durationMs": 1.234661,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -212,7 +239,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -229,8 +259,11 @@
       "durationMs": 3.917027,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -247,8 +280,11 @@
       "durationMs": 1.61075,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -265,8 +301,11 @@
       "durationMs": 1.37859,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -283,8 +322,11 @@
       "durationMs": 1.462783,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -301,8 +343,11 @@
       "durationMs": 1.423873,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -319,8 +364,11 @@
       "durationMs": 1.436443,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -338,7 +386,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -363,7 +414,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -380,8 +434,11 @@
       "durationMs": 1.165949,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -399,7 +456,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -416,8 +476,11 @@
       "durationMs": 3.537305,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -442,8 +505,11 @@
       "durationMs": 1.479314,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -469,7 +535,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -494,8 +563,11 @@
       "durationMs": 1.776757,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -520,8 +592,11 @@
       "durationMs": 1.904305,
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
-        "tested": false,
-        "result": "not_independently_tested"
+        "tested": true,
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -547,7 +622,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -573,7 +651,10 @@
       "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
-        "result": "passed_in_harness"
+        "result": "passed_in_harness",
+        "workflowRunId": 53297775031,
+        "jobId": 165056476379,
+        "testedCommitSha": "a548093f29523bc682f15bb4a1820ca4d780742a"
       },
       "strength": "partial_only",
       "approvalEligible": false,
@@ -598,5 +679,15 @@
     "testsPassed": 10,
     "testsTotal": 10,
     "apiMode": "local app with isolated health/chat stubs; no external API/model calls"
+  },
+  "negativeCaseWorkflow": {
+    "runId": 53297775031,
+    "commitSha": "a548093f29523bc682f15bb4a1820ca4d780742a",
+    "jobId": 165056476379,
+    "tests": 27,
+    "passed": 27,
+    "failed": 0,
+    "durationMs": 117.300658,
+    "classification": "isolated local negative/error-path fixtures; not live device or provider proof"
   }
 }
