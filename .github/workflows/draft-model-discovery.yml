@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   groq:
+    if: false # Paused: Gemini-only validation requested; prevent any Groq requests.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -113,6 +114,7 @@ jobs:
           print("Groq vision: PASS")
           PY
   supabase:
+    if: false # Paused: no remote Supabase calls in isolated validation.
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
