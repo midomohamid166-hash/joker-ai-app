@@ -47,6 +47,10 @@ on:
       - 'docs/all-remaining-agents-live-proof.md'
       - 'docs/mimo-horus-nine-senses-live-proof.md'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
+      - 'lib/joker-security-runner.js'
+      - 'lib/joker-backend-runner.js'
+      - 'server/tests/security-runner.test.cjs'
+      - 'server/tests/backend-runner.test.cjs'
   pull_request:
     branches:
       - feature/joker-full-upgrade
