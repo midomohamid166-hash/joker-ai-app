@@ -17,7 +17,7 @@ const animalInput={animal:{
 }};
 
 test("world builder validates ten scene, terrain, location, route, weather, memory and event senses",()=>{
- const result=world("build world",[],worldInput);
+ const result=world(worldInput);
  assert.equal(result.agentId,"staff-3");
  assert.equal(result.senses.length,10);
  assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
@@ -27,7 +27,7 @@ test("world builder validates ten scene, terrain, location, route, weather, memo
 });
 
 test("animal artist validates anatomy, fur, audio, poses, movement, balance and species memory",()=>{
- const result=animal("design animal",[],animalInput);
+ const result=animal(animalInput);
  assert.equal(result.agentId,"staff-4");
  assert.equal(result.senses.length,10);
  assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
@@ -40,10 +40,10 @@ test("specialist routing executes world and animal runtime functions",()=>{
 });
 
 test("invalid terrain, event ordering, animal hierarchy and coordinates fail their relevant checks",()=>{
- const badWorld=world("bad",[],{world:{...worldInput.world,terrainGrid:[[1,"x"]],events:[{at:2},{at:1}] }});
+ const badWorld=world({world:{...worldInput.world,terrainGrid:[[1,"x"]],events:[{at:2},{at:1}] }});
  assert.equal(badWorld.senses.find(s=>s.name==="قراءة التضاريس").passed,false);
  assert.equal(badWorld.senses.find(s=>s.name==="ترتيب الأحداث").passed,false);
- const badAnimal=animal("bad",[],{animal:{...animalInput.animal,location:{lon:400,lat:100},skeleton:[{id:"root",parent:"missing"}]}});
+ const badAnimal=animal({animal:{...animalInput.animal,location:{lon:400,lat:100},skeleton:[{id:"root",parent:"missing"}]}});
  assert.equal(badAnimal.senses.find(s=>s.name==="رؤية التشريح").passed,false);
  assert.equal(badAnimal.senses.find(s=>s.name==="تحديد الموقع").passed,false);
 });

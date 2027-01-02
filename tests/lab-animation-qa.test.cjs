@@ -23,13 +23,13 @@ const qaInput={report:{
 }};
 
 test("animation engineer validates rig, clips, joint limits, interaction, physics, memory, sync and frame budget",()=>{
- const r=animator("animate",[],rigInput);
+ const r=animator(rigInput);
  assert.equal(r.agentId,"staff-8");assert.equal(r.senses.length,10);
  assert.ok(r.senses.every(s=>s.executed&&s.passed));assert.equal(r.evidence.passed,10);
 });
 
 test("QA reviewer checks ten evidence groups and issues a passing quality gate",()=>{
- const r=qa("review",[],qaInput);
+ const r=qa(qaInput);
  assert.equal(r.agentId,"staff-10");assert.equal(r.senses.length,10);
  assert.ok(r.senses.every(s=>s.executed&&s.passed));assert.equal(r.artifacts.approved,true);
 });
@@ -40,9 +40,9 @@ test("specialist routing invokes animation and QA runtimes",()=>{
 });
 
 test("failed physics, timing, and QA traces block release approval",()=>{
- const badRig=animator("bad",[],{rig:{...rigInput.rig,frameBudgetMs:30}});
+ const badRig=animator({rig:{...rigInput.rig,frameBudgetMs:30}});
  assert.equal(badRig.senses.find(s=>s.name==="فحص الأداء").passed,false);
- const badQa=qa("bad",[],{report:{...qaInput.report,timings:[{actualMs:40,budgetMs:16}],physics:[{expected:9.8,actual:20,tolerance:0.1}]}});
+ const badQa=qa({report:{...qaInput.report,timings:[{actualMs:40,budgetMs:16}],physics:[{expected:9.8,actual:20,tolerance:0.1}]}});
  assert.equal(badQa.artifacts.approved,false);
  assert.equal(badQa.senses.find(s=>s.name==="اعتماد الجودة").passed,false);
 });

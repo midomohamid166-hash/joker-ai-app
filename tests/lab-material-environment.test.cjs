@@ -16,13 +16,13 @@ const environmentInput={environment:{
 }};
 
 test("material artist runs ten measurable texture, color, roughness, reflectance, light and memory checks",()=>{
- const r=material("create wood material",[],materialInput);
+ const r=material(materialInput);
  assert.equal(r.agentId,"staff-5");assert.equal(r.senses.length,10);
  assert.ok(r.senses.every(s=>s.executed&&s.passed),JSON.stringify(r.senses.filter(s=>!s.passed)));assert.equal(r.evidence.passed,10);
 });
 
 test("environment artist validates weather, light, ambient audio, wind, location, season and timed effects",()=>{
- const r=environment("create environment",[],environmentInput);
+ const r=environment(environmentInput);
  assert.equal(r.agentId,"staff-6");assert.equal(r.senses.length,10);
  assert.ok(r.senses.every(s=>s.executed&&s.passed),JSON.stringify(r.senses.filter(s=>!s.passed)));assert.equal(r.evidence.passed,10);
 });
@@ -33,10 +33,10 @@ test("specialist executor routes staff-5 and staff-6 to real domain runtimes",()
 });
 
 test("rejects invalid texture maps, reflectance, weather and wind data",()=>{
- const badMaterial=material("bad",[],{material:{...materialInput.material,maps:[],reflectanceSamples:[1.4]}});
+ const badMaterial=material({material:{...materialInput.material,maps:[],reflectanceSamples:[1.4]}});
  assert.equal(badMaterial.senses.find(s=>s.name==="رؤية التفاصيل").passed,false);
  assert.equal(badMaterial.senses.find(s=>s.name==="قياس الانعكاس").passed,false);
- const badEnvironment=environment("bad",[],{environment:{...environmentInput.environment,wind:{speedKph:-1,directionDegrees:500},weather:{type:"x",visibilityKm:-1,temperatureC:0}}});
+ const badEnvironment=environment({environment:{...environmentInput.environment,wind:{speedKph:-1,directionDegrees:500},weather:{type:"x",visibilityKm:-1,temperatureC:0}}});
  assert.equal(badEnvironment.senses.find(s=>s.name==="قياس الرياح").passed,false);
  assert.equal(badEnvironment.senses.find(s=>s.name==="رؤية الطقس").passed,false);
 });

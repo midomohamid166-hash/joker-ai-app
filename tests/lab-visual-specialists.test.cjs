@@ -20,7 +20,7 @@ const buildingInput={building:{
 },requirements:["brick","front"]};
 
 test("character artist executes ten geometry, palette, interaction, pose, motion, balance, memory and expression checks",()=>{
- const result=character("design character",[],characterInput);
+ const result=character(characterInput);
  assert.equal(result.agentId,"staff-1");
  assert.equal(result.senses.length,10);
  assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
@@ -29,7 +29,7 @@ test("character artist executes ten geometry, palette, interaction, pose, motion
 });
 
 test("building artist validates facades, signage, materials, dimensions, location, doors, lighting and memory",()=>{
- const result=building("design building",[],buildingInput);
+ const result=building(buildingInput);
  assert.equal(result.agentId,"staff-2");
  assert.equal(result.senses.length,10);
  assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
@@ -44,10 +44,10 @@ test("specialist router invokes the two real lab runtimes",()=>{
 });
 
 test("rejects incomplete character/building specifications through measurable failed checks",()=>{
- const badCharacter=character("bad",[],{character:{meshes:[],palette:["red"],joints:[],poses:[],animations:[],centerOfMassX:100}});
+ const badCharacter=character({character:{meshes:[],palette:["red"],joints:[],poses:[],animations:[],centerOfMassX:100}});
  assert.equal(badCharacter.senses.find(s=>s.name==="رؤية التفاصيل").passed,false);
  assert.equal(badCharacter.senses.find(s=>s.name==="التوازن").passed,false);
- const badBuilding=building("bad",[],{building:{facades:[],materials:[],dimensions:{width:-1,depth:0,height:2},location:{lon:500,lat:100}}});
+ const badBuilding=building({building:{facades:[],materials:[],dimensions:{width:-1,depth:0,height:2},location:{lon:500,lat:100}}});
  assert.equal(badBuilding.senses.find(s=>s.name==="قياس الأبعاد").passed,false);
  assert.equal(badBuilding.senses.find(s=>s.name==="تحديد الموقع").passed,false);
 });
