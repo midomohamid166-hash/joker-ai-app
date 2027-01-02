@@ -256,13 +256,15 @@
   function renderLocalAnalysis(item, parent) {
     const card = $("div", { className: "dev-card" });
     card.append($("strong", {}, "نتيجة التحليل المحلي — دون استدعاء نموذج"));
-    card.append($("p", {}, "الحالة: تحليل مصدر فقط · لا تشغيل لكود المشروع · لا تعديل ملفات · لا نشر."));
     const report = item.specialistExecution || {};
+    card.append($("p", {}, "الحالة: " + (report.executionMode || item.analysisMode || "غير محدد") + " · لا استدعاء لمزود AI · لا تعديل ملفات · لا نشر."));
     card.append($("h3", {}, "الوكيل: " + (report.agentId || "غير محدد")));
     card.append($("p", {}, report.summary || "لا يوجد ملخص."));
+    const evidence = report.evidence || {};
+    card.append($("p", {}, "الحواس المنفذة: " + (evidence.executed ?? (report.senses || []).filter(x => x.executed).length) + "/10 · الناجح: " + (evidence.passed ?? "غير محسوب") + " · الفاشل: " + (evidence.failed ?? "غير محسوب")));
     const list = $("ul");
     (report.senses || []).forEach(sense => {
-      const label = sense.executed ? "تحليل محلي" : "تحليل ساكن فقط — لم يُشغّل كود المشروع";
+      const label = !sense.executed ? "لم تُنفذ — عائق/نقص دليل" : sense.passed === false ? "نُفذت وفشلت — تحتاج إصلاحًا" : sense.passed === true ? "نُفذت ونجحت — معلقة للمراجعة" : "نُفذت — النتيجة غير محسومة";
       list.append($("li", {}, sense.name + ": " + sense.actual + " — " + label + " [" + sense.source + "]"));
     });
     card.append(list);

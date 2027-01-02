@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 process.env.GROQ_API_KEY="test-only-provider-key";
 const originalFetch=global.fetch,root=path.resolve(__dirname,"..");
 const runtime=require("../joker-sensory-runtime.js"),handler=require("../lib/api-handlers/dev-task.js");
-const captures=[],report={schemaVersion:12,mode:"actual mobile workbench and dev-task handler; local auth/provider stubs only",tasks:[]};
+const captures=[],analysisResults=[],report={schemaVersion:13,mode:"actual mobile workbench and dev-task handler; local auth/provider stubs only",tasks:[]};
 function jsonResponse(content){return{ok:true,status:200,headers:{get:()=>null},json:async()=>({choices:[{message:{content}}]})};}
 global.fetch=async(url,options={})=>{
  const u=String(url);
@@ -26,6 +26,8 @@ const server=http.createServer(async(req,res)=>{
   let code=200,payload=null;const traceStart=runtime.recent().length;
   const adapter={setHeader:(k,v)=>res.setHeader(k,v),status(n){code=n;return this;},json(v){payload=v;return this;}};
   try{await handler({method:"POST",body},adapter);}catch(e){code=500;payload={ok:false,error:String(e.message||e)};}
+  const requestTrace=runtime.recent().slice(traceStart).filter(e=>e.meta.source?.startsWith("dev-workbench."));
+  analysisResults.push({payload,code,trace:requestTrace});
   const cap=captures[captures.length-1];if(cap){cap.payload=payload;cap.code=code;cap.trace=runtime.recent().filter(e=>e.meta.agentId===cap.execution?.agentId&&e.meta.source?.startsWith("dev-workbench."+cap.execution?.agentId+".")).slice(-10);}
   return send(res,code,payload||{ok:false,error:"Empty response"});
  }
@@ -112,12 +114,15 @@ async function main(){
    await page.close();
   }
   const localTasks=[
-   {id:"backend-services",task:"خدمات خلفية API ومصادقة وجلسات وطلبات وأخطاء وذاكرة",file:{path:"src/backend/routes.js",content:'const express=require("express"); const router=express.Router(); function authMiddleware(req,res,next){if(!verifyToken(req.headers.authorization))return res.status(401).json({error:"unauthorized"});next();} router.get("/items",authMiddleware,async(req,res)=>{const r=await fetch("https://service.example/items");return res.status(200).json(await r.json());}); const signal=AbortSignal.timeout(5000); const cache=new Map(); function validateItem(x){return Boolean(x&&x.id);}' }},
-   {id:"project-management",task:"إدارة مشروع وأولويات المهام والجدول الزمني والتقدم وتوزيع المسؤوليات والمخاطر",file:{path:"plan.md",content:"- [x] [A] completed priority: high owner: sam estimate: 2h\n- [ ] [B] next dependsOn: [A] priority: urgent owner: lee estimate: 1.5h\n- [ ] [C] blocked dependsOn: [Z] priority: critical"}}
+   {id:"backend-services",task:"اختبر خدمات Joker الخلفية فعليًا: HTTP والصحة والطلبات والاستجابات والمصادقة والجلسات والأخطاء والمهلة والذاكرة وسلامة البيانات",paths:["server/tests/backend-services-runtime.test.cjs","server/tests/backend-memory.test.cjs","lib/joker-backend-memory.js","lib/owner-auth.js","lib/joker-backend-runner.js"]},
+   {id:"project-management",task:"نفّذ إدارة مشروع فعلية: إنشاء المهام وتحديثها وترتيب الأولويات والتقدير والتقدم والمالكين والمخاطر والاعتماديات والذاكرة والتنسيق والجودة",paths:["joker-project-manager.js","server/tests/project-manager.test.cjs"]},
+   {id:"library-knowledge",task:"نفّذ مكتبة المعرفة المحلية: إضافة الملفات وفهرستها والبحث والاسترجاع والروابط والذاكرة والتحقق والخصوصية وجودة السياق",paths:["joker-library.js","server/tests/library-knowledge.test.cjs"]},
+   {id:"quality-testing",task:"اختبر جودة Joker: فهم المتطلبات والأدلة والعيوب والتفاعل والمسارات والأخطاء والأداء والتوافق وإعادة الاختبار وبوابة الجودة",paths:["lib/joker-quality-runner.js","server/tests/project-manager.test.cjs","server/tests/library-knowledge.test.cjs","server/tests/backend-services-runtime.test.cjs","tests/specialist-workbench.browser.cjs"]},
+   {id:"project-security",task:"راجع أمان مصادر Joker واختبر التهديدات والصلاحيات والمدخلات والأسرار والشبكة والتلاعب والتغييرات والاستجابة والخصوصية والتحقق",paths:["server/tests/backend-services-runtime.test.cjs","lib/owner-auth.js","lib/joker-backend-memory.js","lib/api-handlers/dev-task.js","lib/joker-security-runner.js"]}
   ];
   report.localAnalysis=[];
   for(const item of localTasks){
-   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});page.setDefaultTimeout(10000);
+   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});page.setDefaultTimeout(120000);
    await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
    await page.waitForFunction(()=>!!window.JokerDevWorkbench);
    await page.evaluate(()=>{
@@ -129,28 +134,44 @@ async function main(){
     window.JokerDevWorkbench.open();
    });
    await page.locator("#jokerDevTask").fill(item.task);
-   await page.getByRole("button",{name:"+ إضافة ملف"}).click();
-   const card=page.locator("#jokerDevFiles .dev-card").first();
-   await card.locator("input").fill(item.file.path);
-   await card.locator("textarea").fill(item.file.content);
-   const capturesBefore=captures.length,traceStart=runtime.recent().length;
+   for(let index=0;index<item.paths.length;index++){
+    if(index>0)await page.getByRole("button",{name:"+ إضافة ملف"}).click();
+    const filePath=item.paths[index],content=fs.readFileSync(path.join(root,filePath),"utf8");
+    const card=page.locator("#jokerDevFiles .dev-card").nth(index);
+    await card.locator("input").fill(filePath);
+    await card.locator("textarea").fill(content);
+   }
+   const capturesBefore=captures.length,traceStart=runtime.recent().length,analysisStart=analysisResults.length;
    await page.getByRole("button",{name:"حلل محليًا دون نموذج"}).click();
-   await page.waitForFunction(()=>document.querySelector("#jokerDevStatus")?.textContent.includes("اكتمل التحليل المحلي"));
+   await page.waitForFunction(()=>document.querySelector("#jokerDevStatus")?.textContent.includes("اكتمل التحليل المحلي"),null,{timeout:120000});
    assert.equal(captures.length,capturesBefore,"analysis-only must not call Groq or Gemini");
+   assert.equal(analysisResults.length,analysisStart+1,"one actual /api/dev-task result is captured");
+   const result=analysisResults.at(-1),payload=result.payload,execution=payload?.specialistExecution;
+   assert.equal(result.code,200,item.id+" analysis-only HTTP response");
+   assert.equal(payload?.status,"analysis_only");
+   assert.equal(execution?.agentId,item.id);
+   assert.equal(execution?.senses?.length,10,item.id+" ten named senses");
+   assert.ok(execution.evidence.executed>0,item.id+" at least one sense actually executed");
+   assert.equal(execution.evidence.executed,execution.senses.filter(s=>s.executed===true).length,item.id+" evidence count matches per-sense states");
+   assert.equal(payload.applied,false);assert.equal(payload.deployed,false);
+   assert.match(execution.executionMode,/runtime|audit|workspace/i,item.id+" execution mode is explicit");
+   if(item.id==="project-management"){assert.ok(execution.artifacts.tasks.length>=2);assert.equal(execution.artifacts.memoryRestored,true);}
+   if(item.id==="library-knowledge"){assert.ok(execution.artifacts.sources.length>=1);assert.equal(execution.artifacts.memoryRestored,true);assert.equal(execution.artifacts.secretRejected,true);}
+   if(item.id==="backend-services"){assert.ok(execution.artifacts.run?.executed);assert.ok(execution.artifacts.run.tests>0);}
+   if(item.id==="quality-testing"){assert.ok(execution.artifacts.run?.executed);assert.ok(execution.artifacts.rerun?.executed);assert.equal(typeof execution.artifacts.repeatStable,"boolean");}
+   if(item.id==="project-security"){assert.ok(execution.artifacts.run?.executed);assert.ok(execution.artifacts.run.tests>0);}
    const output=await page.locator("#jokerDevOutput").innerText();
    assert.match(output,/التحليل المحلي/);
-   assert.match(output,/لا تشغيل لكود المشروع/);
-   assert.match(output,/الشبكة|قراءة المهام/);
-   assert.match(output,/سلامة البيانات|قياس الجودة/);
+   assert.match(output,/الحواس المنفذة/);
    const trace=runtime.recent().slice(traceStart).filter(e=>e.meta.agentId===item.id);
-   assert.equal(trace.length,10,item.id+" local workbench analysis emits ten scoped sense records");
-   assert.ok(trace.every(e=>["analyzed","inspected"].includes(e.meta.status)));
+   assert.equal(trace.length,10,item.id+" emits ten per-sense runtime events");
+   assert.ok(trace.every(e=>["executed","failed","inspected"].includes(e.meta.status)));
    assert.ok(trace.every(e=>e.meta.source.startsWith("dev-workbench."+item.id+".")));
    await page.locator("#jokerDevPanel").screenshot({path:path.join(root,"test-results",item.id+"-local-analysis-workbench.png")});
-   report.localAnalysis.push({agentId:item.id,senses:trace.length,providerCalls:captures.length-capturesBefore,mode:"static-inspection-only",approval:"not accepted; independent in-app evidence still required"});
+   report.localAnalysis.push({agentId:item.id,senses:trace.length,executed:execution.evidence.executed,passed:execution.evidence.passed,failed:execution.evidence.failed,providerCalls:captures.length-capturesBefore,mode:execution.executionMode,results:execution.senses.map(s=>({name:s.name,executed:s.executed,passed:s.passed,actual:s.actual,source:s.source})),run:execution.artifacts.run||null,repeatStable:execution.artifacts.repeatStable??null,approval:"candidate only; independent review and user approval still required"});
    await page.close();
   }
-  report.summary={tasks:report.tasks.length,agents:[...new Set(report.tasks.map(x=>x.agentId))],senseExecutions:tasks.length*10,traceEvents:report.tasks.reduce((n,t)=>n+t.trace.length,0),failures:0,localAnalysis:report.localAnalysis};
+  report.summary={tasks:report.tasks.length,agents:[...new Set(report.tasks.map(x=>x.agentId))],senseExecutions:tasks.length*10,traceEvents:report.tasks.reduce((n,t)=>n+t.trace.length,0),failures:0,localAnalysisAgents:report.localAnalysis.length,localAnalysisSenseChecks:report.localAnalysis.reduce((n,x)=>n+x.senses,0),localAnalysisExecuted:report.localAnalysis.reduce((n,x)=>n+x.executed,0),localAnalysisPassed:report.localAnalysis.reduce((n,x)=>n+x.passed,0),localAnalysisFailed:report.localAnalysis.reduce((n,x)=>n+x.failed,0),localAnalysisProviderCalls:report.localAnalysis.reduce((n,x)=>n+x.providerCalls,0),localAnalysis:report.localAnalysis};
   fs.mkdirSync(path.join(root,"test-results"),{recursive:true});fs.writeFileSync(path.join(root,"test-results","specialist-workbench-browser-evidence.json"),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));global.fetch=originalFetch;}
