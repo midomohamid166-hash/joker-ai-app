@@ -128,7 +128,7 @@ const cases={
 ,"quality-testing:اكتشاف الأخطاء":[{testResults:[{status:"passed",durationMs:20},{status:"passed",durationMs:30}]},{testResults:[{status:"passed",durationMs:-1}]}]
 ,"quality-testing:قياس الأداء":[{durationsMs:[100,120,110],maxAllowedMs:150},{durationsMs:[100,200,110],maxAllowedMs:150}]
 ,"quality-testing:إعادة الاختبار":[{runSuite:true,suite:"core"},{runSuite:true,suite:"shell"},{verdictKey:"rerunPassed"}]
-,"quality-testing:توثيق الأدلة":[{commitSha:process.env.GITHUB_SHA||"9fc125e09b98296905a2a4d545b47082fd351cfd",testFiles:["joker-sensory-runtime.js","lib/joker-local-sense-handlers.js"],artifactRefs:["actions-artifact:batch-1","actions-artifact:batch-2","actions-artifact:batch-3"],counts:{passed:90,failed:0}},{commitSha:"invalid",testFiles:["missing/path.test.js"],artifactRefs:[],counts:{passed:0,failed:1}}]
+,"quality-testing:توثيق الأدلة":[{commitSha:process.env.GITHUB_SHA||"9fc125e09b98296905a2a4d545b47082fd351cfd",testFiles:["joker-sensory-runtime.js","lib/joker-local-sense-handlers.js"],artifactRefs:["actions-artifact:18471748097","actions-artifact:18471876679","actions-artifact:18472885502"],counts:{passed:90,failed:0}},{commitSha:"invalid",testFiles:["missing/path.test.js"],artifactRefs:[],counts:{passed:0,failed:1}}]
 ,"project-security:تدقيق التغييرات":[{filePaths:["joker-sensory-runtime.js","lib/joker-local-sense-handlers.js"]},{sourceText:"function unsafe(x){ eval(x); }"}]
 ,"project-security:الاستجابة للحوادث":[{incidents:[{type:"runtime_error",status:500,code:"E_RUNTIME",at:"2027-01-02T10:00:00Z",message:"Unhandled application error"}]},{incidents:[{type:"runtime_error",status:700,code:"E_RUNTIME",at:"not-a-date",message:"gsk_abcdefghijklmnopqrstuvwxyz"}]}]
 

@@ -379,5 +379,15 @@
       },
       "negativeTest": "سجل بوقت غير صالح أو رمز حالة خارج 0–599 أو سر غير منقح."
     }
-  ]
+  ],
+  "verifiedPriorBatchArtifacts": [
+    18471748097,
+    18471876679,
+    18472885502
+  ],
+  "browserIntegrationEvidence": {
+    "runId": 53313269809,
+    "testedCommitSha": "10cad7f8ae6f56f1f2799769a42c358d028107f7",
+    "scope": "Historical real-browser integration; not a browser run on the final batch-4 commit."
+  }
 }
