@@ -1049,8 +1049,36 @@ $("saveSettings").onclick=()=>{state.settings.theme=$("themeSelect").value;state
 $("resetSettings").onclick=()=>{state.settings={theme:"dark",identity:"joker",persona:"helpful",accent:"#00bdf2",buttonShape:"soft",fontSize:16,wall:"none",wallImage:""};applySettings();saveSettings();};
 document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{state.settings.wall=b.dataset.wall;state.settings.wallImage="";applySettings();});
 $("wallpaper").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>1800000){alert("اختر صورة أصغر من 1.8 ميجابايت حتى لا تمتلئ مساحة التخزين.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{state.settings.wallImage=reader.result;state.settings.wall="none";applySettings();};reader.readAsDataURL(file);};
-$("voiceBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus("الإملاء الصوتي غير مدعوم في هذا المتصفح",false);return;}const rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.onstart=()=>window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.speech.recognition.start",expected:"microphone recognition started",actual:"started",status:"observed"});rec.onresult=e=>{$("prompt").value=($("prompt").value+" "+e.results[0][0].transcript).trim();$("prompt").focus();
-if(state.settings.identity==="joker")window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.speech.recognition",expected:"recognized text inserted",actual:String(Boolean(e.results[0][0].transcript.trim())&&Boolean($("prompt").value.trim())),status:e.results[0][0].transcript.trim()?"observed":"mismatch"});};rec.onerror=e=>{window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.speech.recognition.error",expected:"speech input",actual:String(e.error||"unknown"),status:"mismatch"});setStatus("تعذر استخدام الميكروفون: "+(e.error||"غير معروف"),false);};try{rec.start();setStatus("اسمعك دلوقتي...",null);}catch(e){setStatus("تعذر تشغيل الميكروفون",false);}};
+$("voiceBtn").onclick=async()=>{
+ let micStream=null;
+ const stopMic=()=>{
+  if(!micStream)return;
+  micStream.getTracks().forEach(track=>track.stop());
+  const released=micStream.getTracks().every(track=>track.readyState==="ended");
+  window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.microphone.capture.stop",expected:"microphone tracks released",actual:released?"released":"active",status:released?"observed":"mismatch"});
+  micStream=null;
+ };
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("الميكروفون غير متاح في هذا المتصفح أو الاتصال");
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const tracks=micStream.getAudioTracks();
+  if(!tracks.length)throw new Error("لم يتم العثور على مدخل صوت");
+  const live=tracks.every(track=>track.readyState==="live");
+  window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.microphone.capture.start",expected:"user-approved live microphone audio track",actual:live?"live":"inactive",status:live?"observed":"mismatch"});
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){stopMic();setStatus("تم الوصول للميكروفون، لكن تحويل الكلام غير مدعوم في هذا المتصفح",false);return;}
+  const rec=new SR();rec.lang="ar-EG";rec.interimResults=false;
+  rec.onstart=()=>{window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.speech.recognition.start",expected:"Arabic speech recognition started after microphone permission",actual:"started",status:"observed"});setStatus("اسمعك دلوقتي...",null);};
+  rec.onresult=e=>{
+   const transcript=String(e.results?.[0]?.[0]?.transcript||"").trim();
+   $("prompt").value=($("prompt").value+" "+transcript).trim();$("prompt").focus();
+   if(state.settings.identity==="joker")window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.speech.recognition",expected:"recognized text inserted",actual:String(Boolean(transcript)&&Boolean($("prompt").value.trim())),status:transcript?"observed":"mismatch"});
+  };
+  rec.onerror=e=>{stopMic();window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.speech.recognition.error",expected:"Arabic speech input",actual:String(e.error||"unknown"),status:"mismatch"});setStatus("تعذر استخدام الميكروفون: "+(e.error||"غير معروف"),false);};
+  rec.onend=stopMic;
+  rec.start();
+ }catch(e){stopMic();window.JokerSensoryRuntime?.observe("audio",{agentId:"joker",sense:"الودن",source:"joker.microphone.capture.error",expected:"user-approved microphone stream",actual:String(e?.name||e?.message||"unknown"),status:"mismatch"});setStatus("تعذر تشغيل الميكروفون: "+(e?.message||"تحقق من الإذن"),false);}
+};
 $("readBtn").onclick=()=>{const c=active(),last=[...(c?.messages||[])].reverse().find(m=>m.role==="assistant");if(!last){setStatus("مفيش رد لقراءته",false);return;}if(!("speechSynthesis"in window)){setStatus("قراءة الصوت غير مدعومة",false);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last.content);u.lang="ar-EG";u.onstart=()=>window.JokerSensoryRuntime?.observe("language",{agentId:"joker",sense:"الكلام واللغة",source:"joker.speech.output.start",expected:"speech synthesis started",actual:"started",status:"observed"});u.onend=()=>window.JokerSensoryRuntime?.observe("language",{agentId:"joker",sense:"الكلام واللغة",source:"joker.speech.output.end",expected:"speech synthesis completed",actual:"completed",status:"observed"});u.onerror=()=>window.JokerSensoryRuntime?.observe("quality",{agentId:"joker",sense:"الجودة",source:"joker.speech.output.error",expected:"speech synthesis completion",actual:"error",status:"mismatch"});speechSynthesis.speak(u);};
 $("menuBtn").onclick=()=>{$("drawer").classList.add("show");$("overlay").classList.add("show");};$("overlay").onclick=closeDrawer;
 $("creatorBtn").onclick=()=>{closeDrawer();if(window.parent!==window){window.parent.postMessage({type:"joker-open-section",page:"program-studio.html"},location.origin);}else{location.href="./program-studio.html";}};

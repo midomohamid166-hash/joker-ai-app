@@ -14,7 +14,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
 (async () => {
   const root = path.resolve("test-results/joker-local-app-chat");
   fs.mkdirSync(root, { recursive: true });
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   page.setDefaultTimeout(90000);
   const pageErrors = [];
@@ -46,6 +46,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
 
   try {
     await page.goto("http://127.0.0.1:8765/chat.html", { waitUntil: "domcontentloaded" });
+    await page.context().grantPermissions(["microphone"], { origin: "http://127.0.0.1:8765" });
     await page.waitForFunction(() => !!document.getElementById("composer") && !!document.getElementById("prompt"));
     const health = await page.evaluate(async () => {
       const response = await fetch("/api/health", { cache: "no-store" });
@@ -56,6 +57,17 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     assert.equal(health.commitSha, report.commit);
     assert.equal(health.branch, "feature/joker-full-upgrade");
     report.health = health;
+
+    await page.locator("#voiceBtn").click();
+    await page.waitForFunction(() => window.JokerSensoryRuntime?.recent?.().some(item =>
+      item.channel === "audio" && item.meta?.source === "joker.microphone.capture.start"
+    ), { timeout: 15000 });
+    const microphoneEvidence = await page.evaluate(() => window.JokerSensoryRuntime.recent()
+      .filter(item => item.channel === "audio" && item.meta?.source?.startsWith("joker.microphone.capture."))
+      .map(item => ({ source: item.meta.source, actual: item.meta.actual, status: item.meta.status })));
+    assert.ok(microphoneEvidence.some(item => item.source === "joker.microphone.capture.start" && item.actual === "live" && item.status === "observed"),
+      "the actual Joker voice button must obtain a live browser microphone audio track");
+    report.senses.microphoneCapture = { status: "PASS", source: "actual-voice-button-getUserMedia-stream", events: microphoneEvidence };
 
     const placeEvidence = await page.evaluate(() => {
       const composer = document.getElementById("composer");
