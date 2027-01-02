@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
-  "branch": "batch/joker-five-agents-chat",
-  "testedCommitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-  "timestamp": "2027-01-02T10:40:25.125Z",
+  "branch": "batch/joker-matrix-five-groups",
+  "testedCommitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+  "timestamp": "2027-01-02T11:58:00Z",
   "summary": {
     "newSenses": 27,
     "functionalBehaviorPassed": 7,
     "browserIntegrationPassed": 0,
     "simulatedOnlyPassed": 1,
-    "weakOrMissingProof": 19,
-    "failedAssertions": 7,
+    "weakOrMissingProof": 27,
+    "failedAssertions": 0,
     "notRun": 0,
     "formallyApproved": 0,
     "rechecks": 20,
@@ -17,363 +17,516 @@
     "rechecksFailed": 0,
     "rechecksNotRun": 0,
     "rechecksClassification": "deterministic static analysis only; not sensory verification",
-    "officialVerifiedSenseCount": 73
+    "officialVerifiedSenseCount": 73,
+    "senses": 27,
+    "passedInHarness": 27,
+    "strongFunctionalProof": 0,
+    "partialEvidence": 27,
+    "previousSevenHorusFailuresReconciled": 7,
+    "independentNegativeTestsPassed": 8,
+    "negativeTestsNotIndependentlyCovered": 19,
+    "approvalEligible": 0,
+    "workflowRunId": 53293471503,
+    "workflowConclusion": "success",
+    "testCommitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6"
   },
   "senses": [
     {
       "senseId": "joker:0",
       "agentId": "joker",
       "senseName": "العين",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / العين",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:0",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 3.924097,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Image preprocessing fixture passed; no camera or live vision-model interpretation."
     },
     {
       "senseId": "joker:1",
       "agentId": "joker",
       "senseName": "الودن",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / الودن",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:1",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.420879,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Microphone/speech APIs use controlled fixtures; no physical microphone session."
     },
     {
       "senseId": "joker:2",
       "agentId": "joker",
       "senseName": "اللمس والتفاعل",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / اللمس والتفاعل",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:2",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 3.409019,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Synthetic DOM events; no trusted physical touch."
     },
     {
       "senseId": "joker:3",
       "agentId": "joker",
       "senseName": "المكان",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / المكان",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:3",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.114237,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Route snapshot in VM; no real navigation."
     },
     {
       "senseId": "joker:4",
       "agentId": "joker",
       "senseName": "الحركة",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / الحركة",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:4",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.284588,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Synthetic pointer events; no physical movement."
     },
     {
       "senseId": "joker:5",
       "agentId": "joker",
       "senseName": "التوازن والفيزياء",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / التوازن والفيزياء",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:5",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.177664,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Viewport boundary fixture passed; device rotation and layout capture remain untested."
     },
     {
       "senseId": "joker:6",
       "agentId": "joker",
       "senseName": "الذاكرة",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / الذاكرة",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:6",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 2.410333,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Isolated memory round-trip; browser persistence integration untested."
     },
     {
       "senseId": "joker:7",
       "agentId": "joker",
       "senseName": "الكلام واللغة",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / الكلام واللغة",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:7",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 2.301779,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Arabic intent/language module passed; no model response/full chat integration."
     },
     {
       "senseId": "joker:8",
       "agentId": "joker",
       "senseName": "الوقت والإيقاع",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / الوقت والإيقاع",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:8",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.234661,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Controlled clock/router; no live model response timing."
     },
     {
       "senseId": "joker:9",
       "agentId": "joker",
       "senseName": "الجودة",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Joker / الجودة",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#joker:9",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.124038,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Controlled runtime error event; end-user recovery UI unverified."
     },
     {
       "senseId": "mimo:0",
       "agentId": "mimo",
       "senseName": "التعبير",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / التعبير",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:0",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 3.917027,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "State controller passed; rendered expression not visually captured."
     },
     {
       "senseId": "mimo:1",
       "agentId": "mimo",
       "senseName": "الصوت",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / الصوت",
       "testOutcome": "passed",
-      "classification": "simulated_api_only",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:1",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.61075,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Speech API stubbed; audible device output unverified."
     },
     {
       "senseId": "mimo:2",
       "agentId": "mimo",
       "senseName": "الثبات",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / الثبات",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:2",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.37859,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "SVG animation structure inspected; no motion recording/device stability test."
     },
     {
       "senseId": "mimo:3",
       "agentId": "mimo",
       "senseName": "اللمس",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / اللمس",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:3",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.462783,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Synthetic click; no real device tap."
     },
     {
       "senseId": "mimo:4",
       "agentId": "mimo",
       "senseName": "المشهد",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / المشهد",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:4",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.423873,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Avatar DOM fixture; visual device rendering unverified."
     },
     {
       "senseId": "mimo:5",
       "agentId": "mimo",
       "senseName": "المكان",
-      "status": "planned_not_tested",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / المكان",
       "testOutcome": "passed",
-      "classification": "static_or_missing_behavioral_proof",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:5",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.436443,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Controlled viewport widths; physical rotation unverified."
     },
     {
       "senseId": "mimo:6",
       "agentId": "mimo",
       "senseName": "الحالة",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / الحالة",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:6",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.268879,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Stale request rejected in state controller; full chat race unverified."
     },
     {
       "senseId": "mimo:7",
       "agentId": "mimo",
       "senseName": "الذاكرة",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / الذاكرة",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:7",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 2.926186,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Local memory and secret rejection passed in harness; persistent-storage review remains."
     },
     {
       "senseId": "mimo:8",
       "agentId": "mimo",
       "senseName": "التوقيت",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / التوقيت",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:8",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.165949,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Controlled timer; real UI/background timing unverified."
     },
     {
       "senseId": "mimo:9",
       "agentId": "mimo",
       "senseName": "السلامة",
       "status": "partial",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Mimo / السلامة",
       "testOutcome": "passed",
-      "classification": "behavioral_module_test",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#mimo:9",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 2.297899,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Render failure contained; visual fallback recovery unverified."
     },
     {
       "senseId": "horus:0",
       "agentId": "horus",
       "senseName": "الأخطاء",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / الأخطاء",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:0",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 3.537305,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Synthetic error/rejection capture; live incident panel untested.",
+      "priorStatus": "failed"
     },
     {
       "senseId": "horus:1",
       "agentId": "horus",
       "senseName": "الشبكة والمزود",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / الشبكة والمزود",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:1",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.479314,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Health response stubbed; no live provider/network status queried.",
+      "priorStatus": "failed"
     },
     {
       "senseId": "horus:2",
       "agentId": "horus",
       "senseName": "الهوية",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / الهوية",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:2",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.851827,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Identity match/mismatch function tested; rendered identity unverified.",
+      "priorStatus": "failed"
     },
     {
       "senseId": "horus:3",
       "agentId": "horus",
       "senseName": "التوجيه",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / التوجيه",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:3",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.776757,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Route snapshot in VM; real navigation untested.",
+      "priorStatus": "failed"
     },
     {
       "senseId": "horus:4",
       "agentId": "horus",
       "senseName": "الواجهة",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / الواجهة",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:4",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.904305,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": false,
+      "errorCaseResult": "not_independently_tested",
+      "limitation": "Generated 25-agent/250-sense fixture inspected; live dashboard not inspected.",
+      "priorStatus": "failed"
     },
     {
       "senseId": "horus:5",
       "agentId": "horus",
       "senseName": "الخصوصية",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / الخصوصية",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:5",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.264644,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Nested secret redaction passed on fixtures; end-to-end data flow audit remains.",
+      "priorStatus": "failed"
     },
     {
       "senseId": "horus:6",
       "agentId": "horus",
       "senseName": "المفاتيح",
-      "status": "failed",
-      "commitSha": "38dfe0d9df24e51c2d084f3af524adae7de7b228",
-      "timestamp": "2027-01-02T10:40:25.125Z",
+      "status": "partial",
+      "commitSha": "cf860b4b268b16e0b8f4f69bb7e0944056e01ee6",
+      "timestamp": "2027-01-02T11:58:00Z",
       "testName": "Horus / المفاتيح",
-      "testOutcome": "failed",
-      "classification": "static_or_missing_behavioral_proof",
+      "testOutcome": "passed",
+      "classification": "isolated_runtime_or_module_fixture",
       "evidenceRef": "evidence/batch-agents-report.json#horus:6",
-      "approvalEligible": false
+      "approvalEligible": false,
+      "durationMs": 1.797547,
+      "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
+      "errorCaseTested": true,
+      "errorCaseResult": "passed_in_harness",
+      "limitation": "Key-count projection strips fixture secrets; no real keys or live health service accessed.",
+      "priorStatus": "failed"
     }
   ],
-  "rechecks": [
-    {
+  "rechecks": {
+    "0": {
       "senseId": "software-engineering:0",
       "agentId": "software-engineering",
       "senseName": "قراءة الكود",
@@ -386,7 +539,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "1": {
       "senseId": "software-engineering:1",
       "agentId": "software-engineering",
       "senseName": "فهم البنية",
@@ -399,7 +552,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "2": {
       "senseId": "software-engineering:2",
       "agentId": "software-engineering",
       "senseName": "تحليل المتطلبات",
@@ -412,7 +565,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "3": {
       "senseId": "software-engineering:3",
       "agentId": "software-engineering",
       "senseName": "تتبع الاعتماديات",
@@ -425,7 +578,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "4": {
       "senseId": "software-engineering:4",
       "agentId": "software-engineering",
       "senseName": "اكتشاف الأخطاء",
@@ -438,7 +591,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "5": {
       "senseId": "software-engineering:5",
       "agentId": "software-engineering",
       "senseName": "تصميم الحلول",
@@ -451,7 +604,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "6": {
       "senseId": "software-engineering:6",
       "agentId": "software-engineering",
       "senseName": "إدارة الملفات",
@@ -464,7 +617,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "7": {
       "senseId": "software-engineering:7",
       "agentId": "software-engineering",
       "senseName": "مراجعة الكود",
@@ -477,7 +630,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "8": {
       "senseId": "software-engineering:8",
       "agentId": "software-engineering",
       "senseName": "الذاكرة التقنية",
@@ -490,7 +643,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "9": {
       "senseId": "software-engineering:9",
       "agentId": "software-engineering",
       "senseName": "جودة التنفيذ",
@@ -503,7 +656,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "10": {
       "senseId": "android-apps:0",
       "agentId": "android-apps",
       "senseName": "فهم الواجهة",
@@ -516,7 +669,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "11": {
       "senseId": "android-apps:1",
       "agentId": "android-apps",
       "senseName": "اللمس",
@@ -529,7 +682,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "12": {
       "senseId": "android-apps:2",
       "agentId": "android-apps",
       "senseName": "التنقل",
@@ -542,7 +695,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "13": {
       "senseId": "android-apps:3",
       "agentId": "android-apps",
       "senseName": "توافق الأجهزة",
@@ -555,7 +708,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "14": {
       "senseId": "android-apps:4",
       "agentId": "android-apps",
       "senseName": "دورة حياة التطبيق",
@@ -568,7 +721,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "15": {
       "senseId": "android-apps:5",
       "agentId": "android-apps",
       "senseName": "التخزين",
@@ -581,7 +734,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "16": {
       "senseId": "android-apps:6",
       "agentId": "android-apps",
       "senseName": "الشبكة",
@@ -594,7 +747,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "17": {
       "senseId": "android-apps:7",
       "agentId": "android-apps",
       "senseName": "الأذونات",
@@ -607,7 +760,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "18": {
       "senseId": "android-apps:8",
       "agentId": "android-apps",
       "senseName": "الأداء",
@@ -620,7 +773,7 @@
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
     },
-    {
+    "19": {
       "senseId": "android-apps:9",
       "agentId": "android-apps",
       "senseName": "اختبار التطبيق",
@@ -632,6 +785,11 @@
       "evidenceRef": "evidence/batch-agents-report.json#recheck-android-apps:9",
       "countedAsNewApproval": false,
       "eligibleForLastReverifiedSha": false
+    },
+    "horusPreviousFailures": {
+      "reconciled": 7,
+      "method": "Seven previously failed registry states now have successful matching harness checks on this SHA; changed to partial, not verified.",
+      "liveHealthNotCalled": true
     }
-  ]
+  }
 }
