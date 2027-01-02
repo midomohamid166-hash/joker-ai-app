@@ -28,8 +28,8 @@ async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  await page.goto(base+"/horus-eye.html",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25,{timeout:15000});
- await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,{timeout:10000});
+ await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25,undefined,{timeout:15000});
+ await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,undefined,{timeout:10000});
  const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#sensoryAgentLiveList .agent").length,senses:document.querySelectorAll("#agents .sense").length,boardCards:document.querySelectorAll("#agentBoard a[data-agent-id]").length}));
  assert.equal(diagnostics.runtime,true,JSON.stringify({diagnostics,pageErrors}));
  assert.equal(diagnostics.registry,true,JSON.stringify({diagnostics,pageErrors}));
@@ -106,7 +106,7 @@ test("Browser / Joker / إرسال رسالة عبر واجهة الاستخدا
  await page.locator("#prompt").waitFor({state:"visible",timeout:15000});
  await page.locator("#prompt").fill("اختبار تكامل الشات من واجهة المستخدم");
  await page.locator("#sendBtn").click();
- await page.waitForFunction(()=>document.querySelector("#feed")?.innerText.includes("رد اختبار المتصفح"),{timeout:15000});
+ await page.waitForFunction(()=>document.querySelector("#feed")?.innerText.includes("رد اختبار المتصفح"),undefined,{timeout:15000});
  assert.equal(lastChatRequest?.user_prompt,"اختبار تكامل الشات من واجهة المستخدم");
  assert.equal(lastChatRequest?.messages?.some(m=>m.role==="user"&&m.content==="اختبار تكامل الشات من واجهة المستخدم"),true);
  assert.equal(lastChatRequest?.stream,true);
@@ -122,7 +122,7 @@ test("Browser / Mimo / انتقال الحالة مع طلب الشات الحق
  const chip=page.locator("#mimoChip");
  await page.locator("#prompt").fill("اختبار حالة ميمو");
  await page.locator("#sendBtn").click();
- await page.waitForFunction(()=>["بيتكلم","سعيد"].includes(document.querySelector("#mimoChip")?.dataset.state),{timeout:15000});
+ await page.waitForFunction(()=>["بيتكلم","سعيد"].includes(document.querySelector("#mimoChip")?.dataset.state),undefined,{timeout:15000});
  assert.equal(await chip.getAttribute("aria-label"),"ميمو — سعيد");
  await page.close();
 });
