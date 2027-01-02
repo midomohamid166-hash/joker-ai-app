@@ -27,7 +27,6 @@ const specs=[
  ["المكان",["joker.layout.composer.position","getBoundingClientRect","requestAnimationFrame(observeJokerLayout)"]],
  ["الحركة",['addEventListener("pointerdown"',"joker.composer.pointer.travel","distance<8"]],
  ["التوازن والفيزياء",["joker.layout.horizontal.overflow","no horizontal overflow","runtime.observe(\"physics\""]],
- ["الذاكرة",["joker.chat.memory.context","jokerMemory?.contextFor(prompt,3)","memory context included"]],
  ["الكلام واللغة",["joker.reply.received",'typeof data?.reply==="string"',"nonempty reply"]],
  ["الوقت والإيقاع",["performance.now()","joker.reply.duration","durationMs:elapsed"]],
  ["الجودة",["joker.reply.validation","nonempty cloud text",'typeof reply!=="string"||!reply.trim()']]
@@ -50,6 +49,7 @@ test("official catalog remains 73 and exactly nine Joker senses remain unapprove
  const joker=sandbox.JokerSensoryRuntime.forAgent("joker");
  assert.equal(joker.senses.length,10);
  assert.equal(joker.senses.filter(s=>s.status==="verified").length,1);
+ assert.equal(joker.senses.find(s=>s.name==="الذاكرة").status,"verified");
  assert.equal(joker.senses.filter(s=>s.status==="planned_not_tested").length,9);
  assert.equal(sandbox.JokerSensoryRuntime.snapshot().verifiedCount,73);
 });
@@ -67,6 +67,7 @@ test("telemetry and a passing browser candidate cannot approve a planned sense",
  sandbox.JokerSensoryRuntime.observe("visual",{agentId:"joker",sense:"العين",source:"preflight.telemetry",expected:"same",actual:"same"});
  assert.equal(sandbox.JokerSensoryRuntime.snapshot().verifiedCount,before);
  assert.equal(senseFor(sandbox,"العين").status,"planned_not_tested");
+ assert.equal(senseFor(sandbox,"الذاكرة").status,"verified");
 });
 test("the live-proof checklist covers all nine senses without changing official evidence",()=>{
  const sandbox=fixture();
