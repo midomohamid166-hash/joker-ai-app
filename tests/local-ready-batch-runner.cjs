@@ -46,7 +46,8 @@ for(const sense of batch.senses){
  const [good,bad]=pair;
  let goodResult,badResult,error=null;
  try{goodResult=runtime.executeSense(sense.senseId,good);badResult=runtime.executeSense(sense.senseId,bad);}catch(e){error=String(e?.stack||e);}
- const pass=!!goodResult&&Object.values(goodResult).some(v=>v===true)&&!!badResult&&!Object.values(badResult).some(v=>v===true);
+ const verdictKey=goodResult&&Object.keys(goodResult).find(k=>typeof goodResult[k]==="boolean");
+ const pass=!!verdictKey&&goodResult[verdictKey]===true&&!!badResult&&badResult[verdictKey]===false;
  results.push({senseId:sense.senseId,status:pass?"passed":"failed",successInput:good,successOutput:goodResult||null,rejectionInput:bad,rejectionOutput:badResult||null,error});
 }
 const passed=results.filter(x=>x.status==="passed").length,failed=results.filter(x=>x.status!=="passed").length;
