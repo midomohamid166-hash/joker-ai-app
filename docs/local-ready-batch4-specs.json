@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "sourceAudit": "evidence/remaining-audit.json",
+  "sourceAuditSha": "d0700d01a1c83b2f4a53b90a303c3477c84f5c62",
+  "batch": 4,
+  "sourceAuditOrdinals": "91-118",
+  "senseCount": 28,
+  "reason": "The authoritative local-ready audit places the final 28 IDs as 9 staff-9, 10 staff-10, 8 quality-testing, and 1 project-security senses. Specs are keyed by exact senseId to avoid duplicate IDs or renumbering.",
+  "noMocksOrStubs": true,
+  "senses": [
+    {
+      "senseId": "staff-9:تمييز النغمات",
+      "input": {
+        "samples": "PCM float array",
+        "sampleRateHz": "number",
+        "expectedPitchHz": "number",
+        "toleranceHz": "number"
+      },
+      "output": {
+        "toneMatched": "boolean",
+        "measuredFrequencyHz": "number|null"
+      },
+      "negativeTest": "تمرير نغمة مقاسة خارج هامش expectedPitchHz ± toleranceHz."
+    },
+    {
+      "senseId": "staff-9:قياس التردد",
+      "input": {
+        "samples": "PCM float array",
+        "sampleRateHz": "number",
+        "minHz": "number",
+        "maxHz": "number"
+      },
+      "output": {
+        "frequencyValid": "boolean",
+        "frequencyHz": "number|null"
+      },
+      "negativeTest": "تمرير عينات لا تحتوي عبورًا صالحًا أو نطاق تردد غير موجب."
+    },
+    {
+      "senseId": "staff-9:قياس مستوى الصوت",
+      "input": {
+        "samples": "PCM float array",
+        "sampleRateHz": "number",
+        "minDb": "number",
+        "maxDb": "number"
+      },
+      "output": {
+        "levelValid": "boolean",
+        "levelDb": "number|null"
+      },
+      "negativeTest": "تمرير عينات خارج [-1,1] أو مستوى RMS خارج حدود dB المطلوبة."
+    },
+    {
+      "senseId": "staff-9:تحديد الاتجاه",
+      "input": {
+        "leftSamples": "PCM float array",
+        "rightSamples": "PCM float array",
+        "sampleRateHz": "number"
+      },
+      "output": {
+        "directionValid": "boolean",
+        "direction": "left|right|center|null",
+        "leftRms": "number|null",
+        "rightRms": "number|null"
+      },
+      "negativeTest": "اختلاف أطوال القناتين أو تمرير عينة غير رقمية."
+    },
+    {
+      "senseId": "staff-9:كشف الضوضاء",
+      "input": {
+        "samples": "PCM float array",
+        "sampleRateHz": "number",
+        "maxNoiseDb": "number"
+      },
+      "output": {
+        "noiseWithinLimit": "boolean",
+        "noiseLevelDb": "number|null"
+      },
+      "negativeTest": "تمرير ضوضاء تتجاوز الحد الأقصى بالديسيبل."
+    },
+    {
+      "senseId": "staff-9:مزامنة الصوت",
+      "input": {
+        "audioStartMs": "number",
+        "referenceStartMs": "number",
+        "toleranceMs": "number"
+      },
+      "output": {
+        "synced": "boolean",
+        "offsetMs": "number|null"
+      },
+      "negativeTest": "تجاوز فرق البداية هامش toleranceMs."
+    },
+    {
+      "senseId": "staff-9:ذاكرة المقاطع",
+      "input": {
+        "registeredClipIds": "string[]",
+        "requiredClipIds": "string[]"
+      },
+      "output": {
+        "clipsAvailable": "boolean",
+        "missingClips": "string[]"
+      },
+      "negativeTest": "حذف مقطع مطلوب من registeredClipIds."
+    },
+    {
+      "senseId": "staff-9:فهم الكلام",
+      "input": {
+        "transcript": "string",
+        "requiredTerms": "string[]"
+      },
+      "output": {
+        "transcriptMatched": "boolean",
+        "unmatched": "string[]",
+        "matchingMode": "literal-token"
+      },
+      "negativeTest": "إزالة كلمة مطلوبة من النص؛ المطابقة معجمية وليست فهمًا دلاليًا."
+    },
+    {
+      "senseId": "staff-9:فحص الجودة",
+      "input": {
+        "sampleRateHz": "number",
+        "channels": "1|2",
+        "durationSec": "number",
+        "peakDb": "number",
+        "rulesPassed": "boolean"
+      },
+      "output": {
+        "qualityApproved": "boolean"
+      },
+      "negativeTest": "sampleRate أقل من 8000 أو قنوات غير مدعومة أو قواعد مرفوضة."
+    },
+    {
+      "senseId": "staff-10:رؤية العيوب",
+      "input": {
+        "observations": "array of {id,severity,confidence}"
+      },
+      "output": {
+        "inspectionValid": "boolean",
+        "invalidFindings": "string[]"
+      },
+      "negativeTest": "confidence خارج [0,1] أو severity غير معروفة."
+    },
+    {
+      "senseId": "staff-10:سماع الأخطاء",
+      "input": {
+        "audioErrors": "array of {code}",
+        "knownErrorCodes": "string[]"
+      },
+      "output": {
+        "audioClean": "boolean",
+        "unexpectedErrors": "array"
+      },
+      "negativeTest": "إضافة رمز خطأ غير موجود في knownErrorCodes."
+    },
+    {
+      "senseId": "staff-10:اختبار التفاعل",
+      "input": {
+        "interactions": "array of {id,expected,actual}",
+        "requiredInteractions": "string[]"
+      },
+      "output": {
+        "interactionPassed": "boolean",
+        "missing": "string[]",
+        "mismatches": "string[]"
+      },
+      "negativeTest": "جعل actual مختلفًا عن expected لتفاعل مطلوب."
+    },
+    {
+      "senseId": "staff-10:فحص الموقع",
+      "input": {
+        "viewport": "{width,height}",
+        "elements": "array of {id,x,y,width,height}"
+      },
+      "output": {
+        "locationValid": "boolean",
+        "outOfBounds": "string[]"
+      },
+      "negativeTest": "وضع عنصر بحيث يتجاوز حد viewport."
+    },
+    {
+      "senseId": "staff-10:تتبع الحركة",
+      "input": {
+        "points": "array of {timeMs,x,y}",
+        "maxGapMs": "number",
+        "maxSpeed": "number"
+      },
+      "output": {
+        "trackingValid": "boolean",
+        "maxObservedSpeed": "number",
+        "gaps": "array"
+      },
+      "negativeTest": "إضافة فجوة زمنية أو سرعة تتجاوز الحد."
+    },
+    {
+      "senseId": "staff-10:اختبار الفيزياء",
+      "input": {
+        "mass": "number",
+        "gravity": "number",
+        "velocity": "number",
+        "height": "number",
+        "maxEnergy": "number"
+      },
+      "output": {
+        "physicsValid": "boolean",
+        "totalEnergy": "number|null"
+      },
+      "negativeTest": "كتلة <=0 أو طاقة كلية تتجاوز maxEnergy."
+    },
+    {
+      "senseId": "staff-10:استرجاع الذاكرة",
+      "input": {
+        "expectedEntries": "string[]",
+        "retrievedEntries": "string[]"
+      },
+      "output": {
+        "memoryRestored": "boolean",
+        "missing": "string[]"
+      },
+      "negativeTest": "حذف عنصر متوقع من retrievedEntries."
+    },
+    {
+      "senseId": "staff-10:فحص اللغة",
+      "input": {
+        "text": "string",
+        "locale": "string",
+        "requiredTokens": "string[]",
+        "forbiddenTokens": "string[]"
+      },
+      "output": {
+        "languageValid": "boolean",
+        "missing": "string[]",
+        "presentForbidden": "string[]",
+        "mode": "literal-token"
+      },
+      "negativeTest": "حذف token مطلوب أو إدراج token ممنوع."
+    },
+    {
+      "senseId": "staff-10:قياس التوقيت",
+      "input": {
+        "events": "array of {name,expectedMs,actualMs}",
+        "toleranceMs": "number"
+      },
+      "output": {
+        "timingValid": "boolean",
+        "deviations": "array"
+      },
+      "negativeTest": "تجاوز فرق حدث واحد قيمة toleranceMs."
+    },
+    {
+      "senseId": "staff-10:اعتماد الجودة",
+      "input": {
+        "checks": "array of {name,passed}",
+        "requiredChecks": "string[]",
+        "releaseBlocked": "boolean"
+      },
+      "output": {
+        "qualityApproved": "boolean",
+        "missing": "string[]",
+        "failed": "string[]"
+      },
+      "negativeTest": "فشل فحص مطلوب أو تفعيل releaseBlocked."
+    },
+    {
+      "senseId": "quality-testing:رؤية العيوب",
+      "input": {
+        "testResults": "array of {status,durationMs}"
+      },
+      "output": {
+        "reportValid": "boolean",
+        "passed": "number",
+        "failed": "number",
+        "durationMs": "number"
+      },
+      "negativeTest": "إضافة حالة اختبار غير معروفة أو مدة سالبة."
+    },
+    {
+      "senseId": "quality-testing:فهم المتطلبات",
+      "input": {
+        "requirements": "string[]",
+        "matchedTerms": "string[]"
+      },
+      "output": {
+        "lexicalComplete": "boolean",
+        "unmatched": "string[]",
+        "method": "lexical-only"
+      },
+      "negativeTest": "ترك مصطلح مطلوب دون مطابقة حرفية."
+    },
+    {
+      "senseId": "quality-testing:اختبار التفاعل",
+      "input": {
+        "testedCommitSha": "git SHA",
+        "browserRuns": "array of {runId,testName,conclusion,testedCommitSha}"
+      },
+      "output": {
+        "interactionEvidenceValid": "boolean",
+        "missingRuns": "string[]"
+      },
+      "negativeTest": "تشغيل بلا نجاح أو SHA مختلف عن testedCommitSha."
+    },
+    {
+      "senseId": "quality-testing:اكتشاف الأخطاء",
+      "input": {
+        "testResults": "array of {status,durationMs}"
+      },
+      "output": {
+        "errorAnalysisValid": "boolean",
+        "failedCount": "number",
+        "durationMs": "number"
+      },
+      "negativeTest": "تمرير سجل ناقص أو حالة غير معروفة."
+    },
+    {
+      "senseId": "quality-testing:قياس الأداء",
+      "input": {
+        "durationsMs": "number[]",
+        "maxAllowedMs": "number"
+      },
+      "output": {
+        "withinLimit": "boolean",
+        "maxDurationMs": "number",
+        "averageDurationMs": "number"
+      },
+      "negativeTest": "وجود عينة تتجاوز maxAllowedMs."
+    },
+    {
+      "senseId": "quality-testing:إعادة الاختبار",
+      "input": {
+        "runSuite": "true",
+        "suite": "core"
+      },
+      "output": {
+        "rerunPassed": "boolean",
+        "tests": "number",
+        "passedTests": "number",
+        "failedTests": "number",
+        "durationMs": "number"
+      },
+      "negativeTest": "طلب suite غير مسموح؛ يجب رفضه دون تشغيل أمر حر."
+    },
+    {
+      "senseId": "quality-testing:توثيق الأدلة",
+      "input": {
+        "commitSha": "git SHA",
+        "testFiles": "string[]",
+        "artifactRefs": "string[]",
+        "counts": "{passed,failed}"
+      },
+      "output": {
+        "evidenceComplete": "boolean",
+        "missingFiles": "string[]"
+      },
+      "negativeTest": "مسار ملف غير موجود أو SHA/Artifact/عدادات ناقصة."
+    },
+    {
+      "senseId": "project-security:تدقيق التغييرات",
+      "input": {
+        "filePaths": "repository-relative paths"
+      },
+      "output": {
+        "securityPassed": "boolean",
+        "scannedFiles": "number",
+        "findings": "array"
+      },
+      "negativeTest": "تمرير مصدر يحوي eval أو wildcard CORS أو innerHTML غير آمن."
+    },
+    {
+      "senseId": "project-security:الاستجابة للحوادث",
+      "input": {
+        "incidents": "array of {type,status,code,at,message}"
+      },
+      "output": {
+        "incidentRecordsValid": "boolean",
+        "incidentCount": "number",
+        "invalidRecords": "number[]",
+        "secretsRedacted": "boolean"
+      },
+      "negativeTest": "سجل بوقت غير صالح أو رمز حالة خارج 0–599 أو سر غير منقح."
+    }
+  ]
+}

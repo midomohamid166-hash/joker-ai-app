@@ -7,6 +7,7 @@ if(!Number.isInteger(index)||index<0||index>=4)throw new Error("BATCH_INDEX must
 const batch=manifest.batchGroups[index];
 if(!batch||batch.senses.length!==manifest.batchSizes[index])throw new Error("Batch manifest size mismatch");
 const runtime=require("../joker-sensory-runtime.js");
+function sineSamples(freq,sr=8000,count=8000,amplitude=0.5){return Array.from({length:count},(_,n)=>amplitude*Math.sin(2*Math.PI*freq*n/sr));}
 const cases={
 "joker:الوقت والإيقاع":[{startedAtMs:100,endedAtMs:180,maxLatencyMs:100},{startedAtMs:180,endedAtMs:100,maxLatencyMs:100}],
 "joker:الجودة":[{requiredChecks:["unit","integration"],results:[{name:"unit",passed:true},{name:"integration",passed:true}]},{requiredChecks:["unit","integration"],results:[{name:"unit",passed:true},{name:"integration",passed:false}]}],
@@ -100,6 +101,36 @@ const cases={
 ,"staff-8:مزامنة الإيقاع":[{cycleMs:1000,beatMs:500,toleranceMs:2},{cycleMs:1000,beatMs:333,toleranceMs:0}]
 ,"staff-8:فحص الأداء":[{boneCount:40,maxBones:60,rulesPassed:true},{boneCount:80,maxBones:60,rulesPassed:true}]
 ,"staff-9:سماع الأصوات":[{sampleRateHz:48000,channels:2,durationSec:3,peakDb:-6},{sampleRateHz:0,channels:2,durationSec:3,peakDb:-6}]
+
+
+,"staff-9:تمييز النغمات":[{samples:sineSamples(440),sampleRateHz:8000,expectedPitchHz:440,toleranceHz:10},{samples:sineSamples(660),sampleRateHz:8000,expectedPitchHz:440,toleranceHz:10}]
+,"staff-9:قياس التردد":[{samples:sineSamples(440),sampleRateHz:8000,minHz:400,maxHz:480},{samples:sineSamples(700),sampleRateHz:8000,minHz:400,maxHz:480}]
+,"staff-9:قياس مستوى الصوت":[{samples:sineSamples(440,8000,8000,0.5),sampleRateHz:8000,minDb:-12,maxDb:-3},{samples:sineSamples(440,8000,8000,0.01),sampleRateHz:8000,minDb:-12,maxDb:-3}]
+,"staff-9:تحديد الاتجاه":[{leftSamples:sineSamples(440,8000,8000,0.7),rightSamples:sineSamples(440,8000,8000,0.1),sampleRateHz:8000},{leftSamples:sineSamples(440,8000,8000,0.1),rightSamples:sineSamples(440,8000,8000,0.7),sampleRateHz:8000}]
+,"staff-9:كشف الضوضاء":[{samples:sineSamples(440,8000,8000,0.001),sampleRateHz:8000,maxNoiseDb:-40},{samples:sineSamples(440,8000,8000,0.5),sampleRateHz:8000,maxNoiseDb:-40}]
+,"staff-9:مزامنة الصوت":[{audioStartMs:1000,referenceStartMs:1010,toleranceMs:20},{audioStartMs:1000,referenceStartMs:1200,toleranceMs:20}]
+,"staff-9:ذاكرة المقاطع":[{registeredClipIds:["step","wind","rain"],requiredClipIds:["step","wind"]},{registeredClipIds:["step"],requiredClipIds:["step","wind"]}]
+,"staff-9:فهم الكلام":[{transcript:"مرحباً يا جوكر",requiredTerms:["مرحباً","جوكر"]},{transcript:"مرحباً يا صديق",requiredTerms:["مرحباً","جوكر"]}]
+,"staff-9:فحص الجودة":[{sampleRateHz:48000,channels:2,durationSec:3,peakDb:-3,rulesPassed:true},{sampleRateHz:0,channels:3,durationSec:3,peakDb:-3,rulesPassed:true}]
+,"staff-10:رؤية العيوب":[{observations:[{id:"f1",severity:"low",confidence:0.8},{id:"f2",severity:"medium",confidence:0.6}]},{observations:[{id:"f1",severity:"critical",confidence:1.4}]}]
+,"staff-10:سماع الأخطاء":[{audioErrors:[{code:"clipping"}],knownErrorCodes:["clipping","dropout"]},{audioErrors:[{code:"unknown"}],knownErrorCodes:["clipping","dropout"]}]
+,"staff-10:اختبار التفاعل":[{interactions:[{id:"send",expected:"message-added",actual:"message-added"},{id:"copy",expected:"copied",actual:"copied"}],requiredInteractions:["send","copy"]},{interactions:[{id:"send",expected:"message-added",actual:"no-op"}],requiredInteractions:["send"]}]
+,"staff-10:فحص الموقع":[{viewport:{width:400,height:800},elements:[{id:"composer",x:0,y:700,width:400,height:80}]},{viewport:{width:400,height:800},elements:[{id:"composer",x:0,y:780,width:400,height:80}]}]
+,"staff-10:تتبع الحركة":[{points:[{timeMs:0,x:0,y:0},{timeMs:100,x:5,y:0},{timeMs:200,x:10,y:0}],maxGapMs:150,maxSpeed:100},{points:[{timeMs:0,x:0,y:0},{timeMs:500,x:5,y:0}],maxGapMs:150,maxSpeed:100}]
+,"staff-10:اختبار الفيزياء":[{mass:2,gravity:9.81,velocity:2,height:1,maxEnergy:30},{mass:2,gravity:9.81,velocity:20,height:1,maxEnergy:30}]
+,"staff-10:استرجاع الذاكرة":[{expectedEntries:["a","b"],retrievedEntries:["a","b","c"]},{expectedEntries:["a","b"],retrievedEntries:["a"]}]
+,"staff-10:فحص اللغة":[{text:"hello joker assistant",locale:"en",requiredTokens:["hello","joker"],forbiddenTokens:["password"]},{text:"hello assistant password",locale:"en",requiredTokens:["hello","joker"],forbiddenTokens:["password"]}]
+,"staff-10:قياس التوقيت":[{events:[{name:"start",expectedMs:100,actualMs:105},{name:"end",expectedMs:500,actualMs:510}],toleranceMs:20},{events:[{name:"start",expectedMs:100,actualMs:150}],toleranceMs:20}]
+,"staff-10:اعتماد الجودة":[{checks:[{name:"functional",passed:true},{name:"security",passed:true}],requiredChecks:["functional","security"],releaseBlocked:false},{checks:[{name:"functional",passed:true},{name:"security",passed:false}],requiredChecks:["functional","security"],releaseBlocked:false}]
+,"quality-testing:رؤية العيوب":[{testResults:[{status:"passed",durationMs:20},{status:"passed",durationMs:30}]},{testResults:[{status:"passed",durationMs:20},{status:"failed",durationMs:30}]}]
+,"quality-testing:فهم المتطلبات":[{requirements:["send","copy","save"],matchedTerms:["send","copy","save"]},{requirements:["send","copy","save"],matchedTerms:["send","copy"]}]
+,"quality-testing:اختبار التفاعل":[{testedCommitSha:process.env.GITHUB_SHA||"9fc125e09b98296905a2a4d545b47082fd351cfd",browserRuns:[{runId:53313269809,testName:"real browser integration",conclusion:"success",testedCommitSha:process.env.GITHUB_SHA||"9fc125e09b98296905a2a4d545b47082fd351cfd"}]},{testedCommitSha:"aaaaaaaaaaaaaaa",browserRuns:[{runId:1,testName:"browser integration",conclusion:"failure",testedCommitSha:"bbbbbbbbbbbbbbb"}]}]
+,"quality-testing:اكتشاف الأخطاء":[{testResults:[{status:"passed",durationMs:20},{status:"passed",durationMs:30}]},{testResults:[{status:"passed",durationMs:-1}]}]
+,"quality-testing:قياس الأداء":[{durationsMs:[100,120,110],maxAllowedMs:150},{durationsMs:[100,200,110],maxAllowedMs:150}]
+,"quality-testing:إعادة الاختبار":[{runSuite:true,suite:"core"},{runSuite:true,suite:"shell"},{negativeError:"Unknown allowlisted"}]
+,"quality-testing:توثيق الأدلة":[{commitSha:process.env.GITHUB_SHA||"9fc125e09b98296905a2a4d545b47082fd351cfd",testFiles:["joker-sensory-runtime.js","lib/joker-local-sense-handlers.js"],artifactRefs:["actions-artifact:batch-1","actions-artifact:batch-2","actions-artifact:batch-3"],counts:{passed:90,failed:0}},{commitSha:"invalid",testFiles:["missing/path.test.js"],artifactRefs:[],counts:{passed:0,failed:1}}]
+,"project-security:تدقيق التغييرات":[{filePaths:["joker-sensory-runtime.js","lib/joker-local-sense-handlers.js"]},{sourceText:"function unsafe(x){ eval(x); }"}]
+,"project-security:الاستجابة للحوادث":[{incidents:[{type:"runtime_error",status:500,code:"E_RUNTIME",at:"2027-01-02T10:00:00Z",message:"Unhandled application error"}]},{incidents:[{type:"runtime_error",status:700,code:"E_RUNTIME",at:"not-a-date",message:"gsk_abcdefghijklmnopqrstuvwxyz"}]}]
 
 };
 const results=[];
