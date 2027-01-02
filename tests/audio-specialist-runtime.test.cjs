@@ -1,8 +1,8 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {execute,analyze}=require("../../lib/joker-audio-specialist-runtime.js");
-const {executeSpecialist}=require("../../lib/joker-specialist-executors.js");
+const {execute,analyze}=require("../lib/joker-audio-specialist-runtime.js");
+const {executeSpecialist}=require("../lib/joker-specialist-executors.js");
 
 function wavBase64({frequency=440,sampleRate=8000,duration=0.25,amplitudes=[0.5]}={}){
  const channels=amplitudes.length,frames=Math.floor(sampleRate*duration),dataBytes=frames*channels*2;
