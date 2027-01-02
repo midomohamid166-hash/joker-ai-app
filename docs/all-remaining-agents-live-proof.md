@@ -172,3 +172,10 @@ This document and the associated registry/preflight test cover all 17 uncounted 
 - Added a device-local knowledge library integrated into Joker chat. It supports add/list/search/delete, lexical ranking, exact excerpts, source IDs, HTTPS URL syntax checks, local persistence, prompt-context retrieval on explicit library questions, and rejection of credential-like secrets.
 - Sources remain marked `unverified`: the module does not fetch or validate external publishers. It also does not yet import arbitrary files from the library UI or evaluate the semantic correctness of generated answers.
 - CI tests persistence, retrieval ranking, commands, privacy, and URL validation. This is local storage, not cloud synchronization.
+
+
+## Quality-testing runtime update
+
+- Added a fixed allowlist Node test runner. It executes only Joker's approved core regression files, with a bounded timeout and sanitized environment; arbitrary commands or paths are rejected.
+- The quality specialist can request `runSuite: true, suite: core` and receives actual pass/fail counts and elapsed time. The core suite covers Mimo voice/memory, project manager, library, backend HTTP routes, owner sessions, and health/privacy behavior.
+- Browser interaction and cross-device compatibility are still separate/incomplete; passing the core suite does not auto-approve quality or certify the entire app.
