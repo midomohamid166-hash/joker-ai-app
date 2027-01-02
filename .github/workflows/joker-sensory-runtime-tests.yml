@@ -98,6 +98,8 @@ jobs:
         run: node --test --test-timeout=30000 tests/mimo-horus-nine-senses.preflight.test.cjs
       - name: Test every remaining uncounted agent without approving senses
         run: node --test --test-timeout=30000 tests/remaining-unverified-agents.preflight.test.cjs
+      - name: Test Horus health endpoint behavior and credential privacy
+        run: node --test --test-timeout=30000 server/tests/horus-health-functional.test.cjs
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test --test-timeout=30000 tests/joker-sensory-runtime.test.cjs
       - name: Test twelve functional specialist executors
