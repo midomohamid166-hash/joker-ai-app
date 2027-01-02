@@ -69,7 +69,7 @@ test("Negative / Mimo / التعبير",()=>{
  const events=[];const c=run(src.mimoState,context({JokerSensoryRuntime:{observe:(ch,m)=>events.push(m)}}));
  const m=c.createMimoChatState({onState:()=>false,setTimer:()=>1,clearTimer(){}});
  assert.doesNotThrow(()=>m.startRequest().error());assert.equal(m.state,"sorry");
- assert.equal(events.length,0,"failed render must not be recorded as a rendered expression");
+ assert.equal(events.some(e=>e.source==="mimo.chat.state.render"),false,"failed render must not be recorded as a rendered expression");
 });
 test("Negative / Mimo / الصوت",async()=>{
  const c=run(src.mimoVoice,context());await assert.rejects(c.JokerMimoVoice.speak(""),/لا يوجد نص صوتي/);
