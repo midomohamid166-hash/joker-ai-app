@@ -634,7 +634,7 @@ async function handler(req, res) {
     const sensoryData = globalThis.JokerSensoryRegistry?.getData?.() || {};
     return res.status(200).json({
       ok: true,
-      reply: JokerSensoryCatalog.contextualAnswer(sensoryData, parsed.messages),
+      reply: JokerSensoryCatalog.contextualAnswer(sensoryData, parsed.messages) || JokerSensoryCatalog.answer(sensoryData),
       provider: "Joker Sensory Registry",
       model: "registry-derived",
       fallback: false
