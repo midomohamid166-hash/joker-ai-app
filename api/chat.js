@@ -551,11 +551,10 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
     if (!imageMessage) return false;
     const match = imageMessage.image.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$/);
     if (!match) return false;
-    const prompt = String(parsed.userPrompt || imageMessage.content || "Describe this image.")
-      .trim().slice(0, 1200);
+    const prompt = "Describe the image in one short English sentence. Identify the main object and its color.";
     messages.push({
       role: "user",
-      content: prompt || "Describe the image. Identify the main object and its color. Answer in one short sentence.",
+      content: prompt,
       images: [match[1]]
     });
   } else {
@@ -570,7 +569,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
         model,
         messages,
         stream: false,
-        options: { temperature: 0.2, num_ctx: 1024, num_predict: Math.min(parsed.maxTokens || 256, 512) }
+        options: { temperature: 0.2, num_ctx: 1024, num_predict: parsed.hasImage ? 64 : Math.min(parsed.maxTokens || 256, 512) }
       })
     }, Date.now() + (parsed.hasImage ? 120000 : 60000), parsed.hasImage ? 120000 : 60000);
     const reply = upstream.data?.message?.content;

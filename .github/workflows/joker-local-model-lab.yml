@@ -112,7 +112,7 @@ jobs:
       - name: Install build tools and Arabic speech fixture generator
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3 python3-pip python3-venv curl espeak-ng
+          sudo apt-get install -y python3 python3-pip python3-venv curl espeak-ng build-essential pkg-config libavformat-dev libavcodec-dev libavdevice-dev libavutil-dev libavfilter-dev libswscale-dev libswresample-dev
       - name: Install faster-whisper and cache Arabic base model
         run: |
           python3 -m venv /tmp/joker-whisper-venv
@@ -176,8 +176,8 @@ jobs:
       - name: Prove actual local model response without mocks or live API keys
         run: |
           mkdir -p test-results/joker-ollama
-          curl --fail --silent --show-error http://127.0.0.1:11434/api/generate             -H 'content-type: application/json'             -d '{"model":"qwen2.5:1.5b","prompt":"أجب بالعربية في جملة مفيدة: لماذا نحفظ نسخة احتياطية قبل تعديل مشروع؟","stream":false}'             -o test-results/joker-ollama/response.json
-          node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("test-results/joker-ollama/response.json","utf8"));if(r.model!=="qwen2.5:0.5b"||typeof r.response!=="string"||r.response.length<10||!/[\u0600-\u06ff]/.test(r.response))throw Error("Invalid local Ollama response");console.log(JSON.stringify({status:"PASS",model:r.model,response:r.response,duration:r.total_duration},null,2))'
+          curl --fail --silent --show-error http://127.0.0.1:11434/api/generate             -H 'content-type: application/json'             -d '{"model":"qwen2.5:1.5b","prompt":"أجب بالعربية في جملة مفيدة: لماذا نحفظ نسخة احتياطية قبل تعديل مشروع؟","stream":false,"options":{"temperature":0.2}}'             -o test-results/joker-ollama/response.json
+          node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("test-results/joker-ollama/response.json","utf8"));if(r.model!=="qwen2.5:1.5b"||typeof r.response!=="string"||r.response.length<10||!/[\u0600-\u06ff]/.test(r.response))throw Error("Invalid local Ollama response");console.log(JSON.stringify({status:"PASS",model:r.model,response:r.response,duration:r.total_duration},null,2))'
       - name: Upload Ollama response evidence
         if: always()
         uses: actions/upload-artifact@v4
