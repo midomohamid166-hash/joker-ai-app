@@ -63,8 +63,10 @@ registerHorus('التوجيه',async()=>{
 });
 registerHorus('الخصوصية',async()=>{
  const visible=document.body.innerText;
- const secrets=/(?:gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role|Bearer\s+[A-Za-z0-9._~-]{16,})/i.test(visible);
- const expected='no_secret_values_in_visible_dom';return {passed:!secrets,source:'horus.visible-secret-scan',expected,actual:secrets?'secret_pattern_found':expected,details:'فحص نص DOM المرئي فقط؛ لا يدعي فحص الخادم أو قاعدة البيانات'};
+ const incidents=localStorage.getItem('joker.horus.incidents.v1')||'';
+ const telemetry=JSON.stringify(rt?.recent?.()||[]);
+ const secrets=/(?:gsk_[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|service_role|Bearer\s+[A-Za-z0-9._~-]{16,})/i.test(visible+'\n'+incidents+'\n'+telemetry);
+ const expected='no_secret_values_in_visible_dom_incident_storage_or_telemetry';return {passed:!secrets,source:'horus.privacy.dom-storage-telemetry',expected,actual:secrets?'secret_pattern_found':expected,details:'فحص DOM وسجل الحوادث وبيانات القياس المحلية بعد التنقيح؛ لا يدعي فحص الخادم أو قاعدة البيانات'};
 });
 registerHorus('المفاتيح',async()=>{
  const {response,data}=await horusHealth(),raw=JSON.stringify(data);

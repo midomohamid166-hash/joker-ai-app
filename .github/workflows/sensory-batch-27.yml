@@ -24,6 +24,16 @@ jobs:
           set -o pipefail
           mkdir -p test-results/sensory-batch
           node --test --test-reporter=tap tests/sensory-batch-27.test.cjs | tee test-results/sensory-batch/results.tap
+      - name: Install Playwright Chromium for real browser integration checks
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run Horus browser integration checks
+        id: browser_tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap tests/sensory-browser.cjs | tee -a test-results/sensory-batch/results.tap
       - name: Build per-sense evidence and update registry
         if: always()
         run: |
