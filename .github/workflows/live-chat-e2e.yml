@@ -6,6 +6,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live-e2e:
+    if: false # paused until explicit approval for live provider/chat calls
     if: github.event_name != 'deployment_status' || (github.event.deployment.environment == 'Preview' && !contains(github.event.deployment.environment_url, 'server-v2'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
