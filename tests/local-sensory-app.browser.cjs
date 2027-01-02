@@ -73,10 +73,35 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     assert.match(placeEvidence.route, /\/chat\.html$/);
     assert.equal(placeEvidence.composerMounted, true, "actual chat route must mount the real composer");
     assert.equal(placeEvidence.runtimeObserved, true, "Joker spatial runtime must observe the real route");
+    const routePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await routePage.goto("http://127.0.0.1:8765/home.html", { waitUntil: "domcontentloaded" });
+    await routePage.waitForFunction(() => !!window.JokerSensoryRuntime);
+    const homeRoute = await routePage.evaluate(() => ({
+      path: location.pathname,
+      observed: window.JokerSensoryRuntime.recent().some(item =>
+        item.channel === "spatial" && item.meta?.source === "joker.route.pathname" &&
+        item.meta?.route === location.pathname && item.meta?.actual === location.pathname
+      )
+    }));
+    assert.match(homeRoute.path, /\\/home\\.html$/);
+    assert.equal(homeRoute.observed, true, "Joker must observe the actual home route");
+    await routePage.goto("http://127.0.0.1:8765/chat.html", { waitUntil: "domcontentloaded" });
+    await routePage.waitForSelector("#composer");
+    const chatRoute = await routePage.evaluate(() => ({
+      path: location.pathname,
+      observed: window.JokerSensoryRuntime.recent().some(item =>
+        item.channel === "spatial" && item.meta?.source === "joker.route.pathname" &&
+        item.meta?.route === location.pathname && item.meta?.actual === location.pathname
+      )
+    }));
+    assert.match(chatRoute.path, /\\/chat\\.html$/);
+    assert.equal(chatRoute.observed, true, "Joker must observe the actual chat route");
+    await routePage.close();
     report.senses.place = {
       status: "PASS",
-      source: "actual-chat-route-and-mounted-composer",
-      ...placeEvidence
+      source: "actual-home-and-chat-routes-observed-by-joker-runtime",
+      homeRoute,
+      chatRoute
     };
 
     const beforeText = await page.locator(".assistant .bubble").count();

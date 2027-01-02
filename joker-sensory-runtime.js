@@ -99,6 +99,16 @@ function installObservers(){
  listen(root.document,"pointerup",e=>record("interaction",{source:"pointer",result:e?.pointerType||"pointer"}),true);
  listen(root,"resize",()=>record("spatial",{source:"viewport.resize"}));
  listen(root,"storage",e=>record("memory",{source:"storage",result:e?.key||"storage"}));
+ // The Joker place sense is the active app route, not geographic GPS.
+ const recordRoute=()=>{
+  const route=root.location?.pathname||"";
+  if(!/(?:^|\\/)(?:home|chat)\\.html$/.test(route))return;
+  record("spatial",{agentId:"joker",sense:"المكان",source:"joker.route.pathname",route,expected:"active Joker app route",actual:route,status:"observed"});
+ };
+ recordRoute();
+ listen(root,"pageshow",recordRoute);
+ listen(root,"popstate",recordRoute);
+ listen(root,"hashchange",recordRoute);
  // Measure a real pointer drag in the chat composer; no coordinates or text retained.
  if(root.location?.pathname?.endsWith("/chat.html")){
   let start=null;
