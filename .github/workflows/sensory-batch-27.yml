@@ -3,18 +3,6 @@ on:
   push:
     branches:
       - batch/joker-five-agents-chat
-    paths:
-      - 'tests/sensory-batch-27.test.cjs'
-      - '.github/workflows/sensory-batch-27.yml'
-      - 'joker-sensory-registry.js'
-      - 'joker-sensory-runtime.js'
-      - 'mimo-*.js'
-      - 'joker-memory.js'
-      - 'joker-understanding.js'
-      - 'joker-horus-*.js'
-      - 'horus-eye.html'
-      - 'chat.html'
-      - 'lib/joker-specialist-executors.js'
 permissions:
   contents: read
 jobs:
