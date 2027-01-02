@@ -7,12 +7,15 @@ on:
       - "lib/joker-agent-batch-runner.js"
       - "lib/joker-specialist-worker.js"
       - "lib/joker-project-management-runtime.js"
+      - "lib/joker-library-runtime.js"
+      - "joker-library.js"
       - "joker-project-manager.js"
       - "lib/joker-specialist-executors.js"
       - "lib/joker-data-analysis.js"
       - "server/tests/agent-batch-runner.test.cjs"
       - "server/tests/data-analysis-runtime.test.cjs"
       - "server/tests/project-management-runtime-senses.test.cjs"
+      - "server/tests/library-knowledge-runtime-senses.test.cjs"
       - "docs/sensory-approval-ledger.json"
       - "tests/sensory-approval-ledger.test.cjs"
       - ".github/workflows/specialist-batch-runtime.yml"
@@ -42,4 +45,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test server/tests/agent-batch-runner.test.cjs server/tests/data-analysis-runtime.test.cjs server/tests/project-management-runtime-senses.test.cjs tests/sensory-approval-ledger.test.cjs
+      - run: node --test server/tests/agent-batch-runner.test.cjs server/tests/data-analysis-runtime.test.cjs server/tests/project-management-runtime-senses.test.cjs server/tests/library-knowledge-runtime-senses.test.cjs tests/sensory-approval-ledger.test.cjs
