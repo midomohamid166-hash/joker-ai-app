@@ -95,3 +95,13 @@ test("runs multiple real specialist executors in one batch", async () => {
   assert.equal(result.results[0].value.senses.length, 10);
   assert.equal(result.results[1].value.senses.length, 10);
 });
+
+test("rejects duplicate task identifiers before starting any agent", async () => {
+  const { runBatch } = require("../../lib/joker-agent-batch-runner.js");
+  let calls = 0;
+  await assert.rejects(runBatch([
+    { id: "duplicate", agentId: "agent-a", handler: "work" },
+    { id: "duplicate", agentId: "agent-b", handler: "work" }
+  ], { work: async () => { calls++; } }), /Duplicate task id/);
+  assert.equal(calls, 0);
+});
