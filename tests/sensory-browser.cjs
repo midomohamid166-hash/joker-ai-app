@@ -76,8 +76,11 @@ test("Browser / Horus / الهوية",async()=>{
 test("Browser / Horus / التوجيه",async()=>{
  const {page}=await horus();try{
   await page.locator('#agentBoard a[data-agent-id="horus"] strong').click();
-  await page.waitForFunction(()=>new URLSearchParams(location.search).get("agent")==="horus"&&document.body.classList.contains("agent-detail"));
-  assert.equal(await page.locator("#agents .sense").count(),10);
+  await page.waitForTimeout(500);
+  const route=await page.evaluate(()=>({href:location.href,search:location.search,detail:document.body.classList.contains("agent-detail"),agentCards:document.querySelectorAll("#agents .agent").length,senses:document.querySelectorAll("#agents .sense").length}));
+  assert.equal(route.search,"?agent=horus",JSON.stringify(route));
+  assert.equal(route.detail,true,JSON.stringify(route));
+  assert.equal(route.senses,10,JSON.stringify(route));
   assert.equal(await page.locator("#agentBack").isVisible(),true);
  }finally{await page.close();}
 });
