@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           set +x
-          jq -n '{model:"llama-3.3-70b-versatile",messages:[{role:"user",content:"Reply with exactly: JOKER_CHAT_OK"}],max_tokens:20,temperature:0}' > /tmp/chat.json
+          jq -n '{model:"openai/gpt-oss-120b",messages:[{role:"user",content:"Reply with exactly: JOKER_CHAT_OK"}],max_tokens:20,temperature:0}' > /tmp/chat.json
           code="$(curl --silent --show-error --max-time 45 -o /tmp/chat-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/chat.json)"
           echo "Groq chat HTTP: $code"
           python3 - <<'PY'
@@ -66,13 +66,13 @@ jobs:
           python3 - <<'PY'
           import base64,struct,zlib
           w=h=64
-          raw=b''.join(b'\\x00'+b''.join(bytes((220,20,20,255)) for _ in range(w)) for _ in range(h))
+          raw=b''.join(bytes([0])+b''.join(bytes((220,20,20,255)) for _ in range(w)) for _ in range(h))
           def chunk(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
-          png=b'\\x89PNG\\r\\n\\x1a\\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+          png=bytes([137,80,78,71,13,10,26,10])+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
           open('/tmp/red.png.b64','w').write(base64.b64encode(png).decode())
           PY
           IMAGE="$(cat /tmp/red.png.b64)"
-          jq -n --arg image "$IMAGE" '{model:"meta-llama/llama-4-scout-17b-16e-instruct",messages:[{role:"user",content:[{type:"text",text:"What is the dominant color? Answer with one color only."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:20,temperature:0}' > /tmp/vision.json
+          jq -n --arg image "$IMAGE" '{model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:"What is the dominant color? Answer with one color only."},{type:"image_url",image_url:{url:("data:image/png;base64,"+$image)}}]}],max_tokens:20,temperature:0}' > /tmp/vision.json
           code="$(curl --silent --show-error --max-time 60 -o /tmp/vision-response.json -w '%{http_code}' https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer $GROQ_API_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/vision.json)"
           echo "Groq vision HTTP: $code"
           python3 - <<'PY'
@@ -127,7 +127,7 @@ jobs:
           try:
               health=call("/auth/v1/health")
               print("Supabase API health: PASS")
-              session=call("/auth/v1/signup","POST",{})
+              session=call("/auth/v1/signup","POST",{"data":{}})
               if not session or not session.get("access_token") or not session.get("user",{}).get("id"):
                   raise RuntimeError("Anonymous sign-in did not return a valid session")
               token=session["access_token"]; uid=session["user"]["id"]
