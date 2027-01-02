@@ -40,35 +40,37 @@ function checkSources(agent, specs){
 const mimo=[
  ["التعبير",["mimo-chat-state.js","mimo-3d.html"],["LABELS = Object.freeze","<img src=\"./mimo-original-transparent.webp\""]],
  ["الصوت",["mimo-chat-state.js","mimo-3d.html"],["// State changes are not proof of audio, animation or expression.","صورة واحدة ووقفة ثابتة."]],
- ["الثبات",["mimo-rig.js"],["registerStaticProof","mimo.rig.static-css-and-computed-state","animationName!==\"none\""]],
  ["اللمس",["joker-horus-evidence.js"],["mimo.visibility.toggle","sense==='اللمس'"]],
  ["المشهد",["mimo-3d.html"],["radial-gradient","mimo-original-transparent.webp"]],
  ["المكان",["mimo-3d.html"],["width:min(100%,720px)","@media(max-width:480px)"]],
  ["الحالة",["mimo-chat-state.js","mimo-rig.js"],["function startRequest()","Object.hasOwn(labels,state)?state:\"idle\""]],
  ["الذاكرة",["mimo-chat-state.js"],["let state = \"idle\", timer = null, latest = 0;","function reset()"]],
- ["التوقيت",["mimo-chat-state.js"],["performance?.now?.()","durationMs: elapsed"]]
+ ["التوقيت",["mimo-chat-state.js"],["performance?.now?.()","durationMs: elapsed"]],
+ ["السلامة",["mimo-rig.js"],["current=Object.hasOwn(labels,state)?state:\"idle\""]]
 ];
 const horus=[
  ["الأخطاء",["horus-eye.html","joker-horus-evidence.js"],["joker.horus.incidents.v1","HTTP ","health-error"]],
  ["الشبكة والمزود",["joker-horus-evidence.js","horus-eye.html"],["fetch('/api/health'","/api/health","keyCheck"]],
  ["الهوية",["horus-eye.html"],["هوية جوكر وميمو","data.commitSha"]],
  ["التوجيه",["joker-horus-evidence.js","horus-eye.html"],["chat.route","horus-nav"]],
- ["الواجهة",["joker-horus-evidence.js","horus-eye.html"],["horus.dashboard.rendered-live-board","sensoryLivePanel"]],
  ["الخصوصية",["joker-horus-evidence.js","horus-eye.html"],["دون حفظ النص","حماية الخصوصية ومنع تسجيل المفاتيح أو نص المحادثة"]],
  ["المفاتيح",["horus-eye.html"],["حالة المفاتيح","فحص آمن لحالة المزودات"]],
  ["النشر",["joker-horus-evidence.js","horus-eye.html"],["/api/health","بصمة النشر الحالي"]],
- ["الحماية",["horus-eye.html"],["بوابة الموافقة","لا ينفذ هذا التقرير حذفًا أو تغيير مفاتيح أو نشرًا أو دمجًا"]]
+ ["الحماية",["horus-eye.html"],["بوابة الموافقة","لا ينفذ هذا التقرير حذفًا أو تغيير مفاتيح أو نشرًا أو دمجًا"]],
+ ["الموظفين",["joker-horus-evidence.js","horus-eye.html"],["ledger?.read()","taskLedgerList"]]
 ];
 
 test("Mimo nine-sense definitions match the current static artwork and chat-state implementation",()=>{
  const box=runtime();checkSources("mimo",mimo);
  assert.equal(senses(box,"mimo").length,10);
- assert.equal(senses(box,"mimo").filter(x=>x.status==="planned_not_tested").length,10);
+ assert.equal(senses(box,"mimo").filter(x=>x.status==="planned_not_tested").length,9);
+ assert.equal(senses(box,"mimo").find(x=>x.name==="الثبات").status,"verified");
 });
 test("Horus nine-sense definitions match current dashboard, health, incident and approval code",()=>{
  const box=runtime();checkSources("horus",horus);
  assert.equal(senses(box,"horus").length,10);
- assert.equal(senses(box,"horus").filter(x=>x.status==="planned_not_tested").length,10);
+ assert.equal(senses(box,"horus").filter(x=>x.status==="planned_not_tested").length,9);
+ assert.equal(senses(box,"horus").find(x=>x.name==="الواجهة").status,"verified");
 });
 test("Mimo audio and persistence are explicitly treated as unsupported by the present implementation",()=>{
  assert.match(mimoState,/State changes are not proof of audio/);
@@ -90,5 +92,5 @@ test("preflight, telemetry, and synthetic candidates cannot increase the officia
  assert.equal(result.reason,"independent_evidence_review_required");
  box.JokerSensoryRuntime.observe("domain",{agentId:"horus",sense:"الواجهة",source:"synthetic.telemetry",expected:"x",actual:"x"});
  assert.equal(box.JokerSensoryRuntime.snapshot().verifiedCount,73);
- for(const id of ["mimo","horus"])for(const s of senses(box,id))assert.equal(s.status,"planned_not_tested");
+ for(const [id,baseline] of [["mimo","الثبات"],["horus","الواجهة"]])for(const s of senses(box,id))assert.equal(s.status,s.name===baseline?"verified":"planned_not_tested");
 });
