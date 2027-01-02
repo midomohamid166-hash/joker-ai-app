@@ -541,7 +541,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
 
   const model = parsed.hasImage
     ? (process.env.JOKER_LOCAL_VISION_MODEL || "moondream")
-    : (process.env.JOKER_LOCAL_MODEL || "qwen2.5:0.5b");
+    : (process.env.JOKER_LOCAL_MODEL || "qwen2.5:1.5b");
   // Vision models such as moondream need a direct image question. The full
   // Joker persona contains routing instructions that can be echoed as an answer
   // by small vision models, so keep this request isolated from text-only context.
@@ -555,7 +555,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
       .trim().slice(0, 1200);
     messages.push({
       role: "user",
-      content: "Describe the image. Identify the main object and its color. Answer in one short English sentence.",
+      content: prompt || "Describe the image. Identify the main object and its color. Answer in one short sentence.",
       images: [match[1]]
     });
   } else {
@@ -570,7 +570,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
         model,
         messages,
         stream: false,
-        options: { temperature: 0.2, num_predict: Math.min(parsed.maxTokens || 256, 512) }
+        options: { temperature: 0.2, num_ctx: 1024, num_predict: Math.min(parsed.maxTokens || 256, 512) }
       })
     }, Date.now() + (parsed.hasImage ? 120000 : 60000), parsed.hasImage ? 120000 : 60000);
     const reply = upstream.data?.message?.content;
