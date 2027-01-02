@@ -93,6 +93,7 @@ jobs:
           node --check lib/api-handlers/dev-task.js
           node --check dev-workbench.js
           node --check lib/joker-specialist-executors.js
+          node --check lib/joker-security-runner.js
           node --check lib/joker-ai-specialist.js
       - name: Test the 73-sense catalog contracts, evidence classes, and live chat integration
         run: node --test --test-timeout=30000 tests/joker-sensory-catalog.test.cjs
@@ -118,6 +119,8 @@ jobs:
         run: node --test --test-timeout=30000 tests/game-development-ten-senses.functional.test.cjs
       - name: Test ten UI design specialist senses
         run: node --test --test-timeout=30000 tests/ui-design-ten-senses.functional.test.cjs
+      - name: Test dynamic security runner and allowlist
+        run: node --test --test-timeout=30000 server/tests/security-runner.test.cjs
       - name: Test security CORS and secret-handling runtime paths
         run: node --test --test-timeout=30000 server/tests/project-security-runtime.test.cjs
       - name: Test actual backend HTTP routes and owner sessions
