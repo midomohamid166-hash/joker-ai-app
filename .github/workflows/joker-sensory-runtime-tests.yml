@@ -95,6 +95,7 @@ jobs:
           node --check lib/joker-specialist-executors.js
           node --check lib/joker-security-runner.js
           node --check lib/joker-backend-runner.js
+          node --check lib/joker-quality-runner.js
           node --check lib/joker-ai-specialist.js
       - name: Test the 73-sense catalog contracts, evidence classes, and live chat integration
         run: node --test --test-timeout=30000 tests/joker-sensory-catalog.test.cjs
