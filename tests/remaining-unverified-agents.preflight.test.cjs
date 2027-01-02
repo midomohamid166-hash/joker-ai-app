@@ -59,15 +59,15 @@ test("quality-testing inventories test files but never reports tests as executed
  assert.equal(out.artifacts.execution,"not_run");
  assert.ok(out.senses.filter(s=>!s.executed).length>=6);
 });
-test("project-security detects only bounded static patterns and disclaims penetration testing",()=>{
+test("project-security separates static findings from real runtime API tests",()=>{
  const out=executeSpecialist("project-security","افحص المشروع", {files:{"app.js":"const x = req.body; element.innerHTML = x; eval(x); Access-Control-Allow-Origin: '*';"}});
  assert.equal(out.agentId,"project-security");
  assert.equal(out.artifacts.counts["unsafe-html-sink"],1);
  assert.equal(out.artifacts.counts["unsafe-eval"],1);
  assert.equal(out.artifacts.counts["wildcard-cors"],1);
- assert.match(out.artifacts.disclaimer,/Static scan only/);
+ assert.match(out.artifacts.disclaimer,/not a penetration test/);
  assert.equal(out.senses.length,10);
- assert.ok(out.senses.every(s=>s.executed===true&&s.source));
+ assert.ok(out.senses.every(s=>s.executed===false&&s.source));
  assert.equal(out.evidence.method,"deterministic-domain-executor");
 });
 test("ten game-lab workers are distinct and output validators reject fake raster/JSON deliverables",()=>{
