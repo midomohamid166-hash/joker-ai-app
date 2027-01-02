@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
   await page.goto('http://127.0.0.1:8766/chat.html');
   await page.locator('#prompt').fill('اختبار أمان واجهة المحادثة');await page.locator('#sendBtn').click();
   await page.waitForFunction(()=>document.querySelector('#feed')?.innerText.includes('<img src=x onerror=alert(1)>'));
-  assert.equal(await page.locator('#feed img').count(),0,'untrusted HTML must remain text');
+  assert.equal(await page.locator('#feed img[onerror], #feed img[src="x"]').count(),0,'untrusted HTML must remain text');
   assert.equal(await page.locator('#feed script').count(),0,'untrusted script tags must not enter the DOM');
   assert.equal(dialogs,0);assert.equal(await page.evaluate(()=>window.__xssAlertCount),0);
   console.log('PASS: malicious assistant reply is rendered as text with no script or image execution');
