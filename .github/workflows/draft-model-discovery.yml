@@ -41,7 +41,7 @@ jobs:
                   except Exception: msg=body
                   print("Groq model catalog full safe response: "+str(msg)[:4000])
               # Catalog access may be restricted; test the currently documented model IDs directly.
-              ids=[]
+              data={"data":[]}
           ids=sorted(x.get("id","") for x in data.get("data",[]) if x.get("id"))
           print("GROQ_API_KEY: PRESENT (value hidden)")
           print("Models returned by authenticated /models endpoint:")
