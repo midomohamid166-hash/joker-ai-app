@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const source=fs.readFileSync("joker-project-manager.js","utf8");
+const source=fs.readFileSync(require("node:path").join(__dirname,"../../joker-project-manager.js"),"utf8");
 function create(store){const c={Date,Math,JSON,String,Object,Array,Set,Map,RegExp,Error};c.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))};vm.runInNewContext(source,c);return c.JokerProjectManager;}
 test("project tasks persist across page contexts and expose real CRUD",()=>{
  const store=new Map(),a=create(store),t=a.add({title:"Build chat history",priority:"high",owner:"Mimo",estimateHours:3});
