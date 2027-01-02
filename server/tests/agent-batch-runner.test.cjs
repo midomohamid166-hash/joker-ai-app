@@ -81,26 +81,28 @@ test("rejects unsafe batch shapes, duplicate agents and non-allowlisted handlers
   ], handlers, { maxAgents: 99 }), /between 2 and 5/);
 });
 
-test("runs three real specialist executors simultaneously in isolated worker threads", async () => {
+test("runs five real specialist executors simultaneously in isolated worker threads", async () => {
   const { runSpecialistBatch } = require("../../lib/joker-agent-batch-runner.js");
   const result = await runSpecialistBatch([
     { id: "software", agentId: "software-engineering", task: "راجع بنية المشروع والاختبارات", files: { "src/app.js": "function start() {}\\nmodule.exports = { start };", "tests/app.test.js": "test('start',()=>assert.ok(true));" } },
     { id: "android", agentId: "android-apps", task: "افحص واجهة الهاتف واللمس", files: { "index.html": "<meta name='viewport'><button>Run</button><script>button.addEventListener('touchstart',()=>{});</script>" } },
     { id: "analysis", agentId: "data-analysis", task: "حلل المبيعات والاتجاهات", input: { csv: "day,sales\\n1,10\\n2,20\\n3,30\\n" } },
-    { id: "projects", agentId: "project-management", task: "أدر مهام المشروع", input: { operations: [{ type: "add", value: { title: "Batch-created task", priority: "high" } }] } }
-  ], { maxAgents: 4 });
+    { id: "projects", agentId: "project-management", task: "أدر مهام المشروع", input: { operations: [{ type: "add", value: { title: "Batch-created task", priority: "high" } }] } },
+    { id: "library", agentId: "library-knowledge", task: "أضف مصدرًا وابحث عنه", input: { operations: [{ type: "add", value: { title: "Batch reference", content: "A local searchable knowledge reference." } }] } }
+  ], { maxAgents: 5 });
   assert.equal(result.executed, true);
   assert.equal(result.parallel, true);
-  assert.equal(result.fulfilled, 4);
+  assert.equal(result.fulfilled, 5);
   assert.equal(result.rejected, 0);
   const rows = result.results.map(row => row.value);
-  assert.deepEqual(rows.map(row => row.agentId), ["software-engineering", "android-apps", "data-analysis", "project-management"]);
+  assert.deepEqual(rows.map(row => row.agentId), ["software-engineering", "android-apps", "data-analysis", "project-management", "library-knowledge"]);
   assert.ok(rows.every(row => row.senses.length === 10));
   assert.ok(rows.every(row => row.execution.mode === "worker-thread"));
-  assert.equal(new Set(rows.map(row => row.execution.threadId)).size, 4);
+  assert.equal(new Set(rows.map(row => row.execution.threadId)).size, 5);
   assert.ok(rows.every(row => Number(row.execution.durationNs) > 0));
   assert.equal(rows[2].artifacts.rowCount, 3);
   assert.equal(rows[3].artifacts.summary.total, 1);
+  assert.equal(rows[4].artifacts.summary.total, 1);
 });
 test("rejects duplicate task identifiers before starting any agent", async () => {
   const { runBatch } = require("../../lib/joker-agent-batch-runner.js");
