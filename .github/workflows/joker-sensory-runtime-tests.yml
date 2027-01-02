@@ -103,6 +103,8 @@ jobs:
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test --test-timeout=30000 tests/joker-sensory-runtime.test.cjs
       - name: Test project management task execution and persistence
+      - name: Test local library indexing, retrieval, and privacy
+        run: node --test --test-timeout=30000 server/tests/library-knowledge.test.cjs
         run: node --test --test-timeout=30000 server/tests/project-manager.test.cjs
       - name: Test twelve functional specialist executors
         run: node --test --test-timeout=30000 tests/joker-specialist-executors.test.cjs
