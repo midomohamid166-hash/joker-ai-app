@@ -117,3 +117,73 @@ jobs:
           SELECT 'ISOLATED MEMORY RLS: PASS' AS result;
           SQL
           echo "Isolated PostgreSQL memory persistence and owner-read/write isolation: PASS. Supabase project untouched." >> "$GITHUB_STEP_SUMMARY"
+
+  gemini-free-safe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Gemini key presence only
+        id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os
+          names=["GEMINI_API_KEY"]+[f"GEMINI_API_KEY_{i}" for i in range(1,6)]
+          found=next((n for n in names if os.environ.get(n,"").strip()),"")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("present="+("true" if found else "false")+"\n")
+          print("Gemini key: "+("PRESENT (value hidden)" if found else "MISSING"))
+          PY
+      - name: Safe countTokens check only; no generation request
+        if: steps.key.outputs.present == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,sys
+          names=["GEMINI_API_KEY"]+[f"GEMINI_API_KEY_{i}" for i in range(1,6)]
+          key=next(os.environ[n].strip() for n in names if os.environ.get(n,"").strip())
+          model="gemini-3.5-flash-lite"
+          body={"contents":[{"parts":[{"text":"Reply with exactly: JOKER_CHAT_OK"}]}]}
+          req=urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models/"+model+":countTokens",
+            data=json.dumps(body).encode(),
+            headers={"x-goog-api-key":key,"Content-Type":"application/json"},
+            method="POST")
+          try:
+            with urllib.request.urlopen(req,timeout=30) as response:
+              data=json.loads(response.read().decode())
+              print("Gemini countTokens HTTP: "+str(response.status))
+              print("Gemini model: "+model)
+              print("Gemini token count: "+str(data.get("totalTokens","unavailable")))
+              if not isinstance(data.get("totalTokens"),int):
+                raise SystemExit("Invalid countTokens response")
+              print("Gemini key/model check: PASS")
+              print("Gemini chat reply: NOT TESTED; no generation request was sent because free-tier eligibility cannot be verified from the key.")
+          except urllib.error.HTTPError as e:
+            raw=e.read().decode("utf-8","replace")
+            try:
+              d=json.loads(raw)
+              msg=(d.get("error") or {}).get("message") or raw
+            except Exception:
+              msg=raw
+            print("Gemini countTokens HTTP: "+str(e.code))
+            print("Gemini safe error: "+str(msg)[:2000])
+            sys.exit(1)
+          PY
+      - name: Report missing key
+        if: steps.key.outputs.present != 'true'
+        run: echo "Gemini check NOT RUN: no GEMINI_API_KEY secret is configured." >> "$GITHUB_STEP_SUMMARY"
