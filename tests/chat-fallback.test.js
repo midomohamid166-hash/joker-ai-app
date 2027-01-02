@@ -315,3 +315,34 @@ test("streamed Groq daily quota switches once to a real Gemini stream without du
  assert.equal(res.code,200);assert.equal(calls.length,2);assert.match(calls[0],/api.groq.com/);assert.match(calls[1],/streamGenerateContent/);
  const output=chunks.join("");assert.match(output,/"provider":"Gemini"/);assert.match(output,/"text":"رد Gemini بعد نفاد Groq"/);assert.match(output,/"type":"done"/);
 });
+
+
+test("root chat routes by the original user prompt, not catalog words injected in memory context", async (t) => {
+  const names = Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k));
+  const saved = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  for (const k of names) delete process.env[k];
+  process.env.GROQ_API_KEY = "test-groq";
+  t.after(() => {
+    for (const k of Object.keys(process.env).filter(k => /^(GROQ|GEMINI|OPENAI)_API_KEY(?:_\\d+)?$/.test(k))) delete process.env[k];
+    Object.assign(process.env, saved);
+  });
+  let sent = null;
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    assert.ok(String(url).includes("api.groq.com"));
+    sent = JSON.parse(options.body);
+    return new Response(JSON.stringify({ choices: [{ message: { content: "حماية البيانات تمنع الوصول غير المصرح به." } }] }), { status: 200 });
+  });
+  const original = "اشرح أهمية حماية البيانات الشخصية باختصار.";
+  const enriched = original + "\\n\\nسياق الذاكرة: فهرس كتب JokerLearning المحمّل من ملفات المشروع.";
+  const res = { code: 0, body: null, headers: {}, setHeader(k,v){this.headers[k.toLowerCase()]=v;}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;} };
+  await handler({ method: "POST", headers: {}, body: { messages: [{ role: "user", content: enriched }], user_prompt: original } }, res);
+  assert.equal(res.code, 200, JSON.stringify(res.body));
+  assert.equal(res.body.provider, "Groq");
+  assert.ok(sent.messages.at(-1).content.includes("فهرس كتب JokerLearning"));
+});
+
+test("root chat rejects an original user prompt that is not the prefix of the latest message", async () => {
+  const res = { code: 0, body: null, setHeader(){}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;} };
+  await handler({ method: "POST", headers: {}, body: { messages: [{ role: "user", content: "كتاب 166" }], user_prompt: "سؤال عادي" } }, res);
+  assert.equal(res.code, 400);
+});
