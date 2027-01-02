@@ -113,7 +113,7 @@ jobs:
       - name: Install faster-whisper and cache Arabic base model
         run: |
           python3 -m venv /tmp/joker-whisper-venv
-          /tmp/joker-whisper-venv/bin/pip install --disable-pip-version-check faster-whisper
+          /tmp/joker-whisper-venv/bin/pip install --disable-pip-version-check 'av==14.4.0' faster-whisper
           mkdir -p ~/.cache/joker-faster-whisper
       - name: Generate a real short Arabic WAV and transcribe it locally
         run: |
