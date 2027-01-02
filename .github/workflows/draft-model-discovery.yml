@@ -29,16 +29,27 @@ jobs:
           try:
               with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)
           except Exception as e:
-              print("Groq model catalog error (safe): "+str(e)[:4000])
-              sys.exit(1)
+              body=""
+              if isinstance(e,urllib.error.HTTPError):
+                  try:
+                      body=e.read().decode("utf-8","replace")
+                  except Exception: body=""
+              print("Groq model catalog HTTP error (safe): "+str(e))
+              if body:
+                  try:
+                      j=json.loads(body); msg=(j.get("error") or {}).get("message") or j.get("message") or body
+                  except Exception: msg=body
+                  print("Groq model catalog full safe response: "+str(msg)[:4000])
+              # Catalog access may be restricted; test the currently documented model IDs directly.
+              ids=[]
           ids=sorted(x.get("id","") for x in data.get("data",[]) if x.get("id"))
           print("GROQ_API_KEY: PRESENT (value hidden)")
           print("Models returned by authenticated /models endpoint:")
           for mid in ids: print(" - "+mid)
-          chat_order=["openai/gpt-oss-120b","openai/gpt-oss-20b","llama-3.3-70b-versatile","llama-3.1-8b-instant","qwen/qwen3-32b"]
-          vision_order=["qwen/qwen3-vl-32b-instruct","meta-llama/llama-4-scout-17b-16e-instruct","meta-llama/llama-4-maverick-17b-128e-instruct","llama-3.2-90b-vision-preview","llama-3.2-11b-vision-preview"]
-          chat=next((m for m in chat_order if m in ids),next((m for m in ids if not any(t in m.lower() for t in ["embed","whisper","guard","rerank","tts","speech","vision","-vl"])), ""))
-          vision=next((m for m in vision_order if m in ids),next((m for m in ids if any(t in m.lower() for t in ["vision","-vl","-scout","-maverick"])), ""))
+          chat_order=["openai/gpt-oss-120b","openai/gpt-oss-20b","llama-3.3-70b-versatile","llama-3.1-8b-instant"]
+          vision_order=["qwen/qwen3.8-27b","qwen/qwen3.6-27b"]
+          chat=next((m for m in chat_order if m in ids), chat_order[0])
+          vision=next((m for m in vision_order if m in ids), vision_order[0])
           print("Selected chat model: "+(chat or "NONE"))
           print("Selected vision model: "+(vision or "NONE"))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -108,7 +119,7 @@ jobs:
       - name: Diagnose anonymous auth and run isolated read-only fallback
         env:
           SUPABASE_URL: https://rkhyfpbmqjtoplomsmgt.supabase.co
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_KOw0kGrKDuzS95EB9vllBg__Xl5ODxA
         run: |
           set +x
           python3 - <<'PY'
