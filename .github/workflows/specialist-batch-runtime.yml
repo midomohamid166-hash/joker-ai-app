@@ -1,3 +1,5 @@
+name: Specialist batch runtime tests
+on:
   push:
     branches:
       - feature/joker-full-upgrade
