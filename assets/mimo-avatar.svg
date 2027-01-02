@@ -7,19 +7,43 @@
  <radialGradient id="glass"><stop stop-color="#152b42"/><stop offset="1" stop-color="#020711"/></radialGradient>
  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
+<style>
+@keyframes mimo-breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.2px) scaleY(1.008)}}
+@keyframes mimo-robe-sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.1deg)}}
+@keyframes mimo-head-tilt{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-1.2deg)}}
+@keyframes mimo-eye-blink{0%,91%,100%{transform:scaleY(1)}94%,97%{transform:scaleY(.08)}}
+@keyframes mimo-arm-sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-3deg)}}
+.mimo-joint-body{transform-box:fill-box;transform-origin:50% 100%;animation:mimo-breathe 3.1s ease-in-out infinite}
+.mimo-joint-robe{transform-box:fill-box;transform-origin:50% 10%;animation:mimo-robe-sway 4.2s ease-in-out infinite}
+.mimo-joint-head{transform-box:fill-box;transform-origin:50% 90%;animation:mimo-head-tilt 5.4s ease-in-out infinite}
+.mimo-joint-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:mimo-eye-blink 4.8s ease-in-out infinite}
+.mimo-joint-arm-left{transform-box:fill-box;transform-origin:85% 15%;animation:mimo-arm-sway 3.6s ease-in-out infinite}
+.mimo-joint-arm-right{transform-box:fill-box;transform-origin:15% 15%;animation:mimo-arm-sway 3.9s ease-in-out infinite reverse}
+@media(prefers-reduced-motion:reduce){.mimo-joint-body,.mimo-joint-robe,.mimo-joint-head,.mimo-joint-eyes,.mimo-joint-arm-left,.mimo-joint-arm-right{animation:none!important}}
+</style>
 <ellipse cx="120" cy="224" rx="68" ry="9" fill="#080713" opacity=".55"/>
+<g class="mimo-joint-body" data-joint="body">
+<g class="mimo-joint-robe" data-joint="robe">
 <path d="M62 124 38 151 24 205 49 219 75 184 85 226 155 226 165 184 191 219 216 205 202 151 178 124Z" fill="url(#robe)" stroke="#d8a64c" stroke-width="4"/>
 <path d="M81 139 120 154 159 139 149 215 91 215Z" fill="#552c88" stroke="#e5b953" stroke-width="3"/>
 <path d="M99 160 120 174 141 160 136 204 104 204Z" fill="url(#silver)" stroke="#e7c56c" stroke-width="3"/>
 <path d="M107 178h26l-4 10h-18Z" fill="#10182b"/><text x="120" y="186" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="#75eaff">JOKER AI</text>
-<path d="M78 117 63 139 79 157 97 142M162 117 177 139 161 157 143 142" fill="url(#silver)" stroke="#53657d" stroke-width="4"/>
+<g class="mimo-joint-arm-left" data-joint="arm-left"><path d="M78 117 63 139 79 157 97 142" fill="url(#silver)" stroke="#53657d" stroke-width="4"/></g><g class="mimo-joint-arm-right" data-joint="arm-right"><path d="M162 117 177 139 161 157 143 142" fill="url(#silver)" stroke="#53657d" stroke-width="4"/></g>
+</g>
+</g>
+<g class="mimo-joint-head" data-joint="head">
 <path d="M82 63 76 109Q79 133 120 137 161 133 164 109L158 63Q120 45 82 63Z" fill="url(#silver)" stroke="#e6edf7" stroke-width="4"/>
 <path d="M88 74Q120 57 152 74L149 108Q120 128 91 108Z" fill="url(#glass)" stroke="#263b57" stroke-width="3"/>
-<g filter="url(#glow)" fill="#56eaff"><ellipse cx="105" cy="91" rx="8" ry="5"/><ellipse cx="135" cy="91" rx="8" ry="5"/></g>
+<g class="mimo-joint-eyes" data-joint="eyes" filter="url(#glow)" fill="#56eaff"><ellipse cx="105" cy="91" rx="8" ry="5"/><ellipse cx="135" cy="91" rx="8" ry="5"/></g>
 <path d="M108 110Q120 117 132 110" fill="none" stroke="#62dcff" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g class="mimo-joint-crown" data-joint="crown">
 <path d="M76 62 69 27 95 43 120 10 145 43 171 27 164 62Z" fill="url(#gold)" stroke="#ffe49a" stroke-width="4" stroke-linejoin="round"/>
 <path d="M84 56Q120 64 156 56L159 69Q120 78 81 69Z" fill="#b47a26" stroke="#ffe08a" stroke-width="3"/>
 <path d="m120 25 9 12-9 12-9-12Z" fill="#8956db" stroke="#e1c5ff" stroke-width="2"/>
 <circle cx="91" cy="48" r="5" fill="#8b5bd8" stroke="#e4c9ff"/><circle cx="149" cy="48" r="5" fill="#8b5bd8" stroke="#e4c9ff"/>
+</g>
+<g class="mimo-joint-feet" data-joint="feet">
 <path d="M46 202 58 184 72 194 64 215 48 218ZM194 202 182 184 168 194 176 215 192 218Z" fill="url(#silver)" stroke="#e8eef8" stroke-width="3"/>
+</g>
 </svg>
