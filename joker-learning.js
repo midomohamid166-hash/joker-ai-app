@@ -64,7 +64,7 @@
     if(number){const id=Number(number[1]);return {explicit:true,id,book:approvedBooks().find(b=>b.id===id)||null,query:text};}
     const catalog=approvedBooks();
     const normalizedQuery=legacyNormalize(text);
-    const actionQuery=normalizedQuery.replace(/^(?:(?:من فضلك|لو سمحت)\\s+)?(?:لخص|لخّص|اشرح|اقرا|اقرأ|راجع|اعرض|حدثني عن|كلمني عن)\\s+(?:لي\\s+)?/i,"").trim();
+    const actionQuery=normalizedQuery.replace(/^(?:(?:من فضلك|لو سمحت)\s+)?(?:لخص|لخّص|اشرح|اقرا|اقرأ|راجع|اعرض|حدثني عن|كلمني عن)\s+(?:لي\s+)?/i,"").trim();
     const exact=catalog.find(book=>{
       const title=legacyNormalize(book.title),topic=legacyNormalize(book.topic);
       return normalizedQuery===title||normalizedQuery===topic||actionQuery===title||actionQuery===topic;
