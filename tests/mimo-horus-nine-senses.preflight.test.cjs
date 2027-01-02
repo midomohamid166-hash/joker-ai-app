@@ -12,6 +12,9 @@ const runtimeSource=read("joker-sensory-runtime.js");
 const mimoPage=read("mimo-3d.html");
 const mimoState=read("mimo-chat-state.js");
 const mimoRig=read("mimo-rig.js");
+const mimoVoice=read("mimo-voice.js");
+const mimoMemory=read("mimo-memory.js");
+const chatPage=read("chat.html");
 const horusPage=read("horus-eye.html");
 const horusEvidence=read("joker-horus-evidence.js");
 
@@ -39,12 +42,12 @@ function checkSources(agent, specs){
 
 const mimo=[
  ["التعبير",["mimo-chat-state.js","mimo-3d.html"],["LABELS = Object.freeze","<img src=\"./mimo-original-transparent.webp\""]],
- ["الصوت",["mimo-chat-state.js","mimo-3d.html"],["// State changes are not proof of audio, animation or expression.","صورة واحدة ووقفة ثابتة."]],
+ ["الصوت",["mimo-voice.js","chat.html"],["speech.speak(utterance)","JokerMimoVoice?.speak(last.content)"]],
  ["اللمس",["joker-horus-evidence.js"],["mimo.visibility.toggle","sense==='اللمس'"]],
  ["المشهد",["mimo-3d.html"],["radial-gradient","mimo-original-transparent.webp"]],
  ["المكان",["mimo-3d.html"],["width:min(100%,720px)","@media(max-width:480px)"]],
  ["الحالة",["mimo-chat-state.js","mimo-rig.js"],["function startRequest()","Object.hasOwn(labels,state)?state:\"idle\""]],
- ["الذاكرة",["mimo-chat-state.js"],["let state = \"idle\", timer = null, latest = 0;","function reset()"]],
+ ["الذاكرة",["mimo-memory.js","chat.html"],["localStorage?.getItem(KEY)","JokerMimoMemory?.contextFor(prompt)"]],
  ["التوقيت",["mimo-chat-state.js"],["performance?.now?.()","durationMs: elapsed"]],
  ["السلامة",["mimo-rig.js"],["current=Object.hasOwn(labels,state)?state:\"idle\""]]
 ];
@@ -75,17 +78,20 @@ test("Horus nine-sense definitions match current dashboard, health, incident and
 test("registry definitions explicitly describe implemented behavior and unsupported capabilities",()=>{
  const box=runtime(),m=senses(box,"mimo"),h=senses(box,"horus");
  assert.match(m.find(x=>x.name==="التعبير").what,/لا تعبيرًا بصريًا مستقلًا/);
- assert.match(m.find(x=>x.name==="الصوت").action,/لا ينفذ صوتًا حاليًا/);
- assert.match(m.find(x=>x.name==="الذاكرة").what,/لا يوجد حفظ دائم مثبت/);
+ assert.match(m.find(x=>x.name==="الصوت").action,/SpeechSynthesisUtterance/);
+ assert.match(m.find(x=>x.name==="الذاكرة").what,/localStorage/);
  assert.match(h.find(x=>x.name==="الهوية").what,/تعريفات الوكلاء وأدوارهم/);
  assert.match(h.find(x=>x.name==="النشر").action,/commitSha/);
  assert.equal(m.find(x=>x.name==="الثبات").status,"verified");
  assert.equal(h.find(x=>x.name==="الواجهة").status,"verified");
 });
-test("Mimo audio and persistence are explicitly treated as unsupported by the present implementation",()=>{
- assert.match(mimoState,/State changes are not proof of audio/);
- assert.match(mimoState,/let state = "idle", timer = null, latest = 0/);
- assert.doesNotMatch(mimoState,/localStorage|indexedDB/);
+test("Mimo audio and persistent local memory are implemented while genuine character rigging remains unavailable",()=>{
+ assert.match(mimoVoice,/speech\.speak\(utterance\)/);
+ assert.match(mimoMemory,/localStorage\?\.setItem/);
+ assert.match(chatPage,/JokerMimoVoice\?\.speak\(last\.content\)/);
+ assert.match(chatPage,/JokerMimoMemory\?\.contextFor\(prompt\)/);
+ assert.match(mimoRig,/static-only/);
+ assert.equal(fs.existsSync(path.join(root,"assets/mimo/mimo.glb")),false);
 });
 test("Horus live-health and deployment proof require the actual app endpoint and commit SHA",()=>{
  assert.match(horusEvidence,/fetch\('\/api\/health'/);
