@@ -69,6 +69,38 @@ const cases={
 ,"staff-5:فحص الجودة":[{format:"json",payload:{material:"pbr"},rulesPassed:true},{format:"json",payload:{material:"pbr"},rulesPassed:false}]
 ,"staff-6:رؤية الطقس":[{visualElements:["clouds","rain"],visibilityMeters:1200},{visualElements:[],visibilityMeters:1200}]
 
+
+,"staff-6:تمييز الضوء":[{colorTempK:6500,sunElevationDeg:35},{colorTempK:14000,sunElevationDeg:35}]
+,"staff-6:سماع البيئة":[{weather:"rain",ambientAudioTag:"rain-loop",compatibleTags:["rain-loop","wind"]},{weather:"rain",ambientAudioTag:"birds",compatibleTags:["rain-loop","wind"]}]
+,"staff-6:قياس الرياح":[{speedMps:5,directionDeg:180},{speedMps:-1,directionDeg:180}]
+,"staff-6:تحديد المكان":[{effectZone:{x:10,y:20,radius:5}},{effectZone:{x:10,y:20,radius:0}}]
+,"staff-6:إدراك الفصول":[{season:"summer",tempCelsius:30},{season:"summer",tempCelsius:-25}]
+,"staff-6:حركة المطر والثلج":[{precipitationType:"rain",particleCount:500,fallSpeed:3},{precipitationType:"snow",particleCount:0,fallSpeed:3}]
+,"staff-6:ذاكرة المناخ":[{regionId:"r1",climateZone:"temperate",expectedClimate:"temperate"},{regionId:"r1",climateZone:"tropical",expectedClimate:"temperate"}]
+,"staff-6:توقيت المؤثرات":[{startMs:100,durationMs:500},{startMs:-1,durationMs:500}]
+,"staff-6:فحص الجودة":[{format:"json",payload:{weather:"rain"},rulesPassed:true},{format:"json",payload:{weather:"rain"},rulesPassed:false}]
+,"staff-7:قراءة الخرائط":[{rows:4,cols:5,cellsCount:20},{rows:4,cols:5,cellsCount:18}]
+,"staff-7:تحديد الإحداثيات":[{x:2,y:3,cols:5,rows:4},{x:-1,y:3,cols:5,rows:4}]
+,"staff-7:قياس المسافات":[{waypoints:[{x:0,y:0},{x:3,y:4},{x:6,y:4}]},{waypoints:[{x:0,y:0}]}]
+,"staff-7:إدراك الاتجاهات":[{from:{x:0,y:0},to:{x:0,y:10}},{from:{x:1,y:1},to:{x:1,y:1}}]
+,"staff-7:كشف العوائق":[{pathCells:["0,0","0,1","0,2"],blockedCells:["2,2"]},{pathCells:["0,0","0,1","0,2"],blockedCells:["0,1"]}]
+,"staff-7:تتبع المسارات":[{nodes:[{id:"a",connectedTo:["b"]},{id:"b",connectedTo:["c"]},{id:"c",connectedTo:[]}],route:["a","b","c"]},{nodes:[{id:"a",connectedTo:["b"]},{id:"b",connectedTo:[]}],route:["a","c"]}]
+,"staff-7:تحليل التضاريس":[{elevationDiff:2,horizontalDist:20,maxSlopeDeg:10},{elevationDiff:20,horizontalDist:10,maxSlopeDeg:10}]
+,"staff-7:ذاكرة المواقع":[{checkpointId:"cp1",coord:{x:2,y:4},savedCoord:{x:2,y:4}},{checkpointId:"cp1",coord:{x:3,y:4},savedCoord:{x:2,y:4}}]
+,"staff-7:فهم التعليمات":[{origin:"gate",destination:"tower",mode:"safest"},{origin:"",destination:"tower",mode:"fastest"}]
+,"staff-7:فحص الدقة":[{format:"json",payload:{grid:20},rulesPassed:true},{format:"json",payload:{grid:20},rulesPassed:false}]
+,"staff-8:رؤية الهيكل":[{rootBone:"root",bones:[{name:"root",parent:null},{name:"arm",parent:"root"}]},{rootBone:"root",bones:[{name:"root",parent:"arm"},{name:"arm",parent:"root"}]}]
+,"staff-8:قراءة الحركات":[{clipName:"walk",keyframes:[{timeSec:0,value:0},{timeSec:0.5,value:1},{timeSec:1,value:0}]},{clipName:"walk",keyframes:[{timeSec:0.5,value:0},{timeSec:0.2,value:1}]}]
+,"staff-8:إدراك المفاصل":[{joint:"elbow",angleDeg:45,minDeg:0,maxDeg:140},{joint:"elbow",angleDeg:180,minDeg:0,maxDeg:140}]
+,"staff-8:سماع التوقيت":[{clipDurationSec:2,markerTimesSec:[0.2,1.1,1.9]},{clipDurationSec:2,markerTimesSec:[0.2,2.5]}]
+,"staff-8:اللمس والتفاعل":[{sockets:[{name:"hand_grip",bone:"hand"}],validBones:["root","hand"]},{sockets:[{name:"hand_grip",bone:"missing"}],validBones:["root","hand"]}]
+,"staff-8:التوازن":[{centerOfMassX:0.4,supportMinX:0,supportMaxX:1},{centerOfMassX:1.4,supportMinX:0,supportMaxX:1}]
+,"staff-8:الفيزياء":[{mass:2,friction:0.4,restitution:0.6},{mass:0,friction:0.4,restitution:1.2}]
+,"staff-8:ذاكرة الحركات":[{registeredClips:["idle","walk","run"],requiredClips:["idle","walk","run"]},{registeredClips:["idle","walk"],requiredClips:["idle","walk","run"]}]
+,"staff-8:مزامنة الإيقاع":[{cycleMs:1000,beatMs:500,toleranceMs:2},{cycleMs:1000,beatMs:333,toleranceMs:2}]
+,"staff-8:فحص الأداء":[{boneCount:40,maxBones:60,rulesPassed:true},{boneCount:80,maxBones:60,rulesPassed:true}]
+,"staff-9:سماع الأصوات":[{sampleRateHz:48000,channels:2,durationSec:3,peakDb:-6},{sampleRateHz:0,channels:2,durationSec:3,peakDb:-6}]
+
 };
 const results=[];
 for(const sense of batch.senses){
