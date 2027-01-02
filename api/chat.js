@@ -161,13 +161,15 @@ function validate(body) {
     if (total > MAX_TOTAL_CHARS) return null;
   }
   if (messages[messages.length - 1].role !== "user") return null;
+  const latestUserMessage = [...messages].reverse().find(message => message.role === "user");
+  if (body.user_prompt !== undefined && (typeof body.user_prompt !== "string" || !body.user_prompt.trim() || body.user_prompt.length > MAX_MESSAGE_CHARS || !latestUserMessage?.content.startsWith(body.user_prompt))) return null;
   const personaId = typeof body.persona === "string" && Object.hasOwn(PERSONAS, body.persona)
     ? body.persona : "helpful";
   const learningContext = typeof body.learning_context === "string" ? body.learning_context.trim().slice(0, 12000) : "";
   const referenceMatch = learningContext.match(/الكتاب المرجعي:\s*(\d+)\s*—\s*([^\n]+)/);
   const sourcePathMatch = learningContext.match(/مصدر المعرفة:\s*\d+\s*—\s*([^\n]+)/);
   const clientReference = referenceMatch ? { id: Number(referenceMatch[1]), title: referenceMatch[2].trim(), path: sourcePathMatch?.[1]?.trim() || "" } : null;
-  const currentUserText = [...messages].reverse().find(message => message.role === "user")?.content || "";
+  const currentUserText = typeof body.user_prompt === "string" ? body.user_prompt : (latestUserMessage?.content || "");
   const explicitReference = explicitBookIntent(currentUserText);
   const matchedClientBook = clientReference && JokerLearning?.books?.().find(book =>
     Number(book.id) === clientReference.id && book.title === clientReference.title && book.path === clientReference.path);
@@ -595,11 +597,10 @@ async function handler(req, res) {
     catch { return rejectChat(res, 400, "INVALID_JSON"); }
   }
   // Only the latest user message may activate the approved-book gate.
-  const lastUser = Array.isArray(body?.messages) ? [...body.messages].reverse().find(m => m?.role === "user") : null;
-  const latestText = String(lastUser?.content || body?.message || "");
-  const intent = DeterministicIntentRouter.classifyIntent(latestText, JokerLearning);
   const parsed = validate(body || {});
   if (!parsed) return rejectChat(res, 400, validationReason(body) || "INVALID_FIELD");
+  const latestText = String(parsed.userPrompt || "");
+  const intent = DeterministicIntentRouter.classifyIntent(latestText, JokerLearning);
   if (intent.kind === "catalog") {
     const books = JokerLearning?.books?.() || [];
     const approved = books.filter(book => Number(book.id) >= 1 && Number(book.id) <= 165);

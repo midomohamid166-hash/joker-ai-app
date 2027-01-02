@@ -17,7 +17,6 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   page.setDefaultTimeout(90000);
-  await page.addInitScript(() => { localStorage.clear(); sessionStorage.clear(); });
   const pageErrors = [];
   const apiResults = [];
   const apiRequests = [];
@@ -31,7 +30,8 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
   page.on("response", async response => {
     if (!response.url().endsWith("/api/chat")) return;
     try {
-      apiResults.push({ status: response.status(), body: await response.json() });
+      const requestBody = JSON.parse(response.request().postData() || "{}");
+      apiResults.push({ status: response.status(), requestBody, body: await response.json() });
     } catch (error) {
       apiResults.push({ status: response.status(), body: { error: String(error?.message || error) } });
     }
@@ -68,7 +68,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
     const textResponse = apiResults[0];
     assert.ok(textReply.length >= 8, "local text model must return a meaningful reply");
     assert.equal(textResponse.status, 200);
-    assert.equal(apiRequests[0]?.messages?.at(-1)?.content, textPrompt, "actual /api/chat request must contain the text currently entered in Joker");
+    assert.equal(apiRequests[0]?.user_prompt, textPrompt, "actual /api/chat request must carry the original user prompt separately from injected context");
     assert.equal(textResponse.body.provider, "Ollama Local");
     assert.equal(textResponse.body.model, "qwen2.5:0.5b");
     assert.equal(textResponse.body.local, true);

@@ -660,7 +660,7 @@ const brainRouter=window.JokerBrainRouter?.create({
   const timer=setTimeout(()=>controller.abort(),90000);
   let response,data;
   try {
-   response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,stream:true,uiState:window.JokerUIState?.snapshot(),learning_context,central_context:typeof centralContext==="string"?centralContext:""}),signal:controller.signal});
+   response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({persona,messages,user_prompt:originalUserText,stream:true,uiState:window.JokerUIState?.snapshot(),learning_context,central_context:typeof centralContext==="string"?centralContext:""}),signal:controller.signal});
    if(response.ok && (response.headers.get("content-type")||"").includes("text/event-stream")){
     const reader=response.body.getReader(), decoder=new TextDecoder(); let buffer="",reply="",meta={},done=false;
     while(true){
