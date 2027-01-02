@@ -81,3 +81,39 @@ const anFiles={"app/index.html":"<meta name='viewport' content='width=device-wid
 const anNames=["فهم الواجهة","اللمس","التنقل","توافق الأجهزة","دورة حياة التطبيق","التخزين","الشبكة","الأذونات","الأداء","اختبار التطبيق"];
 for(const s of seNames)test("Recheck software-engineering / "+s,()=>{const r=specialist.executeSpecialist("software-engineering",seTask,{files:seFiles});const x=r.senses.find(z=>z.name===s);assert.ok(x&&x.executed===true&&String(x.actual).length>0);});
 for(const s of anNames)test("Recheck android-apps / "+s,()=>{const r=specialist.executeSpecialist("android-apps",anTask,{files:anFiles});const x=r.senses.find(z=>z.name===s);assert.ok(x&&x.executed===true&&String(x.actual).length>0);});
+
+
+test("Horus / الموظفين",()=>{
+ const c=context({window:{addEventListener(){}}});
+ run(read("joker-task-ledger.js"),c);
+ const ledger=c.JokerTaskLedger,events=[];
+ const unsubscribe=ledger.subscribe(()=>events.push(ledger.read().map(x=>x.status).join(",")));
+ const id=ledger.start("horus","اختبار دورة مهمة محلية");
+ assert.equal(ledger.read().find(x=>x.id===id).status,"running");
+ ledger.finish(id,"completed","matrix probe");
+ const row=ledger.read().find(x=>x.id===id);
+ assert.equal(row.status,"completed");
+ assert.ok(row.started&&row.ended);
+ assert.ok(events.length>=2);
+ unsubscribe();
+});
+
+test("Horus / النشر",()=>{
+ const config=JSON.parse(read("vercel.json"));
+ const enabled=config.git?.deploymentEnabled||{};
+ assert.equal(enabled["*"],false);
+ assert.equal(enabled["main"],false);
+ assert.equal(enabled["feature/joker-full-upgrade"],true);
+ assert.equal(enabled["batch/joker-matrix-five-groups"]??enabled["*"],false);
+});
+
+test("Horus / الحماية",()=>{
+ const config=JSON.parse(read("vercel.json"));
+ const all=(config.headers||[]).flatMap(x=>x.headers||[]);
+ const values=Object.fromEntries(all.map(x=>[x.key.toLowerCase(),x.value]));
+ for(const key of ["strict-transport-security","x-content-type-options","referrer-policy","x-frame-options","permissions-policy"]) assert.ok(values[key],key+" missing");
+ assert.match(values["x-content-type-options"],/nosniff/i);
+ assert.match(values["x-frame-options"],/sameorigin/i);
+ const api=(config.headers||[]).find(x=>x.source==="/api/(.*)");
+ assert.ok(api?.headers?.some(x=>x.key.toLowerCase()==="cache-control"&&/no-store/.test(x.value)));
+});

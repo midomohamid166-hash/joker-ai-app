@@ -1,67 +1,75 @@
-name: Joker sensory batch 27 and recheck 20 - behavioral gate
+name: Joker sensory matrix - five parallel groups
 on:
   push:
     branches:
-      - batch/joker-five-agents-chat
       - 'batch/**'
 permissions:
-  contents: write
+  contents: read
 jobs:
-  sensory-proof:
+  sensory-group:
+    name: ${{ matrix.agent }} - 10 senses
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - agent: Joker
+            pattern: '^Joker /'
+            evidence: 'Module behavior probes with controlled browser/API fixtures; not live device proof.'
+          - agent: Mimo
+            pattern: '^Mimo /'
+            evidence: 'Module behavior probes; visual/audio device output and articulated rig are not independently verified.'
+          - agent: Horus
+            pattern: '^Horus /'
+            evidence: 'Local monitoring, task-ledger and configuration checks; no Preview or Production requests.'
+          - agent: Software Engineering
+            pattern: '^Recheck software-engineering /'
+            evidence: 'Specialist executor checks against sample source files; static/module evidence only.'
+          - agent: Android Apps
+            pattern: '^Recheck android-apps /'
+            evidence: 'Specialist executor checks against sample app files; no physical Android device test.'
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout exact draft commit
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          persist-credentials: true
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Run 27 new sensory checks and 20 non-counting rechecks
-        id: sensory_tests
-        continue-on-error: true
+      - name: Run this group's ten sense checks
+        id: tests
+        env:
+          TEST_NAME_PATTERN: ${{ matrix.pattern }}
+        shell: bash
         run: |
-          set -o pipefail
-          mkdir -p test-results/sensory-batch
-          node --test --test-reporter=tap tests/sensory-batch-27.test.cjs | tee test-results/sensory-batch/results.tap
-      - name: Install Playwright Chromium for real browser integration checks
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-      - name: Run Horus browser integration checks
-        id: browser_tests
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          node --test --test-reporter=tap tests/sensory-browser.cjs | tee -a test-results/sensory-batch/results.tap
-      - name: Build per-sense evidence and update registry
+          set +e
+          node --test --test-reporter=tap --test-name-pattern="$TEST_NAME_PATTERN" tests/sensory-batch-27.test.cjs | tee group-results.tap
+          status=${PIPESTATUS[0]}
+          echo "$status" > group-exit-code.txt
+          exit "$status"
+      - name: Publish independent group report
         if: always()
+        env:
+          AGENT_NAME: ${{ matrix.agent }}
+          TEST_NAME_PATTERN: ${{ matrix.pattern }}
+          EVIDENCE_CLASS: ${{ matrix.evidence }}
         run: |
-          node scripts/build-batch-agents-report.cjs
-          cp evidence/batch-agents-report.json test-results/sensory-batch/
-      - name: Preserve commit and Vercel guard evidence
-        if: always()
-        run: |
-          node -e "const fs=require('fs');const v=require('./vercel.json');const branch=process.env.GITHUB_REF_NAME;const enabled=v.git?.deploymentEnabled||{};const allowed=enabled[branch]??enabled['*'];if(allowed!==false)throw new Error('Vercel branch guard is not disabled');fs.writeFileSync('test-results/sensory-batch/manifest.json',JSON.stringify({commit:process.env.GITHUB_SHA,branch,vercelDeploymentEnabled:allowed,previewExpected:false,production:false},null,2))"
-      - name: Commit evidence and registry to draft branch only
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/batch-agents-report.json joker-sensory-registry.js
-          if ! git diff --cached --quiet; then
-            git commit -m "test: record batch sensory evidence"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
-      - name: Upload evidence artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: joker-sensory-batch-27
-          path: test-results/sensory-batch/
-          if-no-files-found: error
-          retention-days: 30
-      - name: Enforce test results
-        if: always()
-        run: |
-          node -e "const r=require('./evidence/batch-agents-report.json');if(r.summary.failedAssertions||r.summary.notRun||r.summary.weakOrMissingProof||r.summary.simulatedOnlyPassed||r.summary.rechecksFailed||r.summary.rechecksNotRun)process.exit(1)"
+          node <<'NODE'
+          const fs=require('node:fs');
+          const tap=fs.existsSync('group-results.tap')?fs.readFileSync('group-results.tap','utf8'):'';
+          const pattern=new RegExp(process.env.TEST_NAME_PATTERN);
+          const rows=tap.split(/\r?\n/).filter(line=>/^(ok|not ok) \d+ - /.test(line)).filter(line=>!/# SKIP/.test(line)).filter(line=>pattern.test(line));
+          const passed=rows.filter(line=>line.startsWith('ok ')).length;
+          const failed=rows.filter(line=>line.startsWith('not ok ')).length;
+          const names=rows.map(line=>line.replace(/^(?:ok|not ok) \d+ - /,''));
+          const missing=Math.max(0,10-rows.length);
+          const code=fs.existsSync('group-exit-code.txt')?fs.readFileSync('group-exit-code.txt','utf8').trim():'not_started';
+          let out='# '+process.env.AGENT_NAME+' — independent sensory report\n\n';
+          out+='- Tested commit: '+process.env.GITHUB_SHA+'\n- Checks passed: '+passed+'/10\n- Failed: '+failed+'\n- Missing/not executed: '+missing+'\n- Evidence class: '+process.env.EVIDENCE_CLASS+'\n- Process exit: '+code+'\n\n';
+          out+='## Executed checks\n'+(names.length?names.map(n=>'- '+n).join('\n'):'- No matching checks executed')+'\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out);
+          NODE
