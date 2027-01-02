@@ -28,9 +28,9 @@ async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  await page.goto(base+"/horus-eye.html",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25,undefined,{timeout:15000});
+ await page.waitForFunction(()=>document.querySelectorAll("#agentBoard a[data-agent-id]").length===25,undefined,{timeout:15000});
  await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,undefined,{timeout:10000});
- const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#sensoryAgentLiveList .agent").length,senses:document.querySelectorAll("#agents .sense").length,boardCards:document.querySelectorAll("#agentBoard a[data-agent-id]").length}));
+ const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#agentBoard a[data-agent-id]").length,senses:document.querySelectorAll("#agents .sense").length,boardCards:document.querySelectorAll("#agentBoard a[data-agent-id]").length}));
  assert.equal(diagnostics.runtime,true,JSON.stringify({diagnostics,pageErrors}));
  assert.equal(diagnostics.registry,true,JSON.stringify({diagnostics,pageErrors}));
  return {page,pageErrors};
