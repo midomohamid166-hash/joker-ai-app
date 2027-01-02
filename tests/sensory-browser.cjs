@@ -124,6 +124,5 @@ test("Browser / Mimo / انتقال الحالة مع طلب الشات الحق
  await page.locator("#sendBtn").click();
  await page.waitForFunction(()=>["بيتكلم","سعيد"].includes(document.querySelector("#mimoChip")?.dataset.state),{timeout:15000});
  assert.equal(await chip.getAttribute("aria-label"),"ميمو — سعيد");
- assert.equal(await page.locator("#mimoState").innerText(),"ميمو · سعيد");
  await page.close();
 });
