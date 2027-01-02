@@ -94,6 +94,7 @@ jobs:
           node --check dev-workbench.js
           node --check lib/joker-specialist-executors.js
           node --check lib/joker-security-runner.js
+          node --check lib/joker-backend-runner.js
           node --check lib/joker-ai-specialist.js
       - name: Test the 73-sense catalog contracts, evidence classes, and live chat integration
         run: node --test --test-timeout=30000 tests/joker-sensory-catalog.test.cjs
@@ -123,6 +124,8 @@ jobs:
         run: node --test --test-timeout=30000 server/tests/security-runner.test.cjs
       - name: Test security CORS and secret-handling runtime paths
         run: node --test --test-timeout=30000 server/tests/project-security-runtime.test.cjs
+      - name: Test backend runtime runner and executor evidence
+        run: node --test --test-timeout=30000 server/tests/backend-runner.test.cjs
       - name: Test actual backend HTTP routes and owner sessions
         run: node --test --test-timeout=30000 server/tests/backend-services-runtime.test.cjs
       - name: Test ten backend specialist senses
