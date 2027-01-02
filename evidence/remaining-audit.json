@@ -1,0 +1,4447 @@
+{
+  "schemaVersion": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "generatedAt": "2027-01-02T13:09:21.847Z",
+  "sourceAudit": {
+    "primaryRegistry": "joker-sensory-registry.js on batch/joker-matrix-five-groups",
+    "primaryRegistryAgents": 25,
+    "primaryRegistrySenses": 250,
+    "officialVerifiedExcluded": 0,
+    "verifiedIds": [],
+    "pending16Excluded": 16,
+    "pendingIds": [
+      "joker:العين",
+      "joker:الكلام واللغة",
+      "joker:اللمس والتفاعل",
+      "joker:المكان",
+      "joker:الحركة",
+      "joker:التوازن والفيزياء",
+      "mimo:التعبير",
+      "mimo:المشهد",
+      "mimo:الحالة",
+      "horus:الأخطاء",
+      "horus:الشبكة والمزود",
+      "horus:الهوية",
+      "horus:التوجيه",
+      "horus:الواجهة",
+      "horus:الخصوصية",
+      "horus:المفاتيح"
+    ],
+    "remainingCount": 234,
+    "expanded90": {
+      "found": false,
+      "checked": [
+        "repository recursive tree (924 tracked files)",
+        "evidence/",
+        "docs/",
+        "lib/",
+        "GitHub code search for 90/340/الحواس الموسعة"
+      ],
+      "note": "لم يُعثر على سجل/ملف مستقل موثق يعرّف 90 حاسة موسعة؛ لذلك لم تُضف أرقامًا أو حواسًا غير موجودة في السجل الأساسي. إجمالي المصدر المعتمد للجرد = 250، وليس 340."
+    }
+  },
+  "classificationMethod": "تصنيف ساكن من نص المصدر/الفعل ومسارات الملفات الموجودة ووجود executor لكل وكيل. لا يعني جاهزة محليًا اجتياز اختبار وظيفي مستقل؛ يلزم ذلك قبل اعتماد الحاسة. API/device فئات اعتماد خارجي/مادي. غير مبنية تعني غياب منفذ محدد أو تصريح المصدر بعدم وجوده.",
+  "counts": {
+    "جاهزة محليًا": 168,
+    "تحتاج API": 22,
+    "تحتاج جهاز": 2,
+    "غير مبنية": 42,
+    "total": 234,
+    "checkSum": 234
+  },
+  "senses": [
+    {
+      "senseId": "joker:الودن",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "الودن",
+      "category": "تحتاج جهاز",
+      "reason": "الوظيفة تتطلب مستشعرًا/جهازًا ماديًا لا توفره بيئة الفحص المكتبية.",
+      "source": "الميكروفون بإذن",
+      "action": "يحوّل الكلام لنص",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "joker:الذاكرة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "الذاكرة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد مسار تطبيق محلي؛ هذا تصنيف مصدر لا اعتماد وظيفي.",
+      "source": "التخزين المحلي",
+      "action": "يسترجع المحادثة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "joker:الوقت والإيقاع",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "الوقت والإيقاع",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد مسار تطبيق محلي؛ هذا تصنيف مصدر لا اعتماد وظيفي.",
+      "source": "ساعة المتصفح",
+      "action": "يقيس التأخير",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "joker:الجودة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد مسار تطبيق محلي؛ هذا تصنيف مصدر لا اعتماد وظيفي.",
+      "source": "نتائج الاختبارات",
+      "action": "يلخص القبول",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:الصوت",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "الصوت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: mimo-voice.js, chat.html.",
+      "source": "mimo-voice.js وقراءة رد المتحدث Mimo من زر readBtn في chat.html",
+      "action": "ينشئ SpeechSynthesisUtterance للنص الفعلي ويختار صوت ar-EG أو ar، ويعالج البدء والانتهاء والفشل والإيقاف",
+      "referencedFiles": [
+        "mimo-voice.js",
+        "chat.html"
+      ],
+      "existingFiles": [
+        "mimo-voice.js",
+        "chat.html"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:الثبات",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "الثبات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "mimo-rig.js وسياسة CSS المحقونة وفحص Web Animations API",
+      "action": "يعطل animation وtransition وtransform ويفحص الحالة المحسوبة",
+      "referencedFiles": [
+        "mimo-rig.js"
+      ],
+      "existingFiles": [
+        "mimo-rig.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:اللمس",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "اللمس",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد مسار تطبيق محلي؛ هذا تصنيف مصدر لا اعتماد وظيفي.",
+      "source": "زر ظهور ميمو في المحادثة وأحداث JokerSensoryRuntime",
+      "action": "ينفذ تبديل الظهور استجابة لضغطة المستخدم",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:المكان",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "المكان",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: mimo-3d.html.",
+      "source": "قواعد CSS في mimo-3d.html وحدود figure وmain",
+      "action": "يحافظ على عرض الصورة داخل الحاوية عبر أحجام الشاشة",
+      "referencedFiles": [
+        "mimo-3d.html"
+      ],
+      "existingFiles": [
+        "mimo-3d.html"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:الذاكرة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "الذاكرة",
+      "category": "تحتاج جهاز",
+      "reason": "الوظيفة تتطلب مستشعرًا/جهازًا ماديًا لا توفره بيئة الفحص المكتبية.",
+      "source": "mimo-memory.js ومفاتيح joker.mimo.memory.v1 في التخزين المحلي",
+      "action": "يدعم الحفظ والعرض والبحث والحذف المحلي، ويرفض أنماط مفاتيح API وكلمات المرور، ويضيف الملاحظات المطابقة لسياق ميمو",
+      "referencedFiles": [
+        "mimo-memory.js"
+      ],
+      "existingFiles": [
+        "mimo-memory.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:التوقيت",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "التوقيت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: mimo-chat-state.js.",
+      "source": "mimo-chat-state.js وperformance.now ومؤقتات الحالة",
+      "action": "يقيس الزمن المنقضي ثم ينهي الحالة وفق حدود المدة المحددة",
+      "referencedFiles": [
+        "mimo-chat-state.js"
+      ],
+      "existingFiles": [
+        "mimo-chat-state.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "mimo:السلامة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "السلامة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد مسار تطبيق محلي؛ هذا تصنيف مصدر لا اعتماد وظيفي.",
+      "source": "قواعد العرض",
+      "action": "يمنع حالة عرض غير صالحة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "partial"
+    },
+    {
+      "senseId": "horus:الموظفين",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "الموظفين",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-horus-evidence.js, horus-eye.html.",
+      "source": "JokerTaskLedger وtaskLedgerList في joker-horus-evidence.js وhorus-eye.html",
+      "action": "يعرض بدء المهمة ونهايتها وحالتها وتفاصيلها المحلية",
+      "referencedFiles": [
+        "joker-horus-evidence.js",
+        "horus-eye.html"
+      ],
+      "existingFiles": [
+        "joker-horus-evidence.js",
+        "horus-eye.html"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "horus:النشر",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "النشر",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "joker-horus-evidence.js وGET /api/health",
+      "action": "يقرأ commitSha ويتوقف عن ادعاء التحقق إذا لم يصل SHA صالح",
+      "referencedFiles": [
+        "joker-horus-evidence.js"
+      ],
+      "existingFiles": [
+        "joker-horus-evidence.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "horus:الحماية",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "الحماية",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: horus-eye.html.",
+      "source": "قسم بوابة الموافقة في horus-eye.html",
+      "action": "يطلب موافقة صريحة قبل الحذف وتغيير المفاتيح والنشر والدمج",
+      "referencedFiles": [
+        "horus-eye.html"
+      ],
+      "existingFiles": [
+        "horus-eye.html"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:رؤية التفاصيل",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "رؤية التفاصيل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:تمييز الألوان",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "تمييز الألوان",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:سماع الصوت",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "سماع الصوت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:اللمس",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "اللمس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:الوضعيات",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "الوضعيات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:الحركة",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "الحركة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:التوازن",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "التوازن",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:ذاكرة التصميم",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "ذاكرة التصميم",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:التعبير",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "التعبير",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-1:فحص الجودة",
+      "agentId": "staff-1",
+      "agentName": "رسام الشخصيات",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=character] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:رؤية الواجهات",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "رؤية الواجهات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:قراءة اللافتات",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "قراءة اللافتات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:تمييز الخامات",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "تمييز الخامات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:قياس الأبعاد",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "قياس الأبعاد",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:تحديد الموقع",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "تحديد الموقع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:حركة الأبواب",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "حركة الأبواب",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:الإضاءة",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "الإضاءة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:ذاكرة المباني",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "ذاكرة المباني",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:فهم الطلب",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "فهم الطلب",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-2:فحص الجودة",
+      "agentId": "staff-2",
+      "agentName": "رسام المباني",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=buildings] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:رؤية المشهد",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "رؤية المشهد",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:قراءة التضاريس",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "قراءة التضاريس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:تحديد المواقع",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "تحديد المواقع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:قياس المسافات",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "قياس المسافات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:إدراك العمق",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "إدراك العمق",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:الحركة",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "الحركة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:الطقس",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "الطقس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:ذاكرة العالم",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "ذاكرة العالم",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:ترتيب الأحداث",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "ترتيب الأحداث",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-3:فحص الجودة",
+      "agentId": "staff-3",
+      "agentName": "رسام المدن والعوالم",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=world] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:رؤية التشريح",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "رؤية التشريح",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:تمييز الفرو",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "تمييز الفرو",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:سماع الأصوات",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "سماع الأصوات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:وضعيات الجسم",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "وضعيات الجسم",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:تحديد الموقع",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "تحديد الموقع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:الحركة",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "الحركة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:التوازن",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "التوازن",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:ذاكرة الأنواع",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "ذاكرة الأنواع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:التعبير",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "التعبير",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-4:فحص الجودة",
+      "agentId": "staff-4",
+      "agentName": "رسام الحيوانات",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=animals] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:رؤية التفاصيل",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "رؤية التفاصيل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:تمييز الألوان",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "تمييز الألوان",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:إدراك الملمس",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "إدراك الملمس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:قياس الانعكاس",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "قياس الانعكاس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:الإضاءة",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "الإضاءة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:تحديد السطح",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "تحديد السطح",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:الحركة",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "الحركة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:ذاكرة الخامات",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "ذاكرة الخامات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:فهم المواصفات",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "فهم المواصفات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-5:فحص الجودة",
+      "agentId": "staff-5",
+      "agentName": "فنان الخامات",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=materials] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:رؤية الطقس",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "رؤية الطقس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:تمييز الضوء",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "تمييز الضوء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:سماع البيئة",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "سماع البيئة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:قياس الرياح",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "قياس الرياح",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:تحديد المكان",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "تحديد المكان",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:إدراك الفصول",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "إدراك الفصول",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:حركة المطر والثلج",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "حركة المطر والثلج",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:ذاكرة المناخ",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "ذاكرة المناخ",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:توقيت المؤثرات",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "توقيت المؤثرات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-6:فحص الجودة",
+      "agentId": "staff-6",
+      "agentName": "فنان الطبيعة والطقس",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=weather] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:قراءة الخرائط",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "قراءة الخرائط",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:تحديد الإحداثيات",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "تحديد الإحداثيات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:قياس المسافات",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "قياس المسافات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:إدراك الاتجاهات",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "إدراك الاتجاهات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:كشف العوائق",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "كشف العوائق",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:تتبع المسارات",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "تتبع المسارات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:تحليل التضاريس",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "تحليل التضاريس",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:ذاكرة المواقع",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "ذاكرة المواقع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:فهم التعليمات",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "فهم التعليمات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-7:فحص الدقة",
+      "agentId": "staff-7",
+      "agentName": "رسام الخرائط",
+      "senseName": "فحص الدقة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=maps] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:رؤية الهيكل",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "رؤية الهيكل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:قراءة الحركات",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "قراءة الحركات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:إدراك المفاصل",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "إدراك المفاصل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:سماع التوقيت",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "سماع التوقيت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:اللمس والتفاعل",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "اللمس والتفاعل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:التوازن",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "التوازن",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:الفيزياء",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "الفيزياء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:ذاكرة الحركات",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "ذاكرة الحركات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:مزامنة الإيقاع",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "مزامنة الإيقاع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-8:فحص الأداء",
+      "agentId": "staff-8",
+      "agentName": "محرك الشخصيات",
+      "senseName": "فحص الأداء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=motion] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:سماع الأصوات",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "سماع الأصوات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:تمييز النغمات",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "تمييز النغمات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:قياس التردد",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "قياس التردد",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:قياس مستوى الصوت",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "قياس مستوى الصوت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:تحديد الاتجاه",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "تحديد الاتجاه",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:كشف الضوضاء",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "كشف الضوضاء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:مزامنة الصوت",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "مزامنة الصوت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:ذاكرة المقاطع",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "ذاكرة المقاطع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:فهم الكلام",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "فهم الكلام",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-9:فحص الجودة",
+      "agentId": "staff-9",
+      "agentName": "مهندس الصوت",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=audio] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:رؤية العيوب",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "رؤية العيوب",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:سماع الأخطاء",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "سماع الأخطاء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:اختبار التفاعل",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "اختبار التفاعل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:فحص الموقع",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "فحص الموقع",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:تتبع الحركة",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "تتبع الحركة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:اختبار الفيزياء",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "اختبار الفيزياء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:استرجاع الذاكرة",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "استرجاع الذاكرة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:فحص اللغة",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "فحص اللغة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:قياس التوقيت",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "قياس التوقيت",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "staff-10:اعتماد الجودة",
+      "agentId": "staff-10",
+      "agentName": "المراجع والمختبر",
+      "senseName": "اعتماد الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: joker-game-art-bridge.js.",
+      "source": "joker-game-art-bridge.js: JokerGameArt.specialists[id=qa] وmakePrompt/parseRaster/parseJson",
+      "action": "يرسل brief وقواعد القبول إلى المنفذ ثم يتحقق من صيغة المخرج؛ لا يثبت صحة الأصل بصريًا أو تنفيذه داخل اللعبة",
+      "referencedFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "existingFiles": [
+        "joker-game-art-bridge.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:قراءة الكود",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "قراءة الكود",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ قراءة الكود ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:فهم البنية",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فهم البنية",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ فهم البنية ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:تحليل المتطلبات",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "تحليل المتطلبات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تحليل المتطلبات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:تتبع الاعتماديات",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "تتبع الاعتماديات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تتبع الاعتماديات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:اكتشاف الأخطاء",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "اكتشاف الأخطاء",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ اكتشاف الأخطاء ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:تصميم الحلول",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "تصميم الحلول",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تصميم الحلول ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:إدارة الملفات",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "إدارة الملفات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ إدارة الملفات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:مراجعة الكود",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "مراجعة الكود",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ مراجعة الكود ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:الذاكرة التقنية",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "الذاكرة التقنية",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الذاكرة التقنية ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "software-engineering:جودة التنفيذ",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "جودة التنفيذ",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل software-engineering؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ جودة التنفيذ ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:فهم الواجهة",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "فهم الواجهة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ فهم الواجهة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:اللمس",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "اللمس",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ اللمس ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:التنقل",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "التنقل",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التنقل ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:توافق الأجهزة",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "توافق الأجهزة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ توافق الأجهزة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:دورة حياة التطبيق",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "دورة حياة التطبيق",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ دورة حياة التطبيق ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:التخزين",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "التخزين",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التخزين ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:الشبكة",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "الشبكة",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الشبكة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:الأذونات",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "الأذونات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الأذونات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:الأداء",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "الأداء",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الأداء ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "android-apps:اختبار التطبيق",
+      "agentId": "android-apps",
+      "agentName": "تطبيقات أندرويد",
+      "senseName": "اختبار التطبيق",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل android-apps؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ اختبار التطبيق ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:رؤية المشهد",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "رؤية المشهد",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ رؤية المشهد ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:قراءة المستويات",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "قراءة المستويات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ قراءة المستويات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:الحركة",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "الحركة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الحركة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:الفيزياء",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "الفيزياء",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الفيزياء ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:التصادم",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "التصادم",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التصادم ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:التحكم",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "التحكم",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التحكم ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:الصوت",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "الصوت",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الصوت ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:ذكاء الشخصيات",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "ذكاء الشخصيات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ ذكاء الشخصيات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:توازن اللعب",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "توازن اللعب",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ توازن اللعب ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "game-development:جودة اللعبة",
+      "agentId": "game-development",
+      "agentName": "صناعة الألعاب",
+      "senseName": "جودة اللعبة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل game-development؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ جودة اللعبة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:رؤية العناصر",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "رؤية العناصر",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ رؤية العناصر ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:تمييز الألوان",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "تمييز الألوان",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تمييز الألوان ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:قياس الأبعاد",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "قياس الأبعاد",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ قياس الأبعاد ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:فهم الترتيب",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "فهم الترتيب",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ فهم الترتيب ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:اللمس",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "اللمس",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ اللمس ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:الحركة البصرية",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "الحركة البصرية",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الحركة البصرية ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:التوافق",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "التوافق",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التوافق ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:سهولة الاستخدام",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "سهولة الاستخدام",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ سهولة الاستخدام ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:ذاكرة التصميم",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "ذاكرة التصميم",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ ذاكرة التصميم ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "ui-design:فحص الجودة",
+      "agentId": "ui-design",
+      "agentName": "تصميم الواجهات",
+      "senseName": "فحص الجودة",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل ui-design؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ فحص الجودة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الشبكة",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الشبكة",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الطلبات",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الطلبات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الاستجابات",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الاستجابات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:المصادقة",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "المصادقة",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الجلسات",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الجلسات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:قواعد الخدمات",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "قواعد الخدمات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الأخطاء",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الأخطاء",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الأداء",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الأداء",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:الذاكرة",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الذاكرة",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "لا يوجد مخزن ذاكرة خلفي مخصص مثبت",
+      "action": "يبقى غير منفذ ولا يرفع حالة الاختبار.",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "backend-services:سلامة البيانات",
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "سلامة البيانات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+      "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js",
+        "lib/joker-backend-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:قراءة المخطط",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "قراءة المخطط",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ قراءة المخطط ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:فهم العلاقات",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "فهم العلاقات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ فهم العلاقات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:الاستعلامات",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "الاستعلامات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الاستعلامات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:الفهارس",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "الفهارس",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الفهارس ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:سلامة البيانات",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "سلامة البيانات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ سلامة البيانات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:الصلاحيات",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "الصلاحيات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الصلاحيات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:التزامن",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "التزامن",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التزامن ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:النسخ والاسترجاع",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "النسخ والاسترجاع",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ النسخ والاسترجاع ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:الأداء",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "الأداء",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الأداء ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "databases:جودة البيانات",
+      "agentId": "databases",
+      "agentName": "قواعد البيانات",
+      "senseName": "جودة البيانات",
+      "category": "جاهزة محليًا",
+      "reason": "يوجد executor فعلي للوكيل databases؛ يلزم اختبار قبول لكل حاسة.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ جودة البيانات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": true,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:فهم المدخلات",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "فهم المدخلات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ فهم المدخلات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:تحليل السياق",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "تحليل السياق",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تحليل السياق ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:الاستدلال",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "الاستدلال",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الاستدلال ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:الذاكرة",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "الذاكرة",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الذاكرة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:التخطيط",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "التخطيط",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التخطيط ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:استخدام الأدوات",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "استخدام الأدوات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ استخدام الأدوات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:تعدد الوسائط",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "تعدد الوسائط",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تعدد الوسائط ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:التعلم",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "التعلم",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التعلم ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:قياس الدقة",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "قياس الدقة",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ قياس الدقة ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "artificial-intelligence:تقييم الإجابات",
+      "agentId": "artificial-intelligence",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "تقييم الإجابات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تقييم الإجابات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:قراءة البيانات",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "قراءة البيانات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ قراءة البيانات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:تمييز الأنماط",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "تمييز الأنماط",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ تمييز الأنماط ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:الإحصاء",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "الإحصاء",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الإحصاء ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:كشف الشذوذ",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "كشف الشذوذ",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ كشف الشذوذ ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:العلاقات",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "العلاقات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ العلاقات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:الاتجاهات",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "الاتجاهات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الاتجاهات ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:التصور",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "التصور",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التصور ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:الذاكرة التحليلية",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "الذاكرة التحليلية",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ الذاكرة التحليلية ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:التوقيت",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "التوقيت",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ التوقيت ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "data-analysis:دقة النتائج",
+      "agentId": "data-analysis",
+      "agentName": "تحليل البيانات",
+      "senseName": "دقة النتائج",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "وظيفة الوكيل داخل Joker AI",
+      "action": "ينفذ دقة النتائج ضمن اختصاص الوكيل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": true,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:قراءة المهام",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "قراءة المهام",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-specialist-executors.js: project-management handler; ملفات خطة المستخدم",
+      "action": "يحوّل أسطر المهام المطابقة إلى صفوف؛ لا يقرأ أنظمة إدارة خارجية",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:ترتيب الأولويات",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "ترتيب الأولويات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: rank وready",
+      "action": "يرتب المهام غير المحجوبة حسب الأولوية المكتوبة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:تقدير الوقت",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تقدير الوقت",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: estimateHours وestimated",
+      "action": "يحول قيمة h الرقمية إلى ساعات؛ لا يتنبأ بمدة من دون تقدير مكتوب",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:تتبع التقدم",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تتبع التقدم",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: done وrows",
+      "action": "يعد مربعات الاختيار المنجزة فقط",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:توزيع العمل",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "توزيع العمل",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: owner وowners",
+      "action": "يستخرج owner المكتوب ولا يخترع مسؤولًا",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:كشف المخاطر",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "كشف المخاطر",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: blocked وmissing",
+      "action": "يعرض الحجب والاعتماد المفقود؛ لا يدعي تحليل مخاطر تجاري شامل",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:إدارة الاعتماديات",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "إدارة الاعتماديات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: dependency graph وcycles",
+      "action": "يبني رسم اعتماديات من المعرفات المكتوبة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:الذاكرة",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "الذاكرة",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: memoryMarkers",
+      "action": "لا يحفظ خطة دائمة ولا يسترجع جلسات سابقة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:التنسيق",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "التنسيق",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: coordination وmissing",
+      "action": "يعرض مؤشرات التنسيق من بيانات الخطة فقط",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-management:قياس الجودة",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "قياس الجودة",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "project-management handler: duplicates وmissing وcycles",
+      "action": "يعرض مؤشرات سلامة الخطة دون اعتماد جودة نهائي",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:قراءة الملفات",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "قراءة الملفات",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "library-knowledge handler وملفات الإدخال",
+      "action": "يمر على محتوى الملفات الممررة فقط",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:فهم المحتوى",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "فهم المحتوى",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "library-knowledge handler: headings regex",
+      "action": "يحول العناوين إلى نتائج مع مسار الملف ورقم السطر",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:البحث",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "البحث",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "library-knowledge handler: tokenize وterms وsearch",
+      "action": "يرتب الأسطر حسب عدد المطابقات ثم المسار والسطر",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:الفهرسة",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "الفهرسة",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "library-knowledge handler: headings",
+      "action": "يجمع العناوين مع مساراتها وأرقام أسطرها",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:ربط المصادر",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "ربط المصادر",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "library-knowledge handler: links regex",
+      "action": "يربط كل رابط بملفه ورقم السطر",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:الاسترجاع",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "الاسترجاع",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "library-knowledge handler: search sorted",
+      "action": "يعيد حتى 100 نتيجة مرتبة دون إنشاء مصدر غير موجود",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:ذاكرة المعرفة",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "ذاكرة المعرفة",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "library-knowledge handler: workspace.memory غير متاح",
+      "action": "لا ينفذ حفظًا أو استعادة دائمة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:التحقق من المصادر",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "التحقق من المصادر",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "library-knowledge handler: workspace.source-verification غير متاح",
+      "action": "لا يدعي أن الرابط صحيح أو موثوق",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:الخصوصية",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "الخصوصية",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "library-knowledge handler: workspace.privacy غير متاح",
+      "action": "لا يدعي حماية الخصوصية بمجرد قراءة النص",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "library-knowledge:جودة الإجابة",
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "جودة الإجابة",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "library-knowledge handler: workspace.answer-quality غير متاح",
+      "action": "لا يصدر درجة جودة أو اعتماد إجابة",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:رؤية العيوب",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "رؤية العيوب",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-quality-runner.js.",
+      "source": "lib/joker-quality-runner.js وserver/tests/quality-runner.test.cjs",
+      "action": "يعرض passed/failed/duration من node:test دون اختلاق تشخيص.",
+      "referencedFiles": [
+        "lib/joker-quality-runner.js",
+        "server/tests/quality-runner.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-quality-runner.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:فهم المتطلبات",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "فهم المتطلبات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-specialist-executors.js.",
+      "source": "lib/joker-specialist-executors.js: quality-testing handler",
+      "action": "يعرض unmatched ويصرح أن المطابقة معجمية وليست فهمًا دلاليًا.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:اختبار التفاعل",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "اختبار التفاعل",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: tests/mimo-motion-browser.cjs, tests/horus-live-checks.browser.cjs.",
+      "source": "tests/mimo-motion-browser.cjs وtests/horus-live-checks.browser.cjs",
+      "action": "لا يدعي نجاح تفاعل من وجود ملف الاختبار فقط.",
+      "referencedFiles": [
+        "tests/mimo-motion-browser.cjs",
+        "tests/horus-live-checks.browser.cjs"
+      ],
+      "existingFiles": [
+        "tests/mimo-motion-browser.cjs",
+        "tests/horus-live-checks.browser.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:اختبار المسارات",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "اختبار المسارات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "server/tests/backend-services-runtime.test.cjs وlib/joker-quality-runner.js",
+      "action": "ينفذ طلبات HTTP فعلية محليًا ويقيس رموز الاستجابة.",
+      "referencedFiles": [
+        "server/tests/backend-services-runtime.test.cjs",
+        "lib/joker-quality-runner.js"
+      ],
+      "existingFiles": [
+        "server/tests/backend-services-runtime.test.cjs",
+        "lib/joker-quality-runner.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:اكتشاف الأخطاء",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "اكتشاف الأخطاء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-quality-runner.js.",
+      "source": "lib/joker-quality-runner.js",
+      "action": "يعرض عدد الاختبارات الفاشلة وزمن التنفيذ.",
+      "referencedFiles": [
+        "lib/joker-quality-runner.js"
+      ],
+      "existingFiles": [
+        "lib/joker-quality-runner.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:قياس الأداء",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "قياس الأداء",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-quality-runner.js, server/tests/backend-services-runtime.test.cjs.",
+      "source": "lib/joker-quality-runner.js وserver/tests/backend-services-runtime.test.cjs",
+      "action": "يعيد durationMs ويفحص حد زمن health المحلي.",
+      "referencedFiles": [
+        "lib/joker-quality-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-quality-runner.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:اختبار التوافق",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "اختبار التوافق",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "CI browser smoke workflows",
+      "action": "لا يدعي التوافق من اختبارات Node.",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:إعادة الاختبار",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "إعادة الاختبار",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-quality-runner.js, tests/quality-runner.test.cjs.",
+      "source": "lib/joker-quality-runner.js وtests/quality-runner.test.cjs",
+      "action": "يشغل node:test لملفات core المسموح بها فقط عند runSuite=true ويعيد العدادات والمدة.",
+      "referencedFiles": [
+        "lib/joker-quality-runner.js",
+        "tests/quality-runner.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-quality-runner.js",
+        "tests/quality-runner.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:توثيق الأدلة",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "توثيق الأدلة",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-specialist-executors.js.",
+      "source": "lib/joker-specialist-executors.js: quality-testing handler",
+      "action": "يرفق قائمة الملفات والحالات والعدادات ونتيجة التشغيل.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "quality-testing:اعتماد الجودة",
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senseName": "اعتماد الجودة",
+      "category": "غير مبنية",
+      "reason": "لا يظهر تنفيذ مباشر في الملفات المشار إليها أو handler مطابق؛ الوصف التخطيطي وحده لا يثبت البناء.",
+      "source": "سياسة سجل Joker وحوكمة الاعتماد",
+      "action": "يترك الاعتماد للمراجع المستقل حتى بعد نجاح CI.",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:كشف التهديدات",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "كشف التهديدات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-security-runner.js وserver/tests/project-security-runtime.test.cjs",
+      "action": "ينفذ اختبارات CORS وعدم تسريب الأسرار عبر handlers الحقيقية.",
+      "referencedFiles": [
+        "lib/joker-security-runner.js",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-security-runner.js",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:تحليل الصلاحيات",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "تحليل الصلاحيات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "api/owner.js وlib/owner-auth.js وserver/tests/backend-services-runtime.test.cjs",
+      "action": "يختبر التحقق من هوية المالك والرفض المغلق عند نقص الإعداد.",
+      "referencedFiles": [
+        "api/owner.js",
+        "lib/owner-auth.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "api/owner.js",
+        "lib/owner-auth.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:فحص المدخلات",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "فحص المدخلات",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "api/chat.js وserver/tests/backend-services-runtime.test.cjs",
+      "action": "ينفذ طلبات HTTP loopback بحالات صالحة وغير صالحة.",
+      "referencedFiles": [
+        "api/chat.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "api/chat.js",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:حماية الأسرار",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "حماية الأسرار",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "api/health.js وserver/tests/project-security-runtime.test.cjs",
+      "action": "يقارن الاستجابة الفعلية بمفتاح اختبار سري ويؤكد غياب القيمة والاسم.",
+      "referencedFiles": [
+        "api/health.js",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "api/health.js",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:مراقبة الشبكة",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "مراقبة الشبكة",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "api/chat.js وserver/tests/project-security-runtime.test.cjs وserver/tests/backend-services-runtime.test.cjs",
+      "action": "ينفذ طلبات حقيقية إلى handlers ويقرأ headers والرموز.",
+      "referencedFiles": [
+        "api/chat.js",
+        "server/tests/project-security-runtime.test.cjs",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "api/chat.js",
+        "server/tests/project-security-runtime.test.cjs",
+        "server/tests/backend-services-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:كشف التلاعب",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "كشف التلاعب",
+      "category": "غير مبنية",
+      "reason": "السجل يصرّح بعدم وجود منفذ/قدرة، ولا يوجد مصدر تنفيذي مطابق.",
+      "source": "لا يوجد منفذ فعلي لهذه القدرة حاليًا",
+      "action": "لا يدعي executor اكتشاف تعديل الملفات أو العبث بالجلسات.",
+      "referencedFiles": [],
+      "existingFiles": [],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:تدقيق التغييرات",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "تدقيق التغييرات",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: lib/joker-specialist-executors.js.",
+      "source": "lib/joker-specialist-executors.js: project-security handler",
+      "action": "يحسب مؤشرات الأسرار وCORS وeval وHTML sinks وpath traversal.",
+      "referencedFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "existingFiles": [
+        "lib/joker-specialist-executors.js"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:الاستجابة للحوادث",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "الاستجابة للحوادث",
+      "category": "جاهزة محليًا",
+      "reason": "مرجع كود موجود: horus-eye.html.",
+      "source": "joker.horus.incidents.v1 وhorus-eye.html",
+      "action": "يعرض نوع الخطأ والحالة والرمز والوقت من سجل الحوادث المحلي.",
+      "referencedFiles": [
+        "horus-eye.html"
+      ],
+      "existingFiles": [
+        "horus-eye.html"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:الخصوصية",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "الخصوصية",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "api/health.js وserver/tests/project-security-runtime.test.cjs",
+      "action": "يتحقق من عدم تسرب مفاتيح المزود في الرد.",
+      "referencedFiles": [
+        "api/health.js",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "api/health.js",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    },
+    {
+      "senseId": "project-security:التحقق الأمني",
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senseName": "التحقق الأمني",
+      "category": "تحتاج API",
+      "reason": "المسار يتطلب خدمة API/مزودًا خارجيًا أو endpoint غير محلي.",
+      "source": "lib/joker-security-runner.js وserver/tests/security-runner.test.cjs وserver/tests/project-security-runtime.test.cjs",
+      "action": "يشغل اختبارات CORS والسرية ومسارات API الفعلية عبر executeSpecialist مع runSuite=true؛ لا يدعي اختبار اختراق شاملًا.",
+      "referencedFiles": [
+        "lib/joker-security-runner.js",
+        "server/tests/security-runner.test.cjs",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "existingFiles": [
+        "lib/joker-security-runner.js",
+        "server/tests/security-runner.test.cjs",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "executorPresent": false,
+      "catalogSpecPresent": false,
+      "registryStatus": "planned_not_tested"
+    }
+  ],
+  "unbuilt": [
+    {
+      "senseId": "backend-services:الذاكرة",
+      "agentName": "الخدمات الخلفية",
+      "senseName": "الذاكرة",
+      "source": "لا يوجد مخزن ذاكرة خلفي مخصص مثبت"
+    },
+    {
+      "senseId": "artificial-intelligence:فهم المدخلات",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "فهم المدخلات",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:تحليل السياق",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "تحليل السياق",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:الاستدلال",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "الاستدلال",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:الذاكرة",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "الذاكرة",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:التخطيط",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "التخطيط",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:استخدام الأدوات",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "استخدام الأدوات",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:تعدد الوسائط",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "تعدد الوسائط",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:التعلم",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "التعلم",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:قياس الدقة",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "قياس الدقة",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "artificial-intelligence:تقييم الإجابات",
+      "agentName": "الذكاء الاصطناعي",
+      "senseName": "تقييم الإجابات",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:قراءة البيانات",
+      "agentName": "تحليل البيانات",
+      "senseName": "قراءة البيانات",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:تمييز الأنماط",
+      "agentName": "تحليل البيانات",
+      "senseName": "تمييز الأنماط",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:الإحصاء",
+      "agentName": "تحليل البيانات",
+      "senseName": "الإحصاء",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:كشف الشذوذ",
+      "agentName": "تحليل البيانات",
+      "senseName": "كشف الشذوذ",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:العلاقات",
+      "agentName": "تحليل البيانات",
+      "senseName": "العلاقات",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:الاتجاهات",
+      "agentName": "تحليل البيانات",
+      "senseName": "الاتجاهات",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:التصور",
+      "agentName": "تحليل البيانات",
+      "senseName": "التصور",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:الذاكرة التحليلية",
+      "agentName": "تحليل البيانات",
+      "senseName": "الذاكرة التحليلية",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:التوقيت",
+      "agentName": "تحليل البيانات",
+      "senseName": "التوقيت",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "data-analysis:دقة النتائج",
+      "agentName": "تحليل البيانات",
+      "senseName": "دقة النتائج",
+      "source": "وظيفة الوكيل داخل Joker AI"
+    },
+    {
+      "senseId": "project-management:ترتيب الأولويات",
+      "agentName": "إدارة المشاريع",
+      "senseName": "ترتيب الأولويات",
+      "source": "project-management handler: rank وready"
+    },
+    {
+      "senseId": "project-management:تقدير الوقت",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تقدير الوقت",
+      "source": "project-management handler: estimateHours وestimated"
+    },
+    {
+      "senseId": "project-management:تتبع التقدم",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تتبع التقدم",
+      "source": "project-management handler: done وrows"
+    },
+    {
+      "senseId": "project-management:توزيع العمل",
+      "agentName": "إدارة المشاريع",
+      "senseName": "توزيع العمل",
+      "source": "project-management handler: owner وowners"
+    },
+    {
+      "senseId": "project-management:كشف المخاطر",
+      "agentName": "إدارة المشاريع",
+      "senseName": "كشف المخاطر",
+      "source": "project-management handler: blocked وmissing"
+    },
+    {
+      "senseId": "project-management:إدارة الاعتماديات",
+      "agentName": "إدارة المشاريع",
+      "senseName": "إدارة الاعتماديات",
+      "source": "project-management handler: dependency graph وcycles"
+    },
+    {
+      "senseId": "project-management:الذاكرة",
+      "agentName": "إدارة المشاريع",
+      "senseName": "الذاكرة",
+      "source": "project-management handler: memoryMarkers"
+    },
+    {
+      "senseId": "project-management:التنسيق",
+      "agentName": "إدارة المشاريع",
+      "senseName": "التنسيق",
+      "source": "project-management handler: coordination وmissing"
+    },
+    {
+      "senseId": "project-management:قياس الجودة",
+      "agentName": "إدارة المشاريع",
+      "senseName": "قياس الجودة",
+      "source": "project-management handler: duplicates وmissing وcycles"
+    },
+    {
+      "senseId": "library-knowledge:قراءة الملفات",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "قراءة الملفات",
+      "source": "library-knowledge handler وملفات الإدخال"
+    },
+    {
+      "senseId": "library-knowledge:فهم المحتوى",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "فهم المحتوى",
+      "source": "library-knowledge handler: headings regex"
+    },
+    {
+      "senseId": "library-knowledge:البحث",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "البحث",
+      "source": "library-knowledge handler: tokenize وterms وsearch"
+    },
+    {
+      "senseId": "library-knowledge:الفهرسة",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "الفهرسة",
+      "source": "library-knowledge handler: headings"
+    },
+    {
+      "senseId": "library-knowledge:الاسترجاع",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "الاسترجاع",
+      "source": "library-knowledge handler: search sorted"
+    },
+    {
+      "senseId": "library-knowledge:ذاكرة المعرفة",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "ذاكرة المعرفة",
+      "source": "library-knowledge handler: workspace.memory غير متاح"
+    },
+    {
+      "senseId": "library-knowledge:التحقق من المصادر",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "التحقق من المصادر",
+      "source": "library-knowledge handler: workspace.source-verification غير متاح"
+    },
+    {
+      "senseId": "library-knowledge:الخصوصية",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "الخصوصية",
+      "source": "library-knowledge handler: workspace.privacy غير متاح"
+    },
+    {
+      "senseId": "library-knowledge:جودة الإجابة",
+      "agentName": "المكتبة والمعرفة",
+      "senseName": "جودة الإجابة",
+      "source": "library-knowledge handler: workspace.answer-quality غير متاح"
+    },
+    {
+      "senseId": "quality-testing:اختبار التوافق",
+      "agentName": "اختبار الجودة",
+      "senseName": "اختبار التوافق",
+      "source": "CI browser smoke workflows"
+    },
+    {
+      "senseId": "quality-testing:اعتماد الجودة",
+      "agentName": "اختبار الجودة",
+      "senseName": "اعتماد الجودة",
+      "source": "سياسة سجل Joker وحوكمة الاعتماد"
+    },
+    {
+      "senseId": "project-security:كشف التلاعب",
+      "agentName": "حماية المشاريع",
+      "senseName": "كشف التلاعب",
+      "source": "لا يوجد منفذ فعلي لهذه القدرة حاليًا"
+    }
+  ],
+  "needsDevice": [
+    {
+      "senseId": "joker:الودن",
+      "agentName": "جوكر",
+      "senseName": "الودن",
+      "source": "الميكروفون بإذن"
+    },
+    {
+      "senseId": "mimo:الذاكرة",
+      "agentName": "ميمو",
+      "senseName": "الذاكرة",
+      "source": "mimo-memory.js ومفاتيح joker.mimo.memory.v1 في التخزين المحلي"
+    }
+  ],
+  "notes": [
+    "Studio وCartoon مستبعدان تمامًا.",
+    "الـ73 المعتمدة والـ16 قيد المراجعة مستبعدة من المتبقي ولا يعاد احتسابها.",
+    "لم تُقرأ أو تُعرض أي مفاتيح أو أسرار.",
+    "لم يتم تعديل main أو Production أو إنشاء PR أو نشر."
+  ]
+}
