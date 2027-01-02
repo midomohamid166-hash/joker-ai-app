@@ -113,3 +113,17 @@ test("rejects duplicate task identifiers before starting any agent", async () =>
   ], { work: async () => { calls++; } }), /Duplicate task id/);
   assert.equal(calls, 0);
 });
+
+test("real specialist workers respect shared resource locks without deadlocking the batch barrier", async () => {
+  const { runSpecialistBatch } = require("../../lib/joker-agent-batch-runner.js");
+  const result = await runSpecialistBatch([
+    { id: "software-lock", agentId: "software-engineering", task: "inspect source", resources: ["workspace:src"], files: { "src/a.js": "function a() {}" } },
+    { id: "android-lock", agentId: "android-apps", task: "inspect mobile", resources: ["workspace:src"], files: { "index.html": "<button>Tap</button>" } },
+    { id: "data-independent", agentId: "data-analysis", task: "analyze data", input: { csv: "value\\n1\\n2\\n3\\n" } }
+  ], { maxAgents: 3 });
+  assert.equal(result.fulfilled, 3);
+  assert.equal(result.rejected, 0);
+  assert.equal(result.parallel, true);
+  assert.equal(new Set(result.results.map(row => row.value.execution.threadId)).size, 3);
+  assert.ok(result.peakActive <= 3);
+});
