@@ -77,6 +77,11 @@ async function runCheck(agentId,sense){
  // reviewed evidence bundle; client code must never write the official verified-proof store.
  return {passed:false,candidate:true,reason:"independent_evidence_review_required",agentId,sense,source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
 }
+function executeSense(senseId,input){
+ const handlers=typeof require==="function"?require("./joker-unbuilt-22-handlers.js").UNBUILT_22_HANDLERS:root.UNBUILT_22_HANDLERS;
+ if(!handlers||typeof handlers[senseId]!=="function")throw new Error("Unknown or unavailable sensory handler: "+senseId);
+ return handlers[senseId](input);
+}
 function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,telemetryCounts:{...state.counts},verifiedCount:state.agents.reduce((n,a)=>n+a.senses.filter(s=>s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.length>0).length,0),channels:CHANNELS.slice()});}
 function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:s.status,evidence:s.evidence}))};}
 function subscribe(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn);}
@@ -145,6 +150,6 @@ function installObservers(){
 function destroy(){for(const fn of state.cleanup.splice(0)){try{fn();}catch(_){}}state.installed=false;state.observersInstalled=false;state.fetchWrapped=false;}
 refreshAgents();
 const recent=()=>state.events.map(e=>({channel:e.channel,at:e.at,meta:{...e.meta},targets:e.targets.map(t=>({...t}))}));
-const api={install,record,observe,snapshot,forAgent,subscribe,destroy,recent,registerCheck,runCheck,channels:CHANNELS.slice()};
+const api={install,record,observe,snapshot,forAgent,subscribe,destroy,recent,registerCheck,runCheck,executeSense,channels:CHANNELS.slice()};
 return Object.freeze(api);
 });
