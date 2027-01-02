@@ -73,6 +73,12 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_REF_NAME: ${{ github.ref_name }}
         run: node tests/local-sensory-app.browser.cjs
+      - name: Preserve local server diagnostics even when browser proof fails
+        if: always()
+        run: |
+          mkdir -p test-results/joker-local-app-chat
+          if [ -f /tmp/joker-local.log ]; then cp /tmp/joker-local.log test-results/joker-local-app-chat/server.log; fi
+          if [ -f /tmp/ollama-ui.log ]; then cp /tmp/ollama-ui.log test-results/joker-local-app-chat/ollama.log; fi
       - name: Upload actual in-app screenshots and model report
         if: always()
         uses: actions/upload-artifact@v4
