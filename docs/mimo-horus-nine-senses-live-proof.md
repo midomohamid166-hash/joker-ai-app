@@ -13,16 +13,17 @@ This is a preflight contract and live test plan only. It does not assert that ei
 
 ## Mimo — nine planned proof tracks
 
-The current Mimo page is a single flattened image; `mimo-rig.js` explicitly describes itself as static-only and freezes motion. The state controller changes labels/states, not facial pixels. The static-presentation check (الثبات) is already counted in the existing 73; this batch prepares the other nine. Do not claim an articulated rig, generated facial expression, or actual speech output from those state changes.
+The current Mimo page is a single flattened image; `mimo-rig.js` explicitly describes itself as static-only and freezes motion. The state controller changes labels/states, not facial pixels. The static-presentation check (الثبات) is already counted in the existing 73; this batch prepares the other nine. Do not claim an articulated rig or generated facial expression from those state changes. Mimo voice and local memory are now implemented candidates, but they still need a real Preview/device proof.
 
 1. **التعبير — state-to-expression contract**
    - Action: trigger loading, thinking, reply, success, and error through the normal chat request.
    - Pass: the intended state label is rendered in the real Mimo UI and returns to idle as specified. This proves state mapping only, not a changed face.
    - Capture: visible state label alongside the unchanged artwork.
-2. **الصوت — audio capability boundary**
-   - Current status: no Mimo audio-output implementation is established by the current page/controller.
-   - Pass: not eligible until a real audio output path is implemented; a state label or browser event is not speech.
-   - Capture when implemented: actual playback in the app, playback completion, and a sanitized audio-session result; no raw audio.
+2. **الصوت — browser speech synthesis**
+   - Current implementation: `mimo-voice.js` sends the actual Mimo reply to `SpeechSynthesisUtterance` using `ar-EG` (or an Arabic fallback) from the chat read control.
+   - CI: tests the speech API call, start/end/error callbacks, stop behavior, and unsupported-browser failure.
+   - Live pass: select Mimo, obtain a real reply, press read, and verify audible Arabic playback and completion on Preview/device. A mocked synthesis callback is not audible proof.
+   - Capture: app playback and completion, browser/device voice availability, and sanitized result; no raw audio.
 3. **السلامة — safe state fallback**
    - Action: exercise each supported state and submit an unknown state through the real state setter.
    - Pass: known states are retained and unknown states fall back to idle without breaking chat.
@@ -43,10 +44,11 @@ The current Mimo page is a single flattened image; `mimo-rig.js` explicitly desc
    - Action: send a chat request, observe thinking/reply; repeat with a failing request and a newer request.
    - Pass: state transitions follow the active request only; stale completions do not overwrite newer state; unknown visual state falls back safely.
    - Capture: the real chat sequence and visible state labels.
-8. **الذاكرة — persistence boundary**
-   - Current status: the Mimo controller keeps state in memory and resets to idle; no durable Mimo-state persistence is established.
-   - Pass: not eligible as persistence until a real supported save/restore path exists. A page reload returning to idle is not memory success.
-   - Capture when implemented: save, reload, restore, and compare a non-sensitive test state.
+8. **الذاكرة — device-local persistence**
+   - Current implementation: `mimo-memory.js` saves explicit user notes in localStorage, retrieves matching notes into Mimo's prompt context, and supports list/delete. Credential-like strings are rejected. This is device-local, not cloud memory.
+   - CI: tests persistence across fresh page contexts, matching retrieval, CRUD, entry limits, and secret rejection.
+   - Live pass: save a harmless note through Mimo chat, reload, ask a matching question, verify the note is used, then delete it. Do not claim cross-device or cloud synchronization.
+   - Capture: command/result before and after reload and sanitized retrieved context.
 9. **التوقيت — state timing**
    - Action: run a normal reply with short and long text and an error response.
    - Pass: measured elapsed duration is nonnegative, state holds obey configured bounds, and the timer settles to the expected next state.
@@ -64,10 +66,10 @@ The nine unverified tracks exclude the already-counted dashboard-rendering sense
    - Action: use the real app health check and safe provider-status control.
    - Pass: the displayed status matches the actual HTTP result; failure states remain visible rather than becoming a false green.
    - Capture: request result and corresponding Horus status.
-3. **الهوية — session identity**
-   - Action: open the app with the intended test session and inspect the identity shown by the real app.
-   - Pass: the displayed identity matches the active session without exposing credentials or private identifiers.
-   - Capture: redacted session label and active app session.
+3. **الهوية — agent identity**
+   - Action: open the Horus agent card in the real dashboard.
+   - Pass: the displayed Horus name and ten-sense count match the canonical registry; this does not assert a Supabase user session.
+   - Capture: Horus card and corresponding registry entry.
 4. **التوجيه — route awareness**
    - Action: navigate between the actual chat and Horus routes, then return.
    - Pass: the route shown in the Horus route evidence matches the current app route.
@@ -101,9 +103,9 @@ The nine unverified tracks exclude the already-counted dashboard-rendering sense
 ## Acceptance sequence
 
 1. Finish Joker's nine live tests and independent review first (73 → 82 only after acceptance).
-2. Run Mimo's nine live tests; unsupported audio and persistence tracks remain blocked until implemented and cannot pass by telemetry (82 → 91 only after all nine are genuinely eligible and accepted).
+2. Run Mimo's nine live tests; voice and device-local memory are implemented candidates, while genuine articulated character motion remains unavailable without verified source layers or a GLB. No track passes on CI or telemetry alone (82 → 91 only after all nine are accepted).
 3. Run Horus's nine live tests and independent review (91 → 100 only after acceptance).
 4. Until each stage is accepted, retain the previous official count. CI never advances the count.
 
 
-Registry definitions are synchronized with these acceptance boundaries; CI asserts that unsupported Mimo audio and durable memory are not represented as implemented capabilities.
+Registry definitions are synchronized with these boundaries. CI tests the Mimo voice and local-memory functions, while the real rig and live audible output remain separate proof requirements.
