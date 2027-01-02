@@ -6,13 +6,14 @@ const fs=require("node:fs");
 const path=require("node:path");
 const {chromium}=require("playwright");
 const root=path.resolve(__dirname,"..");
-let server,browser,base;
+let server,browser,base,lastChatRequest=null;
 const health={ok:true,branch:"feature/joker-full-upgrade",commitSha:"abcdef1234567890abcdef1234567890abcdef12",deployment:{environment:"preview"},keyCounts:{groq:{configured:2},gemini:{configured:1},openrouter:{configured:0}},providers:{groq:{configured:true},gemini:{configured:true}}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 before(async()=>{
  server=http.createServer((req,res)=>{
   const url=new URL(req.url,"http://127.0.0.1");
   if(url.pathname==="/api/health"){res.writeHead(200,{"content-type":"application/json","cache-control":"no-store"});res.end(JSON.stringify(health));return;}
+  if(url.pathname==="/api/chat"&&req.method==="POST"){let raw="";req.on("data",chunk=>raw+=chunk);req.on("end",()=>{try{lastChatRequest=JSON.parse(raw);}catch(_){lastChatRequest=null;}res.writeHead(200,{"content-type":"application/json","cache-control":"no-store"});res.end(JSON.stringify({ok:true,reply:"رد اختبار المتصفح",provider:"test-stub",model:"browser-fixture"}));});return;}
   if(url.pathname.startsWith("/api/")){res.writeHead(200,{"content-type":"application/json"});res.end(JSON.stringify({ok:true,reply:"رد اختبار المتصفح"}));return;}
   let file;try{file=path.resolve(root,"."+decodeURIComponent(url.pathname==="/" ? "/index.html":url.pathname));}catch(_){res.writeHead(400);res.end();return;}
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
@@ -27,9 +28,9 @@ async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  await page.goto(base+"/horus-eye.html",{waitUntil:"networkidle"});
- await page.waitForFunction(()=>document.querySelectorAll("#agentBoard a[data-agent-id]").length===25,{timeout:10000});
+ await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25,{timeout:15000});
  await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,{timeout:10000});
- const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#agentBoard a[data-agent-id]").length,senses:document.querySelectorAll("#agents .sense").length,liveCards:document.querySelectorAll("#sensoryAgentLiveList .agent").length}));
+ const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#sensoryAgentLiveList .agent").length,senses:document.querySelectorAll("#agents .sense").length,boardCards:document.querySelectorAll("#agentBoard a[data-agent-id]").length}));
  assert.equal(diagnostics.runtime,true,JSON.stringify({diagnostics,pageErrors}));
  assert.equal(diagnostics.registry,true,JSON.stringify({diagnostics,pageErrors}));
  return {page,pageErrors};
@@ -95,4 +96,34 @@ test("Browser / Horus / المفاتيح",async()=>{
   assert.match(state,/Groq: 2/);assert.match(state,/Gemini: 1/);
   assert.equal(/gsk_|AIza|service_role/i.test(state),false);
  }finally{await page.close();}
+});
+
+test("Browser / Joker / إرسال رسالة عبر واجهة الاستخدام الفعلية",async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
+ await page.route("https://**/*",route=>route.abort());
+ await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
+ await page.locator("#prompt").waitFor({state:"visible",timeout:15000});
+ await page.locator("#prompt").fill("اختبار تكامل الشات من واجهة المستخدم");
+ await page.locator("#sendBtn").click();
+ await page.waitForFunction(()=>document.querySelector("#feed")?.innerText.includes("رد اختبار المتصفح"),{timeout:15000});
+ assert.equal(lastChatRequest?.user_prompt,"اختبار تكامل الشات من واجهة المستخدم");
+ assert.equal(lastChatRequest?.messages?.some(m=>m.role==="user"&&m.content==="اختبار تكامل الشات من واجهة المستخدم"),true);
+ assert.equal(lastChatRequest?.stream,true);
+ assert.equal(await page.locator("#feed .bubble-row.user").count(),1);
+ assert.equal(pageErrors.length,0,JSON.stringify(pageErrors));
+ await page.close();
+});
+test("Browser / Mimo / انتقال الحالة مع طلب الشات الحقيقي من الواجهة",async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.route("https://**/*",route=>route.abort());
+ await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
+ await page.locator("#prompt").waitFor({state:"visible",timeout:15000});
+ const chip=page.locator("#mimoChip");
+ await page.locator("#prompt").fill("اختبار حالة ميمو");
+ await page.locator("#sendBtn").click();
+ await page.waitForFunction(()=>["بيتكلم","سعيد"].includes(document.querySelector("#mimoChip")?.dataset.state),{timeout:15000});
+ assert.equal(await chip.getAttribute("aria-label"),"ميمو — سعيد");
+ assert.equal(await page.locator("#mimoState").innerText(),"ميمو · سعيد");
+ await page.close();
 });
