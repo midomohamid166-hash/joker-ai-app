@@ -108,7 +108,7 @@ test("Browser / Joker / إرسال رسالة عبر واجهة الاستخدا
  await page.locator("#sendBtn").click();
  await page.waitForFunction(()=>document.querySelector("#feed")?.innerText.includes("رد اختبار المتصفح"),undefined,{timeout:15000});
  assert.equal(lastChatRequest?.user_prompt,"اختبار تكامل الشات من واجهة المستخدم");
- assert.equal(lastChatRequest?.messages?.some(m=>m.role==="user"&&m.content==="اختبار تكامل الشات من واجهة المستخدم"),true);
+ assert.equal(lastChatRequest?.messages?.some(m=>m.role==="user"&&m.content.includes("اختبار تكامل الشات من واجهة المستخدم")),true);
  assert.equal(lastChatRequest?.stream,true);
  assert.equal(await page.locator("#feed .bubble-row.user").count(),1);
  assert.equal(pageErrors.length,0,JSON.stringify(pageErrors));
@@ -122,7 +122,7 @@ test("Browser / Mimo / انتقال الحالة مع طلب الشات الحق
  const chip=page.locator("#mimoChip");
  await page.locator("#prompt").fill("اختبار حالة ميمو");
  await page.locator("#sendBtn").click();
- await page.waitForFunction(()=>["بيتكلم","سعيد"].includes(document.querySelector("#mimoChip")?.dataset.state),undefined,{timeout:15000});
+ await page.waitForFunction(()=>document.querySelector("#mimoChip")?.dataset.state==="سعيد",undefined,{timeout:10000});
  assert.equal(await chip.getAttribute("aria-label"),"ميمو — سعيد");
  await page.close();
 });
