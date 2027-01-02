@@ -1,6 +1,14 @@
 name: Joker release rehearsal (no deployment)
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to rehearse; only the protected development branch is permitted."
+        required: true
+        type: choice
+        default: feature/joker-full-upgrade
+        options:
+          - feature/joker-full-upgrade
 permissions:
   contents: read
 jobs:
@@ -10,7 +18,9 @@ jobs:
       - name: Checkout tested revision
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.branch }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

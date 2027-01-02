@@ -3,6 +3,25 @@
 const $=id=>document.getElementById(id);
 document.addEventListener('DOMContentLoaded',()=>{
 const ledger=window.JokerTaskLedger, host=$('taskLedgerList');
+const liveList=$('sensoryAgentLiveList'),liveAgents=$('sensoryAgentsLive'),liveSenses=$('sensorySensesLive'),liveEvents=$('sensoryEventsLive');
+function renderLiveAgentBoard(){
+ const data=window.JokerSensoryRegistry?.getData?.();if(!data||!liveList)return;
+ const agents=Array.isArray(data.agents)?data.agents:[];
+ liveList.replaceChildren();
+ for(const agent of agents){
+  const card=document.createElement('a');card.className='agent';card.href='?agent='+encodeURIComponent(agent.id);
+  card.dataset.agentId=agent.id;card.dataset.agentName=agent.name;
+  const name=document.createElement('strong');name.textContent=agent.name;
+  const count=document.createElement('small');count.textContent=agent.senses.length+' حواس';
+  card.append(name,count);liveList.append(card);
+ }
+ if(liveAgents)liveAgents.textContent=String(agents.length);
+ if(liveSenses)liveSenses.textContent=String(agents.reduce((n,a)=>n+(a.senses?.length||0),0));
+ if(liveEvents)liveEvents.textContent=String(window.JokerSensoryRuntime?.snapshot?.().events||0);
+}
+renderLiveAgentBoard();
+window.JokerSensoryRuntime?.subscribe?.(renderLiveAgentBoard);
+
 try {
  window.JokerSensoryRuntime?.registerCheck?.("horus","الواجهة",()=>{
   const panel=$('sensoryLivePanel'),agents=$('sensoryAgentsLive')?.textContent?.trim(),senses=$('sensorySensesLive')?.textContent?.trim();

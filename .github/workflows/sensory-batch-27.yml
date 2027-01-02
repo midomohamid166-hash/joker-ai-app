@@ -1,0 +1,67 @@
+name: Joker sensory batch 27 and recheck 20 - behavioral gate
+on:
+  push:
+    branches:
+      - batch/joker-five-agents-chat
+      - 'batch/**'
+permissions:
+  contents: write
+jobs:
+  sensory-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run 27 new sensory checks and 20 non-counting rechecks
+        id: sensory_tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p test-results/sensory-batch
+          node --test --test-reporter=tap tests/sensory-batch-27.test.cjs | tee test-results/sensory-batch/results.tap
+      - name: Install Playwright Chromium for real browser integration checks
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run Horus browser integration checks
+        id: browser_tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap tests/sensory-browser.cjs | tee -a test-results/sensory-batch/results.tap
+      - name: Build per-sense evidence and update registry
+        if: always()
+        run: |
+          node scripts/build-batch-agents-report.cjs
+          cp evidence/batch-agents-report.json test-results/sensory-batch/
+      - name: Preserve commit and Vercel guard evidence
+        if: always()
+        run: |
+          node -e "const fs=require('fs');const v=require('./vercel.json');const branch=process.env.GITHUB_REF_NAME;const enabled=v.git?.deploymentEnabled||{};const allowed=enabled[branch]??enabled['*'];if(allowed!==false)throw new Error('Vercel branch guard is not disabled');fs.writeFileSync('test-results/sensory-batch/manifest.json',JSON.stringify({commit:process.env.GITHUB_SHA,branch,vercelDeploymentEnabled:allowed,previewExpected:false,production:false},null,2))"
+      - name: Commit evidence and registry to draft branch only
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/batch-agents-report.json joker-sensory-registry.js
+          if ! git diff --cached --quiet; then
+            git commit -m "test: record batch sensory evidence"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - name: Upload evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-sensory-batch-27
+          path: test-results/sensory-batch/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Enforce test results
+        if: always()
+        run: |
+          node -e "const r=require('./evidence/batch-agents-report.json');if(r.summary.failedAssertions||r.summary.notRun||r.summary.weakOrMissingProof||r.summary.simulatedOnlyPassed||r.summary.rechecksFailed||r.summary.rechecksNotRun)process.exit(1)"

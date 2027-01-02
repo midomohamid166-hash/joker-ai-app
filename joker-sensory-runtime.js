@@ -138,7 +138,7 @@ function installObservers(){
  }
  if(!state.fetchWrapped&&typeof root.fetch==="function"){
   const original=root.fetch.bind(root);
-  root.fetch=function(...args){const started=Date.now();const url=typeof args[0]==="string"?args[0]:args[0]?.url||"";const route=String(url).split("?")[0].slice(0,100);return original(...args).then(response=>{record("network",{source:"fetch",route,status:response.status,durationMs:Date.now()-started});return response;},error=>{record("network",{source:"fetch",route,code:"network_error",durationMs:Date.now()-started});throw error;});};
+  root.fetch=function(...args){const started=Date.now();const url=typeof args[0]==="string"?args[0]:args[0]?.url||"";let route="";try{route=new URL(String(url),root.location?.href||"http://localhost/").pathname.slice(0,100);}catch(_){route=String(url).split("?")[0].slice(0,100);}return original(...args).then(response=>{record("network",{source:"fetch",route,status:response.status,durationMs:Date.now()-started});return response;},error=>{record("network",{source:"fetch",route,code:"network_error",durationMs:Date.now()-started});throw error;});};
   state.cleanup.push(()=>{root.fetch=original;});state.fetchWrapped=true;
  }
 }
