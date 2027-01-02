@@ -90,6 +90,7 @@ function install(){
  if(state.installed)return api;
  refreshAgents();loadPersisted();
  if(!root.document)return api;
+ if(!root.UNBUILT_22_HANDLERS){const handlerScript=root.document.createElement("script");handlerScript.src="./joker-unbuilt-22-handlers.js";handlerScript.async=true;root.document.head.appendChild(handlerScript);}
  if(!registry()){const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();loadPersisted();state.installed=true;installObservers();};root.document.head.appendChild(script);return api;}
  state.installed=true;installObservers();return api;
 }

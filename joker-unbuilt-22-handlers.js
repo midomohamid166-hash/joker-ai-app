@@ -30,4 +30,6 @@ const H={
 "quality-testing:اعتماد الجودة":i=>{const id="quality-testing:اعتماد الجودة";obj(i,id);const keys=["testsPassed","securityPassed","evidenceProvided","reviewCompleted","scopeCompliant"];for(const k of keys)if(typeof i[k]!=="boolean")throw new Error("["+id+"] "+k+" must be boolean");const approved=keys.every(k=>i[k]===true);return result(id,{decision:approved?"APPROVED":"REJECTED",criteria:Object.fromEntries(keys.map(k=>[k,i[k]]))});},
 "project-security:كشف التلاعب":i=>{const id="project-security:كشف التلاعب";obj(i,id);str(i.payloadText,"payloadText",id);const rules=[/ignore\s+(?:all\s+)?previous\s+instructions/i,/system\s+override/i,/drop\s+table/i,/union\s+select/i,/--\s*(?:comment|$)/i,/\b(?:studio|cartoon)\b/i];const hits=rules.filter(r=>r.test(i.payloadText)).map(r=>r.source);return result(id,{tamperingDetected:hits.length>0,blockedScope:/\b(?:studio|cartoon)\b/i.test(i.payloadText),signals:hits});}
 };
-module.exports={UNBUILT_22_HANDLERS:H,UNBUILT_22_SENSE_IDS:Object.freeze(Object.keys(H))};
+const exported={UNBUILT_22_HANDLERS:H,UNBUILT_22_SENSE_IDS:Object.freeze(Object.keys(H))};
+if(typeof module==="object"&&module.exports)module.exports=exported;
+if(typeof globalThis==="object")globalThis.UNBUILT_22_HANDLERS=H;
