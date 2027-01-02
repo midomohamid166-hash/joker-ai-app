@@ -1,4 +1,4 @@
-name: Joker sensory runtime tests
+name: Joker sensory runtime tests # Includes all remaining-agent preflight contracts
 on:
   push:
     branches:
