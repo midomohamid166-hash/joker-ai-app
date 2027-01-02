@@ -102,7 +102,7 @@ function installObservers(){
  // The Joker place sense is the active app route, not geographic GPS.
  const recordRoute=()=>{
   const route=root.location?.pathname||"";
-  if(!/(?:^|\\/)(?:home|chat)\\.html$/.test(route))return;
+  if(!(route.endsWith("/home.html")||route.endsWith("/chat.html")))return;
   record("spatial",{agentId:"joker",sense:"المكان",source:"joker.route.pathname",route,expected:"active Joker app route",actual:route,status:"observed"});
  };
  recordRoute();

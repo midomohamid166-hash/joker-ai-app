@@ -83,7 +83,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
         item.meta?.route === location.pathname && item.meta?.actual === location.pathname
       )
     }));
-    assert.match(homeRoute.path, /\\/home\\.html$/);
+    assert.equal(homeRoute.path, "/home.html");
     assert.equal(homeRoute.observed, true, "Joker must observe the actual home route");
     await routePage.goto("http://127.0.0.1:8765/chat.html", { waitUntil: "domcontentloaded" });
     await routePage.waitForSelector("#composer");
@@ -94,7 +94,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
         item.meta?.route === location.pathname && item.meta?.actual === location.pathname
       )
     }));
-    assert.match(chatRoute.path, /\\/chat\\.html$/);
+    assert.equal(chatRoute.path, "/chat.html");
     assert.equal(chatRoute.observed, true, "Joker must observe the actual chat route");
     await routePage.close();
     report.senses.place = {
