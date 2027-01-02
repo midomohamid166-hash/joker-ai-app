@@ -73,7 +73,7 @@ test("ten game-lab workers are distinct and output validators reject fake raster
  const sandbox={window:{}};vm.runInNewContext(read("joker-game-art-bridge.js"),sandbox);
  const bridge=sandbox.window.JokerGameArt;
  assert.equal(bridge.specialists.length,10);
- assert.deepEqual(bridge.specialists.map(x=>x.id),["character","buildings","world","animals","materials","weather","maps","motion","audio","qa"]);
+ assert.deepEqual(Array.from(bridge.specialists,x=>x.id),["character","buildings","world","animals","materials","weather","maps","motion","audio","qa"]);
  assert.throws(()=>bridge.validate.raster("<svg/>"),/PNG\/WebP\/JPEG/);
  assert.throws(()=>bridge.validate.json("{}", "motion"),/animations/);
  assert.throws(()=>bridge.validate.json("{}", "audio"),/sounds/);
