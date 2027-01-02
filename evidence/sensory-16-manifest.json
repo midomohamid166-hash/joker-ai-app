@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "policy": "Local Chromium only; isolated local API stubs; no live model/provider calls; no real secrets; CI success is not official sensory approval.",
+  "idRule": "${agentId}:${senseName}",
+  "selectionRationale": "Six Joker browser-local UI capabilities, three Mimo rendered state/scene capabilities, and seven Horus dashboard/runtime capabilities. Physical device, live model, and external service checks remain separate.",
+  "senses": [
+    {
+      "senseId": "joker:العين",
+      "agentId": "joker",
+      "senseName": "العين",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "image-upload",
+      "purpose": "رفع صورة فعلية عبر عنصر الرفع وإرسالها ضمن طلب الشات"
+    },
+    {
+      "senseId": "joker:الكلام واللغة",
+      "agentId": "joker",
+      "senseName": "الكلام واللغة",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "arabic-chat",
+      "purpose": "إرسال طلب عربي والتحقق من وصول الرد إلى واجهة المحادثة"
+    },
+    {
+      "senseId": "joker:اللمس والتفاعل",
+      "agentId": "joker",
+      "senseName": "اللمس والتفاعل",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "touch-send",
+      "purpose": "نقرة لمس فعلية على زر الإرسال والتحقق من ظهور الرسالة"
+    },
+    {
+      "senseId": "joker:المكان",
+      "agentId": "joker",
+      "senseName": "المكان",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "route-observation",
+      "purpose": "فتح home ثم chat والتحقق من المسارات الفعلية"
+    },
+    {
+      "senseId": "joker:الحركة",
+      "agentId": "joker",
+      "senseName": "الحركة",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "pointer-motion",
+      "purpose": "سحب المؤشر على محرر المحادثة والتحقق من تغير الإحداثيات"
+    },
+    {
+      "senseId": "joker:التوازن والفيزياء",
+      "agentId": "joker",
+      "senseName": "التوازن والفيزياء",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "viewport-bounds",
+      "purpose": "قياس حدود المحرر ومنع التجاوز الأفقي على شاشة هاتف"
+    },
+    {
+      "senseId": "mimo:التعبير",
+      "agentId": "mimo",
+      "senseName": "التعبير",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "expression-state",
+      "purpose": "التحقق من عرض حالة ميمو بعد استجابة المحادثة"
+    },
+    {
+      "senseId": "mimo:المشهد",
+      "agentId": "mimo",
+      "senseName": "المشهد",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "avatar-scene",
+      "purpose": "التحقق من تحميل عنصر صورة ميمو وظهوره في المشهد"
+    },
+    {
+      "senseId": "mimo:الحالة",
+      "agentId": "mimo",
+      "senseName": "الحالة",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "request-state",
+      "purpose": "التحقق من انتقال حالة ميمو خلال دورة طلب حقيقية من الواجهة"
+    },
+    {
+      "senseId": "horus:الأخطاء",
+      "agentId": "horus",
+      "senseName": "الأخطاء",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "error-capture",
+      "purpose": "رصد خطأ متعمد وتسجيله في سجل الحوادث المحلي"
+    },
+    {
+      "senseId": "horus:الشبكة والمزود",
+      "agentId": "horus",
+      "senseName": "الشبكة والمزود",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "health-network",
+      "purpose": "قراءة استجابة health المحلية والتحقق من بنيتها"
+    },
+    {
+      "senseId": "horus:الهوية",
+      "agentId": "horus",
+      "senseName": "الهوية",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "agent-identity",
+      "purpose": "مطابقة معرفات الوكلاء مع أسمائهم وعدم تكرارها"
+    },
+    {
+      "senseId": "horus:التوجيه",
+      "agentId": "horus",
+      "senseName": "التوجيه",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "agent-routing",
+      "purpose": "فتح صفحة تفاصيل وكيل عبر رابط اللوحة والتحقق من المسار"
+    },
+    {
+      "senseId": "horus:الواجهة",
+      "agentId": "horus",
+      "senseName": "الواجهة",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "dashboard-render",
+      "purpose": "التحقق من عرض 25 وكيلًا و250 حاسة في لوحة حورس"
+    },
+    {
+      "senseId": "horus:الخصوصية",
+      "agentId": "horus",
+      "senseName": "الخصوصية",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "secret-redaction",
+      "purpose": "إرسال قيمة سرية اختبارية والتحقق من تنقيحها قبل التخزين"
+    },
+    {
+      "senseId": "horus:المفاتيح",
+      "agentId": "horus",
+      "senseName": "المفاتيح",
+      "testFile": "tests/sensory-16.browser.cjs",
+      "testName": "key-projection",
+      "purpose": "فحص عرض حالة الإعداد دون إظهار قيمة أي مفتاح"
+    }
+  ]
+}
