@@ -116,6 +116,8 @@ jobs:
         run: node --test --test-timeout=30000 tests/game-development-ten-senses.functional.test.cjs
       - name: Test ten UI design specialist senses
         run: node --test --test-timeout=30000 tests/ui-design-ten-senses.functional.test.cjs
+      - name: Test security CORS and secret-handling runtime paths
+        run: node --test --test-timeout=30000 server/tests/project-security-runtime.test.cjs
       - name: Test actual backend HTTP routes and owner sessions
         run: node --test --test-timeout=30000 server/tests/backend-services-runtime.test.cjs
       - name: Test ten backend specialist senses
