@@ -45,6 +45,7 @@ jobs:
           NODE
       - name: Run local functional unit tests (no Studio or Cartoon)
         run: |
+          set -o pipefail
           mkdir -p test-results
           node --test tests/joker-sensory-runtime.test.cjs server/tests/mimo-chat-state.test.js server/tests/mimo-wiring.test.js server/tests/horus-health-functional.test.cjs | tee test-results/local-unit-tests.tap
       - name: Run 16 independent browser tests

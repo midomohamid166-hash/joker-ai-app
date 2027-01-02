@@ -26,7 +26,10 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.ok(mimo);
  assert.ok(mimo.evidence.includes("53142311474"));
  assert.ok(mimo.evidence.includes("18402302615"));
- const partial=senses.filter(x=>x.status==="partial").length;\n assert.equal(partial,24);\n assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,senses.length-verified.length-partial);\n assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,153);
+ const partial=senses.filter(x=>x.status==="partial").length;
+ assert.equal(partial,24);
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,senses.length-verified.length-partial);
+ assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,153);
  const softwareEngineering=senses.filter(x=>x.agentId==="software-engineering");
  assert.equal(softwareEngineering.length,10);
  assert.ok(softwareEngineering.every(x=>x.status==="verified"&&x.evidence.includes("53143106319")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
