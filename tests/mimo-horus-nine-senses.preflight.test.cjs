@@ -72,6 +72,16 @@ test("Horus nine-sense definitions match current dashboard, health, incident and
  assert.equal(senses(box,"horus").filter(x=>x.status==="planned_not_tested").length,9);
  assert.equal(senses(box,"horus").find(x=>x.name==="الواجهة").status,"verified");
 });
+test("registry definitions explicitly describe implemented behavior and unsupported capabilities",()=>{
+ const box=runtime(),m=senses(box,"mimo"),h=senses(box,"horus");
+ assert.match(m.find(x=>x.name==="التعبير").what,/لا تعبيرًا بصريًا مستقلًا/);
+ assert.match(m.find(x=>x.name==="الصوت").action,/لا ينفذ صوتًا حاليًا/);
+ assert.match(m.find(x=>x.name==="الذاكرة").what,/لا يوجد حفظ دائم مثبت/);
+ assert.match(h.find(x=>x.name==="الهوية").what,/تعريفات الوكلاء وأدوارهم/);
+ assert.match(h.find(x=>x.name==="النشر").action,/commitSha/);
+ assert.equal(m.find(x=>x.name==="الثبات").status,"verified");
+ assert.equal(h.find(x=>x.name==="الواجهة").status,"verified");
+});
 test("Mimo audio and persistence are explicitly treated as unsupported by the present implementation",()=>{
  assert.match(mimoState,/State changes are not proof of audio/);
  assert.match(mimoState,/let state = "idle", timer = null, latest = 0/);
