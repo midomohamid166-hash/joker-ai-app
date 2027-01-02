@@ -7,6 +7,8 @@ on:
       - "lib/joker-agent-batch-runner.js"
       - "lib/joker-specialist-executors.js"
       - "server/tests/agent-batch-runner.test.cjs"
+      - "lib/joker-data-analysis.js"
+      - "server/tests/data-analysis-runtime.test.cjs"
       - ".github/workflows/specialist-batch-runtime.yml"
   pull_request:
     branches:
