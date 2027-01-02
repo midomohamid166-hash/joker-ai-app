@@ -31,7 +31,7 @@ test("Joker chat answer is registry-derived and does not claim all ten Joker sen
  const answer=catalog.answer(data);
  assert.match(answer,/73\/250/);
  assert.match(answer,/10 إثبات قوي، 63 إثبات محدود، 0 ناقصة/);
- assert.match(answer,/جوكر نفسه مسجل له 1 حاسة/);
+ assert.match(answer,/جوكر: 1 من 10 حواس ضمن العدد/);\n assert.match(answer,/الذاكرة — إثبات محدود/);
 });
 test("missing definition or missing evidence is classified incomplete and cannot inflate count",()=>{
  const clone=JSON.parse(JSON.stringify(data));
