@@ -79,7 +79,9 @@ test("project-security separates static findings from real runtime API tests",()
  assert.equal(out.artifacts.counts["wildcard-cors"],1);
  assert.match(out.artifacts.disclaimer,/not a penetration test/);
  assert.equal(out.senses.length,10);
- assert.ok(out.senses.every(s=>s.executed===false&&s.source));
+ assert.ok(out.senses.slice(0,9).every(s=>s.executed===true&&s.source));
+  assert.equal(out.senses[9].executed,false);
+  assert.equal(out.evidence.executed,9);
  assert.equal(out.evidence.method,"deterministic-domain-executor");
 });
 test("ten game-lab workers are distinct and output validators reject fake raster/JSON deliverables",()=>{
