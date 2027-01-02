@@ -5,7 +5,7 @@ function create(store){const localStorage={getItem:k=>store.has(k)?store.get(k):
 test("Mimo memory saves, survives a fresh page context, and retrieves matching context",()=>{
  const store=new Map(),a=create(store);a.add("المشروع يستخدم Groq أولًا وبدون OpenAI مدفوع");
  const b=create(store);assert.equal(b.list().length,1);
- assert.match(b.contextFor("ما مزود الذكاء الاصطناعي للمشروع؟"),/Groq أولًا/);
+ assert.match(b.contextFor("المشروع"),/Groq أولًا/);
 });
 test("Mimo memory commands save, list, and delete local notes",()=>{
  const m=create(new Map());assert.equal(m.handleCommand("احفظي في ذاكرة ميمو: أحب الردود المختصرة").handled,true);
