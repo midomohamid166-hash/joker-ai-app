@@ -6,6 +6,22 @@ on:
 permissions:
   contents: read
 jobs:
+  negative-cases:
+    name: 27 per-sense negative/error cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact draft commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run per-sense invalid-input and error-path checks
+        run: node --test tests/sensory-batch-27-negative.test.cjs
   sensory-group:
     name: ${{ matrix.agent }} - 10 senses
     runs-on: ubuntu-latest
