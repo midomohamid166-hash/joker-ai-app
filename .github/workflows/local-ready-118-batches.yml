@@ -1,0 +1,56 @@
+name: Local-ready sensory batches (118)
+on:
+  push:
+    branches:
+      - 'batch/**'
+    paths:
+      - 'evidence/local-ready-118-batches.json'
+      - 'evidence/expanded-90-source-register.json'
+      - 'tests/local-ready-batch-runner.cjs'
+      - '.github/workflows/local-ready-118-batches.yml'
+      - 'tests/sensory-batch-27.test.cjs'
+      - 'tests/lab-visual-specialists.test.cjs'
+      - 'tests/lab-world-animal.test.cjs'
+      - 'tests/lab-world-animal-batch.test.cjs'
+      - 'tests/lab-material-environment.test.cjs'
+      - 'tests/lab-material-environment-batch.test.cjs'
+      - 'tests/lab-animation-qa.test.cjs'
+      - 'tests/lab-animation-qa-batch.test.cjs'
+      - 'tests/audio-specialist-runtime.test.cjs'
+      - 'tests/map-specialist-runtime.test.cjs'
+      - 'tests/quality-runner.test.cjs'
+      - 'server/tests/security-runner.test.cjs'
+      - 'server/tests/project-security-runtime.test.cjs'
+permissions:
+  contents: read
+jobs:
+  batch:
+    name: 'Local-ready batch ${{ matrix.index }}'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        index: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run mapped local agent suites for this 20-25 sense batch
+        env:
+          BATCH_INDEX: ${{ matrix.index }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node tests/local-ready-batch-runner.cjs
+      - name: Upload independent batch evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-local-ready-batch-${{ matrix.index }}
+          path: test-results/local-ready-*.json
+          if-no-files-found: error
+          retention-days: 14

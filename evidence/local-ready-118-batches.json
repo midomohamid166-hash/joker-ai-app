@@ -1,0 +1,1238 @@
+{
+  "schemaVersion": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "sourceCommit": "32a6e214e683eb42c134a46055695145c9f19e52",
+  "title": "Local-ready sensory batches",
+  "total": 118,
+  "batchCount": 5,
+  "batchSizes": [
+    24,
+    24,
+    23,
+    24,
+    23
+  ],
+  "policy": {
+    "excludeStudio": true,
+    "excludeCartoon": true,
+    "excludeVerifiedCount": 73,
+    "excludePendingCount": 16,
+    "deduplicateBySenseId": true,
+    "officialApprovalCountUnchanged": 73,
+    "evidenceLimit": "Agent-suite execution is evidence for the mapped specialist suite, not independent approval of every sense."
+  },
+  "batchGroups": [
+    {
+      "batch": 1,
+      "batchId": "local-ready-01",
+      "senseIds": [
+        "joker:الوقت والإيقاع",
+        "joker:الجودة",
+        "mimo:الصوت",
+        "mimo:اللمس",
+        "mimo:المكان",
+        "mimo:التوقيت",
+        "mimo:السلامة",
+        "horus:الموظفين",
+        "horus:الحماية",
+        "staff-1:رؤية التفاصيل",
+        "staff-1:تمييز الألوان",
+        "staff-1:سماع الصوت",
+        "staff-1:اللمس",
+        "staff-1:الوضعيات",
+        "staff-1:الحركة",
+        "staff-1:التوازن",
+        "staff-1:ذاكرة التصميم",
+        "staff-1:التعبير",
+        "staff-1:فحص الجودة",
+        "staff-2:رؤية الواجهات",
+        "staff-2:قراءة اللافتات",
+        "staff-2:تمييز الخامات",
+        "staff-2:قياس الأبعاد",
+        "staff-2:تحديد الموقع"
+      ],
+      "agents": [
+        "joker",
+        "mimo",
+        "horus",
+        "staff-1",
+        "staff-2"
+      ],
+      "testFiles": [
+        "tests/sensory-batch-27.test.cjs",
+        "tests/lab-visual-specialists.test.cjs"
+      ],
+      "senses": [
+        {
+          "senseId": "joker:الوقت والإيقاع",
+          "agentId": "joker",
+          "senseName": "الوقت والإيقاع",
+          "sourceFiles": []
+        },
+        {
+          "senseId": "joker:الجودة",
+          "agentId": "joker",
+          "senseName": "الجودة",
+          "sourceFiles": []
+        },
+        {
+          "senseId": "mimo:الصوت",
+          "agentId": "mimo",
+          "senseName": "الصوت",
+          "sourceFiles": [
+            "mimo-voice.js",
+            "chat.html"
+          ]
+        },
+        {
+          "senseId": "mimo:اللمس",
+          "agentId": "mimo",
+          "senseName": "اللمس",
+          "sourceFiles": []
+        },
+        {
+          "senseId": "mimo:المكان",
+          "agentId": "mimo",
+          "senseName": "المكان",
+          "sourceFiles": [
+            "mimo-3d.html"
+          ]
+        },
+        {
+          "senseId": "mimo:التوقيت",
+          "agentId": "mimo",
+          "senseName": "التوقيت",
+          "sourceFiles": [
+            "mimo-chat-state.js"
+          ]
+        },
+        {
+          "senseId": "mimo:السلامة",
+          "agentId": "mimo",
+          "senseName": "السلامة",
+          "sourceFiles": []
+        },
+        {
+          "senseId": "horus:الموظفين",
+          "agentId": "horus",
+          "senseName": "الموظفين",
+          "sourceFiles": [
+            "joker-horus-evidence.js",
+            "horus-eye.html"
+          ]
+        },
+        {
+          "senseId": "horus:الحماية",
+          "agentId": "horus",
+          "senseName": "الحماية",
+          "sourceFiles": [
+            "horus-eye.html"
+          ]
+        },
+        {
+          "senseId": "staff-1:رؤية التفاصيل",
+          "agentId": "staff-1",
+          "senseName": "رؤية التفاصيل",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:تمييز الألوان",
+          "agentId": "staff-1",
+          "senseName": "تمييز الألوان",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:سماع الصوت",
+          "agentId": "staff-1",
+          "senseName": "سماع الصوت",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:اللمس",
+          "agentId": "staff-1",
+          "senseName": "اللمس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:الوضعيات",
+          "agentId": "staff-1",
+          "senseName": "الوضعيات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:الحركة",
+          "agentId": "staff-1",
+          "senseName": "الحركة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:التوازن",
+          "agentId": "staff-1",
+          "senseName": "التوازن",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:ذاكرة التصميم",
+          "agentId": "staff-1",
+          "senseName": "ذاكرة التصميم",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:التعبير",
+          "agentId": "staff-1",
+          "senseName": "التعبير",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-1:فحص الجودة",
+          "agentId": "staff-1",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:رؤية الواجهات",
+          "agentId": "staff-2",
+          "senseName": "رؤية الواجهات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:قراءة اللافتات",
+          "agentId": "staff-2",
+          "senseName": "قراءة اللافتات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:تمييز الخامات",
+          "agentId": "staff-2",
+          "senseName": "تمييز الخامات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:قياس الأبعاد",
+          "agentId": "staff-2",
+          "senseName": "قياس الأبعاد",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:تحديد الموقع",
+          "agentId": "staff-2",
+          "senseName": "تحديد الموقع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "batchId": "local-ready-02",
+      "senseIds": [
+        "staff-2:حركة الأبواب",
+        "staff-2:الإضاءة",
+        "staff-2:ذاكرة المباني",
+        "staff-2:فهم الطلب",
+        "staff-2:فحص الجودة",
+        "staff-3:رؤية المشهد",
+        "staff-3:قراءة التضاريس",
+        "staff-3:تحديد المواقع",
+        "staff-3:قياس المسافات",
+        "staff-3:إدراك العمق",
+        "staff-3:الحركة",
+        "staff-3:الطقس",
+        "staff-3:ذاكرة العالم",
+        "staff-3:ترتيب الأحداث",
+        "staff-3:فحص الجودة",
+        "staff-4:رؤية التشريح",
+        "staff-4:تمييز الفرو",
+        "staff-4:سماع الأصوات",
+        "staff-4:وضعيات الجسم",
+        "staff-4:تحديد الموقع",
+        "staff-4:الحركة",
+        "staff-4:التوازن",
+        "staff-4:ذاكرة الأنواع",
+        "staff-4:التعبير"
+      ],
+      "agents": [
+        "staff-2",
+        "staff-3",
+        "staff-4"
+      ],
+      "testFiles": [
+        "tests/lab-visual-specialists.test.cjs",
+        "tests/lab-world-animal.test.cjs",
+        "tests/lab-world-animal-batch.test.cjs"
+      ],
+      "senses": [
+        {
+          "senseId": "staff-2:حركة الأبواب",
+          "agentId": "staff-2",
+          "senseName": "حركة الأبواب",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:الإضاءة",
+          "agentId": "staff-2",
+          "senseName": "الإضاءة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:ذاكرة المباني",
+          "agentId": "staff-2",
+          "senseName": "ذاكرة المباني",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:فهم الطلب",
+          "agentId": "staff-2",
+          "senseName": "فهم الطلب",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-2:فحص الجودة",
+          "agentId": "staff-2",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:رؤية المشهد",
+          "agentId": "staff-3",
+          "senseName": "رؤية المشهد",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:قراءة التضاريس",
+          "agentId": "staff-3",
+          "senseName": "قراءة التضاريس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:تحديد المواقع",
+          "agentId": "staff-3",
+          "senseName": "تحديد المواقع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:قياس المسافات",
+          "agentId": "staff-3",
+          "senseName": "قياس المسافات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:إدراك العمق",
+          "agentId": "staff-3",
+          "senseName": "إدراك العمق",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:الحركة",
+          "agentId": "staff-3",
+          "senseName": "الحركة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:الطقس",
+          "agentId": "staff-3",
+          "senseName": "الطقس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:ذاكرة العالم",
+          "agentId": "staff-3",
+          "senseName": "ذاكرة العالم",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:ترتيب الأحداث",
+          "agentId": "staff-3",
+          "senseName": "ترتيب الأحداث",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-3:فحص الجودة",
+          "agentId": "staff-3",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:رؤية التشريح",
+          "agentId": "staff-4",
+          "senseName": "رؤية التشريح",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:تمييز الفرو",
+          "agentId": "staff-4",
+          "senseName": "تمييز الفرو",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:سماع الأصوات",
+          "agentId": "staff-4",
+          "senseName": "سماع الأصوات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:وضعيات الجسم",
+          "agentId": "staff-4",
+          "senseName": "وضعيات الجسم",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:تحديد الموقع",
+          "agentId": "staff-4",
+          "senseName": "تحديد الموقع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:الحركة",
+          "agentId": "staff-4",
+          "senseName": "الحركة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:التوازن",
+          "agentId": "staff-4",
+          "senseName": "التوازن",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:ذاكرة الأنواع",
+          "agentId": "staff-4",
+          "senseName": "ذاكرة الأنواع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-4:التعبير",
+          "agentId": "staff-4",
+          "senseName": "التعبير",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "batchId": "local-ready-03",
+      "senseIds": [
+        "staff-4:فحص الجودة",
+        "staff-5:رؤية التفاصيل",
+        "staff-5:تمييز الألوان",
+        "staff-5:إدراك الملمس",
+        "staff-5:قياس الانعكاس",
+        "staff-5:الإضاءة",
+        "staff-5:تحديد السطح",
+        "staff-5:الحركة",
+        "staff-5:ذاكرة الخامات",
+        "staff-5:فهم المواصفات",
+        "staff-5:فحص الجودة",
+        "staff-6:رؤية الطقس",
+        "staff-6:تمييز الضوء",
+        "staff-6:سماع البيئة",
+        "staff-6:قياس الرياح",
+        "staff-6:تحديد المكان",
+        "staff-6:إدراك الفصول",
+        "staff-6:حركة المطر والثلج",
+        "staff-6:ذاكرة المناخ",
+        "staff-6:توقيت المؤثرات",
+        "staff-6:فحص الجودة",
+        "staff-7:قراءة الخرائط",
+        "staff-7:تحديد الإحداثيات"
+      ],
+      "agents": [
+        "staff-4",
+        "staff-5",
+        "staff-6",
+        "staff-7"
+      ],
+      "testFiles": [
+        "tests/lab-world-animal.test.cjs",
+        "tests/lab-world-animal-batch.test.cjs",
+        "tests/lab-material-environment.test.cjs",
+        "tests/lab-material-environment-batch.test.cjs",
+        "tests/map-specialist-runtime.test.cjs"
+      ],
+      "senses": [
+        {
+          "senseId": "staff-4:فحص الجودة",
+          "agentId": "staff-4",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:رؤية التفاصيل",
+          "agentId": "staff-5",
+          "senseName": "رؤية التفاصيل",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:تمييز الألوان",
+          "agentId": "staff-5",
+          "senseName": "تمييز الألوان",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:إدراك الملمس",
+          "agentId": "staff-5",
+          "senseName": "إدراك الملمس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:قياس الانعكاس",
+          "agentId": "staff-5",
+          "senseName": "قياس الانعكاس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:الإضاءة",
+          "agentId": "staff-5",
+          "senseName": "الإضاءة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:تحديد السطح",
+          "agentId": "staff-5",
+          "senseName": "تحديد السطح",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:الحركة",
+          "agentId": "staff-5",
+          "senseName": "الحركة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:ذاكرة الخامات",
+          "agentId": "staff-5",
+          "senseName": "ذاكرة الخامات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:فهم المواصفات",
+          "agentId": "staff-5",
+          "senseName": "فهم المواصفات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-5:فحص الجودة",
+          "agentId": "staff-5",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:رؤية الطقس",
+          "agentId": "staff-6",
+          "senseName": "رؤية الطقس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:تمييز الضوء",
+          "agentId": "staff-6",
+          "senseName": "تمييز الضوء",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:سماع البيئة",
+          "agentId": "staff-6",
+          "senseName": "سماع البيئة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:قياس الرياح",
+          "agentId": "staff-6",
+          "senseName": "قياس الرياح",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:تحديد المكان",
+          "agentId": "staff-6",
+          "senseName": "تحديد المكان",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:إدراك الفصول",
+          "agentId": "staff-6",
+          "senseName": "إدراك الفصول",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:حركة المطر والثلج",
+          "agentId": "staff-6",
+          "senseName": "حركة المطر والثلج",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:ذاكرة المناخ",
+          "agentId": "staff-6",
+          "senseName": "ذاكرة المناخ",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:توقيت المؤثرات",
+          "agentId": "staff-6",
+          "senseName": "توقيت المؤثرات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-6:فحص الجودة",
+          "agentId": "staff-6",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:قراءة الخرائط",
+          "agentId": "staff-7",
+          "senseName": "قراءة الخرائط",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:تحديد الإحداثيات",
+          "agentId": "staff-7",
+          "senseName": "تحديد الإحداثيات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "batchId": "local-ready-04",
+      "senseIds": [
+        "staff-7:قياس المسافات",
+        "staff-7:إدراك الاتجاهات",
+        "staff-7:كشف العوائق",
+        "staff-7:تتبع المسارات",
+        "staff-7:تحليل التضاريس",
+        "staff-7:ذاكرة المواقع",
+        "staff-7:فهم التعليمات",
+        "staff-7:فحص الدقة",
+        "staff-8:رؤية الهيكل",
+        "staff-8:قراءة الحركات",
+        "staff-8:إدراك المفاصل",
+        "staff-8:سماع التوقيت",
+        "staff-8:اللمس والتفاعل",
+        "staff-8:التوازن",
+        "staff-8:الفيزياء",
+        "staff-8:ذاكرة الحركات",
+        "staff-8:مزامنة الإيقاع",
+        "staff-8:فحص الأداء",
+        "staff-9:سماع الأصوات",
+        "staff-9:تمييز النغمات",
+        "staff-9:قياس التردد",
+        "staff-9:قياس مستوى الصوت",
+        "staff-9:تحديد الاتجاه",
+        "staff-9:كشف الضوضاء"
+      ],
+      "agents": [
+        "staff-7",
+        "staff-8",
+        "staff-9"
+      ],
+      "testFiles": [
+        "tests/map-specialist-runtime.test.cjs",
+        "tests/lab-animation-qa.test.cjs",
+        "tests/lab-animation-qa-batch.test.cjs",
+        "tests/audio-specialist-runtime.test.cjs"
+      ],
+      "senses": [
+        {
+          "senseId": "staff-7:قياس المسافات",
+          "agentId": "staff-7",
+          "senseName": "قياس المسافات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:إدراك الاتجاهات",
+          "agentId": "staff-7",
+          "senseName": "إدراك الاتجاهات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:كشف العوائق",
+          "agentId": "staff-7",
+          "senseName": "كشف العوائق",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:تتبع المسارات",
+          "agentId": "staff-7",
+          "senseName": "تتبع المسارات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:تحليل التضاريس",
+          "agentId": "staff-7",
+          "senseName": "تحليل التضاريس",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:ذاكرة المواقع",
+          "agentId": "staff-7",
+          "senseName": "ذاكرة المواقع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:فهم التعليمات",
+          "agentId": "staff-7",
+          "senseName": "فهم التعليمات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-7:فحص الدقة",
+          "agentId": "staff-7",
+          "senseName": "فحص الدقة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:رؤية الهيكل",
+          "agentId": "staff-8",
+          "senseName": "رؤية الهيكل",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:قراءة الحركات",
+          "agentId": "staff-8",
+          "senseName": "قراءة الحركات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:إدراك المفاصل",
+          "agentId": "staff-8",
+          "senseName": "إدراك المفاصل",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:سماع التوقيت",
+          "agentId": "staff-8",
+          "senseName": "سماع التوقيت",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:اللمس والتفاعل",
+          "agentId": "staff-8",
+          "senseName": "اللمس والتفاعل",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:التوازن",
+          "agentId": "staff-8",
+          "senseName": "التوازن",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:الفيزياء",
+          "agentId": "staff-8",
+          "senseName": "الفيزياء",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:ذاكرة الحركات",
+          "agentId": "staff-8",
+          "senseName": "ذاكرة الحركات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:مزامنة الإيقاع",
+          "agentId": "staff-8",
+          "senseName": "مزامنة الإيقاع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-8:فحص الأداء",
+          "agentId": "staff-8",
+          "senseName": "فحص الأداء",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:سماع الأصوات",
+          "agentId": "staff-9",
+          "senseName": "سماع الأصوات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:تمييز النغمات",
+          "agentId": "staff-9",
+          "senseName": "تمييز النغمات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:قياس التردد",
+          "agentId": "staff-9",
+          "senseName": "قياس التردد",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:قياس مستوى الصوت",
+          "agentId": "staff-9",
+          "senseName": "قياس مستوى الصوت",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:تحديد الاتجاه",
+          "agentId": "staff-9",
+          "senseName": "تحديد الاتجاه",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:كشف الضوضاء",
+          "agentId": "staff-9",
+          "senseName": "كشف الضوضاء",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 5,
+      "batchId": "local-ready-05",
+      "senseIds": [
+        "staff-9:مزامنة الصوت",
+        "staff-9:ذاكرة المقاطع",
+        "staff-9:فهم الكلام",
+        "staff-9:فحص الجودة",
+        "staff-10:رؤية العيوب",
+        "staff-10:سماع الأخطاء",
+        "staff-10:اختبار التفاعل",
+        "staff-10:فحص الموقع",
+        "staff-10:تتبع الحركة",
+        "staff-10:اختبار الفيزياء",
+        "staff-10:استرجاع الذاكرة",
+        "staff-10:فحص اللغة",
+        "staff-10:قياس التوقيت",
+        "staff-10:اعتماد الجودة",
+        "quality-testing:رؤية العيوب",
+        "quality-testing:فهم المتطلبات",
+        "quality-testing:اختبار التفاعل",
+        "quality-testing:اكتشاف الأخطاء",
+        "quality-testing:قياس الأداء",
+        "quality-testing:إعادة الاختبار",
+        "quality-testing:توثيق الأدلة",
+        "project-security:تدقيق التغييرات",
+        "project-security:الاستجابة للحوادث"
+      ],
+      "agents": [
+        "staff-9",
+        "staff-10",
+        "quality-testing",
+        "project-security"
+      ],
+      "testFiles": [
+        "tests/audio-specialist-runtime.test.cjs",
+        "tests/lab-animation-qa.test.cjs",
+        "tests/lab-animation-qa-batch.test.cjs",
+        "tests/quality-runner.test.cjs",
+        "server/tests/security-runner.test.cjs",
+        "server/tests/project-security-runtime.test.cjs"
+      ],
+      "senses": [
+        {
+          "senseId": "staff-9:مزامنة الصوت",
+          "agentId": "staff-9",
+          "senseName": "مزامنة الصوت",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:ذاكرة المقاطع",
+          "agentId": "staff-9",
+          "senseName": "ذاكرة المقاطع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:فهم الكلام",
+          "agentId": "staff-9",
+          "senseName": "فهم الكلام",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-9:فحص الجودة",
+          "agentId": "staff-9",
+          "senseName": "فحص الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:رؤية العيوب",
+          "agentId": "staff-10",
+          "senseName": "رؤية العيوب",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:سماع الأخطاء",
+          "agentId": "staff-10",
+          "senseName": "سماع الأخطاء",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:اختبار التفاعل",
+          "agentId": "staff-10",
+          "senseName": "اختبار التفاعل",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:فحص الموقع",
+          "agentId": "staff-10",
+          "senseName": "فحص الموقع",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:تتبع الحركة",
+          "agentId": "staff-10",
+          "senseName": "تتبع الحركة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:اختبار الفيزياء",
+          "agentId": "staff-10",
+          "senseName": "اختبار الفيزياء",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:استرجاع الذاكرة",
+          "agentId": "staff-10",
+          "senseName": "استرجاع الذاكرة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:فحص اللغة",
+          "agentId": "staff-10",
+          "senseName": "فحص اللغة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:قياس التوقيت",
+          "agentId": "staff-10",
+          "senseName": "قياس التوقيت",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "staff-10:اعتماد الجودة",
+          "agentId": "staff-10",
+          "senseName": "اعتماد الجودة",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
+        },
+        {
+          "senseId": "quality-testing:رؤية العيوب",
+          "agentId": "quality-testing",
+          "senseName": "رؤية العيوب",
+          "sourceFiles": [
+            "lib/joker-quality-runner.js"
+          ]
+        },
+        {
+          "senseId": "quality-testing:فهم المتطلبات",
+          "agentId": "quality-testing",
+          "senseName": "فهم المتطلبات",
+          "sourceFiles": [
+            "lib/joker-specialist-executors.js"
+          ]
+        },
+        {
+          "senseId": "quality-testing:اختبار التفاعل",
+          "agentId": "quality-testing",
+          "senseName": "اختبار التفاعل",
+          "sourceFiles": [
+            "tests/mimo-motion-browser.cjs",
+            "tests/horus-live-checks.browser.cjs"
+          ]
+        },
+        {
+          "senseId": "quality-testing:اكتشاف الأخطاء",
+          "agentId": "quality-testing",
+          "senseName": "اكتشاف الأخطاء",
+          "sourceFiles": [
+            "lib/joker-quality-runner.js"
+          ]
+        },
+        {
+          "senseId": "quality-testing:قياس الأداء",
+          "agentId": "quality-testing",
+          "senseName": "قياس الأداء",
+          "sourceFiles": [
+            "lib/joker-quality-runner.js",
+            "server/tests/backend-services-runtime.test.cjs"
+          ]
+        },
+        {
+          "senseId": "quality-testing:إعادة الاختبار",
+          "agentId": "quality-testing",
+          "senseName": "إعادة الاختبار",
+          "sourceFiles": [
+            "lib/joker-quality-runner.js",
+            "tests/quality-runner.test.cjs"
+          ]
+        },
+        {
+          "senseId": "quality-testing:توثيق الأدلة",
+          "agentId": "quality-testing",
+          "senseName": "توثيق الأدلة",
+          "sourceFiles": [
+            "lib/joker-specialist-executors.js"
+          ]
+        },
+        {
+          "senseId": "project-security:تدقيق التغييرات",
+          "agentId": "project-security",
+          "senseName": "تدقيق التغييرات",
+          "sourceFiles": [
+            "lib/joker-specialist-executors.js"
+          ]
+        },
+        {
+          "senseId": "project-security:الاستجابة للحوادث",
+          "agentId": "project-security",
+          "senseName": "الاستجابة للحوادث",
+          "sourceFiles": [
+            "horus-eye.html"
+          ]
+        }
+      ]
+    }
+  ],
+  "agentTestMap": {
+    "joker": [
+      "tests/sensory-batch-27.test.cjs"
+    ],
+    "mimo": [
+      "tests/sensory-batch-27.test.cjs"
+    ],
+    "horus": [
+      "tests/sensory-batch-27.test.cjs"
+    ],
+    "staff-1": [
+      "tests/lab-visual-specialists.test.cjs"
+    ],
+    "staff-2": [
+      "tests/lab-visual-specialists.test.cjs"
+    ],
+    "staff-3": [
+      "tests/lab-world-animal.test.cjs",
+      "tests/lab-world-animal-batch.test.cjs"
+    ],
+    "staff-4": [
+      "tests/lab-world-animal.test.cjs",
+      "tests/lab-world-animal-batch.test.cjs"
+    ],
+    "staff-5": [
+      "tests/lab-material-environment.test.cjs",
+      "tests/lab-material-environment-batch.test.cjs"
+    ],
+    "staff-6": [
+      "tests/lab-material-environment.test.cjs",
+      "tests/lab-material-environment-batch.test.cjs"
+    ],
+    "staff-7": [
+      "tests/map-specialist-runtime.test.cjs"
+    ],
+    "staff-8": [
+      "tests/lab-animation-qa.test.cjs",
+      "tests/lab-animation-qa-batch.test.cjs"
+    ],
+    "staff-10": [
+      "tests/lab-animation-qa.test.cjs",
+      "tests/lab-animation-qa-batch.test.cjs"
+    ],
+    "staff-9": [
+      "tests/audio-specialist-runtime.test.cjs"
+    ],
+    "quality-testing": [
+      "tests/quality-runner.test.cjs"
+    ],
+    "project-security": [
+      "server/tests/security-runner.test.cjs",
+      "server/tests/project-security-runtime.test.cjs"
+    ]
+  }
+}

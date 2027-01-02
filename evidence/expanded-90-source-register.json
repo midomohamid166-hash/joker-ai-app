@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "expectedCount": 90,
+  "status": "blocked_missing_primary_source",
+  "sourceChecks": [
+    {
+      "source": "joker-sensory-registry.js",
+      "result": "contains official 25-agent/250-sense registry; not a separate 90-item extended list"
+    },
+    {
+      "source": "repository recursive tree and docs/evidence paths",
+      "result": "no independently identified 90-sense file"
+    },
+    {
+      "source": "prior conversation context",
+      "result": "mentions an earlier 130 tailored-sense registry but contains no exact 90 names/IDs/agent assignments"
+    }
+  ],
+  "items": [],
+  "itemCount": 0,
+  "nonFabricationRule": "No names, IDs, agent assignments, or functions have been invented. Populate items only from a recoverable source list and deduplicate against the official 250 registry.",
+  "requiredFields": [
+    "senseId",
+    "agentId",
+    "agentName",
+    "senseName",
+    "sourceDocument",
+    "sourceLineOrSection",
+    "relationshipToOfficial250",
+    "duplicateOfOfficialSenseId"
+  ],
+  "nextAction": "Locate or upload the original 90-sense specification before producing the actual list."
+}
