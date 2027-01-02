@@ -30,6 +30,7 @@ jobs:
           node-version: 24
       - name: Run sensory checks
         run: |
+          set -o pipefail
           mkdir -p test-results/sensory-batch
           node --test --test-reporter=tap tests/sensory-batch-27.test.cjs | tee test-results/sensory-batch/results.tap
       - name: Verify Vercel draft guard
