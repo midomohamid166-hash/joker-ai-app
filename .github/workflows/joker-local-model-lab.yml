@@ -108,7 +108,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/joker-faster-whisper
-          key: ${{ runner.os }}-joker-faster-whisper-base-v1
+          key: ${{ runner.os }}-joker-faster-whisper-small-v1
       - name: Install build tools and Arabic speech fixture generator
         run: |
           sudo apt-get update
@@ -127,14 +127,14 @@ jobs:
           /tmp/joker-whisper-venv/bin/python - <<'PY'
           import os
           from faster_whisper import WhisperModel
-          model = WhisperModel("base", device="cpu", compute_type="int8", download_root=os.path.expanduser("~/.cache/joker-faster-whisper"))
+          model = WhisperModel("small", device="cpu", compute_type="int8", download_root=os.path.expanduser("~/.cache/joker-faster-whisper"))
           segments, info = model.transcribe("test-results/joker-whisper/ear-sample.wav", language="ar", beam_size=5, vad_filter=False)
           transcript = "".join(segment.text for segment in segments).strip()
           if not transcript:
               raise SystemExit("faster-whisper returned an empty Arabic transcript")
           with open("test-results/joker-whisper/transcript.txt", "w", encoding="utf-8") as output:
               output.write(transcript)
-          print({"model":"base","compute_type":"int8","language":info.language,"transcript":transcript})
+          print({"model":"small","compute_type":"int8","language":info.language,"transcript":transcript})
           PY
           test -s test-results/joker-whisper/transcript.txt
           cat test-results/joker-whisper/transcript.txt
