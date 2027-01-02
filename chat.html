@@ -573,7 +573,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script src="./mimo-memory.js"></script>
 <script src="./joker-project-manager.js"></script>
 <script src="./joker-library.js"></script>
-<script src="./mimo-rig.js"></script>
+<script src="./mimo-rig.js"></script><script src="./mimo-touch.js"></script>
 <script src="./joker-offline-sync.js"></script>
 <script src="./mimo-tasks.js"></script>
 <script src="./joker-memory.js"></script>
@@ -596,6 +596,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script src="./joker-ui-state.js"></script>
 <script>
 const mimoChat=createMimoChatState({onState:(state,label)=>{const chip=document.getElementById("mimoChip"),text=document.getElementById("mimoState");const visibleLabel=label||"ساكت";window.JokerMimoRig?.set(state);if(chip){chip.dataset.state=visibleLabel;chip.setAttribute("aria-label","ميمو — "+visibleLabel);}if(text)text.textContent="ميمو · "+visibleLabel;return !!chip&&!!text&&chip.dataset.state===visibleLabel&&text.textContent==="ميمو · "+visibleLabel;}});
+window.JokerMimoTouch?.install({chip:document.getElementById("mimoChip"),activate:()=>mimoChat.startRequest().success()});
 "use strict";
 window.JOKER_BUILD_COMMIT="924b6aea1963fedc17e751703f0c3a0a0440a9aa";
 const API="/api/chat";
