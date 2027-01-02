@@ -146,3 +146,8 @@ Joker's nine new sensory proof tracks remain separately prepared in `docs/joker-
 - Then Mimo's nine: 91.
 - Then Horus's nine: 100.
 - Backend and all later agents are prepared in registry order; each agent's ten senses require their own real live proof and independent review before they can affect the official count.
+
+
+## Preparation status
+
+This document and the associated registry/preflight test cover all 17 uncounted agents after Joker: Mimo, Horus, backend-services, project-management, library-knowledge, quality-testing, project-security, and staff-1 through staff-10. The CI preflight asserts complete per-sense definitions and preserves the 73 approved-sense baseline. Passing this CI does not constitute live acceptance.
