@@ -609,7 +609,7 @@ async function handler(req, res) {
   }
   if (intent.kind === "book" && !intent.book) return bookGateIncident(res, intent, latestText);
   if (intent.kind === "book" && intent.book && !parsed.trustedBook) return bookGateIncident(res, intent, latestText, "BOOK_SOURCE_UNAVAILABLE");
-  const identityText = String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
+  const identityText = String(latestText || "").trim().replace(/[؟?!.،,]/g, "").replace(/\s+/g, " ");
   // Canonical identity answers are independent of provider availability.
   if (!parsed.hasImage && /(?:الأزرار|الازرار|أزرار|ازرار|أزرار|زرار|زرائر).*(?:الشريط|فوق)|(?:الشريط|فوق).*(?:الأزرار|الازرار|أزرار|ازرار)|(?:ميمو).*(?:ظاهر|مخفي|قدامي)|(?:هل|هو).*(?:ميمو).*(?:ظاهر|مخفي)/.test(identityText)) {
     const u = body.uiState;
@@ -620,10 +620,10 @@ async function handler(req, res) {
     return res.status(200).json({ok:true,reply,provider:"Joker Identity",model:"ui-state",fallback:false});
   }
 
-  if (!parsed.hasImage && /^(?:انت مين|أنت مين|انت من|أنت من|من انت|من أنت|مين انت|مين أنت)$/.test(String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g,"").replace(/\\s+/g," "))) {
+  if (!parsed.hasImage && /^(?:انت مين|أنت مين|انت من|أنت من|من انت|من أنت|مين انت|مين أنت)$/.test(String(latestText || "").trim().replace(/[؟?!.،,]/g,"").replace(/\\s+/g," "))) {
     return res.status(200).json({ok:true,reply:"أنا جوكر، المساعد الأساسي في Joker AI.",provider:"Joker Identity",model:"identity-card",fallback:false});
   }
-  if (!parsed.hasImage && /^(?:تعرفني|تعرفنى|تعرفني يا ميمو|تعرفنى يا ميمو|تعرفني يا جوكر|تعرفنى يا جوكر|اسمي ايه|اسمي إيه|انا مين|أنا مين)$/.test(String(lastUser?.content || body?.message || "").trim().replace(/[؟?!.،,]/g,"").replace(/\\s+/g," "))) {
+  if (!parsed.hasImage && /^(?:تعرفني|تعرفنى|تعرفني يا ميمو|تعرفنى يا ميمو|تعرفني يا جوكر|تعرفنى يا جوكر|اسمي ايه|اسمي إيه|انا مين|أنا مين)$/.test(String(latestText || "").trim().replace(/[؟?!.،,]/g,"").replace(/\\s+/g," "))) {
     return res.status(200).json({ok:true,reply:"أنا جوكر. لو تقصد محمد العربي، فهو صانعي ومالك التطبيق. ما أقدرش أؤكد هوية المستخدم من الرسالة وحدها.",provider:"Joker Identity",model:"identity-card",fallback:false});
   }
 
