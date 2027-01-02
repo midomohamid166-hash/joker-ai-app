@@ -165,3 +165,10 @@ This document and the associated registry/preflight test cover all 17 uncounted 
 - Added a device-local task engine integrated into Joker chat. It supports task create/list/update/complete, priority ordering, estimates, owners, dependency readiness/blocking/cycle detection, progress summaries, validation, and persistence across page contexts.
 - Commands include `أضف مهمة للمشروع: ...`, `اعرض مهام المشروع`, `أكمل مهمة المشروع: P-...`, `أولوية المهمة P-...: عالية`, and `ملخص المشروع`.
 - CI tests the actual module functions and storage behavior. This is local to the device; it is not a cloud project-management integration and does not replace an external PM system.
+
+
+## Library and knowledge runtime update
+
+- Added a device-local knowledge library integrated into Joker chat. It supports add/list/search/delete, lexical ranking, exact excerpts, source IDs, HTTPS URL syntax checks, local persistence, prompt-context retrieval on explicit library questions, and rejection of credential-like secrets.
+- Sources remain marked `unverified`: the module does not fetch or validate external publishers. It also does not yet import arbitrary files from the library UI or evaluate the semantic correctness of generated answers.
+- CI tests persistence, retrieval ranking, commands, privacy, and URL validation. This is local storage, not cloud synchronization.
