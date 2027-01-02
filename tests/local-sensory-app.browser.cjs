@@ -116,6 +116,87 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
       chatRoute
     };
 
+    // Exercise Joker's real chat controls and local memory path before model requests.
+    const composerGeometry = await page.evaluate(() => {
+      const composer = document.getElementById("composer");
+      const rect = composer?.getBoundingClientRect();
+      const event = window.JokerSensoryRuntime?.recent?.().find(item =>
+        item.channel === "physics" && item.meta?.source === "joker.layout.horizontal.overflow"
+      );
+      const overflow = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) > innerWidth + 1;
+      return {
+        visible: !!rect && rect.width > 0 && rect.height > 0,
+        insideViewport: !!rect && rect.left >= -1 && rect.right <= innerWidth + 1,
+        noHorizontalOverflow: !overflow,
+        runtimeEvent: event ? { expected: event.meta.expected, actual: event.meta.actual, status: event.meta.status } : null
+      };
+    });
+    assert.equal(composerGeometry.visible, true);
+    assert.equal(composerGeometry.insideViewport, true);
+    assert.equal(composerGeometry.noHorizontalOverflow, true);
+    assert.ok(composerGeometry.runtimeEvent, "actual composer layout must be observed by Joker physics telemetry");
+    assert.equal(composerGeometry.runtimeEvent.status, "observed");
+    report.senses.physics = {
+      status: "PASS",
+      source: "actual-chat-composer-layout-and-viewport",
+      ...composerGeometry
+    };
+
+    await page.locator("#prompt").fill("");
+    await page.locator("#sendBtn").click();
+    const touchEvent = await page.evaluate(() => window.JokerSensoryRuntime?.recent?.().find(item =>
+      item.channel === "interaction" && item.meta?.source === "joker.chat.send.button"
+    ) || null);
+    assert.ok(touchEvent, "actual trusted send-button interaction must reach Joker sensory runtime");
+    assert.equal(touchEvent.meta.status, "observed");
+    report.senses.touch = {
+      status: "PASS",
+      source: "actual-chat-send-button-trusted-click",
+      event: { source: touchEvent.meta.source, expected: touchEvent.meta.expected, actual: touchEvent.meta.actual }
+    };
+
+    const composerBox = await page.locator("#composer").boundingBox();
+    assert.ok(composerBox && composerBox.width > 30 && composerBox.height > 20, "composer must have a usable touch area");
+    await page.mouse.move(composerBox.x + 5, composerBox.y + composerBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(composerBox.x + Math.min(85, composerBox.width - 2), composerBox.y + composerBox.height / 2, { steps: 8 });
+    await page.mouse.up();
+    const motionEvent = await page.evaluate(() => window.JokerSensoryRuntime?.recent?.().find(item =>
+      item.channel === "motion" && item.meta?.source === "joker.composer.pointer.travel"
+    ) || null);
+    assert.ok(motionEvent, "real pointer displacement on the chat composer must be observed");
+    assert.equal(motionEvent.meta.status, "observed");
+    report.senses.motion = {
+      status: "PASS",
+      source: "actual-composer-pointer-displacement",
+      displacement: motionEvent.meta.actual
+    };
+
+    const beforeMemory = await page.locator(".assistant .bubble").count();
+    const memoryText = "قرار اختبار ذاكرة جوكر المحلية رقم 731 محفوظ داخل التطبيق.";
+    await page.locator("#prompt").fill("احفظ في ذاكرة جوكر: " + memoryText);
+    await page.locator("#sendBtn").click();
+    await page.waitForFunction(previous => document.querySelectorAll(".assistant .bubble").length > previous, beforeMemory);
+    const memoryEvidence = await page.evaluate(expected => {
+      const event = window.JokerSensoryRuntime?.recent?.().find(item =>
+        item.channel === "memory" && item.meta?.source === "joker.memory.save"
+      );
+      const saved = JSON.parse(localStorage.getItem("joker.memory.v1") || "null");
+      return {
+        event: event ? { source: event.meta.source, actual: event.meta.actual, status: event.meta.status } : null,
+        persisted: !!saved && Array.isArray(saved.items) && saved.items.some(item => item.text === expected)
+      };
+    }, memoryText);
+    assert.ok(memoryEvidence.event, "Joker memory save must emit its actual runtime event");
+    assert.equal(memoryEvidence.event.status, "observed");
+    assert.equal(memoryEvidence.persisted, true, "the requested note must persist in Joker's actual local memory store");
+    report.senses.memory = {
+      status: "PASS",
+      source: "actual-chat-memory-command-to-localStorage",
+      event: memoryEvidence.event,
+      persisted: memoryEvidence.persisted
+    };
+
     const beforeText = await page.locator(".assistant .bubble").count();
     const textPrompt = "اكتب جملة عربية قصيرة تشرح أهمية حماية البيانات الشخصية على الإنترنت.";
     await page.locator("#prompt").fill(textPrompt);
