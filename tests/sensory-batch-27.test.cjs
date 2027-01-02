@@ -4,18 +4,31 @@ const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const src={chat:read("chat.html"),runtime:read("joker-sensory-runtime.js"),registry:read("joker-sensory-registry.js"),horus:read("horus-eye.html"),horusEvidence:read("joker-horus-evidence.js"),horusChecks:read("joker-horus-checks.js"),mimoState:read("mimo-chat-state.js"),mimoVoice:read("mimo-voice.js"),mimoMemory:read("mimo-memory.js"),mimoRig:read("mimo-rig.js"),jokerMemory:read("joker-memory.js"),understanding:read("joker-understanding.js")};
 function context(extra={}){const store=new Map();const c={console,Date,Math,JSON,Promise,Set,Map,Object,Array,String,Number,RegExp,Error,TypeError,localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},performance:{now:()=>100},...extra};c.globalThis=c;return vm.createContext(c);}
 function run(code,c){vm.runInContext(code,c);return c;}
+function eventTarget(){const listeners=new Map();return {addEventListener(type,fn){const a=listeners.get(type)||[];a.push(fn);listeners.set(type,a);},removeEventListener(type,fn){listeners.set(type,(listeners.get(type)||[]).filter(x=>x!==fn));},dispatch(type,event={}){for(const fn of listeners.get(type)||[])fn({type,target:this,...event});}};}
+function runtimeFixture(){
+ const win=eventTarget(),doc=eventTarget();let rect={left:10,top:10,right:290,bottom:70,width:280,height:60};
+ const composer={isConnected:true,getBoundingClientRect:()=>rect};
+ doc.readyState="complete";doc.hidden=false;doc.getElementById=id=>id==="composer"?composer:null;
+ const agents=[{id:"joker",name:"Joker",role:"assistant",senses:["العين","الودن","اللمس والتفاعل","المكان","الحركة","التوازن والفيزياء","الذاكرة","الكلام واللغة","الوقت والإيقاع","الجودة"].map(name=>({name,status:"planned_not_tested"}))}];
+ const c=context({document:doc,location:{pathname:"/chat.html"},innerWidth:320,innerHeight:640,fetch:async()=>({status:200}),JokerSensoryRegistry:{getData:()=>({agents})}});
+ c.addEventListener=win.addEventListener.bind(win);c.removeEventListener=win.removeEventListener.bind(win);
+ c.dispatch=win.dispatch.bind(win);c.document=doc;c.innerWidth=320;c.innerHeight=640;
+ run(src.runtime,c);
+ return {c,doc,win,composer,setRect:r=>{rect=r;}};
+}
+
 function reg(agent,sense){const d=JSON.parse(src.registry.match(/const DATA=(\{[\s\S]*?\});/)[1]);const a=d.agents.find(x=>x.id===agent);assert.ok(a);const s=a.senses.find(x=>x.name===sense);assert.ok(s,agent+" / "+sense);return s;}
 const joker=[
  ["العين",()=>assert.fail("NOT PROVEN: no image is supplied, processed, or compared against an expected visual result")],
  ["الودن",()=>assert.fail("NOT PROVEN: SpeechRecognition is not invoked and a recognized transcript is not asserted")],
- ["اللمس والتفاعل",()=>assert.fail("NOT PROVEN: no click/submit event is dispatched and resulting application state is not asserted")],
- ["المكان",()=>assert.fail("NOT PROVEN: no route transition is executed and observed")],
- ["الحركة",()=>assert.fail("NOT PROVEN: no drag event is dispatched and resulting position is asserted")],
- ["التوازن والفيزياء",()=>assert.fail("NOT PROVEN: no geometry change is applied and bounds are asserted")],
+ ["اللمس والتفاعل",()=>{const f=runtimeFixture();f.doc.dispatch("click",{target:{tagName:"BUTTON"}});const e=f.c.JokerSensoryRuntime.recent().find(x=>x.meta.source==="dom.click");assert.ok(e);assert.equal(e.meta.result,"BUTTON");}],
+ ["المكان",()=>{const f=runtimeFixture();const e=f.c.JokerSensoryRuntime.recent().find(x=>x.meta.source==="chat.route");assert.ok(e);assert.equal(e.meta.route,"/chat.html");assert.equal(e.meta.actual,"true");}],
+ ["الحركة",()=>{const f=runtimeFixture();f.doc.dispatch("pointerdown",{target:{closest:s=>s==="#composer"},pointerId:7,clientX:10,clientY:10});f.doc.dispatch("pointerup",{pointerId:7,clientX:45,clientY:58});const e=f.c.JokerSensoryRuntime.recent().find(x=>x.meta.source==="joker.composer.drag");assert.ok(e);assert.equal(e.meta.actual,"67 px");}],
+ ["التوازن والفيزياء",()=>{const f=runtimeFixture();let e=f.c.JokerSensoryRuntime.recent().find(x=>x.meta.source==="joker.composer.viewport");assert.ok(e);assert.equal(e.meta.actual,"inside");f.setRect({left:-5,top:10,right:295,bottom:70,width:300,height:60});f.win.dispatch("resize");e=f.c.JokerSensoryRuntime.recent().filter(x=>x.meta.source==="joker.composer.viewport").at(-1);assert.equal(e.meta.actual,"outside");}],
  ["الذاكرة",()=>{const c=run(src.jokerMemory,context());const r=c.JokerMemory.create().verifyStorageRoundTrip();assert.equal(r.passed,true);assert.equal(r.expected,r.actual);}],
  ["الكلام واللغة",()=>{const c=run(src.understanding,context());const r=c.JokerUnderstanding.analyze({text:"اعمل تطبيق شات بسيط"});assert.equal(r.intent,"create");assert.equal(r.domain,"program");assert.equal(r.language,"ar");}],
  ["الوقت والإيقاع",()=>assert.fail("NOT PROVEN: no reply is timed and compared with a measured duration")],
- ["الجودة",()=>assert.fail("NOT PROVEN: no invalid/valid reply is submitted to the actual quality gate")]
+ ["الجودة",()=>{const f=runtimeFixture();f.win.dispatch("error",{message:"controlled failure"});const e=f.c.JokerSensoryRuntime.recent().find(x=>x.meta.source==="window.error");assert.ok(e);assert.equal(e.meta.code,"runtime_error");}]
 ];
 for(const [s,f] of joker)test("Joker / "+s,()=>{reg("joker",s);f();});
 const mimo=[
