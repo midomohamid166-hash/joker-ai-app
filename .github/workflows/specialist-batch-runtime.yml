@@ -1,0 +1,29 @@
+name: Specialist batch runtime tests
+on:
+  push:
+    branches:
+      - feature/joker-full-upgrade
+    paths:
+      - "lib/joker-agent-batch-runner.js"
+      - "lib/joker-specialist-executors.js"
+      - "server/tests/agent-batch-runner.test.cjs"
+      - ".github/workflows/specialist-batch-runtime.yml"
+  pull_request:
+    branches:
+      - feature/joker-full-upgrade
+    paths:
+      - "lib/joker-agent-batch-runner.js"
+      - "lib/joker-specialist-executors.js"
+      - "server/tests/agent-batch-runner.test.cjs"
+      - ".github/workflows/specialist-batch-runtime.yml"
+permissions:
+  contents: read
+jobs:
+  specialist-batch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test server/tests/agent-batch-runner.test.cjs
