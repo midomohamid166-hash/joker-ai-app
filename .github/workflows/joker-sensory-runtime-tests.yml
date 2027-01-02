@@ -103,3 +103,5 @@ jobs:
         run: node --test --test-timeout=30000 tests/joker-lab-orchestrator.test.cjs
       - name: Test file-scoped specialist execution in development workbench
         run: node --test --test-timeout=30000 server/tests/dev-task.test.js
+
+# Catalog review: contract completeness, official 73-sense filter, evidence classes, and chat prompt integration.
