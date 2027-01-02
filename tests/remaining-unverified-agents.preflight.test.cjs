@@ -31,24 +31,36 @@ test("all uncounted agents have ten complete definitions and remain unapproved",
  }
 });
 test("project-management executor extracts actual task states, priorities, estimates and dependencies",()=>{
- const out=executeSpecialist("project-management","حلل الخطة", {files:{"plan.md":"- [x] [A] done\n- [ ] [B] next dependsOn: [A] priority: high owner: sam estimate: 2h\n- [ ] [C] blocked dependsOn: [Z]"}});
+ const out=executeSpecialist("project-management","حلل الخطة", {files:{"plan.md":"خطة المشروع"},operations:[
+  {type:"add",value:{title:"A",status:"done"}},
+  {type:"add",value:{title:"B",status:"planned",dependencies:["$first"],priority:"high",owner:"sam",estimateHours:2}},
+  {type:"add",value:{title:"C",status:"planned",dependencies:["MISSING-Z"]}}
+ ]});
  assert.equal(out.senses.length,10);
- assert.equal(out.artifacts.done,1);
- assert.deepEqual(out.artifacts.ready.map(x=>x.id),["B"]);
- assert.deepEqual(out.artifacts.blocked.map(x=>x.id),["C"]);
- assert.deepEqual(out.artifacts.missing,[{task:"C",dependency:"Z"}]);
- assert.equal(out.artifacts.executionMode,"static-inspection-only");
- assert.ok(out.senses.every(s=>s.executed===false));
+ assert.equal(out.artifacts.summary.done,1);
+ assert.deepEqual(out.artifacts.ready.map(x=>x.title),["B"]);
+ assert.deepEqual(out.artifacts.blocked.map(x=>x.title),["C"]);
+ assert.deepEqual(out.artifacts.blocked[0].blockReasons,["MISSING-Z"]);
+ assert.equal(out.artifacts.summary.estimatedHours,2);
+ assert.equal(out.artifacts.summary.owners[0],"sam");
+ assert.equal(out.artifacts.memoryRestored,true);
+ assert.ok(out.senses.every(s=>s.executed===true));
 });
-test("library-knowledge retrieves only matching source lines and exposes unsupported capabilities",()=>{
- const out=executeSpecialist("library-knowledge","planet orbit", {files:{"guide.md":"# Planet\nplanet orbit https://example.org"}});
+test("library-knowledge executes local add/search, preserves provenance and rejects secrets",()=>{
+ const out=executeSpecialist("library-knowledge","planet orbit", {files:{"guide.md":"# Planet\nplanet orbit https://example.org"},operations:[
+  {type:"add",value:{title:"Planet guide",content:"Planet orbit and gravity.",sourceUrl:"https://example.org/guide"}},
+  {type:"search",query:"planet orbit"}
+ ]});
  assert.equal(out.senses.length,10);
- assert.equal(out.artifacts.search[0].path,"guide.md");
- assert.equal(out.artifacts.search[0].line,2);
- assert.equal(out.senses.find(s=>s.name==="ذاكرة المعرفة").executed,false);
- assert.equal(out.senses.find(s=>s.name==="التحقق من المصادر").executed,false);
- assert.equal(out.senses.find(s=>s.name==="الخصوصية").executed,false);
- assert.equal(out.senses.find(s=>s.name==="جودة الإجابة").executed,false);
+ assert.equal(out.artifacts.sources[0].title,"Planet guide");
+ assert.equal(out.artifacts.operations[1][0].title,"Planet guide");
+ assert.equal(out.artifacts.operations[1][0].verification,"unverified");
+ assert.equal(out.artifacts.summary.verified,0);
+ assert.equal(out.artifacts.summary.unverified,1);
+ assert.equal(out.artifacts.memoryRestored,true);
+ assert.equal(out.artifacts.secretRejected,true);
+ assert.equal(out.artifacts.urlSafe,true);
+ assert.ok(out.senses.every(s=>s.executed===true));
 });
 test("quality-testing inventories test files but never reports tests as executed",()=>{
  const out=executeSpecialist("quality-testing","اختبر التنقل والتوافق", {files:{"tests/nav.test.cjs":"test('navigation',()=>{ assert.equal(1,1); });"}});
