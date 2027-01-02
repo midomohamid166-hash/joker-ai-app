@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        index: [3]
+        index: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
