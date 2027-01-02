@@ -16,6 +16,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify Mimo real speech synthesis execution
         run: node --test server/tests/mimo-voice.test.cjs
+      - name: Verify Mimo persistent memory and privacy behavior
+        run: node --test server/tests/mimo-memory.test.cjs
       - name: Verify static rig policy and chat state bridge
         run: |
           python3 -m http.server 8766 >/tmp/mimo-http.log 2>&1 &
