@@ -1,0 +1,2233 @@
+{
+  "schemaVersion": 1,
+  "title": "Joker AI expanded 90 senses plan",
+  "branch": "batch/joker-matrix-five-groups",
+  "scope": {
+    "firstIndex": 251,
+    "lastIndex": 340,
+    "total": 90,
+    "agents": 9,
+    "sensesPerAgent": 10,
+    "official250CountImpact": 0,
+    "excluded": [
+      "Studio",
+      "Cartoon"
+    ],
+    "separateFromCore250": true
+  },
+  "status": "designed_not_built",
+  "executionPolicy": {
+    "batches": "30+30+30",
+    "requiredPerSense": [
+      "one real acceptance test",
+      "one real rejection test",
+      "separate evidence for both cases",
+      "independent review"
+    ],
+    "totalRequiredCases": 180,
+    "noMocksOrStubs": true,
+    "noHardcodedSuccess": true,
+    "noProductionOrMainOrPreviewOrDeploy": true,
+    "officialCountImpact": 0,
+    "promotionRule": "Do not change any sense status or approval ledger until real implementation, both tests, evidence, and independent review all pass."
+  },
+  "identifierUniqueness": {
+    "method": "Set",
+    "expectedUnique": 90,
+    "actualUnique": 90
+  },
+  "batches": [
+    {
+      "batch": 1,
+      "range": "251-280",
+      "count": 30,
+      "status": "designed_not_built",
+      "requiredCases": 60,
+      "passedCases": 0,
+      "failedCases": 0,
+      "notRunCases": 60
+    },
+    {
+      "batch": 2,
+      "range": "281-310",
+      "count": 30,
+      "status": "designed_not_built",
+      "requiredCases": 60,
+      "passedCases": 0,
+      "failedCases": 0,
+      "notRunCases": 60
+    },
+    {
+      "batch": 3,
+      "range": "311-340",
+      "count": 30,
+      "status": "designed_not_built",
+      "requiredCases": 60,
+      "passedCases": 0,
+      "failedCases": 0,
+      "notRunCases": 60
+    }
+  ],
+  "senses": [
+    {
+      "index": 251,
+      "senseId": "joker:كشف التناقض المنطقي",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "كشف التناقض المنطقي",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 252,
+      "senseId": "joker:تحليل النية المركبة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تحليل النية المركبة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 253,
+      "senseId": "joker:تقدير الثقة الاستدلالية",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تقدير الثقة الاستدلالية",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 254,
+      "senseId": "joker:تلخيص الفروق بين النسخ",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تلخيص الفروق بين النسخ",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 255,
+      "senseId": "joker:ضبط نبرة الخطاب",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "ضبط نبرة الخطاب",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 256,
+      "senseId": "joker:استخراج القيود الصارمة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "استخراج القيود الصارمة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 257,
+      "senseId": "joker:تحويل المخرجات المهيكلة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تحويل المخرجات المهيكلة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 258,
+      "senseId": "joker:اكتشاف التكرار الدلالي",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "اكتشاف التكرار الدلالي",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 259,
+      "senseId": "joker:توجيه المسار البديل",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "توجيه المسار البديل",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 260,
+      "senseId": "joker:قياس كثافة المعلومات",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "قياس كثافة المعلومات",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 261,
+      "senseId": "mimo:تلخيص الجلسة الطويلة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تلخيص الجلسة الطويلة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 262,
+      "senseId": "mimo:كشف تغيير الموضوع",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "كشف تغيير الموضوع",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 263,
+      "senseId": "mimo:استخراج الأسئلة المعلقة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "استخراج الأسئلة المعلقة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 264,
+      "senseId": "mimo:تتبع تفضيلات العرض",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تتبع تفضيلات العرض",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 265,
+      "senseId": "mimo:تنسيق القوائم المقارنة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تنسيق القوائم المقارنة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 266,
+      "senseId": "mimo:فحص وضوح الرد",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "فحص وضوح الرد",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 267,
+      "senseId": "mimo:ربط الإشارات المرجعية",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "ربط الإشارات المرجعية",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 268,
+      "senseId": "mimo:تقدير زمن القراءة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تقدير زمن القراءة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 269,
+      "senseId": "mimo:توليد خطوة تالية مقترحة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "توليد خطوة تالية مقترحة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 270,
+      "senseId": "mimo:عزل سياق المحادثات",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "عزل سياق المحادثات",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 271,
+      "senseId": "horus:مطابقة بصمة الالتزام",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "مطابقة بصمة الالتزام",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 272,
+      "senseId": "horus:كشف الانحراف عن الفرع",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "كشف الانحراف عن الفرع",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 273,
+      "senseId": "horus:تدقيق سجل الأدلة",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "تدقيق سجل الأدلة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 274,
+      "senseId": "horus:منع التكرار في السجل",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "منع التكرار في السجل",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 275,
+      "senseId": "horus:مراقبة استهلاك الحصة",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "مراقبة استهلاك الحصة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 276,
+      "senseId": "horus:التحقق من بوابة المالك",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "التحقق من بوابة المالك",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 277,
+      "senseId": "horus:تتبع زمن استجابة الوكلاء",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "تتبع زمن استجابة الوكلاء",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 278,
+      "senseId": "horus:كشف الملفات المحظورة",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "كشف الملفات المحظورة",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 279,
+      "senseId": "horus:توليد ملخص التدقيق",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "توليد ملخص التدقيق",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 280,
+      "senseId": "horus:حارس استقرار المعرّفات",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "حارس استقرار المعرّفات",
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 281,
+      "senseId": "backend-services:تدوير المفاتيح الآمن",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "تدوير المفاتيح الآمن",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 282,
+      "senseId": "backend-services:تحديد معدل الطلبات",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "تحديد معدل الطلبات",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 283,
+      "senseId": "backend-services:التخزين المؤقت الذكي",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "التخزين المؤقت الذكي",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 284,
+      "senseId": "backend-services:إعادة المحاولة الأسية",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "إعادة المحاولة الأسية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 285,
+      "senseId": "backend-services:قاطع الدائرة الكهربي",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "قاطع الدائرة الكهربي",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 286,
+      "senseId": "backend-services:تطبيع الاستجابات الموحد",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "تطبيع الاستجابات الموحد",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 287,
+      "senseId": "backend-services:فحص التوقيع الرقمي",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "فحص التوقيع الرقمي",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 288,
+      "senseId": "backend-services:ضغط الحمولة النصية",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "ضغط الحمولة النصية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 289,
+      "senseId": "backend-services:موازنة الحمل بين المزودين",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "موازنة الحمل بين المزودين",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 290,
+      "senseId": "backend-services:سجل الأحداث المهيكلة",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "سجل الأحداث المهيكلة",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 291,
+      "senseId": "project-management:تقسيم الدفعات المثلى",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تقسيم الدفعات المثلى",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 292,
+      "senseId": "project-management:حساب المسار الحرج",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "حساب المسار الحرج",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 293,
+      "senseId": "project-management:قياس سرعة الإنجاز",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "قياس سرعة الإنجاز",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 294,
+      "senseId": "project-management:كشف عنق الزجاجة",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "كشف عنق الزجاجة",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 295,
+      "senseId": "project-management:مطابقة معايير القبول",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "مطابقة معايير القبول",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 296,
+      "senseId": "project-management:توليد خطة التراجع",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "توليد خطة التراجع",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 297,
+      "senseId": "project-management:تقييم الجاهزية للإطلاق",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تقييم الجاهزية للإطلاق",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 298,
+      "senseId": "project-management:جدولة المهام المتوازية",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "جدولة المهام المتوازية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 299,
+      "senseId": "project-management:تحليل الفجوة الزمنية",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تحليل الفجوة الزمنية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 300,
+      "senseId": "project-management:توثيق قرارات الهندسة",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "توثيق قرارات الهندسة",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 301,
+      "senseId": "library-knowledge:تقطيع المستندات الطويلة",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "تقطيع المستندات الطويلة",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 302,
+      "senseId": "library-knowledge:استخراج الكلمات المفتاحية",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "استخراج الكلمات المفتاحية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 303,
+      "senseId": "library-knowledge:كشف تضارب المعلومات",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "كشف تضارب المعلومات",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 304,
+      "senseId": "library-knowledge:بناء شجرة العناوين",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "بناء شجرة العناوين",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 305,
+      "senseId": "library-knowledge:تطبيع النصوص العربية",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "تطبيع النصوص العربية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 306,
+      "senseId": "library-knowledge:حساب درجة الصلة",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "حساب درجة الصلة",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 307,
+      "senseId": "library-knowledge:التحقق من حداثة المصدر",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "التحقق من حداثة المصدر",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 308,
+      "senseId": "library-knowledge:استخراج الجداول من النص",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "استخراج الجداول من النص",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 309,
+      "senseId": "library-knowledge:توليد الاستشهادات المرجعية",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "توليد الاستشهادات المرجعية",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 310,
+      "senseId": "library-knowledge:تصفية المحتوى المكرر",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "تصفية المحتوى المكرر",
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 311,
+      "senseId": "quality-testing:فحص التغطية السلبية",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "فحص التغطية السلبية",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 312,
+      "senseId": "quality-testing:كشف الاختبارات الشكلية",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "كشف الاختبارات الشكلية",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 313,
+      "senseId": "quality-testing:التحقق من صيغة JSON",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "التحقق من صيغة JSON",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 314,
+      "senseId": "quality-testing:اختبار الحدود القصوى",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "اختبار الحدود القصوى",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 315,
+      "senseId": "quality-testing:مقارنة انحدار الأداء",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "مقارنة انحدار الأداء",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 316,
+      "senseId": "quality-testing:فحص استقلالية الاختبار",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "فحص استقلالية الاختبار",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 317,
+      "senseId": "quality-testing:التحقق من رسائل الخطأ",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "التحقق من رسائل الخطأ",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 318,
+      "senseId": "quality-testing:فحص ثبات المخرجات",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "فحص ثبات المخرجات",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 319,
+      "senseId": "quality-testing:تدقيق أسماء الملفات",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "تدقيق أسماء الملفات",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 320,
+      "senseId": "quality-testing:حساب مؤشر الثقة الكلي",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "حساب مؤشر الثقة الكلي",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 321,
+      "senseId": "project-security:كشف حقن الأوامر",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "كشف حقن الأوامر",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 322,
+      "senseId": "project-security:منع اجتياز المسارات",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "منع اجتياز المسارات",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 323,
+      "senseId": "project-security:تنقيح سجلات الكونسول",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "تنقيح سجلات الكونسول",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 324,
+      "senseId": "project-security:فحص حجم الحمولة",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "فحص حجم الحمولة",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 325,
+      "senseId": "project-security:التحقق من ترويسات الأمان",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "التحقق من ترويسات الأمان",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 326,
+      "senseId": "project-security:كشف الروابط المشبوهة",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "كشف الروابط المشبوهة",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 327,
+      "senseId": "project-security:فحص صلاحية التوكن الزمنية",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "فحص صلاحية التوكن الزمنية",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 328,
+      "senseId": "project-security:حماية النطاق المحظور",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "حماية النطاق المحظور",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 329,
+      "senseId": "project-security:كشف تسريب المتغيرات البيئية",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "كشف تسريب المتغيرات البيئية",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 330,
+      "senseId": "project-security:التحقق من نزاهة الملفات",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "التحقق من نزاهة الملفات",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 331,
+      "senseId": "software-engineering:فحص سلامة صياغة JS",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فحص سلامة صياغة JS",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 332,
+      "senseId": "software-engineering:كشف الاستيراد الدائري",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "كشف الاستيراد الدائري",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 333,
+      "senseId": "software-engineering:التحقق من الصادرات المطلوبة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "التحقق من الصادرات المطلوبة",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 334,
+      "senseId": "software-engineering:فحص التوافق بين Node والمتصفح",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فحص التوافق بين Node والمتصفح",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 335,
+      "senseId": "software-engineering:كشف الدوال الفارغة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "كشف الدوال الفارغة",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 336,
+      "senseId": "software-engineering:تحليل تعقيد الدالة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "تحليل تعقيد الدالة",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 337,
+      "senseId": "software-engineering:فحص معالجة الأخطاء غير المتزامنة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فحص معالجة الأخطاء غير المتزامنة",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 338,
+      "senseId": "software-engineering:توحيد ترميز الملفات",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "توحيد ترميز الملفات",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 339,
+      "senseId": "software-engineering:التحقق من إصدار Node",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "التحقق من إصدار Node",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "index": 340,
+      "senseId": "software-engineering:توليد تقرير التغييرات البرمجية",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "توليد تقرير التغييرات البرمجية",
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    }
+  ]
+}
