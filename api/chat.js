@@ -5,6 +5,7 @@ const { requestedSection, sectionFromText } = require("../lib/book-section.js");
 const { getProviderKeys } = require("../lib/provider-keys.js");
 require("../joker-sensory-registry.js");
 const JokerSensoryRuntime = require("../joker-sensory-runtime.js");
+const JokerSensoryCatalog = require("../lib/joker-sensory-catalog.js");
 JokerSensoryRuntime.install();
 const JokerAgentRouter = require("../lib/joker-agent-router.js");
 const JokerSpecialistExecutors = require("../lib/joker-specialist-executors.js");
@@ -236,15 +237,12 @@ function validate(body) {
   const ui = rawUI && Array.isArray(rawUI.topButtons) && typeof rawUI.memoVisible === "boolean" && typeof rawUI.memoSpeaking === "boolean" && typeof rawUI.memoMuted === "boolean" && typeof rawUI.memoButtonPressed === "boolean" && typeof rawUI.memoButtonAvailable === "boolean" && typeof rawUI.section === "string"
     ? {topButtons:rawUI.topButtons.filter(x=>typeof x==="string").map(x=>x.slice(0,80)).slice(0,12),memoVisible:rawUI.memoVisible,memoSpeaking:rawUI.memoSpeaking,memoMuted:rawUI.memoMuted,memoButtonPressed:rawUI.memoButtonPressed,memoButtonAvailable:rawUI.memoButtonAvailable,section:rawUI.section.slice(0,80)} : null;
   const uiInstruction = ui ? "\nحالة uiState الفعلية من الصفحة الحالية: "+JSON.stringify(ui)+"\nعند السؤال هل ميمو ظاهر اعتمد memoVisible فقط، وعند السؤال عن الزر اعتمد memoButtonPressed وmemoButtonAvailable، واذكر أسماء topButtons والقسم الحالي كما وصلتك. لا تقدم خطوات عامة ولا تخمن." : "\nuiState غير متاحة؛ لا تدّع معرفة ظهور ميمو أو الأزرار.";
-  const registry = require("../lab-registry.json");
-  const senseMap = new Map();
-  for (const agent of registry?.sensoryAcceptance?.agents || []) for (const sense of agent.senses || []) {
-    const previous = senseMap.get(sense.sense);
-    const status = sense.status === "enabled" || sense.status === "passed" ? "مفعّلة ومثبتة" : "مخططة ولم يثبت تفعيلها بعد";
-    if (!previous || status === "مفعّلة ومثبتة") senseMap.set(sense.sense, status);
-  }
-  const senseFacts = [...senseMap.entries()].map(([name,status])=>name+": "+status);
-  const projectFacts = "\n\nحقائق المشروع الثابتة: أنت جوكر، المساعد الأساسي وصاحب الرد الأساسي بصوت جوكر. ميمو رفيق مستقل يعلّق في فقاعة منفصلة؛ لا تبدّل الدورين ولا تنادِ المستخدم يا جوكر. صانع ومالك البرنامج هو محمد العربي؛ خاطب المستخدم باسمه عند الحاجة، ولا تكشف المحافظة أو تاريخ الميلاد من نفسك.\nالحواس العشر المعرفة في سجل المشروع وحالتها الفعلية: "+(senseFacts.length===10?senseFacts.join("؛ "):"تعريف الحواس غير مكتمل في السجل؛ لا تخترع أسماء أو عددًا، واذكر أن التعريف غير مكتمل.")+". لا تخلط الكلام واللغة بقدرات الرؤية أو السمع أو اللمس. أي حاسة لا يوجد لها تعريف في السجل قل إنها لم تُعرّف بعد.\nالاتصال: هذا المسار يرسل طلبات النموذج إلى مزود سحابي. إذا جاء الرد الحالي من المزود السحابي فقل إنك متصل سحابيًا؛ لا تقل إنك بلا إنترنت. إذا تعذر المزود، اذكر كود الحالة الفعلي الذي أعاده النظام ولا تخترع كودًا.";
+  const sensoryData = globalThis.JokerSensoryRegistry?.getData?.() || {};
+  const sensoryReport = JokerSensoryCatalog.report(sensoryData);
+  const sensorySummary = sensoryReport.summary;
+  const jokerSensoryRows = sensoryReport.senses.filter(row => row.agentId === "joker");
+  const sensoryQuestion = /حواس|حاسة|sensory/i.test(currentUserText);
+  const projectFacts = "\n\nحقائق المشروع الثابتة: أنت جوكر، المساعد الأساسي وصاحب الرد الأساسي بصوت جوكر. ميمو رفيق مستقل يعلّق في فقاعة منفصلة؛ لا تبدّل الدورين. الحواس تُقرأ حصريًا من joker-sensory-registry.js عبر JokerSensoryCatalog، ولا تستخدم lab-registry أو ذاكرة قديمة لتحديد العدد. العدد الرسمي المثبت إداريًا هو " + sensorySummary.officialVerifiedCount + "/" + sensorySummary.plannedCount + "، وتصنيف سجلاته: " + sensorySummary.counts.strong + " إثبات قوي، " + sensorySummary.counts.limited + " إثبات محدود، " + sensorySummary.counts.incomplete + " ناقصة. حواس جوكر المسجلة ضمن العدد: " + jokerSensoryRows.length + "؛ وتفاصيلها: " + jokerSensoryRows.map(row => row.sense + " (" + row.classification + ") — " + row.input + " ← " + row.output + "؛ نجاحها: " + row.success).join(" | ") + ". بقية حواس جوكر المخططة لا تدخل العدد الرسمي حتى تثبت وتُراجع ويوافق المستخدم. " + (sensoryQuestion ? "أجب عن سؤال الحواس بالأرقام والتصنيف أعلاه حرفيًا؛ لا تقل إن تعريف الحواس غير معروف، ولا ترفع العدد بسبب اكتمال التعريفات. إذا سُئلت عن حاسة غير موجودة في القائمة فقل إنها غير مسجلة/غير مثبتة." : "") + "\nالاتصال: هذا المسار يرسل طلبات النموذج إلى مزود سحابي. إذا جاء الرد الحالي من المزود السحابي فقل إنك متصل سحابيًا؛ لا تقل إنك بلا إنترنت. إذا تعذر المزود، اذكر كود الحالة الفعلي الذي أعاده النظام ولا تخترع كودًا.";
   const enrichedPersona = persona + centralInstruction + uiInstruction + projectFacts + agentExecutionContext;
   const requestedTokens = Number(body.max_tokens);
   const maxTokens = Number.isInteger(requestedTokens) ? Math.min(10000, Math.max(1000, requestedTokens)) : 3000;
