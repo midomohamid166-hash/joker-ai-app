@@ -78,9 +78,11 @@ async function runCheck(agentId,sense){
  return {passed:false,candidate:true,reason:"independent_evidence_review_required",agentId,sense,source:result.source,expected:result.expected,actual:result.actual,details:typeof result.details==="string"?result.details.slice(0,300):""};
 }
 function executeSense(senseId,input){
- const handlers=typeof require==="function"?require("./joker-unbuilt-22-handlers.js").UNBUILT_22_HANDLERS:root.UNBUILT_22_HANDLERS;
- if(!handlers||typeof handlers[senseId]!=="function")throw new Error("Unknown or unavailable sensory handler: "+senseId);
- return handlers[senseId](input);
+ const apiHandlers=typeof require==="function"?require("./joker-api-21-handlers.js").API_21_HANDLERS:root.API_21_HANDLERS;
+ const unbuilt=typeof require==="function"?require("./joker-unbuilt-22-handlers.js").UNBUILT_22_HANDLERS:root.UNBUILT_22_HANDLERS;
+ const handler=apiHandlers?.[senseId]||unbuilt?.[senseId];
+ if(typeof handler!=="function")throw new Error("Unknown or unavailable sensory handler: "+senseId);
+ return handler(input);
 }
 function snapshot(){return Object.freeze({installed:state.installed,agentCount:state.agents.length,senseCount:state.agents.reduce((n,a)=>n+a.senses.length,0),events:state.events.length,telemetryCounts:{...state.counts},verifiedCount:state.agents.reduce((n,a)=>n+a.senses.filter(s=>s.status==="verified"&&typeof s.evidence==="string"&&s.evidence.length>0).length,0),channels:CHANNELS.slice()});}
 function forAgent(id){const agent=state.agents.find(a=>a.id===id);if(!agent)return null;return {id:agent.id,name:agent.name,senses:agent.senses.map(s=>({name:s.name,channel:s.channel,count:state.counts[agent.id+"::"+s.name]||0,status:s.status,evidence:s.evidence}))};}
@@ -90,8 +92,8 @@ function install(){
  if(state.installed)return api;
  refreshAgents();loadPersisted();
  if(!root.document)return api;
- if(!root.UNBUILT_22_HANDLERS){const handlerScript=root.document.createElement("script");handlerScript.src="./joker-unbuilt-22-handlers.js";handlerScript.async=true;root.document.head.appendChild(handlerScript);}
- if(!registry()){const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();loadPersisted();state.installed=true;installObservers();};root.document.head.appendChild(script);return api;}
+ if(!root.UNBUILT_22_HANDLERS && typeof root.document.createElement==="function" && root.document.head && typeof root.document.head.appendChild==="function"){const handlerScript=root.document.createElement("script");handlerScript.src="./joker-unbuilt-22-handlers.js";handlerScript.async=true;root.document.head.appendChild(handlerScript);}
+ if(!registry()){if(typeof root.document.createElement!=="function" || !root.document.head || typeof root.document.head.appendChild!=="function")return api;const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();loadPersisted();state.installed=true;installObservers();};root.document.head.appendChild(script);return api;}
  state.installed=true;installObservers();return api;
 }
 function installObservers(){

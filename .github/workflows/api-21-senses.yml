@@ -1,0 +1,35 @@
+name: API 21 sensory runtime tests
+on:
+  push:
+    branches:
+      - batch/joker-matrix-five-groups
+    paths:
+      - 'joker-sensory-runtime.js'
+      - 'joker-api-21-handlers.js'
+      - 'tests/api-21-senses.test.cjs'
+      - '.github/workflows/api-21-senses.yml'
+      - 'mimo-memory.js'
+      - 'joker-horus-monitor.js'
+      - 'lib/**'
+      - 'api/**'
+      - 'server/**'
+permissions:
+  contents: read
+jobs:
+  api-21:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run 21 API sensory handlers
+        run: node --test tests/api-21-senses.test.cjs
+      - name: Upload runtime evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-21-runtime-evidence
+          path: evidence/api-21-runtime-evidence.json
+          if-no-files-found: error
