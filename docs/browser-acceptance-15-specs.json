@@ -1,0 +1,314 @@
+{
+  "title": "Browser acceptance specification — 15 deferred senses",
+  "version": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "status": "specification_only_not_executed",
+  "scope": {
+    "total": 15,
+    "agents": {
+      "joker": 6,
+      "mimo": 3,
+      "horus": 6
+    },
+    "testsPerSense": 2,
+    "totalCases": 30,
+    "senseIds": [
+      "joker:العين",
+      "joker:اللمس والتفاعل",
+      "joker:المكان",
+      "joker:الحركة",
+      "joker:التوازن والفيزياء",
+      "joker:الكلام واللغة",
+      "mimo:التعبير",
+      "mimo:المشهد",
+      "mimo:الحالة",
+      "horus:الأخطاء",
+      "horus:الشبكة والمزود",
+      "horus:الهوية",
+      "horus:التوجيه",
+      "horus:الخصوصية",
+      "horus:المفاتيح"
+    ]
+  },
+  "immutableRules": [
+    "Do not modify docs/sensory-approval-ledger.json in this phase.",
+    "Do not change official verified count; current official count remains 73.",
+    "Do not merge, deploy, create Preview, or change Production.",
+    "Do not use mocks, stubs, route interception, fake API responses, synthetic dispatchEvent, fixed canned replies, or a local substitute API/server.",
+    "Run tests in a real Chromium browser against the actual application DOM and its genuine app/backend endpoints. Use a controlled test account and non-sensitive data.",
+    "For real backend-dependent tests, configure the existing approved app origin and credentials as CI secrets; never print secret values or include them in artifacts. Do not invent a test endpoint.",
+    "If an endpoint, credential, physical capability, or real provider is unavailable, mark that case blocked/not executed; never replace it with a mock.",
+    "Use real browser actions (locator click, mouse, touchscreen, keyboard, navigation) rather than dispatchEvent. Touch-specific proof must record event.isTrusted and pointerType; automation is browser input, not proof of a physical handset session.",
+    "Capture screenshots for visible UI assertions and browser network records with headers/query values redacted. Keep response bodies only when non-sensitive and necessary.",
+    "Run success and rejection independently for every sense. One case passing cannot imply the other passed.",
+    "Each evidence record must bind exact senseId, testedCommitSha, workflowRunId, artifact URL, test name, start/end timestamps, browser/version, origin class, assertions, screenshot paths, and reviewer.",
+    "approvalEligible may be true only after both cases pass against the real app, artifacts are complete, no prohibited test doubles are detected, and an independent reviewer confirms the evidence. Otherwise keep false and officialVerifiedCountImpact at 0."
+  ],
+  "evidenceSchema": {
+    "senseId": "unique canonical id",
+    "testedCommitSha": "full 40-character SHA",
+    "workflowRunId": "GitHub Actions run id",
+    "artifact": "download URL and file path",
+    "browser": {
+      "name": "Chromium",
+      "version": "exact version"
+    },
+    "origin": "approved real application origin; never local substitute API",
+    "successCase": {
+      "status": "passed|failed|blocked",
+      "requestEvidence": "redacted",
+      "assertions": []
+    },
+    "rejectionCase": {
+      "status": "passed|failed|blocked",
+      "requestEvidence": "redacted",
+      "assertions": []
+    },
+    "screenshots": [],
+    "noMocksOrStubs": true,
+    "approvalEligible": "true only after independent review",
+    "officialVerifiedCountImpact": "15 only when all 15 records are eligible and all 30 cases pass; otherwise 0"
+  },
+  "senses": [
+    {
+      "agentId": "joker",
+      "senseId": "joker:العين",
+      "name": "العين",
+      "target": "chat.html #imageInput ثم #imagePreview؛ مسار معالجة الصورة الحقيقي",
+      "success": {
+        "input": "صورة PNG/JPEG/WebP سليمة وغير حساسة، معروفة الأبعاد ومحتواها البصري",
+        "action": "اختيار الصورة من input file في Chromium حقيقي، ثم إرسالها عبر مسار الشات الحقيقي إلى مزود الرؤية الفعلي دون اعتراض الشبكة",
+        "expect": "ظهور معاينة صحيحة، وصول حمولة الصورة إلى الخدمة الحقيقية، ورد يصف عنصرًا مرئيًا محددًا بالصورة مع توثيق request/response الفعلي"
+      },
+      "rejection": {
+        "input": "ملف غير مدعوم أو صورة تالفة/فارغة",
+        "action": "اختيار الملف عبر عنصر file الحقيقي ثم محاولة الإرسال",
+        "expect": "رفض واضح قبل الإرسال أو استجابة رفض حقيقية؛ لا تتحول الصورة المرفوضة إلى نجاح ولا يظهر وصف مختلق"
+      }
+    },
+    {
+      "agentId": "joker",
+      "senseId": "joker:اللمس والتفاعل",
+      "name": "اللمس والتفاعل",
+      "target": "chat.html #sendBtn و#composer؛ مستمعات التفاعل الفعلية",
+      "success": {
+        "input": "نص صالح في #prompt",
+        "action": "ضغط/نقر زر الإرسال عبر Playwright locator.click أو touchscreen.tap على متصفح بقدرات لمس، دون dispatchEvent يدوي",
+        "expect": "حدث تفاعل موثوق isTrusted=true، إرسال واحد فقط، تعطيل/تحديث حالة الزر حسب التطبيق، وظهور الرسالة في #feed"
+      },
+      "rejection": {
+        "input": "نص فارغ أو زر إرسال disabled",
+        "action": "تفاعل حقيقي مع الزر في الحالة الفارغة ثم مراقبة DOM والشبكة",
+        "expect": "لا تُنشأ رسالة ولا طلب chat ولا حدث نجاح؛ تظهر حالة التحقق المتوقعة"
+      }
+    },
+    {
+      "agentId": "joker",
+      "senseId": "joker:المكان",
+      "name": "المكان",
+      "target": "home.html وchat.html والتنقل الحقيقي بين الصفحات؛ JokerSensoryRuntime route observation",
+      "success": {
+        "input": "مسار home.html ثم chat.html",
+        "action": "فتح الصفحة الرئيسية ثم الانتقال عبر رابط/زر التطبيق الفعلي إلى الشات، ثم الرجوع والتنقل للأمام/الخلف",
+        "expect": "location.pathname وdocument URL والواجهة المعروضة تتطابق في كل انتقال، وتُسجل أحداث route للحاسة joker:المكان"
+      },
+      "rejection": {
+        "input": "مسار غير موجود داخل نفس origin",
+        "action": "فتح URL غير موجود مباشرة في Chromium",
+        "expect": "عدم تسجيل المسار كصفحة Joker صالحة، وعدم عرض بيانات route قديمة كأنها الحالية"
+      }
+    },
+    {
+      "agentId": "joker",
+      "senseId": "joker:الحركة",
+      "name": "الحركة",
+      "target": "chat.html #composer pointerdown/pointerup؛ JokerSensoryRuntime motion observer",
+      "success": {
+        "input": "نقطة بداية ونهاية مختلفتان داخل مساحة composer",
+        "action": "سحب فعلي عبر page.mouse أو touchscreen drag مع pointer capture الطبيعي",
+        "expect": "pointerdown وpointerup موثوقان، قياس displacement أكبر من الحد، وتسجيل حدث joker:الحركة بالمصدر والقيمة الفعلية"
+      },
+      "rejection": {
+        "input": "نقرة ثابتة أو حركة أقل من حد الرصد أو pointercancel",
+        "action": "نقرة دون إزاحة ثم إلغاء gesture في اختبار منفصل",
+        "expect": "لا يُسجل drag ناجح ولا تُنتج مسافة موجبة زائفة؛ يتم تنظيف حالة gesture"
+      }
+    },
+    {
+      "agentId": "joker",
+      "senseId": "joker:التوازن والفيزياء",
+      "name": "التوازن والفيزياء",
+      "target": "chat.html #composer وviewport geometry / scrollWidth",
+      "success": {
+        "input": "عرض هاتف ضيق ثم عرض سطح مكتب؛ مع قياسات DOM حقيقية",
+        "action": "تحميل الشات، قياس getBoundingClientRect وdocumentElement.scrollWidth عند كل viewport، وتدوير viewport في Chromium",
+        "expect": "المحرر داخل viewport ولا يوجد تجاوز أفقي؛ يسجل الفحص قيم القياس الفعلية لكل حجم"
+      },
+      "rejection": {
+        "input": "حالة layout فعلية تتجاوز viewport أو عنصر composer غير موجود",
+        "action": "استخدام حجم نافذة متاح يسبب overflow طبيعي إن أمكن، أو فتح صفحة الشات قبل اكتمال تركيب composer لاختبار غياب العنصر",
+        "expect": "تصنيف mismatch/element_missing صريح وعدم إصدار حالة نجاح أو قيمة هندسية افتراضية"
+      }
+    },
+    {
+      "agentId": "joker",
+      "senseId": "joker:الكلام واللغة",
+      "name": "الكلام واللغة",
+      "target": "chat.html #prompt و#sendBtn و#feed؛ /api/chat الحقيقي عبر backend الفعلي",
+      "success": {
+        "input": "طلب عربي محدد ذو إجابة قابلة للتحقق",
+        "action": "إرساله من الواجهة الحقيقية مع السماح بالاتصال إلى endpoint الفعلي ومزود Groq المهيأ؛ لا route interception ولا local API stub",
+        "expect": "طلب شبكة حقيقي إلى backend المعتمد، رد فعلي ظاهر في #feed، ومطابقة الرد لمعيار المهمة دون استخدام نص رد ثابت"
+      },
+      "rejection": {
+        "input": "طلب فارغ أو استجابة HTTP رفض حقيقية من backend (مثل 4xx/5xx عند توفرها طبيعيًا)",
+        "action": "اختبار التحقق الفارغ، واختبار الرفض الشبكي عبر قطع اتصال المتصفح/الخادم الحقيقي دون استبدال endpoint",
+        "expect": "إظهار رسالة خطأ/رفض صحيحة، عدم عرض الرد كنجاح، وعدم استخدام fallback ثابت أو رد تجريبي"
+      }
+    },
+    {
+      "agentId": "mimo",
+      "senseId": "mimo:التعبير",
+      "name": "التعبير",
+      "target": "mimo-chat-state.js -> chat.html onState -> #mimoChip/#mimoState",
+      "success": {
+        "input": "دورة طلب حقيقية: loading ثم thinking ثم reply/success",
+        "action": "إرسال رسالة عبر الشات الحقيقي ومراقبة نص الحالة المرئي وaria-live",
+        "expect": "كل انتقال منطقي يظهر بالتسمية الصحيحة في #mimoState/#mimoChip؛ لا ادعاء بتغير ملامح صورة ميمو الثابتة"
+      },
+      "rejection": {
+        "input": "طلب يفشل فعليًا أو انتقال حالة غير معروف من واجهة الاستخدام",
+        "action": "إحداث رفض backend حقيقي أو تمرير حالة غير صالحة عبر مسار التحكم العام إن كان مكشوفًا للمستخدم",
+        "expect": "حالة اعتذار/بديل مرئي، لا يبقى مؤشر نجاح قديم ولا يعرض label غير معروف"
+      }
+    },
+    {
+      "agentId": "mimo",
+      "senseId": "mimo:المشهد",
+      "name": "المشهد",
+      "target": "mimo-3d.html ومشهد ميمو في chat.html؛ أصل الصورة والأصول المرتبطة",
+      "success": {
+        "input": "فتح home.html ثم chat.html في Chromium حقيقي",
+        "action": "انتظار تحميل موارد الصورة وفحص naturalWidth/naturalHeight وcomplete وgetBoundingClientRect على عناصر صورة ميمو الفعلية",
+        "expect": "الأصل الصحيح يُحمّل ويظهر داخل المشهد بحجم مرئي، ولا توجد صورة مكسورة أو asset بديل غير مقصود"
+      },
+      "rejection": {
+        "input": "استجابة 404 فعلية لأصل مطلوب أو عنصر صورة لا يملك أبعادًا صالحة",
+        "action": "رصد فشل تحميل resource حقيقي من السيرفر/الملف، دون اعتراض request أو حقن صورة بديلة",
+        "expect": "تسجيل فشل المشهد وإظهار fallback الموجود فعليًا إن وجد؛ لا يُعلن نجاح العرض"
+      }
+    },
+    {
+      "agentId": "mimo",
+      "senseId": "mimo:الحالة",
+      "name": "الحالة",
+      "target": "mimo-chat-state.js createMimoChatState/startRequest/settle + onState renderer",
+      "success": {
+        "input": "طلبان متتاليان حقيقيان من الشات مع اكتمال الأحدث أولًا",
+        "action": "إرسال الطلبين عبر UI ثم مراقبة callbacks والحالة المرئية",
+        "expect": "الحالة الأحدث وحدها تحكم العرض؛ reply/success/error ينهي الطلب مرة واحدة، ولا يستبدل الطلب القديم حالة الطلب الأحدث"
+      },
+      "rejection": {
+        "input": "محاولة تسوية طلب قديم بعد بدء طلب أحدث، أو تكرار settle للطلب نفسه",
+        "action": "تحقيق الترتيب عبر طلبات UI فعلية وإعادة إكمال الطلب القديم إن استمر، ثم مراقبة DOM",
+        "expect": "رفض الانتقال القديم/المكرر وعدم تغيير الحالة الحالية أو إعادة ضبط مؤقت الطلب الأحدث"
+      }
+    },
+    {
+      "agentId": "horus",
+      "senseId": "horus:الأخطاء",
+      "name": "الأخطاء",
+      "target": "horus-eye.html #incidents؛ installErrorCapture وjoker.horus.incidents.v1",
+      "success": {
+        "input": "خطأ JavaScript غير حساس مولد من صفحة اختبار فعلية ضمن browser run",
+        "action": "تشغيل خطأ متعمد من صفحة الاختبار نفسها ثم فتح/تحديث لوحة حورس وقراءة سجل الحوادث",
+        "expect": "ظهور incident واحد بنوع/حالة/رمز/وقت صحيحين في اللوحة والتخزين؛ دون تسجيل نص الرسالة أو stack يحوي أسرارًا"
+      },
+      "rejection": {
+        "input": "رفض Promise مضبوط غير معالج أو حدث خطأ لا يحمل حقولًا آمنة",
+        "action": "إحداث الحدث في صفحة اختبار المتصفح ومراجعة السجل الفعلي",
+        "expect": "التقاط الحدث مع تنقيح الحقول؛ رفض أو حذف المحتوى غير الآمن وعدم إظهار بيانات حساسة"
+      }
+    },
+    {
+      "agentId": "horus",
+      "senseId": "horus:الشبكة والمزود",
+      "name": "الشبكة والمزود",
+      "target": "horus-eye.html #keyCheck؛ GET /api/health الحقيقي وJokerHorusMonitor",
+      "success": {
+        "input": "خدمة health الفعلية على origin الاختبار المعتمد",
+        "action": "ضغط #keyCheck من حورس والسماح بطلب GET /api/health الحقيقي بلا interception أو local stub",
+        "expect": "تطابق status HTTP ونتيجة المزود المعروضة مع الاستجابة الفعلية، دون كشف المفتاح"
+      },
+      "rejection": {
+        "input": "فشل اتصال حقيقي أو HTTP status غير ناجح من endpoint الحقيقي",
+        "action": "اختبار offline للمتصفح أو endpoint غير متاح فعليًا دون استبدال response",
+        "expect": "عرض unavailable/error مطابق للحالة، وعدم تحويل timeout أو 4xx/5xx إلى healthy"
+      }
+    },
+    {
+      "agentId": "horus",
+      "senseId": "horus:الهوية",
+      "name": "الهوية",
+      "target": "horus-eye.html #agentBoard و#agents؛ joker-sensory-registry.js",
+      "success": {
+        "input": "معرف وكيل موجود في سجل الحواس",
+        "action": "فتح بطاقة الوكيل الفعلية ومقارنة المعرف والاسم والدور المعروض بمصدر registry المحمّل",
+        "expect": "تطابق ثلاثي للمعرف والاسم والدور في DOM مع سجل المصدر"
+      },
+      "rejection": {
+        "input": "معرف وكيل غير موجود أو بطاقة ببيانات لا تطابق السجل",
+        "action": "استخدام رابط agent غير معروف من واجهة حورس أو رصد بطاقة تالفة في بيانات الصفحة الفعلية",
+        "expect": "عدم إنشاء هوية بديلة أو مطابقة تقريبية؛ إظهار not found/mismatch"
+      }
+    },
+    {
+      "agentId": "horus",
+      "senseId": "horus:التوجيه",
+      "name": "التوجيه",
+      "target": "horus-eye.html وروابط .horus-nav وchat.html؛ location/path observation",
+      "success": {
+        "input": "مسارات chat.html وhorus-eye.html",
+        "action": "التنقل عبر الروابط الفعلية ثم browser back/forward",
+        "expect": "المسار المعروض في حورس يطابق location.pathname الحالي في كل خطوة"
+      },
+      "rejection": {
+        "input": "مسار مجهول أو انتقال فاشل فعليًا",
+        "action": "فتح رابط غير صالح داخل origin ومراقبة اللوحة",
+        "expect": "إظهار route غير معروف/فشل تنقل وعدم إبقاء آخر route على أنه الحالي"
+      }
+    },
+    {
+      "agentId": "horus",
+      "senseId": "horus:الخصوصية",
+      "name": "الخصوصية",
+      "target": "joker-horus-monitor.js redact وhorus-eye.html #incidents / evidence views",
+      "success": {
+        "input": "رسالة تحتوي marker غير سري فريد وبيانات metadata مسموحة",
+        "action": "تمرير الحدث عبر المسار الفعلي ثم فحص localStorage واللوحة وملف evidence",
+        "expect": "ظهور metadata المسموح فقط وعدم ظهور نص الرسالة في أي سجل أو DOM أو artifact"
+      },
+      "rejection": {
+        "input": "نص يحتوي token/password/API-key pattern تجريبي غير صالح للاستخدام",
+        "action": "إرسال البيانات عبر مسار الحدث الفعلي ثم فحص كل مخازن الحوادث والأدلة",
+        "expect": "تنقيح/حذف القيمة السرية كاملة؛ فشل الاختبار فور العثور على أي جزء من marker الحساس"
+      }
+    },
+    {
+      "agentId": "horus",
+      "senseId": "horus:المفاتيح",
+      "name": "المفاتيح",
+      "target": "horus-eye.html #keyCheck وkeyState؛ JokerHorusMonitor.health",
+      "success": {
+        "input": "وجود إعداد مزود في بيئة CI السرية دون قراءة قيمته أو طباعتها",
+        "action": "تنفيذ فحص الحالة الحقيقي من واجهة حورس ومراجعة DOM والlogs والartifact",
+        "expect": "عرض configured/missing فقط، مع عدم ظهور قيمة المفتاح أو بادئة/لاحقة منه في DOM أو console أو network log أو artifact"
+      },
+      "rejection": {
+        "input": "إعداد غير موجود أو health check يرفض بسبب غياب الإعداد",
+        "action": "تشغيل حالة CI منفصلة بلا secret أو عبر بيئة آمنة لا تحتوي المفتاح",
+        "expect": "عرض missing/unavailable دون استنتاج configured، ودون تسريب أي قيمة أو placeholder"
+      }
+    }
+  ]
+}
