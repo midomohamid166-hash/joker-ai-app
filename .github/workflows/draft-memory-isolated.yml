@@ -1,8 +1,6 @@
 name: Draft isolated memory RLS test
 on:
-  push:
-    branches:
-      - batch/joker-matrix-five-groups
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
