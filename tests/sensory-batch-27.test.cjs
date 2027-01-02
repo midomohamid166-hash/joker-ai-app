@@ -18,6 +18,24 @@ function runtimeFixture(){
 }
 
 function reg(agent,sense){const d=JSON.parse(src.registry.match(/const DATA=(\{[\s\S]*?\});/)[1]);const a=d.agents.find(x=>x.id===agent);assert.ok(a);const s=a.senses.find(x=>x.name===sense);assert.ok(s,agent+" / "+sense);return s;}
+test("Runtime / candidate evidence cannot promote official approvals",async()=>{
+ const f=runtimeFixture(),rt=f.c.JokerSensoryRuntime;
+ const before=rt.snapshot().verifiedCount;
+ rt.registerCheck("joker","الذاكرة",()=>({passed:true,source:"test.controlled.behavior",expected:"same",actual:"same",details:"controlled behavioral probe"}));
+ const result=await rt.runCheck("joker","الذاكرة");
+ assert.equal(result.passed,false);
+ assert.equal(result.candidate,true);
+ assert.equal(result.reason,"independent_evidence_review_required");
+ assert.equal(rt.snapshot().verifiedCount,before);
+ assert.equal(rt.forAgent("joker").senses.find(s=>s.name==="الذاكرة").status,"planned_not_tested");
+});
+test("Runtime / rejects mismatched expected and actual evidence",async()=>{
+ const rt=runtimeFixture().c.JokerSensoryRuntime;
+ rt.registerCheck("joker","الذاكرة",()=>({passed:true,source:"test.mismatch",expected:"expected",actual:"different"}));
+ const result=await rt.runCheck("joker","الذاكرة");
+ assert.equal(result.passed,false);
+ assert.equal(result.reason,"functional_assertion_failed");
+});
 const joker=[
  ["العين",()=>assert.fail("NOT PROVEN: no image is supplied, processed, or compared against an expected visual result")],
  ["الودن",()=>assert.fail("NOT PROVEN: SpeechRecognition is not invoked and a recognized transcript is not asserted")],
