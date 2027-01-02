@@ -69,6 +69,47 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
       "the actual Joker voice button must obtain a live browser microphone audio track");
     report.senses.microphoneCapture = { status: "PASS", source: "actual-voice-button-getUserMedia-stream", events: microphoneEvidence };
 
+    // SpeechRecognition is evaluated separately from microphone capture. A live
+    // MediaStream is not proof that Arabic speech was recognized.
+    const recognitionCapability = await page.evaluate(() => ({
+      supported: typeof (window.SpeechRecognition || window.webkitSpeechRecognition) === "function"
+    }));
+    let recognitionStarted = false;
+    if (recognitionCapability.supported) {
+      try {
+        await page.waitForFunction(() => window.JokerSensoryRuntime?.recent?.().some(item =>
+          item.channel === "audio" && (
+            item.meta?.source === "joker.speech.recognition.start" ||
+            item.meta?.source === "joker.speech.recognition.error"
+          )
+        ), { timeout: 8000 });
+      } catch (_) {}
+      recognitionStarted = await page.evaluate(() => window.JokerSensoryRuntime?.recent?.().some(item =>
+        item.channel === "audio" && item.meta?.source === "joker.speech.recognition.start" &&
+        item.meta?.status === "observed"
+      ) === true);
+    }
+    const recognitionEvidence = await page.evaluate(() => window.JokerSensoryRuntime?.recent?.()
+      .filter(item => item.channel === "audio" && (
+        item.meta?.source === "joker.speech.recognition.start" ||
+        item.meta?.source === "joker.speech.recognition.error"
+      ))
+      .map(item => ({ source: item.meta.source, actual: item.meta.actual, status: item.meta.status })) || []);
+    report.senses.earRecognition = {
+      status: "PARTIAL",
+      source: "actual-voice-button-speech-recognition-capability",
+      supported: recognitionCapability.supported,
+      recognitionStarted,
+      transcriptReceived: false,
+      reason: !recognitionCapability.supported
+        ? "browser_speech_recognition_unsupported"
+        : recognitionStarted
+          ? "recognition_started_but_no_real_spoken_transcript_was_supplied"
+          : "recognition_did_not_start_or_browser_service_unavailable",
+      events: recognitionEvidence,
+      note: "No synthetic transcript is injected; this cannot pass the Arabic speech-recognition acceptance test."
+    };
+
     const placeEvidence = await page.evaluate(() => {
       const composer = document.getElementById("composer");
       const event = window.JokerSensoryRuntime?.recent?.().find(item =>
@@ -283,10 +324,10 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     };
     report.summary = {
       passed: Object.values(report.senses).filter(item => item.status === "PASS").length,
-      partial: 0,
-      blocked: 0,
-      failed: 0,
-      note: "Development-only local-model proofs; official agent/sense approvals are unchanged."
+      partial: Object.values(report.senses).filter(item => item.status === "PARTIAL").length,
+      blocked: Object.values(report.senses).filter(item => item.status === "BLOCKED").length,
+      failed: Object.values(report.senses).filter(item => item.status === "FAIL").length,
+      note: "Development-only local-model proofs; speech recognition remains partial without a real spoken Arabic transcript; official agent/sense approvals are unchanged."
     };
     fs.writeFileSync(path.join(root, "report.json"), JSON.stringify(report, null, 2));
     report.apiRequests = apiRequests;
