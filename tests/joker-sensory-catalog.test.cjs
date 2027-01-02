@@ -44,7 +44,7 @@ test("missing definition or missing evidence is classified incomplete and cannot
 test("chat prompt reads the catalog and no longer falls back to legacy lab sensory names",()=>{
  const fs=require("node:fs");
  const chat=fs.readFileSync(require("node:path").join(__dirname,"..","api","chat.js"),"utf8");
- assert.match(chat,/JokerSensoryCatalog\.report\(sensoryData\)/);
+ assert.match(chat,/JokerSensoryCatalog\.report\(sensoryData\)/);\n assert.match(chat,/JokerSensoryCatalog\.answer\(sensoryData\)/);\n assert.match(chat,/Joker Sensory Registry/);
  assert.match(chat,/الحواس تُقرأ حصريًا من joker-sensory-registry\.js/);
  assert.doesNotMatch(chat,/تعريف الحواس غير مكتمل في السجل؛ لا تخترع أسماء أو عددًا/);
 });
