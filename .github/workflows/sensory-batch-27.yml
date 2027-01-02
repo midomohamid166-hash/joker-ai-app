@@ -1,0 +1,45 @@
+name: Joker sensory batch 27 and recheck 20
+on:
+  push:
+    branches:
+      - batch/joker-five-agents-chat
+    paths:
+      - 'tests/sensory-batch-27.test.cjs'
+      - '.github/workflows/sensory-batch-27.yml'
+      - 'joker-sensory-registry.js'
+      - 'joker-sensory-runtime.js'
+      - 'mimo-*.js'
+      - 'joker-memory.js'
+      - 'joker-understanding.js'
+      - 'joker-horus-*.js'
+      - 'horus-eye.html'
+      - 'chat.html'
+      - 'lib/joker-specialist-executors.js'
+permissions:
+  contents: read
+jobs:
+  sensory-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run sensory checks
+        run: |
+          mkdir -p test-results/sensory-batch
+          node --test --test-reporter=tap tests/sensory-batch-27.test.cjs | tee test-results/sensory-batch/results.tap
+      - name: Verify Vercel draft guard
+        run: |
+          node -e "const fs=require('fs');const v=require('./vercel.json');const branch='batch/joker-five-agents-chat';const enabled=v.git?.deploymentEnabled||{};const allowed=enabled[branch]??enabled['*'];if(allowed!==false)throw new Error('Vercel branch guard is not disabled');fs.writeFileSync('test-results/sensory-batch/manifest.json',JSON.stringify({commit:process.env.GITHUB_SHA,branch,vercelDeploymentEnabled:allowed,previewExpected:false,production:false},null,2))"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-sensory-batch-27
+          path: test-results/sensory-batch/
+          if-no-files-found: error
+          retention-days: 30
