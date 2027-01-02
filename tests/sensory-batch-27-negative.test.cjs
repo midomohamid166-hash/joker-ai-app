@@ -67,9 +67,10 @@ test("Negative / Joker / الجودة",async()=>{
  const r=await f.rt.runCheck("joker","الجودة");assert.equal(r.passed,false);assert.equal(r.reason,"check_threw");
 });
 test("Negative / Mimo / التعبير",()=>{
- const events=[];const c=run(src.mimoState,context({JokerSensoryRuntime:{observe:(ch,m)=>events.push(m)}}));
- const m=c.createMimoChatState({onState:()=>false,setTimer:()=>1,clearTimer(){}});
+ const events=[],rendered=[];const c=run(src.mimoState,context({JokerSensoryRuntime:{observe:(ch,m)=>events.push(m)}}));
+ const m=c.createMimoChatState({onState:(state)=>{rendered.push(state);return false;},setTimer:()=>1,clearTimer(){}});
  assert.doesNotThrow(()=>m.startRequest().error());assert.equal(m.state,"sorry");
+ assert.deepEqual(rendered,["loading","sorry"]);
  assert.equal(events.some(e=>e.source==="mimo.chat.state.render"),false,"failed render must not be recorded as a rendered expression");
 });
 test("Negative / Mimo / الصوت",async()=>{
@@ -114,4 +115,47 @@ test("Negative / Horus / التوجيه",()=>{
 test("Negative / Horus / الواجهة",()=>{
  const c=run(src.horus,context());const r=c.JokerHorusMonitor.inspectDashboard(null,{getData:()=>({agents:[]})});
  assert.equal(r.passed,false);assert.equal(r.renderedAgents,0);assert.equal(r.renderedSenses,0);
+});
+
+test("Negative / Joker / التوازن والفيزياء",()=>{
+ const f=runtimeFixture();f.c.innerWidth=200;
+ const event=f.rt.recent().find(e=>e.meta.source==="joker.composer.viewport");
+ assert.ok(event,"viewport geometry check must execute");
+ assert.equal(event.meta.status,"mismatch");
+ assert.equal(event.meta.actual,"outside");
+});
+test("Negative / Horus / الهوية",()=>{
+ const c=run(src.horus,context());
+ assert.equal(c.JokerHorusMonitor.compareIdentity({dataset:{agentId:"joker",agentName:"جوكر"}},{id:"mimo",name:"ميمو"}),false);
+});
+test("Negative / Horus / الخصوصية",()=>{
+ const c=run(src.horus,context());
+ const safe=c.JokerHorusMonitor.redact({password:"plain-secret",nested:{token:"Bearer abcdefghijklmnop"}});
+ assert.equal(safe.password,"[REDACTED]");
+ assert.equal(safe.nested.token,"[REDACTED]");
+});
+test("Negative / Horus / المفاتيح",()=>{
+ const c=run(src.horus,context());
+ const safe=c.JokerHorusMonitor.safeKeyCounts({keyCounts:{groq:{configured:-4},gemini:{configured:"not-a-number"},openrouter:{configured:2},secret:{configured:9}}});
+ assert.deepEqual(JSON.parse(JSON.stringify(safe)),{groq:{configured:0},gemini:{configured:0},openrouter:{configured:2}});
+});
+test("Negative / Horus / الموظفين",()=>{
+ const c=run(src.horus,context());
+ const registry={getData:()=>({agents:[{id:"joker",name:"جوكر",senses:[{name:"العين"}]}]})};
+ const board={querySelectorAll:()=>[{dataset:{agentId:"impostor",agentName:"موظف"}}]};
+ const result=c.JokerHorusMonitor.inspectDashboard(board,registry,board);
+ assert.equal(result.passed,false);
+ assert.equal(result.agents,1);
+ assert.equal(result.renderedAgents,1);
+ assert.equal(c.JokerHorusMonitor.compareIdentity(board.querySelectorAll()[0],{id:"joker",name:"جوكر"}),false);
+});
+test("Negative / Horus / النشر",async()=>{
+ const c=run(src.horus,context());
+ await assert.rejects(c.JokerHorusMonitor.health(async()=>({ok:true,status:200,json:async()=>({ok:false,commitSha:"not-a-sha"})})),/HTTP 200/);
+});
+test("Negative / Horus / الحماية",()=>{
+ const c=run(src.horus,context());
+ const safe=c.JokerHorusMonitor.redact({authorization:"Bearer super-secret-token-value",api_key:"gsk_abcdefghijklmnop"});
+ assert.equal(safe.authorization,"[REDACTED]");
+ assert.equal(safe.api_key,"[REDACTED]");
 });
