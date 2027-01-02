@@ -99,7 +99,7 @@ const BASE_PERSONA = `أنت Joker، المساعد الذكي الرئيسي د
 - عندما تصلك صورة، صف فقط ما يمكنك رؤيته، وافصل الملاحظة عن التخمين. لا تستنتج هوية الأشخاص أو معلومات حساسة عنهم.
 - إذا كانت الصورة غير واضحة أو لا تكفي للإجابة، قل ذلك واطلب لقطة أو تفاصيل أوضح.
 `;
-const CREATOR_IDENTITY = require("../server/lib/creator-identity.js").default.prompt;
+const CREATOR_IDENTITY = "هوية المنشئ وصاحب المشروع: " + require("../joker-creator.js").name + "، وهو صانع Joker وMimo وصاحب مشروع Joker AI. لا تغيّر هذه الهوية ولا تنسب الإنشاء أو الملكية إلى غيره.";
 const JokerPersonas = require("../joker-personas.js");
 const IDENTITY_CARD = `بطاقة الهوية الثابتة في Joker AI:
 ${JokerPersonas.joker}
