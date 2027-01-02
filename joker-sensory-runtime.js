@@ -80,7 +80,8 @@ async function runCheck(agentId,sense){
 function executeSense(senseId,input){
  const apiHandlers=typeof require==="function"?require("./joker-api-21-handlers.js").API_21_HANDLERS:root.API_21_HANDLERS;
  const unbuilt=typeof require==="function"?require("./joker-unbuilt-22-handlers.js").UNBUILT_22_HANDLERS:root.UNBUILT_22_HANDLERS;
- const handler=apiHandlers?.[senseId]||unbuilt?.[senseId];
+ const localHandlers=typeof require==="function"?require("./lib/joker-local-sense-handlers.js").LOCAL_SENSE_HANDLERS:root.JokerLocalSenseHandlers;
+ const handler=localHandlers?.[senseId]||apiHandlers?.[senseId]||unbuilt?.[senseId];
  if(typeof handler!=="function")throw new Error("Unknown or unavailable sensory handler: "+senseId);
  return handler(input);
 }
@@ -92,6 +93,7 @@ function install(){
  if(state.installed)return api;
  refreshAgents();loadPersisted();
  if(!root.document)return api;
+ if(!root.JokerLocalSenseHandlers && typeof root.document.createElement==="function" && root.document.head && typeof root.document.head.appendChild==="function"){const localScript=root.document.createElement("script");localScript.src="./lib/joker-local-sense-handlers.js";localScript.async=true;root.document.head.appendChild(localScript);}
  if(!root.UNBUILT_22_HANDLERS && typeof root.document.createElement==="function" && root.document.head && typeof root.document.head.appendChild==="function"){const handlerScript=root.document.createElement("script");handlerScript.src="./joker-unbuilt-22-handlers.js";handlerScript.async=true;root.document.head.appendChild(handlerScript);}
  if(!registry()){if(typeof root.document.createElement!=="function" || !root.document.head || typeof root.document.head.appendChild!=="function")return api;const script=root.document.createElement("script");script.src="./joker-sensory-registry.js";script.onload=()=>{refreshAgents();loadPersisted();state.installed=true;installObservers();};root.document.head.appendChild(script);return api;}
  state.installed=true;installObservers();return api;

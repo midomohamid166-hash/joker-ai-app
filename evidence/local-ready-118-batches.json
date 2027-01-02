@@ -4,13 +4,12 @@
   "sourceCommit": "32a6e214e683eb42c134a46055695145c9f19e52",
   "title": "Local-ready sensory batches",
   "total": 118,
-  "batchCount": 5,
+  "batchCount": 4,
   "batchSizes": [
-    24,
-    24,
-    24,
-    23,
-    23
+    30,
+    30,
+    30,
+    28
   ],
   "policy": {
     "excludeStudio": true,
@@ -49,18 +48,24 @@
         "staff-2:قراءة اللافتات",
         "staff-2:تمييز الخامات",
         "staff-2:قياس الأبعاد",
-        "staff-2:تحديد الموقع"
+        "staff-2:تحديد الموقع",
+        "staff-2:حركة الأبواب",
+        "staff-2:الإضاءة",
+        "staff-2:ذاكرة المباني",
+        "staff-2:فهم الطلب",
+        "staff-2:فحص الجودة",
+        "staff-3:رؤية المشهد"
       ],
       "agents": [
         "joker",
         "mimo",
         "horus",
         "staff-1",
-        "staff-2"
+        "staff-2",
+        "staff-3"
       ],
       "testFiles": [
-        "tests/sensory-batch-27.test.cjs",
-        "tests/lab-visual-specialists.test.cjs"
+        "tests/local-ready-batch-runner.cjs"
       ],
       "senses": [
         {
@@ -248,49 +253,7 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        }
-      ]
-    },
-    {
-      "batch": 2,
-      "batchId": "local-ready-02",
-      "senseIds": [
-        "staff-2:حركة الأبواب",
-        "staff-2:الإضاءة",
-        "staff-2:ذاكرة المباني",
-        "staff-2:فهم الطلب",
-        "staff-2:فحص الجودة",
-        "staff-3:رؤية المشهد",
-        "staff-3:قراءة التضاريس",
-        "staff-3:تحديد المواقع",
-        "staff-3:قياس المسافات",
-        "staff-3:إدراك العمق",
-        "staff-3:الحركة",
-        "staff-3:الطقس",
-        "staff-3:ذاكرة العالم",
-        "staff-3:ترتيب الأحداث",
-        "staff-3:فحص الجودة",
-        "staff-4:رؤية التشريح",
-        "staff-4:تمييز الفرو",
-        "staff-4:سماع الأصوات",
-        "staff-4:وضعيات الجسم",
-        "staff-4:تحديد الموقع",
-        "staff-4:الحركة",
-        "staff-4:التوازن",
-        "staff-4:ذاكرة الأنواع",
-        "staff-4:التعبير"
-      ],
-      "agents": [
-        "staff-2",
-        "staff-3",
-        "staff-4"
-      ],
-      "testFiles": [
-        "tests/lab-visual-specialists.test.cjs",
-        "tests/lab-world-animal.test.cjs",
-        "tests/lab-world-animal-batch.test.cjs"
-      ],
-      "senses": [
+        },
         {
           "senseId": "staff-2:حركة الأبواب",
           "agentId": "staff-2",
@@ -338,7 +301,54 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "batchId": "local-ready-02",
+      "senseIds": [
+        "staff-3:قراءة التضاريس",
+        "staff-3:تحديد المواقع",
+        "staff-3:قياس المسافات",
+        "staff-3:إدراك العمق",
+        "staff-3:الحركة",
+        "staff-3:الطقس",
+        "staff-3:ذاكرة العالم",
+        "staff-3:ترتيب الأحداث",
+        "staff-3:فحص الجودة",
+        "staff-4:رؤية التشريح",
+        "staff-4:تمييز الفرو",
+        "staff-4:سماع الأصوات",
+        "staff-4:وضعيات الجسم",
+        "staff-4:تحديد الموقع",
+        "staff-4:الحركة",
+        "staff-4:التوازن",
+        "staff-4:ذاكرة الأنواع",
+        "staff-4:التعبير",
+        "staff-4:فحص الجودة",
+        "staff-5:رؤية التفاصيل",
+        "staff-5:تمييز الألوان",
+        "staff-5:إدراك الملمس",
+        "staff-5:قياس الانعكاس",
+        "staff-5:الإضاءة",
+        "staff-5:تحديد السطح",
+        "staff-5:الحركة",
+        "staff-5:ذاكرة الخامات",
+        "staff-5:فهم المواصفات",
+        "staff-5:فحص الجودة",
+        "staff-6:رؤية الطقس"
+      ],
+      "agents": [
+        "staff-3",
+        "staff-4",
+        "staff-5",
+        "staff-6"
+      ],
+      "testFiles": [
+        "tests/local-ready-batch-runner.cjs"
+      ],
+      "senses": [
         {
           "senseId": "staff-3:قراءة التضاريس",
           "agentId": "staff-3",
@@ -482,52 +492,7 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        }
-      ]
-    },
-    {
-      "batch": 3,
-      "batchId": "local-ready-03",
-      "senseIds": [
-        "staff-4:فحص الجودة",
-        "staff-5:رؤية التفاصيل",
-        "staff-5:تمييز الألوان",
-        "staff-5:إدراك الملمس",
-        "staff-5:قياس الانعكاس",
-        "staff-5:الإضاءة",
-        "staff-5:تحديد السطح",
-        "staff-5:الحركة",
-        "staff-5:ذاكرة الخامات",
-        "staff-5:فهم المواصفات",
-        "staff-5:فحص الجودة",
-        "staff-6:رؤية الطقس",
-        "staff-6:تمييز الضوء",
-        "staff-6:سماع البيئة",
-        "staff-6:قياس الرياح",
-        "staff-6:تحديد المكان",
-        "staff-6:إدراك الفصول",
-        "staff-6:حركة المطر والثلج",
-        "staff-6:ذاكرة المناخ",
-        "staff-6:توقيت المؤثرات",
-        "staff-6:فحص الجودة",
-        "staff-7:قراءة الخرائط",
-        "staff-7:تحديد الإحداثيات",
-        "staff-7:قياس المسافات"
-      ],
-      "agents": [
-        "staff-4",
-        "staff-5",
-        "staff-6",
-        "staff-7"
-      ],
-      "testFiles": [
-        "tests/lab-world-animal.test.cjs",
-        "tests/lab-world-animal-batch.test.cjs",
-        "tests/lab-material-environment.test.cjs",
-        "tests/lab-material-environment-batch.test.cjs",
-        "tests/map-specialist-runtime.test.cjs"
-      ],
-      "senses": [
+        },
         {
           "senseId": "staff-4:فحص الجودة",
           "agentId": "staff-4",
@@ -623,7 +588,54 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "batchId": "local-ready-03",
+      "senseIds": [
+        "staff-6:تمييز الضوء",
+        "staff-6:سماع البيئة",
+        "staff-6:قياس الرياح",
+        "staff-6:تحديد المكان",
+        "staff-6:إدراك الفصول",
+        "staff-6:حركة المطر والثلج",
+        "staff-6:ذاكرة المناخ",
+        "staff-6:توقيت المؤثرات",
+        "staff-6:فحص الجودة",
+        "staff-7:قراءة الخرائط",
+        "staff-7:تحديد الإحداثيات",
+        "staff-7:قياس المسافات",
+        "staff-7:إدراك الاتجاهات",
+        "staff-7:كشف العوائق",
+        "staff-7:تتبع المسارات",
+        "staff-7:تحليل التضاريس",
+        "staff-7:ذاكرة المواقع",
+        "staff-7:فهم التعليمات",
+        "staff-7:فحص الدقة",
+        "staff-8:رؤية الهيكل",
+        "staff-8:قراءة الحركات",
+        "staff-8:إدراك المفاصل",
+        "staff-8:سماع التوقيت",
+        "staff-8:اللمس والتفاعل",
+        "staff-8:التوازن",
+        "staff-8:الفيزياء",
+        "staff-8:ذاكرة الحركات",
+        "staff-8:مزامنة الإيقاع",
+        "staff-8:فحص الأداء",
+        "staff-9:سماع الأصوات"
+      ],
+      "agents": [
+        "staff-6",
+        "staff-7",
+        "staff-8",
+        "staff-9"
+      ],
+      "testFiles": [
+        "tests/local-ready-batch-runner.cjs"
+      ],
+      "senses": [
         {
           "senseId": "staff-6:تمييز الضوء",
           "agentId": "staff-6",
@@ -719,49 +731,7 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        }
-      ]
-    },
-    {
-      "batch": 4,
-      "batchId": "local-ready-04",
-      "senseIds": [
-        "staff-7:إدراك الاتجاهات",
-        "staff-7:كشف العوائق",
-        "staff-7:تتبع المسارات",
-        "staff-7:تحليل التضاريس",
-        "staff-7:ذاكرة المواقع",
-        "staff-7:فهم التعليمات",
-        "staff-7:فحص الدقة",
-        "staff-8:رؤية الهيكل",
-        "staff-8:قراءة الحركات",
-        "staff-8:إدراك المفاصل",
-        "staff-8:سماع التوقيت",
-        "staff-8:اللمس والتفاعل",
-        "staff-8:التوازن",
-        "staff-8:الفيزياء",
-        "staff-8:ذاكرة الحركات",
-        "staff-8:مزامنة الإيقاع",
-        "staff-8:فحص الأداء",
-        "staff-9:سماع الأصوات",
-        "staff-9:تمييز النغمات",
-        "staff-9:قياس التردد",
-        "staff-9:قياس مستوى الصوت",
-        "staff-9:تحديد الاتجاه",
-        "staff-9:كشف الضوضاء"
-      ],
-      "agents": [
-        "staff-7",
-        "staff-8",
-        "staff-9"
-      ],
-      "testFiles": [
-        "tests/map-specialist-runtime.test.cjs",
-        "tests/lab-animation-qa.test.cjs",
-        "tests/lab-animation-qa-batch.test.cjs",
-        "tests/audio-specialist-runtime.test.cjs"
-      ],
-      "senses": [
+        },
         {
           "senseId": "staff-7:إدراك الاتجاهات",
           "agentId": "staff-7",
@@ -905,7 +875,52 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "batchId": "local-ready-04",
+      "senseIds": [
+        "staff-9:تمييز النغمات",
+        "staff-9:قياس التردد",
+        "staff-9:قياس مستوى الصوت",
+        "staff-9:تحديد الاتجاه",
+        "staff-9:كشف الضوضاء",
+        "staff-9:مزامنة الصوت",
+        "staff-9:ذاكرة المقاطع",
+        "staff-9:فهم الكلام",
+        "staff-9:فحص الجودة",
+        "staff-10:رؤية العيوب",
+        "staff-10:سماع الأخطاء",
+        "staff-10:اختبار التفاعل",
+        "staff-10:فحص الموقع",
+        "staff-10:تتبع الحركة",
+        "staff-10:اختبار الفيزياء",
+        "staff-10:استرجاع الذاكرة",
+        "staff-10:فحص اللغة",
+        "staff-10:قياس التوقيت",
+        "staff-10:اعتماد الجودة",
+        "quality-testing:رؤية العيوب",
+        "quality-testing:فهم المتطلبات",
+        "quality-testing:اختبار التفاعل",
+        "quality-testing:اكتشاف الأخطاء",
+        "quality-testing:قياس الأداء",
+        "quality-testing:إعادة الاختبار",
+        "quality-testing:توثيق الأدلة",
+        "project-security:تدقيق التغييرات",
+        "project-security:الاستجابة للحوادث"
+      ],
+      "agents": [
+        "staff-9",
+        "staff-10",
+        "quality-testing",
+        "project-security"
+      ],
+      "testFiles": [
+        "tests/local-ready-batch-runner.cjs"
+      ],
+      "senses": [
         {
           "senseId": "staff-9:تمييز النغمات",
           "agentId": "staff-9",
@@ -945,52 +960,7 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
-        }
-      ]
-    },
-    {
-      "batch": 5,
-      "batchId": "local-ready-05",
-      "senseIds": [
-        "staff-9:مزامنة الصوت",
-        "staff-9:ذاكرة المقاطع",
-        "staff-9:فهم الكلام",
-        "staff-9:فحص الجودة",
-        "staff-10:رؤية العيوب",
-        "staff-10:سماع الأخطاء",
-        "staff-10:اختبار التفاعل",
-        "staff-10:فحص الموقع",
-        "staff-10:تتبع الحركة",
-        "staff-10:اختبار الفيزياء",
-        "staff-10:استرجاع الذاكرة",
-        "staff-10:فحص اللغة",
-        "staff-10:قياس التوقيت",
-        "staff-10:اعتماد الجودة",
-        "quality-testing:رؤية العيوب",
-        "quality-testing:فهم المتطلبات",
-        "quality-testing:اختبار التفاعل",
-        "quality-testing:اكتشاف الأخطاء",
-        "quality-testing:قياس الأداء",
-        "quality-testing:إعادة الاختبار",
-        "quality-testing:توثيق الأدلة",
-        "project-security:تدقيق التغييرات",
-        "project-security:الاستجابة للحوادث"
-      ],
-      "agents": [
-        "staff-9",
-        "staff-10",
-        "quality-testing",
-        "project-security"
-      ],
-      "testFiles": [
-        "tests/audio-specialist-runtime.test.cjs",
-        "tests/lab-animation-qa.test.cjs",
-        "tests/lab-animation-qa-batch.test.cjs",
-        "tests/quality-runner.test.cjs",
-        "server/tests/security-runner.test.cjs",
-        "server/tests/project-security-runtime.test.cjs"
-      ],
-      "senses": [
+        },
         {
           "senseId": "staff-9:مزامنة الصوت",
           "agentId": "staff-9",
@@ -1234,5 +1204,13 @@
       "server/tests/security-runner.test.cjs",
       "server/tests/project-security-runtime.test.cjs"
     ]
+  },
+  "revisedAt": "2027-01-02",
+  "executionPolicy": {
+    "batchOrder": "30+30+30+28",
+    "oldFiveBatchLayout": "cancelled",
+    "officialApprovalCountUnchanged": 73,
+    "executionEvidence": "Each sense requires one passing valid-input execution and one independently rejected invalid-input execution through JokerSensoryRuntime.executeSense. Test inputs are deterministic domain cases, not mocked services. Physical/browser-dependent behavior remains explicitly out of scope unless exercised on its real runtime.",
+    "noMockOrStub": true
   }
 }

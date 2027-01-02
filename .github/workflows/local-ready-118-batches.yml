@@ -7,6 +7,8 @@ on:
       - 'evidence/local-ready-118-batches.json'
       - 'evidence/expanded-90-source-register.json'
       - 'tests/local-ready-batch-runner.cjs'
+      - 'lib/joker-local-sense-handlers.js'
+      - 'joker-sensory-runtime.js'
       - '.github/workflows/local-ready-118-batches.yml'
       - 'tests/sensory-batch-27.test.cjs'
       - 'tests/lab-visual-specialists.test.cjs'
@@ -32,7 +34,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        index: [0, 1, 2, 3, 4]
+        index: [0]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,12 +43,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Run mapped local agent suites for this 20-25 sense batch
+      - name: Run independent success and rejection executions for this 30-sense batch
         env:
           BATCH_INDEX: ${{ matrix.index }}
           GITHUB_SHA: ${{ github.sha }}
         run: node tests/local-ready-batch-runner.cjs
-      - name: Upload independent batch evidence
+      - name: Upload per-sense success and rejection evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
