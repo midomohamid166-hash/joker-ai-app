@@ -66,8 +66,9 @@
     },
     "screenshots": [],
     "noMocksOrStubs": true,
-    "approvalEligible": "true only after independent review",
-    "officialVerifiedCountImpact": "15 only when all 15 records are eligible and all 30 cases pass; otherwise 0"
+    "approvalEligible": false,
+    "officialVerifiedCountImpact": 0,
+    "eligibilityRule": "Set approvalEligible=true only after both cases pass on the real app, evidence is complete, prohibited test doubles are absent, and an independent reviewer approves. Set officialVerifiedCountImpact=15 only when all 15 records are eligible and all 30 cases pass; otherwise 0."
   },
   "senses": [
     {
