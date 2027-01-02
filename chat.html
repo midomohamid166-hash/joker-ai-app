@@ -259,6 +259,8 @@ html[data-theme="dark"] .hint{color:#92a8ba}
 .history-row{display:flex;align-items:center;gap:4px;min-width:0}.history-open{flex:1;min-width:0}.history-actions{display:flex;gap:3px;flex:0 0 auto}.history-action{width:34px;height:34px;padding:0;border-radius:10px;color:var(--muted);background:transparent;border-color:transparent}.history-action:hover{background:var(--panel2);color:var(--text)}.history-delete:hover{color:#ef4444;border-color:#ef444455}</style>
 <link rel="stylesheet" href="./joker-shared-theme.css">
 <style id="static-characters">
+.chat-character-stage[data-mimo-layout="compact"]{gap:6px!important;padding:8px!important}.chat-character-stage[data-mimo-layout="tablet"]{gap:16px}.chat-character-stage[data-mimo-layout="wide"]{gap:clamp(12px,5vw,38px)}
+.chat-character-stage figure{width:var(--mimo-avatar-width,46%)}
 .chat-character-stage{width:min(100%,620px);min-height:clamp(160px,25vh,230px);margin:0 auto 12px;padding:10px 14px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,5vw,38px);border:1px solid #594878;border-radius:20px;background:linear-gradient(145deg,#171229,#101a2b);box-shadow:0 10px 28px #0004;flex:0 0 auto}
 .chat-character-stage figure{width:46%;height:clamp(145px,23vh,210px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
 .chat-character-stage img{display:block;width:100%;height:calc(100% - 22px);object-fit:contain;object-position:center bottom;max-width:100%;animation:none!important;transition:none!important;transform:none!important;filter:none!important}
@@ -573,7 +575,7 @@ html[data-theme="light"] .main{background:#f3f6fc}
 <script src="./mimo-memory.js"></script>
 <script src="./joker-project-manager.js"></script>
 <script src="./joker-library.js"></script>
-<script src="./mimo-rig.js"></script><script src="./mimo-touch.js"></script>
+<script src="./mimo-rig.js"></script><script src="./mimo-touch.js"></script><script src="./mimo-layout.js"></script>
 <script src="./joker-offline-sync.js"></script>
 <script src="./mimo-tasks.js"></script>
 <script src="./joker-memory.js"></script>
