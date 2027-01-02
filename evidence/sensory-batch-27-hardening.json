@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "branch": "batch/joker-matrix-five-groups",
-  "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+  "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
   "workflow": {
     "name": "Joker sensory matrix - five parallel groups",
-    "runId": 53294412428,
+    "runId": 53294789074,
     "conclusion": "success",
     "environment": "GitHub Actions / Node.js 24 / Ubuntu",
     "testSource": "tests/sensory-batch-27.test.cjs"
@@ -20,7 +20,9 @@
     "officialVerifiedSenseCount": 73,
     "moduleHarnessPassed": 27,
     "browserIntegrationPassed": 10,
-    "browserIntegrationTotal": 10
+    "browserIntegrationTotal": 10,
+    "browserBackedPartial": 10,
+    "moduleOnlyPartial": 17
   },
   "rules": "Passing harness fixtures is not proof of live device, browser UI, provider/network, or model behavior. No sense is approved. Official count remains 73/250.",
   "senses": [
@@ -31,7 +33,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 3.924097,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -39,14 +41,14 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Image preprocessing fixture passed; no camera or live vision-model interpretation.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Joker / رفع صورة وإرسالها ضمن طلب الشات",
-        "durationMs": 308.488801,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 223.022078,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -56,7 +58,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.420879,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -64,7 +66,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Microphone/speech APIs use controlled fixtures; no physical microphone session.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -74,7 +76,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 3.409019,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -82,7 +84,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Synthetic DOM events; no trusted physical touch.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -92,7 +94,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.114237,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -100,7 +102,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Route snapshot in VM; no real navigation.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -110,7 +112,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.284588,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -118,7 +120,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Synthetic pointer events; no physical movement.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -128,7 +130,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.177664,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -136,7 +138,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Viewport boundary fixture passed; device rotation and layout capture remain untested.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -146,7 +148,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 2.410333,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -154,7 +156,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Isolated memory round-trip; browser persistence integration untested.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -164,7 +166,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 2.301779,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -172,14 +174,14 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Arabic intent/language module passed; no model response/full chat integration.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Joker / إرسال رسالة عبر واجهة الاستخدام الفعلية",
-        "durationMs": 332.608361,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 380.831655,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -189,7 +191,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.234661,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -197,7 +199,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Controlled clock/router; no live model response timing.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -207,7 +209,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.124038,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -215,7 +217,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Controlled runtime error event; end-user recovery UI unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -225,7 +227,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 3.917027,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -233,7 +235,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "State controller passed; rendered expression not visually captured.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -243,7 +245,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.61075,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -251,7 +253,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Speech API stubbed; audible device output unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -261,7 +263,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.37859,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -269,7 +271,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "SVG animation structure inspected; no motion recording/device stability test.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -279,7 +281,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.462783,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -287,7 +289,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Synthetic click; no real device tap.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -297,7 +299,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.423873,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -305,7 +307,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Avatar DOM fixture; visual device rendering unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -315,7 +317,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.436443,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -323,7 +325,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Controlled viewport widths; physical rotation unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -333,7 +335,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.268879,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -341,14 +343,14 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Stale request rejected in state controller; full chat race unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Mimo / انتقال الحالة مع طلب الشات الحقيقي من الواجهة",
-        "durationMs": 1485.737641,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1402.299764,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -358,7 +360,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 2.926186,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -366,7 +368,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Local memory and secret rejection passed in harness; persistent-storage review remains.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -376,7 +378,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.165949,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -384,7 +386,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Controlled timer; real UI/background timing unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -394,7 +396,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 2.297899,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -402,7 +404,7 @@
       "strength": "partial_only",
       "approvalEligible": false,
       "limitation": "Render failure contained; visual fallback recovery unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": null
     },
     {
@@ -412,7 +414,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 3.537305,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -421,14 +423,14 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Synthetic error/rejection capture; live incident panel untested.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / الأخطاء",
-        "durationMs": 1265.636786,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1877.602271,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -438,7 +440,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.479314,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -447,14 +449,14 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Health response stubbed; no live provider/network status queried.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / الشبكة والمزود",
-        "durationMs": 1134.746186,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1102.842751,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -464,7 +466,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.851827,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -473,14 +475,14 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Identity match/mismatch function tested; rendered identity unverified.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / الهوية",
-        "durationMs": 1122.027225,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1093.680453,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -490,7 +492,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.776757,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -499,14 +501,14 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Route snapshot in VM; real navigation untested.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / التوجيه",
-        "durationMs": 1737.890128,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1651.859124,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -516,7 +518,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.904305,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": false,
         "result": "not_independently_tested"
@@ -525,14 +527,14 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Generated 25-agent/250-sense fixture inspected; live dashboard not inspected.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / الواجهة",
-        "durationMs": 1127.695255,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1109.506654,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -542,7 +544,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.264644,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -551,14 +553,14 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Nested secret redaction passed on fixtures; end-to-end data flow audit remains.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / الخصوصية",
-        "durationMs": 1147.406695,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1100.768149,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     },
     {
@@ -568,7 +570,7 @@
       "testType": "node:test parallel matrix; actual project modules with controlled VM/browser fixtures",
       "result": "passed",
       "durationMs": 1.797547,
-      "commitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+      "commitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
       "errorCase": {
         "tested": true,
         "result": "passed_in_harness"
@@ -577,22 +579,22 @@
       "approvalEligible": false,
       "priorStatus": "failed",
       "limitation": "Key-count projection strips fixture secrets; no real keys or live health service accessed.",
-      "moduleWorkflowRunId": 53294412428,
+      "moduleWorkflowRunId": 53294789074,
       "browserEvidence": {
         "test": "Browser / Horus / المفاتيح",
-        "durationMs": 1220.122845,
-        "runId": 53294412219,
-        "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+        "durationMs": 1173.211926,
+        "runId": 53294789078,
+        "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
         "result": "passed",
-        "environment": "Chromium headless; local app; API stubs"
+        "apiMode": "isolated local stubs"
       }
     }
   ],
   "browserWorkflow": {
     "name": "Sensory real-browser integration",
-    "runId": 53294412219,
+    "runId": 53294789078,
     "conclusion": "success",
-    "testedCommitSha": "61adb41511215564dd70c78c2639d59b6b5a87aa",
+    "testedCommitSha": "653fb584c5b0573c5c6dd66d8657900cc7706ad0",
     "testsPassed": 10,
     "testsTotal": 10,
     "apiMode": "local app with isolated health/chat stubs; no external API/model calls"
