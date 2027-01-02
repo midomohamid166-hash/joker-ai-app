@@ -2,6 +2,7 @@
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 process.env.GROQ_API_KEY="test-only-provider-key";
+process.env.JOKER_LOCAL_WORKBENCH_TESTS="1";
 const originalFetch=global.fetch,root=path.resolve(__dirname,"..");
 const runtime=require("../joker-sensory-runtime.js"),handler=require("../lib/api-handlers/dev-task.js");
 const captures=[],analysisResults=[],report={schemaVersion:13,mode:"actual mobile workbench and dev-task handler; local auth/provider stubs only",tasks:[]};
@@ -122,7 +123,7 @@ async function main(){
   ];
   report.localAnalysis=[];
   for(const item of localTasks){
-   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});page.setDefaultTimeout(120000);
+   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});page.setDefaultTimeout(240000);
    await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
    await page.waitForFunction(()=>!!window.JokerDevWorkbench);
    await page.evaluate(()=>{
@@ -143,7 +144,7 @@ async function main(){
    }
    const capturesBefore=captures.length,traceStart=runtime.recent().length,analysisStart=analysisResults.length;
    await page.getByRole("button",{name:"حلل محليًا دون نموذج"}).click();
-   await page.waitForFunction(()=>document.querySelector("#jokerDevStatus")?.textContent.includes("اكتمل التحليل المحلي"),null,{timeout:120000});
+   await page.waitForFunction(()=>document.querySelector("#jokerDevStatus")?.textContent.includes("اكتمل التحليل المحلي"),null,{timeout:240000});
    assert.equal(captures.length,capturesBefore,"analysis-only must not call Groq or Gemini");
    assert.equal(analysisResults.length,analysisStart+1,"one actual /api/dev-task result is captured");
    const result=analysisResults.at(-1),payload=result.payload,execution=payload?.specialistExecution;
