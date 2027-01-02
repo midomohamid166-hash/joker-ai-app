@@ -542,15 +542,25 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
   const model = parsed.hasImage
     ? (process.env.JOKER_LOCAL_VISION_MODEL || "moondream")
     : (process.env.JOKER_LOCAL_MODEL || "qwen2.5:0.5b");
-  const messages = [{ role: "system", content: parsed.persona }];
-  for (const item of parsed.messages) {
-    const message = { role: item.role, content: item.content };
-    if (item.image) {
-      const match = item.image.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$/);
-      if (!match) return false;
-      message.images = [match[1]];
-    }
-    messages.push(message);
+  // Vision models such as moondream need a direct image question. The full
+  // Joker persona contains routing instructions that can be echoed as an answer
+  // by small vision models, so keep this request isolated from text-only context.
+  const messages = [];
+  if (parsed.hasImage) {
+    const imageMessage = [...parsed.messages].reverse().find(item => item.role === "user" && item.image);
+    if (!imageMessage) return false;
+    const match = imageMessage.image.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$/);
+    if (!match) return false;
+    const prompt = String(parsed.userPrompt || imageMessage.content || "Describe this image.")
+      .trim().slice(0, 1200);
+    messages.push({
+      role: "user",
+      content: prompt + "\nDescribe only visible image content. Answer in the user's language, briefly.",
+      images: [match[1]]
+    });
+  } else {
+    messages.push({ role: "system", content: parsed.persona });
+    for (const item of parsed.messages) messages.push({ role: item.role, content: item.content });
   }
   try {
     const upstream = await providerFetch(base.origin + "/api/chat", {
