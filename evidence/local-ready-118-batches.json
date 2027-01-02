@@ -8,8 +8,8 @@
   "batchSizes": [
     24,
     24,
-    23,
     24,
+    23,
     23
   ],
   "policy": {
@@ -511,7 +511,8 @@
         "staff-6:توقيت المؤثرات",
         "staff-6:فحص الجودة",
         "staff-7:قراءة الخرائط",
-        "staff-7:تحديد الإحداثيات"
+        "staff-7:تحديد الإحداثيات",
+        "staff-7:قياس المسافات"
       ],
       "agents": [
         "staff-4",
@@ -710,6 +711,14 @@
           "sourceFiles": [
             "joker-game-art-bridge.js"
           ]
+        },
+        {
+          "senseId": "staff-7:قياس المسافات",
+          "agentId": "staff-7",
+          "senseName": "قياس المسافات",
+          "sourceFiles": [
+            "joker-game-art-bridge.js"
+          ]
         }
       ]
     },
@@ -717,7 +726,6 @@
       "batch": 4,
       "batchId": "local-ready-04",
       "senseIds": [
-        "staff-7:قياس المسافات",
         "staff-7:إدراك الاتجاهات",
         "staff-7:كشف العوائق",
         "staff-7:تتبع المسارات",
@@ -754,14 +762,6 @@
         "tests/audio-specialist-runtime.test.cjs"
       ],
       "senses": [
-        {
-          "senseId": "staff-7:قياس المسافات",
-          "agentId": "staff-7",
-          "senseName": "قياس المسافات",
-          "sourceFiles": [
-            "joker-game-art-bridge.js"
-          ]
-        },
         {
           "senseId": "staff-7:إدراك الاتجاهات",
           "agentId": "staff-7",
