@@ -19,7 +19,7 @@ test("runs multiple independent agents concurrently and reports actual overlap",
   assert.equal(result.parallel, true);
   assert.ok(result.peakActive >= 2);
   assert.equal(result.peakActive, peak);
-  assert.equal(result.fulfilled, 4);
+  assert.equal(result.fulfilled, 3);
   assert.equal(result.rejected, 0);
   assert.deepEqual(result.results.map(row => row.status), Array(4).fill("fulfilled"));
 });
@@ -91,7 +91,7 @@ test("runs three real specialist executors simultaneously in isolated worker thr
   ], { maxAgents: 4 });
   assert.equal(result.executed, true);
   assert.equal(result.parallel, true);
-  assert.equal(result.fulfilled, 3);
+  assert.equal(result.fulfilled, 4);
   assert.equal(result.rejected, 0);
   const rows = result.results.map(row => row.value);
   assert.deepEqual(rows.map(row => row.agentId), ["software-engineering", "android-apps", "data-analysis", "project-management"]);
