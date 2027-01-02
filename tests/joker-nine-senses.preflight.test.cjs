@@ -41,6 +41,7 @@ test("all nine planned Joker senses have real chat.html instrumentation",()=>{
   const sense=senseFor(sandbox,name);
   assert.ok(sense,"registry sense missing: "+name);
   assert.equal(sense.status,"planned_not_tested","preflight cannot approve "+name);
+  assert.ok(sense.what&&sense.source&&sense.action&&sense.proofTest,"incomplete live-proof definition: "+name);
   for(const marker of markers)assert.ok(chat.includes(marker),"missing real app hook for "+name+": "+marker);
  }
 });
