@@ -7,7 +7,7 @@ const path=require("node:path");
 const {chromium}=require("playwright");
 const root=path.resolve(__dirname,"..");
 let server,browser,base,lastChatRequest=null;
-const health={ok:true,branch:"feature/joker-full-upgrade",commitSha:"abcdef1234567890abcdef1234567890abcdef12",deployment:{environment:"preview"},keyCounts:{groq:{configured:2},gemini:{configured:1},openrouter:{configured:0}},providers:{groq:{configured:true},gemini:{configured:true}}};
+const health={ok:true,branch:"local-test-fixture",commitSha:"abcdef1234567890abcdef1234567890abcdef12",deployment:{environment:"local-test"},keyCounts:{groq:{configured:2},gemini:{configured:1},openrouter:{configured:0}},providers:{groq:{configured:true},gemini:{configured:true}}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 before(async()=>{
  server=http.createServer((req,res)=>{
@@ -27,7 +27,7 @@ after(async()=>{await browser?.close();if(server)await new Promise(resolve=>serv
 async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
- await page.goto(base+"/horus-eye.html",{waitUntil:"networkidle"});
+ await page.goto(base+"/horus-eye.html",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>document.querySelectorAll("#sensoryAgentLiveList .agent").length===25,{timeout:15000});
  await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,{timeout:10000});
  const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#sensoryAgentLiveList .agent").length,senses:document.querySelectorAll("#agents .sense").length,boardCards:document.querySelectorAll("#agentBoard a[data-agent-id]").length}));
