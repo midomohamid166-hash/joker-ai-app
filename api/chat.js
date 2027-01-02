@@ -555,7 +555,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
       .trim().slice(0, 1200);
     messages.push({
       role: "user",
-      content: prompt + "\nDescribe only visible image content. Answer in the user's language, briefly.",
+      content: "Describe the image. Identify the main object and its color. Answer in one short English sentence.",
       images: [match[1]]
     });
   } else {
