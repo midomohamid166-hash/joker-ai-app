@@ -9,6 +9,7 @@ on:
       - "lib/joker-project-management-runtime.js"
       - "lib/joker-library-runtime.js"
       - "lib/joker-map-specialist-runtime.js"
+      - "lib/joker-audio-specialist-runtime.js"
       - "joker-library.js"
       - "joker-project-manager.js"
       - "lib/joker-specialist-executors.js"
@@ -18,6 +19,7 @@ on:
       - "server/tests/project-management-runtime-senses.test.cjs"
       - "server/tests/library-knowledge-runtime-senses.test.cjs"
       - "tests/map-specialist-runtime.test.cjs"
+      - "tests/audio-specialist-runtime.test.cjs"
       - "docs/sensory-approval-ledger.json"
       - "tests/sensory-approval-ledger.test.cjs"
       - "tests/specialist-runtime-batch-2.test.cjs"
@@ -51,4 +53,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test server/tests/agent-batch-runner.test.cjs server/tests/data-analysis-runtime.test.cjs server/tests/project-management-runtime-senses.test.cjs server/tests/library-knowledge-runtime-senses.test.cjs tests/map-specialist-runtime.test.cjs tests/sensory-approval-ledger.test.cjs tests/specialist-runtime-batch-2.test.cjs
+      - run: node --test server/tests/agent-batch-runner.test.cjs server/tests/data-analysis-runtime.test.cjs server/tests/project-management-runtime-senses.test.cjs server/tests/library-knowledge-runtime-senses.test.cjs tests/map-specialist-runtime.test.cjs tests/audio-specialist-runtime.test.cjs tests/sensory-approval-ledger.test.cjs tests/specialist-runtime-batch-2.test.cjs
