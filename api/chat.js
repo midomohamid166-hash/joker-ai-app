@@ -249,7 +249,7 @@ function validate(body) {
   const requestedTokens = Number(body.max_tokens);
   const maxTokens = Number.isInteger(requestedTokens) ? Math.min(10000, Math.max(1000, requestedTokens)) : 3000;
   const task = typeof body.task === "string" && /^[a-z-]{1,40}$/i.test(body.task) ? body.task : "general";
-  return { persona: enrichedPersona, personaId, learningContext, learningReference, trustedBook, bookEvidence, understanding, centralContext, agentSelection, messages, hasImage: messages.some(item => !!item.image), maxTokens, task, stream: body.stream === true };
+  return { persona: enrichedPersona, personaId, learningContext, learningReference, trustedBook, bookEvidence, understanding, centralContext, agentSelection, messages, userPrompt: currentUserText, hasImage: messages.some(item => !!item.image), maxTokens, task, stream: body.stream === true };
 }
 
 function retrySeconds(response, data) {
