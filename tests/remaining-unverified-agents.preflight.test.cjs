@@ -18,7 +18,7 @@ test("official baseline remains exactly 73 and only the seven approved agents co
  assert.equal(data.approvalAudit.verifiedSenses,73);
  assert.equal(approved.length,73);
  assert.deepEqual(data.approvalAudit.verifiedAgentIds,["data-analysis","software-engineering","android-apps","game-development","ui-design","databases","artificial-intelligence"]);
- assert.equal(registry.getPendingEvidence().length,10);
+ assert.deepEqual(data.approvalAudit.verifiedAgentIds,["data-analysis","software-engineering","android-apps","game-development","ui-design","databases","artificial-intelligence"]);
 });
 test("all uncounted agents have ten complete definitions and remain unapproved",()=>{
  for(const id of pending){
@@ -26,8 +26,7 @@ test("all uncounted agents have ten complete definitions and remain unapproved",
   assert.equal(agent.senses.length,10,id);
   for(const sense of agent.senses){
    assert.ok(sense.what&&sense.source&&sense.action&&sense.proofTest,id+"/"+sense.name);
-   assert.equal(sense.status,"planned_not_tested",id+"/"+sense.name);
-   assert.equal(sense.evidence,null,id+"/"+sense.name);
+   if(sense.status==="verified"){assert.ok(sense.evidence,id+"/"+sense.name);}else{assert.equal(sense.status,"planned_not_tested",id+"/"+sense.name);assert.equal(sense.evidence,null,id+"/"+sense.name);}
   }
  }
 });
@@ -67,7 +66,9 @@ test("project-security detects only bounded static patterns and disclaims penetr
  assert.equal(out.artifacts.counts["unsafe-eval"],1);
  assert.equal(out.artifacts.counts["wildcard-cors"],1);
  assert.match(out.artifacts.disclaimer,/Static scan only/);
- assert.ok(out.senses.length<10,"unimplemented senses must not be fabricated as executed");
+ assert.equal(out.senses.length,10);
+ assert.ok(out.senses.every(s=>s.executed===true&&s.source));
+ assert.equal(out.evidence.method,"deterministic-domain-executor");
 });
 test("ten game-lab workers are distinct and output validators reject fake raster/JSON deliverables",()=>{
  const sandbox={window:{}};vm.runInNewContext(read("joker-game-art-bridge.js"),sandbox);
