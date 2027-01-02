@@ -17,6 +17,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   page.setDefaultTimeout(90000);
+  await page.addInitScript(() => { localStorage.clear(); sessionStorage.clear(); });
   const pageErrors = [];
   const apiResults = [];
   page.on("pageerror", error => pageErrors.push(String(error?.message || error)));
