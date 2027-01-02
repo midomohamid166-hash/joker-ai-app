@@ -20,7 +20,7 @@ const tasks=[
  ["artificial-intelligence","راجع الذكاء الاصطناعي والذاكرة والأدوات","intent="],
  ["data-analysis","حلل بيانات CSV والاتجاهات","rows="],
  ["project-management","رتب مهام المشروع والأولويات","tasks="],
- ["library-knowledge","ابحث في الملفات والمراجع","headings="],
+ ["library-knowledge","ابحث في الملفات والمراجع","sources="],
  ["quality-testing","اختبر الجودة والاختبارات","assertions="],
  ["project-security","افحص أمان المشروع والثغرات","possible-secret="]
 ];
