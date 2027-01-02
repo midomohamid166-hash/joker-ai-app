@@ -81,8 +81,8 @@ const cases={
 ,"staff-6:فحص الجودة":[{format:"json",payload:{weather:"rain"},rulesPassed:true},{format:"json",payload:{weather:"rain"},rulesPassed:false}]
 ,"staff-7:قراءة الخرائط":[{rows:4,cols:5,cellsCount:20},{rows:4,cols:5,cellsCount:18}]
 ,"staff-7:تحديد الإحداثيات":[{x:2,y:3,cols:5,rows:4},{x:-1,y:3,cols:5,rows:4}]
-,"staff-7:قياس المسافات":[{waypoints:[{x:0,y:0},{x:3,y:4},{x:6,y:4}]},{waypoints:[{x:0,y:0}]}]
-,"staff-7:إدراك الاتجاهات":[{from:{x:0,y:0},to:{x:0,y:10}},{from:{x:1,y:1},to:{x:1,y:1}}]
+,"staff-7:قياس المسافات":[{waypoints:[{x:0,y:0},{x:3,y:4},{x:6,y:4}]},{waypoints:[{x:0,y:0}]},{positiveCheck:{totalLength:8,segmentCount:2},negativeError:"INSUFFICIENT_WAYPOINTS"}]
+,"staff-7:إدراك الاتجاهات":[{from:{x:0,y:0},to:{x:0,y:10}},{from:{x:1,y:1},to:{x:1,y:1}},{positiveCheck:{bearingDeg:0,cardinal:"N"},negativeError:"ZERO_VECTOR_DIRECTION"}]
 ,"staff-7:كشف العوائق":[{pathCells:["0,0","0,1","0,2"],blockedCells:["2,2"]},{pathCells:["0,0","0,1","0,2"],blockedCells:["0,1"]}]
 ,"staff-7:تتبع المسارات":[{nodes:[{id:"a",connectedTo:["b"]},{id:"b",connectedTo:["c"]},{id:"c",connectedTo:[]}],route:["a","b","c"]},{nodes:[{id:"a",connectedTo:["b"]},{id:"b",connectedTo:[]}],route:["a","c"]}]
 ,"staff-7:تحليل التضاريس":[{elevationDiff:2,horizontalDist:20,maxSlopeDeg:10},{elevationDiff:20,horizontalDist:10,maxSlopeDeg:10}]
@@ -97,7 +97,7 @@ const cases={
 ,"staff-8:التوازن":[{centerOfMassX:0.4,supportMinX:0,supportMaxX:1},{centerOfMassX:1.4,supportMinX:0,supportMaxX:1}]
 ,"staff-8:الفيزياء":[{mass:2,friction:0.4,restitution:0.6},{mass:0,friction:0.4,restitution:1.2}]
 ,"staff-8:ذاكرة الحركات":[{registeredClips:["idle","walk","run"],requiredClips:["idle","walk","run"]},{registeredClips:["idle","walk"],requiredClips:["idle","walk","run"]}]
-,"staff-8:مزامنة الإيقاع":[{cycleMs:1000,beatMs:500,toleranceMs:2},{cycleMs:1000,beatMs:333,toleranceMs:2}]
+,"staff-8:مزامنة الإيقاع":[{cycleMs:1000,beatMs:500,toleranceMs:2},{cycleMs:1000,beatMs:333,toleranceMs:0}]
 ,"staff-8:فحص الأداء":[{boneCount:40,maxBones:60,rulesPassed:true},{boneCount:80,maxBones:60,rulesPassed:true}]
 ,"staff-9:سماع الأصوات":[{sampleRateHz:48000,channels:2,durationSec:3,peakDb:-6},{sampleRateHz:0,channels:2,durationSec:3,peakDb:-6}]
 
@@ -106,12 +106,15 @@ const results=[];
 for(const sense of batch.senses){
  const pair=cases[sense.senseId];
  if(!pair) {results.push({senseId:sense.senseId,status:"blocked_missing_case"});continue;}
- const [good,bad]=pair;
- let goodResult,badResult,error=null;
- try{goodResult=runtime.executeSense(sense.senseId,good);badResult=runtime.executeSense(sense.senseId,bad);}catch(e){error=String(e?.stack||e);}
- const verdictKey=goodResult&&Object.keys(goodResult).find(k=>typeof goodResult[k]==="boolean");
- const pass=!!verdictKey&&goodResult[verdictKey]===true&&!!badResult&&badResult[verdictKey]===false;
- results.push({senseId:sense.senseId,status:pass?"passed":"failed",successInput:good,successOutput:goodResult||null,rejectionInput:bad,rejectionOutput:badResult||null,error});
+ const [good,bad,expect={}]=pair;
+ let goodResult,badResult,error=null,negativeError=null;
+ try{goodResult=runtime.executeSense(sense.senseId,good);}catch(e){error=String(e?.stack||e);}
+ try{badResult=runtime.executeSense(sense.senseId,bad);}catch(e){negativeError=String(e?.message||e);}
+ const verdictKey=expect.verdictKey||(goodResult&&Object.keys(goodResult).find(k=>typeof goodResult[k]==="boolean"));
+ const positivePass=expect.positiveCheck?Object.entries(expect.positiveCheck).every(([k,v])=>JSON.stringify(goodResult?.[k])===JSON.stringify(v)):!!verdictKey&&goodResult?.[verdictKey]===true;
+ const negativePass=expect.negativeError?String(negativeError||"").includes(expect.negativeError):!!verdictKey&&badResult?.[verdictKey]===false;
+ const pass=!error&&positivePass&&negativePass;
+ results.push({senseId:sense.senseId,status:pass?"passed":"failed",successInput:good,successOutput:goodResult||null,rejectionInput:bad,rejectionOutput:badResult||null,negativeError,error});
 }
 const passed=results.filter(x=>x.status==="passed").length,failed=results.filter(x=>x.status!=="passed").length;
 const evidence={schemaVersion:2,batch:batch.batch,batchId:batch.batchId,branch:manifest.branch,testedCommit:process.env.GITHUB_SHA||null,startedAt:new Date().toISOString(),completedAt:new Date().toISOString(),senseCount:batch.senses.length,passed,failed,officialVerifiedCount:73,officialCountChanged:false,noMocksOrStubs:true,scope:"Direct deterministic execution of local input validators through JokerSensoryRuntime.executeSense. Browser/device-only behavior is not claimed by these validator checks.",senses:results};
