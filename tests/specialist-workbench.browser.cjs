@@ -116,7 +116,7 @@ async function main(){
   const localTasks=[
    {id:"backend-services",task:"اختبر خدمات Joker الخلفية فعليًا: HTTP والصحة والطلبات والاستجابات والمصادقة والجلسات والأخطاء والمهلة والذاكرة وسلامة البيانات",paths:["server/tests/backend-services-runtime.test.cjs","server/tests/backend-memory.test.cjs","lib/joker-backend-memory.js","lib/owner-auth.js","lib/joker-backend-runner.js"]},
    {id:"project-management",task:"نفّذ إدارة مشروع فعلية: إنشاء المهام وتحديثها وترتيب الأولويات والتقدير والتقدم والمالكين والمخاطر والاعتماديات والذاكرة والتنسيق والجودة",paths:["joker-project-manager.js","server/tests/project-manager.test.cjs"]},
-   {id:"library-knowledge",task:"نفّذ مكتبة المعرفة المحلية: إضافة الملفات وفهرستها والبحث والاسترجاع والروابط والذاكرة والتحقق والخصوصية وجودة السياق",paths:["joker-library.js","server/tests/library-knowledge.test.cjs"]},
+   {id:"library-knowledge",task:"نفّذ مكتبة المعرفة المحلية: إضافة الملفات وفهرستها والبحث والاسترجاع والروابط والذاكرة والتحقق والخصوصية وجودة السياق",paths:["joker-library.js"]},
    {id:"quality-testing",task:"اختبر جودة Joker: فهم المتطلبات والأدلة والعيوب والتفاعل والمسارات والأخطاء والأداء والتوافق وإعادة الاختبار وبوابة الجودة",paths:["lib/joker-quality-runner.js","server/tests/project-manager.test.cjs","server/tests/library-knowledge.test.cjs","server/tests/backend-services-runtime.test.cjs","tests/specialist-workbench.browser.cjs"]},
    {id:"project-security",task:"راجع أمان مصادر Joker واختبر التهديدات والصلاحيات والمدخلات والأسرار والشبكة والتلاعب والتغييرات والاستجابة والخصوصية والتحقق",paths:["server/tests/backend-services-runtime.test.cjs","lib/owner-auth.js","lib/joker-backend-memory.js","lib/api-handlers/dev-task.js","lib/joker-security-runner.js"]}
   ];

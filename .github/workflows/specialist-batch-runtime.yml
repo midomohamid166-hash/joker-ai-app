@@ -1,9 +1,17 @@
-name: Specialist batch runtime tests
-on:
   push:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - "lib/api-handlers/dev-task.js"
+      - "dev-workbench.js"
+      - "tests/specialist-workbench.browser.cjs"
+      - "server/tests/backend-services-runtime.test.cjs"
+      - "server/tests/backend-memory.test.cjs"
+      - "server/tests/project-security-runtime.test.cjs"
+      - "server/tests/security-runner.test.cjs"
+      - "server/tests/backend-runner.test.cjs"
+      - "lib/joker-security-runner.js"
+      - "lib/joker-quality-runner.js"
       - "lib/joker-agent-batch-runner.js"
       - "lib/joker-specialist-worker.js"
       - "lib/joker-project-management-runtime.js"
@@ -43,6 +51,16 @@ on:
     branches:
       - feature/joker-full-upgrade
     paths:
+      - "lib/api-handlers/dev-task.js"
+      - "dev-workbench.js"
+      - "tests/specialist-workbench.browser.cjs"
+      - "server/tests/backend-services-runtime.test.cjs"
+      - "server/tests/backend-memory.test.cjs"
+      - "server/tests/project-security-runtime.test.cjs"
+      - "server/tests/security-runner.test.cjs"
+      - "server/tests/backend-runner.test.cjs"
+      - "lib/joker-security-runner.js"
+      - "lib/joker-quality-runner.js"
       - "lib/joker-agent-batch-runner.js"
       - "lib/joker-specialist-worker.js"
       - "lib/joker-project-management-runtime.js"
@@ -66,3 +84,17 @@ jobs:
         with:
           node-version: 24
       - run: node --test server/tests/agent-batch-runner.test.cjs server/tests/data-analysis-runtime.test.cjs server/tests/project-management-runtime-senses.test.cjs server/tests/library-knowledge-runtime-senses.test.cjs tests/map-specialist-runtime.test.cjs tests/audio-specialist-runtime.test.cjs tests/lab-visual-specialists.test.cjs tests/lab-specialist-batch-3.test.cjs tests/lab-world-animal.test.cjs tests/lab-world-animal-batch.test.cjs tests/lab-material-environment.test.cjs tests/lab-material-environment-batch.test.cjs tests/lab-animation-qa.test.cjs tests/lab-animation-qa-batch.test.cjs tests/sensory-approval-ledger.test.cjs tests/specialist-runtime-batch-2.test.cjs
+      - name: Install Playwright for the in-app specialist workbench
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Execute five specialists through the real mobile workbench
+        run: node tests/specialist-workbench.browser.cjs
+      - name: Upload specialist execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-five-specialist-workbench-evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
