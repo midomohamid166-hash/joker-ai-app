@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   direct-qwen-vision:
+    if: false # disabled until explicit Groq live-test approval
     runs-on: ubuntu-latest
     steps:
       - name: Create a small PNG test image
