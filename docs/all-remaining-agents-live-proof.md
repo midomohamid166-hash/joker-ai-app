@@ -179,3 +179,12 @@ This document and the associated registry/preflight test cover all 17 uncounted 
 - Added a fixed allowlist Node test runner. It executes only Joker's approved core regression files, with a bounded timeout and sanitized environment; arbitrary commands or paths are rejected.
 - The quality specialist can request `runSuite: true, suite: core` and receives actual pass/fail counts and elapsed time. The core suite covers Mimo voice/memory, project manager, library, backend HTTP routes, owner sessions, and health/privacy behavior.
 - Browser interaction and cross-device compatibility are still separate/incomplete; passing the core suite does not auto-approve quality or certify the entire app.
+
+
+## Local execution implementation updates
+
+- **Project management:** `joker-project-manager.js` is now connected to Joker chat commands. It supports local task CRUD, priority sorting, estimates, owners, dependency blocking/cycle detection, progress summaries, and device-local persistence. `server/tests/project-manager.test.cjs` covers the functions; `tests/project-manager-chat.browser.cjs` covers the real chat path. It is not a cloud project-management integration.
+- **Library and knowledge:** `joker-library.js` is connected to Joker chat for local source add/list/search/delete and retrieval context. It records HTTPS links as unverified and blocks common credential patterns. `server/tests/library-knowledge.test.cjs` and `tests/library-chat.browser.cjs` cover the local functions and UI path. External source verification, semantic answer grading, file import workflows, and cloud sync remain unimplemented.
+- **Quality testing:** the executor can run an explicit allowlisted core suite through `lib/joker-quality-runner.js`, returning actual node:test counts and duration. Browser/device compatibility and independent approval remain separate.
+- **Project security:** the executor can run `lib/joker-security-runner.js` against actual local API handlers for CORS, credential secrecy, health/chat/owner behavior, and related HTTP paths. This is a bounded local API security suite, not a penetration test; runtime tamper detection and incident response automation remain unimplemented.
+- These are implementation candidates only. Their CI results must pass on the current branch head; none of these changes changes the official 73/250 count or approves a sense.
