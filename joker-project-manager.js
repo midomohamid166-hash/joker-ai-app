@@ -50,6 +50,6 @@ function handleCommand(input){
  if(/^(?:ملخص|تقرير)\s+المشروع$/u.test(text)){const x=summary();return{handled:true,reply:"المهام: "+x.total+" · مكتملة: "+x.done+" · نشطة: "+x.active+" · جاهزة: "+x.ready+" · متوقفة: "+x.blocked+" · التقدم: "+x.progress+"% · التقدير: "+x.estimatedHours+" ساعة · مشاكل الاعتماديات: "+x.quality.warnings.length};}
  return{handled:false};
 }
-function contextFor(query){if(!/(?:المشروع|مهام|خطة العمل|project|tasks)/iu.test(String(query||"")))return"";const x=summary();return "حالة مهام المشروع المحلية على هذا الجهاز: إجمالي "+x.total+"، مكتملة "+x.done+"، نشطة "+x.active+"، جاهزة "+x.ready+"، متوقفة "+x.blocked+"، التقدم "+x.progress+"%، التقدير "+x.estimatedHours+" ساعة. هذه بيانات محلية وليست مزامنة سحابية.";}
+function contextFor(query){if(!/(?:المشروع|مهام|خطة العمل|project|tasks)/iu.test(String(query||"")))return"";const x=summary();return "حالة المهام المحلية للمشروع على هذا الجهاز: إجمالي "+x.total+"، مكتملة "+x.done+"، نشطة "+x.active+"، جاهزة "+x.ready+"، متوقفة "+x.blocked+"، التقدم "+x.progress+"%، التقدير "+x.estimatedHours+" ساعة. هذه بيانات محلية وليست مزامنة سحابية.";}
 root.JokerProjectManager=Object.freeze({add,update,list,ready,blocked,cycles,summary,handleCommand,contextFor,key:KEY});
 })(globalThis);
