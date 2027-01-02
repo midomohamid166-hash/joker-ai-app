@@ -25,6 +25,7 @@ jobs:
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           node tests/mimo-motion-browser.cjs
           node tests/horus-live-checks.browser.cjs
+          node tests/project-manager-chat.browser.cjs
       - name: Upload static-state screenshots
         if: always()
         uses: actions/upload-artifact@v4
