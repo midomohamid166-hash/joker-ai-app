@@ -15,7 +15,7 @@ test("priority ordering and dependency blocking update when prerequisites comple
 });
 test("project estimates, owners, and progress are calculated from stored tasks",()=>{
  const m=create(new Map());m.add({title:"One",owner:"Ali",estimateHours:2,status:"done"});m.add({title:"Two",owner:"Mona",estimateHours:1.5,status:"in_progress"});
- const x=m.summary();assert.equal(x.total,2);assert.equal(x.done,1);assert.equal(x.active,1);assert.equal(x.estimatedHours,3.5);assert.deepEqual(x.owners.sort(),["Ali","Mona"]);
+ const x=m.summary();assert.equal(x.total,2);assert.equal(x.done,1);assert.equal(x.active,1);assert.equal(x.estimatedHours,3.5);assert.deepEqual(Array.from(x.owners).sort(),["Ali","Mona"]);
 });
 test("missing dependencies and dependency cycles are detected as integrity risks",()=>{
  const m=create(new Map()),a=m.add({title:"A"}),b=m.add({title:"B",dependencies:[a.id]});
