@@ -19,7 +19,7 @@ test("follow-up correction uses same canonical names and pending status",()=>{
  assert.equal(c.sensoryContextIntent(messages),"correction");
  const answer=c.contextualAnswer(d,messages);
  for(const r of c.jokerBrowserStatus(d)){assert.ok(answer.includes(r.name));assert.ok(answer.includes(r.id));}
- assert.match(answer,/مستنية اعتماد/);
+ assert.match(answer,/المنتظرة للاعتماد/);
  assert.match(answer,/73\/250/);
  assert.equal(c.sensoryContextIntent([{role:"user",content:"صحح كود اللعبة"}]),null);
 });
