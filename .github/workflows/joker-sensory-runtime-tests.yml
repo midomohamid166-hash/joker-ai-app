@@ -14,6 +14,8 @@ on:
       - 'chat.html'
       - 'joker-sensory-runtime.js'
       - 'joker-sensory-registry.js'
+      - 'lib/joker-sensory-catalog.js'
+      - 'tests/joker-sensory-catalog.test.cjs'
       - 'joker-game-art-bridge.js'
       - 'joker-lab-orchestrator.js'
       - 'tests/joker-lab-orchestrator.test.cjs'
@@ -74,6 +76,7 @@ jobs:
       - name: Syntax checks
         run: |
           node --check joker-sensory-runtime.js
+          node --check lib/joker-sensory-catalog.js
           node --check joker-game-art-bridge.js
           node --check joker-lab-orchestrator.js
           node --check mimo-chat-state.js
@@ -82,6 +85,8 @@ jobs:
           node --check dev-workbench.js
           node --check lib/joker-specialist-executors.js
           node --check lib/joker-ai-specialist.js
+      - name: Test the 73-sense catalog contracts, evidence classes, and live chat integration
+        run: node --test --test-timeout=30000 tests/joker-sensory-catalog.test.cjs
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test --test-timeout=30000 tests/joker-sensory-runtime.test.cjs
       - name: Test twelve functional specialist executors
