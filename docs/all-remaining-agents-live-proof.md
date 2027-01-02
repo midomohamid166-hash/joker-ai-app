@@ -151,3 +151,10 @@ Joker's nine new sensory proof tracks remain separately prepared in `docs/joker-
 ## Preparation status
 
 This document and the associated registry/preflight test cover all 17 uncounted agents after Joker: Mimo, Horus, backend-services, project-management, library-knowledge, quality-testing, project-security, and staff-1 through staff-10. The CI preflight asserts complete per-sense definitions and preserves the 73 approved-sense baseline. Passing this CI does not constitute live acceptance.
+
+
+## Backend services runtime coverage update
+
+- Added real local HTTP execution tests for the repository's actual `/api/health`, `/api/chat`, and `/api/owner` handlers, plus owner-session verification logic. CI checks valid and invalid requests, JSON responses, HTTP error codes, no-store, preview metadata, provider-key secrecy, confirmed-owner identity, anonymous rejection, and local health latency.
+- The backend specialist's arbitrary-file executor remains static-inspection-only. These tests exercise Joker's real server handlers; they do not execute arbitrary user-supplied source files or prove a deployed Preview.
+- Backend memory remains unimplemented as a server-side service. Mimo's new memory is device-local and must not be described as backend persistence.
