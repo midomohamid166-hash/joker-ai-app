@@ -144,3 +144,36 @@ test("a user-cancelled cloud stream does not cool down the next real-provider re
   assert.equal(result.provider,"Gemini");
   assert.equal(result.result.reply,"عاد الرد السحابي");
 });
+
+
+test("accepts an explicitly local Ollama response returned by the same-origin chat API", async () => {
+  let localCalls = 0;
+  const router = Router.create({
+    isOnline: () => true,
+    cloud: async () => ({
+      reply: "حماية البيانات تمنع الوصول غير المصرح به.",
+      provider: "Ollama Local",
+      model: "qwen2.5:0.5b",
+      fallback: true,
+      local: true
+    }),
+    local: async () => { localCalls++; return { reply: "unrelated fallback", provider: "Local" }; }
+  });
+  const result = await router.generate({ messages: [{ role: "user", content: "اشرح حماية البيانات" }] });
+  assert.equal(result.provider, "Ollama Local");
+  assert.equal(result.result.reply, "حماية البيانات تمنع الوصول غير المصرح به.");
+  assert.equal(result.result.model, "qwen2.5:0.5b");
+  assert.equal(localCalls, 0);
+  assert.equal(router.status().lastRoute.reason, "server_local_fallback");
+});
+
+test("does not trust an Ollama-labelled fallback unless the server marks it local", async () => {
+  const router = Router.create({
+    isOnline: () => true,
+    cloud: async () => ({ reply: "untrusted", provider: "Ollama Local", fallback: true }),
+    local: async () => ({ reply: "real local fallback", provider: "Local" })
+  });
+  const result = await router.generate({ messages: [{ role: "user", content: "test" }] });
+  assert.equal(result.provider, "Local");
+  assert.equal(result.result.reply, "real local fallback");
+});

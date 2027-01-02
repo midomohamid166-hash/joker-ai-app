@@ -67,6 +67,8 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
     const textReply = (await page.locator(".assistant .bubble").last().innerText()).trim();
     const textResponse = apiResults[0];
     assert.ok(textReply.length >= 8, "local text model must return a meaningful reply");
+    assert.match(textReply, /حماية البيانات/, "the actual local model reply must reach the visible Joker chat bubble");
+    assert.doesNotMatch(textReply, /تعذر الحصول على رد/, "a successful Ollama API response must not be rendered as a provider failure");
     assert.equal(textResponse.status, 200);
     assert.equal(apiRequests[0]?.user_prompt, textPrompt, "actual /api/chat request must carry the original user prompt separately from injected context");
     assert.equal(textResponse.body.provider, "Ollama Local");
