@@ -19,7 +19,7 @@ const cases=[
 ["backend-services:الأخطاء",{status:429}],
 ["backend-services:الأداء",{operation:()=>42}],
 ["backend-services:سلامة البيانات",{value:{a:1}}],
-["project-management:قراءة المهام",{task:"حلل مهام المشروع",files:{"tasks.md":"- [ ] مراجعة الاختبارات"}}],
+["project-management:قراءة المهام",{task:"حلل مهام المشروع",operations:[{type:"add",value:{title:"مراجعة اختبارات API",priority:"high",estimateHours:2,owner:"QA"}}]}],
 ["library-knowledge:ربط المصادر",{task:"اربط مصادر المعرفة",files:{"guide.md":"المصدر https://example.test/docs"}}],
 ["quality-testing:اختبار المسارات",{suite:"core",timeoutMs:90000}],
 ["project-security:كشف التهديدات",{suite:"core",timeoutMs:90000}],
@@ -48,6 +48,8 @@ for(const [senseId,input] of cases){
    const value=await Runtime.executeSense(senseId,input);
    const elapsedNs=String(process.hrtime.bigint()-started);
    assert.equal(value.ok,true);assert.equal(value.senseId,senseId);
+   if(senseId==="project-management:قراءة المهام"){assert.ok(value.taskCount>0);assert.ok(value.findings.length>0);}
+   if(senseId==="library-knowledge:ربط المصادر")assert.ok(value.links.length>0);
    successDetails.set(senseId,{input:safeSnapshot(input),output:safeSnapshot(value),elapsedNs});
    passed.add(senseId);
  });
@@ -82,4 +84,11 @@ test("Runtime / document without createElement is safe in Node fixtures",()=>{
  const previous=globalThis.document;
  try{globalThis.document={head:{}};assert.doesNotThrow(()=>Runtime.install());}
  finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test("project-management rejects semantically empty task extraction",()=>{
+ assert.throws(()=>Runtime.executeSense("project-management:قراءة المهام",{task:"اقرأ مهام المشروع",operations:[],files:{}}),/no task records were extracted/);
+});
+test("library-knowledge rejects source files without links",()=>{
+ assert.throws(()=>Runtime.executeSense("library-knowledge:ربط المصادر",{task:"اربط مصادر المعرفة",files:{"notes.md":"هذا نص بلا أي رابط أو مرجع خارجي."}}),/no valid source links extracted/);
 });
