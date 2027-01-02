@@ -2,24 +2,2816 @@
   "schemaVersion": 1,
   "branch": "batch/joker-matrix-five-groups",
   "expectedCount": 90,
-  "status": "blocked_missing_primary_source",
+  "status": "contracts_received_pending_semantic_review",
+  "sourceDocument": "docs/expanded-90-senses-plan.json",
   "sourceChecks": [
     {
-      "source": "joker-sensory-registry.js",
-      "result": "contains official 25-agent/250-sense registry; not a separate 90-item extended list"
+      "source": "docs/expanded-90-senses-plan.json",
+      "result": "90 planned senses used as canonical identity source; IDs, names and agents copied verbatim."
     },
     {
-      "source": "repository recursive tree and docs/evidence paths",
-      "result": "no independently identified 90-sense file"
+      "source": "user-provided conversation contracts 251-340",
+      "result": "contract descriptions received in conversation; no unsupported implementation or test evidence asserted."
     },
     {
-      "source": "prior conversation context",
-      "result": "mentions an earlier 130 tailored-sense registry but contains no exact 90 names/IDs/agent assignments"
+      "source": "official 250 registry",
+      "result": "kept separate; duplicateOfOfficialSenseId is null pending automated registry comparison."
     }
   ],
-  "items": [],
-  "itemCount": 0,
-  "nonFabricationRule": "No names, IDs, agent assignments, or functions have been invented. Populate items only from a recoverable source list and deduplicate against the official 250 registry.",
+  "items": [
+    {
+      "senseId": "joker:كشف التناقض المنطقي",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "كشف التناقض المنطقي",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-251",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 251,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:تحليل النية المركبة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تحليل النية المركبة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-252",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 252,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:تقدير الثقة الاستدلالية",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تقدير الثقة الاستدلالية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-253",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 253,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:تلخيص الفروق بين النسخ",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تلخيص الفروق بين النسخ",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-254",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 254,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:ضبط نبرة الخطاب",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "ضبط نبرة الخطاب",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-255",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 255,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:استخراج القيود الصارمة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "استخراج القيود الصارمة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-256",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 256,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:تحويل المخرجات المهيكلة",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "تحويل المخرجات المهيكلة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-257",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 257,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:اكتشاف التكرار الدلالي",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "اكتشاف التكرار الدلالي",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-258",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 258,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:توجيه المسار البديل",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "توجيه المسار البديل",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-259",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 259,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "joker:قياس كثافة المعلومات",
+      "agentId": "joker",
+      "agentName": "جوكر",
+      "senseName": "قياس كثافة المعلومات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-1 / id-260",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 260,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:تلخيص الجلسة الطويلة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تلخيص الجلسة الطويلة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-261",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 261,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:كشف تغيير الموضوع",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "كشف تغيير الموضوع",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-262",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 262,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:استخراج الأسئلة المعلقة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "استخراج الأسئلة المعلقة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-263",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 263,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:تتبع تفضيلات العرض",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تتبع تفضيلات العرض",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-264",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 264,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:تنسيق القوائم المقارنة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تنسيق القوائم المقارنة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-265",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 265,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:فحص وضوح الرد",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "فحص وضوح الرد",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-266",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 266,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:ربط الإشارات المرجعية",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "ربط الإشارات المرجعية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-267",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 267,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:تقدير زمن القراءة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "تقدير زمن القراءة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-268",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 268,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:توليد خطوة تالية مقترحة",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "توليد خطوة تالية مقترحة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-269",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 269,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "mimo:عزل سياق المحادثات",
+      "agentId": "mimo",
+      "agentName": "ميمو",
+      "senseName": "عزل سياق المحادثات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-2 / id-270",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 270,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:مطابقة بصمة الالتزام",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "مطابقة بصمة الالتزام",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-271",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 271,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:كشف الانحراف عن الفرع",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "كشف الانحراف عن الفرع",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-272",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 272,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:تدقيق سجل الأدلة",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "تدقيق سجل الأدلة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-273",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 273,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:منع التكرار في السجل",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "منع التكرار في السجل",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-274",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 274,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:مراقبة استهلاك الحصة",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "مراقبة استهلاك الحصة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-275",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 275,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:التحقق من بوابة المالك",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "التحقق من بوابة المالك",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-276",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 276,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:تتبع زمن استجابة الوكلاء",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "تتبع زمن استجابة الوكلاء",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-277",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 277,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:كشف الملفات المحظورة",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "كشف الملفات المحظورة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-278",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 278,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:توليد ملخص التدقيق",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "توليد ملخص التدقيق",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-279",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 279,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "horus:حارس استقرار المعرّفات",
+      "agentId": "horus",
+      "agentName": "عين حورس",
+      "senseName": "حارس استقرار المعرّفات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-3 / id-280",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 280,
+      "batch": 1,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:تدوير المفاتيح الآمن",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "تدوير المفاتيح الآمن",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-281",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 281,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:تحديد معدل الطلبات",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "تحديد معدل الطلبات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-282",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 282,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:التخزين المؤقت الذكي",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "التخزين المؤقت الذكي",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-283",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 283,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:إعادة المحاولة الأسية",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "إعادة المحاولة الأسية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-284",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 284,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:قاطع الدائرة الكهربي",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "قاطع الدائرة الكهربي",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-285",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 285,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:تطبيع الاستجابات الموحد",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "تطبيع الاستجابات الموحد",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-286",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 286,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:فحص التوقيع الرقمي",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "فحص التوقيع الرقمي",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-287",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 287,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:ضغط الحمولة النصية",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "ضغط الحمولة النصية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-288",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 288,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:موازنة الحمل بين المزودين",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "موازنة الحمل بين المزودين",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-289",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 289,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "backend-services:سجل الأحداث المهيكلة",
+      "agentId": "backend-services",
+      "agentName": "خدمات الخلفية",
+      "senseName": "سجل الأحداث المهيكلة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-4 / id-290",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 290,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:تقسيم الدفعات المثلى",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تقسيم الدفعات المثلى",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-291",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 291,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:حساب المسار الحرج",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "حساب المسار الحرج",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-292",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 292,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:قياس سرعة الإنجاز",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "قياس سرعة الإنجاز",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-293",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 293,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:كشف عنق الزجاجة",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "كشف عنق الزجاجة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-294",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 294,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:مطابقة معايير القبول",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "مطابقة معايير القبول",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-295",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 295,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:توليد خطة التراجع",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "توليد خطة التراجع",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-296",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 296,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:تقييم الجاهزية للإطلاق",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تقييم الجاهزية للإطلاق",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-297",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 297,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:جدولة المهام المتوازية",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "جدولة المهام المتوازية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-298",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 298,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:تحليل الفجوة الزمنية",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "تحليل الفجوة الزمنية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-299",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 299,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-management:توثيق قرارات الهندسة",
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senseName": "توثيق قرارات الهندسة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-5 / id-300",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 300,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:تقطيع المستندات الطويلة",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "تقطيع المستندات الطويلة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-301",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 301,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:استخراج الكلمات المفتاحية",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "استخراج الكلمات المفتاحية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-302",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 302,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:كشف تضارب المعلومات",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "كشف تضارب المعلومات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-303",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 303,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:بناء شجرة العناوين",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "بناء شجرة العناوين",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-304",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 304,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:تطبيع النصوص العربية",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "تطبيع النصوص العربية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-305",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 305,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:حساب درجة الصلة",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "حساب درجة الصلة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-306",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 306,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:التحقق من حداثة المصدر",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "التحقق من حداثة المصدر",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-307",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 307,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:استخراج الجداول من النص",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "استخراج الجداول من النص",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-308",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 308,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:توليد الاستشهادات المرجعية",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "توليد الاستشهادات المرجعية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-309",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 309,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "library-knowledge:تصفية المحتوى المكرر",
+      "agentId": "library-knowledge",
+      "agentName": "المعرفة والمكتبة",
+      "senseName": "تصفية المحتوى المكرر",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-6 / id-310",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 310,
+      "batch": 2,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:فحص التغطية السلبية",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "فحص التغطية السلبية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-311",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 311,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:كشف الاختبارات الشكلية",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "كشف الاختبارات الشكلية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-312",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 312,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:التحقق من صيغة JSON",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "التحقق من صيغة JSON",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-313",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 313,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:اختبار الحدود القصوى",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "اختبار الحدود القصوى",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-314",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 314,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:مقارنة انحدار الأداء",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "مقارنة انحدار الأداء",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-315",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 315,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:فحص استقلالية الاختبار",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "فحص استقلالية الاختبار",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-316",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 316,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:التحقق من رسائل الخطأ",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "التحقق من رسائل الخطأ",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-317",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 317,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:فحص ثبات المخرجات",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "فحص ثبات المخرجات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-318",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 318,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:تدقيق أسماء الملفات",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "تدقيق أسماء الملفات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-319",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 319,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "quality-testing:حساب مؤشر الثقة الكلي",
+      "agentId": "quality-testing",
+      "agentName": "اختبارات الجودة",
+      "senseName": "حساب مؤشر الثقة الكلي",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-7 / id-320",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 320,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:كشف حقن الأوامر",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "كشف حقن الأوامر",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-321",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 321,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:منع اجتياز المسارات",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "منع اجتياز المسارات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-322",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 322,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:تنقيح سجلات الكونسول",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "تنقيح سجلات الكونسول",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-323",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 323,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:فحص حجم الحمولة",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "فحص حجم الحمولة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-324",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 324,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:التحقق من ترويسات الأمان",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "التحقق من ترويسات الأمان",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-325",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 325,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:كشف الروابط المشبوهة",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "كشف الروابط المشبوهة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-326",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 326,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:فحص صلاحية التوكن الزمنية",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "فحص صلاحية التوكن الزمنية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-327",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 327,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:حماية النطاق المحظور",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "حماية النطاق المحظور",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-328",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 328,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:كشف تسريب المتغيرات البيئية",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "كشف تسريب المتغيرات البيئية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-329",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 329,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "project-security:التحقق من نزاهة الملفات",
+      "agentId": "project-security",
+      "agentName": "أمن المشروع",
+      "senseName": "التحقق من نزاهة الملفات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-8 / id-330",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 330,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:فحص سلامة صياغة JS",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فحص سلامة صياغة JS",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-331",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 331,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:كشف الاستيراد الدائري",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "كشف الاستيراد الدائري",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-332",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 332,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:التحقق من الصادرات المطلوبة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "التحقق من الصادرات المطلوبة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-333",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 333,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:فحص التوافق بين Node والمتصفح",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فحص التوافق بين Node والمتصفح",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-334",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 334,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:كشف الدوال الفارغة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "كشف الدوال الفارغة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-335",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 335,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:تحليل تعقيد الدالة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "تحليل تعقيد الدالة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-336",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 336,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:فحص معالجة الأخطاء غير المتزامنة",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "فحص معالجة الأخطاء غير المتزامنة",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-337",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 337,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:توحيد ترميز الملفات",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "توحيد ترميز الملفات",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-338",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 338,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:التحقق من إصدار Node",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "التحقق من إصدار Node",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-339",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 339,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    },
+    {
+      "senseId": "software-engineering:توليد تقرير التغييرات البرمجية",
+      "agentId": "software-engineering",
+      "agentName": "هندسة البرمجيات",
+      "senseName": "توليد تقرير التغييرات البرمجية",
+      "sourceDocument": "docs/expanded-90-senses-plan.json",
+      "sourceLineOrSection": "group-9 / id-340",
+      "relationshipToOfficial250": "strictly_isolated_expansion_outside_250",
+      "duplicateOfOfficialSenseId": null,
+      "index": 340,
+      "batch": 3,
+      "status": "designed_not_built",
+      "implementationStatus": "not_implemented",
+      "contractSource": "user_provided_in_conversation",
+      "contractContentStatus": "received",
+      "semanticReviewStatus": "review_required_before_implementation",
+      "acceptanceTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "rejectionTest": {
+        "status": "not_run",
+        "evidence": null
+      },
+      "evidence": {
+        "artifact": null,
+        "screenshot": null,
+        "commit": null,
+        "independentReview": null
+      }
+    }
+  ],
+  "itemCount": 90,
+  "nonFabricationRule": "Only canonical identifiers and metadata are copied from the plan. Conversation contracts are not represented as executed tests or implementation evidence.",
   "requiredFields": [
     "senseId",
     "agentId",
@@ -30,5 +2822,25 @@
     "relationshipToOfficial250",
     "duplicateOfOfficialSenseId"
   ],
-  "nextAction": "Locate or upload the original 90-sense specification before producing the actual list."
+  "executionPolicy": {
+    "status": "designed_not_built",
+    "requiredBatches": 3,
+    "requiredCasesPerSense": 2,
+    "totalRequiredCases": 180,
+    "official250CountImpact": 0,
+    "excluded": [
+      "Studio",
+      "Cartoon"
+    ],
+    "noMocksOrStubs": true,
+    "noHardcodedSuccess": true
+  },
+  "reviewNotes": [
+    "Review semantic distinction between rejection of invalid input and valid negative detection outcomes for senses 258, 262, 263, 269, 279, 303, 306, 307, 315-320, 321-340 where applicable.",
+    "Sense 287 needs trusted HMAC secret/key provenance; comparing two caller-provided digests alone does not verify an HMAC.",
+    "Sense 294 needs a defined bottleneck criterion if both queue size and wait time are intended.",
+    "Sense 298 needs task dependency data or an explicit guarantee that all tasks are independent before scheduling by resource lock.",
+    "Several tests use false/negative result as a successful detection rather than an input rejection; preserve that distinction in executable test assertions."
+  ],
+  "nextAction": "Complete automated validation, compare against the official 250 registry, and resolve semantic review notes before implementation."
 }
