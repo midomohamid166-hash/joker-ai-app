@@ -1,8 +1,6 @@
 name: Draft live API checks (Groq + Supabase, no deployment)
 on:
-  push:
-    branches:
-      - batch/joker-matrix-five-groups
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
