@@ -8,7 +8,7 @@ test("catalog defines every one of the 73 registered verified senses with distin
  const rows=catalog.build(data);
  assert.equal(rows.length,73);
  for(const row of rows){
-  assert.ok(row.input&&row.input!=="غير محدد",row.agentId+"/"+row.sense+" input");
+  assert.ok(row.function&&row.function!=="غير محدد",row.agentId+"/"+row.sense+" function");\n  assert.ok(row.operationalState,row.agentId+"/"+row.sense+" operational state");\n  assert.ok(row.input&&row.input!=="غير محدد",row.agentId+"/"+row.sense+" input");
   assert.ok(row.output&&row.output!=="غير محدد",row.agentId+"/"+row.sense+" output");
   assert.ok(row.success&&row.success!=="غير محدد",row.agentId+"/"+row.sense+" success");
   assert.ok(row.evidence&&row.evidence.length>0,row.agentId+"/"+row.sense+" evidence");
