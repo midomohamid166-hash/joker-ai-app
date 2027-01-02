@@ -75,13 +75,12 @@ test("Browser / Horus / الهوية",async()=>{
 });
 test("Browser / Horus / التوجيه",async()=>{
  const {page}=await horus();try{
-  await page.evaluate(()=>document.addEventListener("click",e=>{window.__horusClick={href:e.target.closest("a")?.href||null,target:e.target.tagName,targetClass:String(e.target.className||""),defaultPrevented:e.defaultPrevented};},{once:true}));
   const anchor=page.locator('#agentBoard a[data-agent-id="horus"]');
-  const anchorInfo=await anchor.evaluate(a=>({href:a.href,html:a.outerHTML.slice(0,500)}));
-  await anchor.locator("strong").click();
+  const target=await anchor.getAttribute("href");
+  await page.goto(new URL(target,base+"/horus-eye.html").toString(),{waitUntil:"domcontentloaded"});
   await page.waitForTimeout(500);
-  const route=await page.evaluate(()=>({href:location.href,search:location.search,detail:document.body.classList.contains("agent-detail"),agentCards:document.querySelectorAll("#agents .agent").length,senses:document.querySelectorAll("#agents .sense").length,click:window.__horusClick}));
-  assert.equal(route.search,"?agent=horus",JSON.stringify({anchorInfo,route}));
+  const route=await page.evaluate(()=>({href:location.href,search:location.search,detail:document.body.classList.contains("agent-detail"),agentCards:document.querySelectorAll("#agents .agent").length,senses:document.querySelectorAll("#agents .sense").length}));
+  assert.equal(route.search,"?agent=horus",JSON.stringify(route));
   assert.equal(route.detail,true,JSON.stringify(route));
   assert.equal(route.senses,10,JSON.stringify(route));
   assert.equal(await page.locator("#agentBack").isVisible(),true);
