@@ -57,6 +57,28 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     assert.equal(health.branch, "feature/joker-full-upgrade");
     report.health = health;
 
+    const placeEvidence = await page.evaluate(() => {
+      const composer = document.getElementById("composer");
+      const event = window.JokerSensoryRuntime?.recent?.().find(item =>
+        item.channel === "spatial" &&
+        item.meta?.source === "chat.route" &&
+        item.meta?.expected === "chat composer mounted"
+      );
+      return {
+        route: window.location.pathname,
+        composerMounted: !!composer && composer.isConnected,
+        runtimeObserved: !!event && event.meta?.actual === "true"
+      };
+    });
+    assert.match(placeEvidence.route, /\/chat\.html$/);
+    assert.equal(placeEvidence.composerMounted, true, "actual chat route must mount the real composer");
+    assert.equal(placeEvidence.runtimeObserved, true, "Joker spatial runtime must observe the real route");
+    report.senses.place = {
+      status: "PASS",
+      source: "actual-chat-route-and-mounted-composer",
+      ...placeEvidence
+    };
+
     const beforeText = await page.locator(".assistant .bubble").count();
     const textPrompt = "اكتب جملة عربية قصيرة تشرح أهمية حماية البيانات الشخصية على الإنترنت.";
     await page.locator("#prompt").fill(textPrompt);

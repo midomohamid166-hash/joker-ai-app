@@ -558,7 +558,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
       images: [match[1]]
     });
   } else {
-    messages.push({ role: "system", content: parsed.persona });
+    messages.push({ role: "system", content: [parsed.persona, "Answer in the same language as the user. Follow the requested length exactly. If asked for one sentence or a short answer, keep it concise. Stay on topic and avoid generic filler."].filter(Boolean).join("\n\n") });
     for (const item of parsed.messages) messages.push({ role: item.role, content: item.content });
   }
   try {
@@ -569,7 +569,7 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
         model,
         messages,
         stream: false,
-        options: { temperature: 0.2, num_ctx: 1024, num_predict: parsed.hasImage ? 64 : Math.min(parsed.maxTokens || 256, 512) }
+        options: { temperature: 0.2, num_ctx: 1024, num_predict: parsed.hasImage ? 64 : Math.min(parsed.maxTokens || 128, 128) }
       })
     }, Date.now() + (parsed.hasImage ? 120000 : 60000), parsed.hasImage ? 120000 : 60000);
     const reply = upstream.data?.message?.content;
