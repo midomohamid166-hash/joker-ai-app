@@ -138,3 +138,21 @@ test("Browser / Mimo / انتقال الحالة مع طلب الشات الحق
  assert.equal(await chip.getAttribute("aria-label"),"ميمو — سعيد");
  await page.close();
 });
+
+test("Browser / Joker / رفع صورة وإرسالها ضمن طلب الشات",async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.route("https://**/*",route=>route.abort());
+ await page.goto(base+"/chat.html",{waitUntil:"domcontentloaded"});
+ await page.locator("#imageInput").setInputFiles({
+  name:"vision-probe.png",
+  mimeType:"image/png",
+  buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC","base64")
+ });
+ await page.waitForFunction(()=>!document.querySelector("#imagePreview")?.hidden,undefined,{timeout:10000});
+ await page.locator("#prompt").fill("صف الصورة المرفقة");
+ await page.locator("#sendBtn").click();
+ await page.waitForFunction(()=>document.querySelector("#feed")?.innerText.includes("رد اختبار المتصفح"),undefined,{timeout:15000});
+ const imageMessage=lastChatRequest?.messages?.find(m=>m.role==="user"&&typeof m.image==="string");
+ assert.equal(imageMessage?.image?.startsWith("data:image/jpeg;base64,"),true);
+ await page.close();
+});
