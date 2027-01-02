@@ -3,7 +3,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
-const source=fs.readFileSync("mimo-voice.js","utf8");
+const source=fs.readFileSync(require("node:path").join(__dirname,"../../mimo-voice.js"),"utf8");
 function harness(){
  const spoken=[],events=[],cancelled={count:0};
  class Utterance{constructor(text){this.text=text;this.lang="";this.rate=0;this.pitch=0;this.volume=0;}}
