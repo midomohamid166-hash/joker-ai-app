@@ -64,12 +64,18 @@
     if(number){const id=Number(number[1]);return {explicit:true,id,book:approvedBooks().find(b=>b.id===id)||null,query:text};}
     const catalog=approvedBooks();
     const normalizedQuery=legacyNormalize(text);
-    const exact=catalog.find(book=>normalizedQuery===legacyNormalize(book.title)||normalizedQuery===legacyNormalize(book.topic));
+    const actionQuery=normalizedQuery.replace(/^(?:(?:من فضلك|لو سمحت)\\s+)?(?:لخص|لخّص|اشرح|اقرا|اقرأ|راجع|اعرض|حدثني عن|كلمني عن)\\s+(?:لي\\s+)?/i,"").trim();
+    const exact=catalog.find(book=>{
+      const title=legacyNormalize(book.title),topic=legacyNormalize(book.topic);
+      return normalizedQuery===title||normalizedQuery===topic||actionQuery===title||actionQuery===topic;
+    });
     if(exact)return {explicit:true,id:exact.id,book:exact,query:text};
-    const named=catalog.find(book=>{
+    // A title fragment inside an unrelated question must not hijack normal chat.
+    // Substring matching is allowed only when the user explicitly says "book/كتاب".
+    const named=explicit?catalog.find(book=>{
       const title=legacyNormalize(book.title);
       return title.length>3&&normalizedQuery.includes(title);
-    });
+    }):null;
     if(named)return {explicit:true,id:named.id,book:named,query:text};
     return {explicit, id:null, book:null, query:text};
   }
