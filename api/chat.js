@@ -572,10 +572,17 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
         stream: false,
         options: { temperature: 0.2, num_predict: Math.min(parsed.maxTokens || 256, 512) }
       })
-    }, Date.now() + 60000, 60000);
+    }, Date.now() + (parsed.hasImage ? 120000 : 60000), parsed.hasImage ? 120000 : 60000);
     const reply = upstream.data?.message?.content;
     attempts.push({ provider: "Ollama Local", model, status: upstream.status, environment });
-    if (!upstream.ok || typeof reply !== "string" || !reply.trim()) return false;
+    if (!upstream.ok || typeof reply !== "string" || !reply.trim()) {
+      console.warn("[JOKER_LOCAL_FALLBACK]", JSON.stringify({
+        model,
+        status: upstream.status,
+        errorCode: upstream.data?.error?.code || null
+      }));
+      return false;
+    }
     res.setHeader("X-Joker-Provider", "Ollama Local");
     res.setHeader("X-Joker-Execution", "local-development");
     return res.status(200).json({
@@ -591,6 +598,11 @@ async function localOllamaFallback(parsed, res, attempts, reason) {
     });
   } catch (error) {
     attempts.push({ provider: "Ollama Local", model, status: "NETWORK_ERROR", error: error?.name || "local_model_error" });
+    console.warn("[JOKER_LOCAL_FALLBACK]", JSON.stringify({
+      model,
+      status: "NETWORK_ERROR",
+      error: error?.name || "local_model_error"
+    }));
     return false;
   }
 }

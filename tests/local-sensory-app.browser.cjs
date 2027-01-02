@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function waitForApiCount(apiResults, count, timeoutMs = 90000) {
+async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
   const started = Date.now();
   while (apiResults.length < count && Date.now() - started < timeoutMs) await delay(50);
   assert.ok(apiResults.length >= count, "expected " + count + " /api/chat responses; got " + apiResults.length);
@@ -105,7 +105,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 90000) {
     await page.locator("#prompt").fill("صف محتوى الصورة في جملة واحدة.");
     const visionStarted = Date.now();
     await page.locator("#sendBtn").click();
-    await page.waitForFunction(previous => document.querySelectorAll(".assistant .bubble").length > previous, beforeVision, { timeout: 90000 });
+    await page.waitForFunction(previous => document.querySelectorAll(".assistant .bubble").length > previous, beforeVision, { timeout: 180000 });
     await waitForApiCount(apiResults, 2);
     const visionReply = (await page.locator(".assistant .bubble").last().innerText()).trim();
     const visionResponse = apiResults[1];
