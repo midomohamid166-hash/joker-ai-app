@@ -20,7 +20,14 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
   await page.addInitScript(() => { localStorage.clear(); sessionStorage.clear(); });
   const pageErrors = [];
   const apiResults = [];
+  const apiRequests = [];
   page.on("pageerror", error => pageErrors.push(String(error?.message || error)));
+  page.on("request", request => {
+    if (request.url().endsWith("/api/chat")) {
+      try { apiRequests.push(JSON.parse(request.postData() || "{}")); }
+      catch (_) { apiRequests.push({ parseError: true, raw: request.postData() || "" }); }
+    }
+  });
   page.on("response", async response => {
     if (!response.url().endsWith("/api/chat")) return;
     try {
@@ -61,6 +68,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
     const textResponse = apiResults[0];
     assert.ok(textReply.length >= 8, "local text model must return a meaningful reply");
     assert.equal(textResponse.status, 200);
+    assert.equal(apiRequests[0]?.messages?.at(-1)?.content, textPrompt, "actual /api/chat request must contain the text currently entered in Joker");
     assert.equal(textResponse.body.provider, "Ollama Local");
     assert.equal(textResponse.body.model, "qwen2.5:0.5b");
     assert.equal(textResponse.body.local, true);
@@ -138,11 +146,13 @@ async function waitForApiCount(apiResults, count, timeoutMs = 20000) {
       note: "Development-only local-model proofs; official agent/sense approvals are unchanged."
     };
     fs.writeFileSync(path.join(root, "report.json"), JSON.stringify(report, null, 2));
+    report.apiRequests = apiRequests;
     console.log(JSON.stringify(report, null, 2));
   } catch (error) {
     report.error = String(error?.stack || error);
     report.pageErrors = pageErrors;
     report.apiResults = apiResults;
+    report.apiRequests = apiRequests;
     fs.writeFileSync(path.join(root, "report.json"), JSON.stringify(report, null, 2));
     throw error;
   } finally {
