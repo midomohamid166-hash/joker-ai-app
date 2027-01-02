@@ -26,7 +26,7 @@ test("runtime indexes every specialist and all 250 tailored senses without false
  assert.ok(mimo);
  assert.ok(mimo.evidence.includes("53142311474"));
  assert.ok(mimo.evidence.includes("18402302615"));
- assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,177);
+ const partial=senses.filter(x=>x.status==="partial").length;\n assert.equal(partial,24);\n assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,senses.length-verified.length-partial);\n assert.equal(senses.filter(x=>x.status==="planned_not_tested").length,153);
  const softwareEngineering=senses.filter(x=>x.agentId==="software-engineering");
  assert.equal(softwareEngineering.length,10);
  assert.ok(softwareEngineering.every(x=>x.status==="verified"&&x.evidence.includes("53143106319")&&x.evidence.includes("اختبار متصفح فعلي داخل chat.html")));
@@ -195,11 +195,11 @@ test("pre-existing browser proof storage is discarded and never restores verific
  assert.equal(api.forAgent("joker").senses.find(x=>x.name==="العين").status,"planned_not_tested");
  assert.equal(store.has("joker.sensory.proofs.v1"),false);
 });
-test("Mimo registry has no movement sense and rig forcibly disables motion",()=>{
+test("Mimo registry has no movement sense and the chat page keeps the portrait static",()=>{
  const {data}=fixture();
  const mimo=data.agents.find(a=>a.id==="mimo");
  assert.ok(mimo.senses.some(s=>s.name==="الثبات"));
  assert.ok(!mimo.senses.some(s=>s.name==="الحركة"));
- const rig=fs.readFileSync(path.join(__dirname,"..","mimo-rig.js"),"utf8");
- assert.match(rig,/animation:none!important;transition:none!important;transform:none!important/);
+ const chat=fs.readFileSync(path.join(__dirname,"..","chat.html"),"utf8");
+ assert.match(chat,/#mimoChip,#mimoChip \*[^}]*animation:none!important;transition:none!important;transform:none!important/);
 });

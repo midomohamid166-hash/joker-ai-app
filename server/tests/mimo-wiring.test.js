@@ -20,7 +20,7 @@ test("Mimo request states are connected to the real chat lifecycle", () => {
     assert.ok(html.includes(call), call + " should be wired");
   }
   assert.ok(html.includes('chip.dataset.state="ساكت"'), "Mimo portrait stays in its single static pose");
-  assert.ok(html.includes('text.textContent="ميمو · "+label'), "visible status text follows the chat state");
+  assert.ok(html.includes('text.textContent="ميمو · "+label'), "visible status text follows the chat state");\n  assert.ok(html.includes('id="mimoState"'), "visible state label exists on the main page");\n  assert.ok(chatHtml.includes('id="mimoState"'), "visible state label exists on the chat page");
   assert.ok(html.includes('id="mimo-static-only"') && html.includes("animation:none!important"), "Mimo visual remains static");
   assert.ok((html.match(/mimoChat\.reset\(\)/g) || []).length >= 3,
     "reset must be wired for new chat, conversation switch, and restored history");
@@ -35,9 +35,9 @@ test("the actual chat page loads Mimo's articulated rig before chat state initia
  assert.ok(chatHtml.includes("mimoRequest?.thinking?.()"));
  assert.ok(chatHtml.includes("mimoRequest.cancel()"));
 });
-test("Mimo rig uses articulated image-space joints rather than whole-image tilt",()=>{
- assert.match(rig,/clipPath/);assert.match(rig,/data-joint/);
- for(const joint of ["head","left","right","robe"])assert.ok(rig.includes('data-joint="'+joint+'"'));
- assert.match(rig,/mimoJointTalk/);assert.match(rig,/mimoJointRobe/);assert.match(rig,/mimoBreath/);assert.match(rig,/data-state="success".*data-joint="left"/s);assert.match(rig,/data-state="sorry".*data-joint="robe"/s);
- assert.doesNotMatch(rig,/\.mimo-rig\s*\{[^}]*animation:/);
+test("Mimo rig binds logical states to the loaded avatar without claiming articulated motion",()=>{
+ assert.match(rig,/img\[src\*="assets\/mimo-avatar\.svg"\]/);
+ assert.match(rig,/img\.dataset\.mimoState=current/);
+ assert.match(rig,/root\.JokerMimoRig=\{set,scan,get state/);
+ assert.doesNotMatch(rig,/clipPath|data-joint|mimoJointTalk|mimoJointRobe/);
 });

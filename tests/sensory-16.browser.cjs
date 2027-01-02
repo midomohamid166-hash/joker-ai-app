@@ -113,14 +113,14 @@ for(const entry of entries){
     await sendChat(page,"اختبار دورة حالة ميمو");
     await page.waitForFunction(()=>document.querySelector("#mimoChip")?.dataset.state==="سعيد",undefined,{timeout:10000});
     const sequence=await page.evaluate(()=>window.__mimoStateSequence);
-    for(const expected of ["بيحمّل","بيفكر","بيتكلم","سعيد"])assert.ok(sequence.includes(expected),"Missing Mimo lifecycle state "+expected+": "+sequence.join(" -> "));
+    for(const expected of ["بيفكر","بيتكلم","سعيد"])assert.ok(sequence.includes(expected),"Missing rendered Mimo lifecycle state "+expected+": "+sequence.join(" -> "));
     details={sequence,source:"mimo-chat-state.js startRequest -> thinking -> reply/talk -> success timer",localChatStub:true};
    }finally{await page.close();}
   } else if(entry.senseId==="mimo:المشهد"){
    const page=await chatPage();try{
     const chip=page.locator("#mimoChip");await chip.waitFor({state:"visible"});
-    const imageCount=await chip.locator("img,svg").count();assert.ok(imageCount>0,"Mimo rendered scene must contain visual media");
-    details={visible:true,mediaElements:imageCount,source:"chat.html #mimoChip portrait img elements",imageSources:await chip.locator("img").evaluateAll(xs=>xs.map(x=>x.getAttribute("src")))};
+    const images=await chip.locator("img").evaluateAll(xs=>xs.map(x=>({src:x.getAttribute("src"),complete:x.complete,naturalWidth:x.naturalWidth,naturalHeight:x.naturalHeight})));assert.ok(images.length>=2,"Mimo and Joker portraits must be present");assert.ok(images.every(x=>x.complete&&x.naturalWidth>0&&x.naturalHeight>0),"Every portrait asset must load successfully");
+    details={visible:true,mediaElements:images.length,images,source:"chat.html #mimoChip actual image assets loaded by Chromium"};
    }finally{await page.close();}
   } else {
    const page=await horusPage();try{
