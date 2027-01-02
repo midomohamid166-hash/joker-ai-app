@@ -38,6 +38,8 @@ on:
       - 'tests/specialist-workbench.browser.cjs'
       - 'tests/joker-sensory-runtime.test.cjs'
       - 'tests/joker-nine-senses.preflight.test.cjs'
+      - 'tests/mimo-horus-nine-senses.preflight.test.cjs'
+      - 'docs/mimo-horus-nine-senses-live-proof.md'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
   pull_request:
     branches:
@@ -90,6 +92,8 @@ jobs:
         run: node --test --test-timeout=30000 tests/joker-sensory-catalog.test.cjs
       - name: Test nine Joker senses are wired for live proof without approval
         run: node --test --test-timeout=30000 tests/joker-nine-senses.preflight.test.cjs
+      - name: Test Mimo and Horus nine-sense preflight contracts without approval
+        run: node --test --test-timeout=30000 tests/mimo-horus-nine-senses.preflight.test.cjs
       - name: Test 25 agents and 250 scoped sense channels
         run: node --test --test-timeout=30000 tests/joker-sensory-runtime.test.cjs
       - name: Test twelve functional specialist executors
