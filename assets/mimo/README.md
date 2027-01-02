@@ -25,3 +25,12 @@ Use a genuine source-layered 2D rig or a mobile-optimized GLB with independently
 - Capture per-state screenshots/video and verify limb pivots, eye alignment, robe movement and visual fidelity.
 - Test on a physical low-end Android device.
 - Do not count static-state tests as motion proof.
+
+
+## Implemented Mimo chat capabilities (pending CI and live proof)
+
+- `mimo-voice.js` routes Mimo replies through the browser SpeechSynthesis API using Arabic Egypt (`ar-EG`) when an Arabic voice is installed. The chat read button selects this path only for messages whose speaker is Mimo. Unsupported engines and synthesis errors are surfaced; no audio is claimed on failure.
+- `mimo-memory.js` provides explicit, device-local note storage. Commands: `احفظي في ذاكرة ميمو: ...`, `اعرضي ذاكرة ميمو`, and `امسحي من ذاكرة ميمو: ...`. Matching notes are added to Mimo's prompt context. Credential-like strings are rejected. This is local storage, not cloud sync.
+- Functional tests are in `server/tests/mimo-voice.test.cjs` and `server/tests/mimo-memory.test.cjs`.
+- CI checks speech engine invocation and callback/failure paths with a controlled browser API harness, plus persistence and secret-rejection behavior. Audible output still requires a real Preview/device check.
+- The character remains a static image. Voice and memory do not solve the missing genuine layered 2D/GLB rig; no movement is claimed.
