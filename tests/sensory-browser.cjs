@@ -75,7 +75,7 @@ test("Browser / Horus / الهوية",async()=>{
 });
 test("Browser / Horus / التوجيه",async()=>{
  const {page}=await horus();try{
-  await page.locator('#agentBoard a[data-agent-id="horus"]').click();
+  await page.locator('#agentBoard a[data-agent-id="horus"] strong').click();
   await page.waitForFunction(()=>new URLSearchParams(location.search).get("agent")==="horus"&&document.body.classList.contains("agent-detail"));
   assert.equal(await page.locator("#agents .sense").count(),10);
   assert.equal(await page.locator("#agentBack").isVisible(),true);
