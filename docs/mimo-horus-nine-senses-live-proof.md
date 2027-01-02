@@ -104,3 +104,6 @@ The nine unverified tracks exclude the already-counted dashboard-rendering sense
 2. Run Mimo's nine live tests; unsupported audio and persistence tracks remain blocked until implemented and cannot pass by telemetry (82 → 91 only after all nine are genuinely eligible and accepted).
 3. Run Horus's nine live tests and independent review (91 → 100 only after acceptance).
 4. Until each stage is accepted, retain the previous official count. CI never advances the count.
+
+
+Registry definitions are synchronized with these acceptance boundaries; CI asserts that unsupported Mimo audio and durable memory are not represented as implemented capabilities.
