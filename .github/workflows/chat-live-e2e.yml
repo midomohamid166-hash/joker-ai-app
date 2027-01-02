@@ -34,6 +34,7 @@ jobs:
             echo "Preview commit matches expected commit $expected."
           fi
   chat-live:
+    if: false # paused until explicit approval for live provider/chat calls
     needs: preview-check
     if: needs.preview-check.outputs.matches == 'true' && (github.event_name != 'deployment_status' || (github.event.deployment.environment == 'Preview' && !contains(github.event.deployment.environment_url, 'server-v2')))
     runs-on: ubuntu-latest
