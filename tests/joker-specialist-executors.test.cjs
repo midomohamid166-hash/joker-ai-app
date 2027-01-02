@@ -30,9 +30,17 @@ test("all twelve core specialist executors and ten lab workers are registered",(
  for(const [id,task,expected] of tasks){
   const out=executeSpecialist(id,task,{files,csv:"name,value\nA,2\nB,4\nC,6"});
   assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.equal(out.senses.length,10);
-  if(["databases","backend-services","project-security","quality-testing"].includes(id)){
-   assert.ok(out.senses.every(sense=>sense.executed===false),id+" static inspection must not be misreported as live execution");
+  if(["databases","backend-services"].includes(id)){
+   assert.ok(out.senses.every(sense=>sense.executed===false),id+" source inspection must not be misreported as runtime execution");
    assert.equal(out.artifacts.executionMode,"static-inspection-only");
+  }else if(id==="quality-testing"){
+   assert.ok(out.senses.some(sense=>sense.executed===true),"inventory checks are explicitly executed");
+   assert.ok(out.senses.some(sense=>sense.executed===false),"unrun test suites remain unexecuted");
+   assert.equal(out.artifacts.executionMode,"static-inspection-only");
+  }else if(id==="project-security"){
+   assert.ok(out.senses.slice(0,9).every(sense=>sense.executed===true),"source audit checks actually run");
+   assert.equal(out.senses[9].executed,false,"runtime API suite remains unrun");
+   assert.equal(out.artifacts.executionMode,"source-audit-only");
   }else if(id==="project-management"||id==="library-knowledge"){
    assert.ok(out.senses.every(sense=>sense.executed===true),id+" local runtime must execute its ten measured checks");
   }else if(["game-development","ui-design"].includes(id)){
