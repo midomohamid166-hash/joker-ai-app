@@ -40,6 +40,8 @@ on:
       - 'tests/joker-nine-senses.preflight.test.cjs'
       - 'tests/mimo-horus-nine-senses.preflight.test.cjs'
       - 'tests/remaining-unverified-agents.preflight.test.cjs'
+      - 'tests/quality-runner.test.cjs'
+      - 'lib/joker-quality-runner.js'
       - 'docs/all-remaining-agents-live-proof.md'
       - 'docs/mimo-horus-nine-senses-live-proof.md'
       - '.github/workflows/joker-sensory-runtime-tests.yml'
