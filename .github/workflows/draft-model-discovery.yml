@@ -1,0 +1,153 @@
+name: Draft Groq model discovery and Supabase auth diagnosis
+on:
+  push:
+    branches:
+      - batch/joker-matrix-five-groups
+permissions:
+  contents: read
+jobs:
+  groq:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Discover models available to GROQ_API_KEY
+        id: models
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          python3 - <<'PY'
+          import os,urllib.request,json,sys
+          key=os.environ.get("GROQ_API_KEY","")
+          if not key:
+              print("GROQ_API_KEY: MISSING")
+              sys.exit(2)
+          req=urllib.request.Request("https://api.groq.com/openai/v1/models",headers={"Authorization":"Bearer "+key})
+          try:
+              with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)
+          except Exception as e:
+              print("Groq model catalog error (safe): "+str(e)[:4000])
+              sys.exit(1)
+          ids=sorted(x.get("id","") for x in data.get("data",[]) if x.get("id"))
+          print("GROQ_API_KEY: PRESENT (value hidden)")
+          print("Models returned by authenticated /models endpoint:")
+          for mid in ids: print(" - "+mid)
+          chat_order=["openai/gpt-oss-120b","openai/gpt-oss-20b","llama-3.3-70b-versatile","llama-3.1-8b-instant","qwen/qwen3-32b"]
+          vision_order=["qwen/qwen3-vl-32b-instruct","meta-llama/llama-4-scout-17b-16e-instruct","meta-llama/llama-4-maverick-17b-128e-instruct","llama-3.2-90b-vision-preview","llama-3.2-11b-vision-preview"]
+          chat=next((m for m in chat_order if m in ids),next((m for m in ids if not any(t in m.lower() for t in ["embed","whisper","guard","rerank","tts","speech","vision","-vl"])), ""))
+          vision=next((m for m in vision_order if m in ids),next((m for m in ids if any(t in m.lower() for t in ["vision","-vl","-scout","-maverick"])), ""))
+          print("Selected chat model: "+(chat or "NONE"))
+          print("Selected vision model: "+(vision or "NONE"))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("chat="+chat+"\nvision="+vision+"\n")
+          PY
+      - name: Live Groq chat test
+        if: steps.models.outputs.chat != ''
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MODEL: ${{ steps.models.outputs.chat }}
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os,urllib.request,urllib.error,json,sys
+          body=json.dumps({"model":os.environ["MODEL"],"messages":[{"role":"user","content":"Reply exactly JOKER_CHAT_OK"}],"max_tokens":24,"temperature":0}).encode()
+          req=urllib.request.Request("https://api.groq.com/openai/v1/chat/completions",data=body,headers={"Authorization":"Bearer "+os.environ["GROQ_API_KEY"],"Content-Type":"application/json"})
+          try:
+              with urllib.request.urlopen(req,timeout=45) as r: d=json.load(r); print("Groq chat HTTP: 200")
+          except urllib.error.HTTPError as e:
+              raw=e.read().decode("utf-8","replace")
+              try:
+                  j=json.loads(raw); msg=(j.get("error") or {}).get("message") or j.get("message") or raw
+              except Exception: msg=raw
+              print("Groq chat HTTP: "+str(e.code))
+              print("Groq chat full safe error: "+str(msg)[:4000])
+              sys.exit(1)
+          reply=d.get("choices",[{}])[0].get("message",{}).get("content","")
+          print("Groq chat reply: "+reply[:500])
+          if "JOKER_CHAT_OK" not in reply: sys.exit("Chat response did not match expected marker")
+          print("Groq chat: PASS")
+          PY
+      - name: Live Groq vision test (independent)
+        if: steps.models.outputs.vision != ''
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MODEL: ${{ steps.models.outputs.vision }}
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os,struct,zlib,base64,json,urllib.request,urllib.error,sys
+          w=h=48
+          raw=b''.join(bytes([0])+b''.join(bytes([230,15,15,255]) for _ in range(w)) for _ in range(h))
+          def chunk(t,d): return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
+          png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+          img="data:image/png;base64,"+base64.b64encode(png).decode()
+          body={"model":os.environ["MODEL"],"messages":[{"role":"user","content":[{"type":"text","text":"Identify the dominant color in this image. Reply with one color only."},{"type":"image_url","image_url":{"url":img}}]}],"max_tokens":20,"temperature":0}
+          req=urllib.request.Request("https://api.groq.com/openai/v1/chat/completions",data=json.dumps(body).encode(),headers={"Authorization":"Bearer "+os.environ["GROQ_API_KEY"],"Content-Type":"application/json"})
+          try:
+              with urllib.request.urlopen(req,timeout=60) as r: d=json.load(r); print("Groq vision HTTP: 200")
+          except urllib.error.HTTPError as e:
+              raw=e.read().decode("utf-8","replace")
+              try:
+                  j=json.loads(raw); msg=(j.get("error") or {}).get("message") or j.get("message") or raw
+              except Exception: msg=raw
+              print("Groq vision HTTP: "+str(e.code))
+              print("Groq vision full safe error: "+str(msg)[:4000])
+              sys.exit(1)
+          reply=d.get("choices",[{}])[0].get("message",{}).get("content","")
+          print("Groq vision reply: "+reply[:500])
+          if not any(x in reply.lower() for x in ["red","أحمر"]): sys.exit("Vision did not identify the red image")
+          print("Groq vision: PASS")
+          PY
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Diagnose anonymous auth and run isolated read-only fallback
+        env:
+          SUPABASE_URL: https://rkhyfpbmqjtoplomsmgt.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os,urllib.request,urllib.error,json,sys
+          base=os.environ["SUPABASE_URL"].rstrip("/")
+          key=os.environ.get("SUPABASE_PUBLISHABLE_KEY","")
+          if not key:
+              print("SUPABASE_PUBLISHABLE_KEY: MISSING (safe fallback cannot authenticate)")
+              sys.exit(1)
+          def call(path,method="GET",payload=None):
+              headers={"apikey":key,"Content-Type":"application/json"}
+              req=urllib.request.Request(base+path,data=None if payload is None else json.dumps(payload).encode(),headers=headers,method=method)
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as r:
+                      raw=r.read()
+                      return r.status,(json.loads(raw) if raw else None)
+              except urllib.error.HTTPError as e:
+                  raw=e.read().decode("utf-8","replace")
+                  try:
+                      j=json.loads(raw); msg=j.get("msg") or j.get("message") or j.get("error_description") or j.get("error") or raw
+                  except Exception: msg=raw
+                  return e.code,{"safe_error":str(msg)}
+          status,_=call("/auth/v1/health")
+          print("Supabase auth health HTTP: "+str(status))
+          code,session=call("/auth/v1/signup","POST",{"data":{}})
+          print("Anonymous signup with explicit documented data payload HTTP: "+str(code))
+          if code in (200,201) and isinstance(session,dict) and session.get("access_token"):
+              print("Anonymous auth: ENABLED; isolated round-trip session acquired.")
+              print("Memory round-trip not attempted in this diagnostic workflow; no data written.")
+          else:
+              msg=(session or {}).get("safe_error","") if isinstance(session,dict) else ""
+              print("Anonymous auth full safe error: "+str(msg)[:4000])
+              if "disabled" in str(msg).lower():
+                  print("Diagnosis: provider/configuration is disabled or blocked by project policy; payload was supplied.")
+              else:
+                  print("Diagnosis: request/policy failure needs further classification.")
+              # Read-only fallback only: no inserts, updates, deletes, or project setting changes.
+              read_code,read_result=call("/rest/v1/app_records?select=owner_id&limit=1")
+              print("Isolated read-only app_records probe HTTP: "+str(read_code))
+              if read_code in (401,403): print("Isolated fallback: unauthenticated access denied; no data exposed.")
+              elif read_code==200: print("Isolated fallback: endpoint readable with publishable key; row contents suppressed. Review RLS before any write test.")
+              else: print("Isolated fallback safe error: "+str((read_result or {}).get("safe_error",""))[:1000])
+          PY
