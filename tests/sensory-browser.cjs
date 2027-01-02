@@ -26,14 +26,26 @@ before(async()=>{
 after(async()=>{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));});
 async function horus(){
  const page=await browser.newPage({viewport:{width:1280,height:900}});
- const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
+ const pageErrors=[],consoleErrors=[],failedRequests=[];
+ page.on("pageerror",e=>pageErrors.push(e.message));
+ page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});
+ page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
  await page.goto(base+"/horus-eye.html",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.querySelectorAll("#agentBoard a[data-agent-id]").length===25,undefined,{timeout:15000});
- await page.waitForFunction(()=>document.querySelectorAll("#agents .sense").length===250,undefined,{timeout:10000});
- const diagnostics=await page.evaluate(()=>({runtime:!!window.JokerSensoryRuntime,registry:!!window.JokerSensoryRegistry,agents:document.querySelectorAll("#agentBoard a[data-agent-id]").length,senses:document.querySelectorAll("#agents .sense").length,boardCards:document.querySelectorAll("#agentBoard a[data-agent-id]").length}));
- assert.equal(diagnostics.runtime,true,JSON.stringify({diagnostics,pageErrors}));
- assert.equal(diagnostics.registry,true,JSON.stringify({diagnostics,pageErrors}));
- return {page,pageErrors};
+ await page.waitForTimeout(1000);
+ const diagnostics=await page.evaluate(()=>({
+  runtime:!!window.JokerSensoryRuntime,
+  registry:!!window.JokerSensoryRegistry,
+  registryAgents:window.JokerSensoryRegistry?.getData?.()?.agents?.length||0,
+  runtimeSnapshot:window.JokerSensoryRuntime?.snapshot?.()||null,
+  agents:document.querySelectorAll("#agentBoard a[data-agent-id]").length,
+  senses:document.querySelectorAll("#agents .sense").length,
+  liveCards:document.querySelectorAll("#sensoryAgentLiveList .agent").length
+ }));
+ assert.equal(diagnostics.runtime,true,JSON.stringify({diagnostics,pageErrors,consoleErrors,failedRequests}));
+ assert.equal(diagnostics.registry,true,JSON.stringify({diagnostics,pageErrors,consoleErrors,failedRequests}));
+ assert.equal(diagnostics.agents,25,JSON.stringify({diagnostics,pageErrors,consoleErrors,failedRequests}));
+ assert.equal(diagnostics.senses,250,JSON.stringify({diagnostics,pageErrors,consoleErrors,failedRequests}));
+ return {page,pageErrors,diagnostics};
 }
 test("Browser / Horus / الأخطاء",async()=>{
  const {page,pageErrors}=await horus();try{
