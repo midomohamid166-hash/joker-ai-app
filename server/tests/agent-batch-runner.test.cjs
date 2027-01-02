@@ -119,7 +119,7 @@ test("real specialist workers respect shared resource locks without deadlocking 
   const result = await runSpecialistBatch([
     { id: "software-lock", agentId: "software-engineering", task: "inspect source", resources: ["workspace:src"], files: { "src/a.js": "function a() {}" } },
     { id: "android-lock", agentId: "android-apps", task: "inspect mobile", resources: ["workspace:src"], files: { "index.html": "<button>Tap</button>" } },
-    { id: "data-independent", agentId: "data-analysis", task: "analyze data", input: { csv: "value\\n1\\n2\\n3\\n" } }
+    { id: "data-independent", agentId: "data-analysis", task: "analyze data", input: { csv: "value\n1\n2\n3\n" } }
   ], { maxAgents: 3 });
   assert.equal(result.fulfilled, 3);
   assert.equal(result.rejected, 0);
