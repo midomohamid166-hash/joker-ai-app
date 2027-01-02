@@ -6,6 +6,8 @@ on:
       - 'JOKER_PLAN.md'
       - 'scripts/local-sensory-proof.cjs'
       - 'api/chat.js'
+      - 'joker-learning.js'
+      - 'lib/deterministic-intent-router.js'
       - 'chat.html'
       - 'scripts/joker-local-app-server.cjs'
       - 'server/tests/local-ollama-fallback.test.cjs'
