@@ -185,15 +185,17 @@ async function waitForApiCount(apiResults, count, timeoutMs = 180000) {
     };
 
     await page.locator("#prompt").fill("");
-    await page.locator("#sendBtn").click();
+    const sendBox = await page.locator("#sendBtn").boundingBox();
+    assert.ok(sendBox, "send button must have a measurable touch target");
+    await page.touchscreen.tap(sendBox.x + sendBox.width / 2, sendBox.y + sendBox.height / 2);
     const touchEvent = await page.evaluate(() => window.JokerSensoryRuntime?.recent?.().find(item =>
-      item.channel === "interaction" && item.meta?.source === "joker.chat.send.button"
+      item.channel === "interaction" && item.meta?.source === "joker.chat.send.touch"
     ) || null);
-    assert.ok(touchEvent, "actual trusted send-button interaction must reach Joker sensory runtime");
+    assert.ok(touchEvent, "actual trusted touch pointerdown must reach Joker sensory runtime");
     assert.equal(touchEvent.meta.status, "observed");
     report.senses.touch = {
       status: "PASS",
-      source: "actual-chat-send-button-trusted-click",
+      source: "actual-mobile-touchscreen-tap-on-send-button",
       event: { source: touchEvent.meta.source, expected: touchEvent.meta.expected, actual: touchEvent.meta.actual }
     };
 

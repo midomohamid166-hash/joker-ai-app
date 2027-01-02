@@ -997,6 +997,10 @@ async function regenerate(){const c=active();if(!c||state.busy)return;let last=c
 function closeDrawer(){$("drawer").classList.remove("show");$("overlay").classList.remove("show");}
 function openSettings(){$("settingsModal").classList.add("show");}
 function closeSettings(){$("settingsModal").classList.remove("show");}
+$("sendBtn").addEventListener("pointerdown",e=>{
+ if(!e.isTrusted||e.pointerType!=="touch"||state.busy)return;
+ window.JokerSensoryRuntime?.observe("interaction",{agentId:"joker",sense:"اللمس والتفاعل",source:"joker.chat.send.touch",expected:"trusted touch pointerdown on send button",actual:"touch pointerdown",status:"observed"});
+});
 $("sendBtn").addEventListener("click",e=>{
  if(!e.isTrusted||state.busy)return;
  e.preventDefault();
