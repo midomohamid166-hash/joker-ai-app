@@ -117,6 +117,8 @@ jobs:
         run: node --test --test-timeout=30000 server/tests/project-manager.test.cjs
       - name: Test local library indexing, retrieval, and privacy
         run: node --test --test-timeout=30000 server/tests/library-knowledge.test.cjs
+      - name: Test quality runner and live specialist execution
+        run: node --test --test-timeout=120000 tests/quality-runner.test.cjs
       - name: Test twelve functional specialist executors
         run: node --test --test-timeout=30000 tests/joker-specialist-executors.test.cjs
       - name: Test ten AI specialist senses and safe tool behavior
