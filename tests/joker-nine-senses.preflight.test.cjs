@@ -69,11 +69,11 @@ test("telemetry and a passing browser candidate cannot approve a planned sense",
  assert.equal(senseFor(sandbox,"العين").status,"planned_not_tested");
  assert.equal(senseFor(sandbox,"الذاكرة").status,"verified");
 });
-test("the live-proof checklist covers all nine senses without changing official evidence",()=>{
+test("the live-proof checklist covers all nine senses without changing official evidence",async()=>{
  const sandbox=fixture();
  assert.equal(specs.map(([name])=>name).join("|"),sandbox.JokerSensoryRuntime.forAgent("joker").senses.filter(s=>s.status==="planned_not_tested").map(s=>s.name).join("|"));
  for(const [name] of specs){
-  const result=sandbox.JokerSensoryRuntime.runCheck("joker",name);
+  const result=await sandbox.JokerSensoryRuntime.runCheck("joker",name);
   assert.equal(result.passed,false);
  }
  assert.equal(sandbox.JokerSensoryRuntime.snapshot().verifiedCount,73);
