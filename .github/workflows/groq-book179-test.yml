@@ -5,6 +5,7 @@ permissions:
   contents: read
 jobs:
   test:
+    if: false # disabled until explicit Groq live-test approval
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
