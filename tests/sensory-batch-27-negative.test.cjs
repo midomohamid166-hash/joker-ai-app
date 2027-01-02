@@ -118,8 +118,8 @@ test("Negative / Horus / الواجهة",()=>{
 });
 
 test("Negative / Joker / التوازن والفيزياء",()=>{
- const f=runtimeFixture();f.c.innerWidth=200;
- const event=f.rt.recent().find(e=>e.meta.source==="joker.composer.viewport");
+ const f=runtimeFixture();f.c.innerWidth=200;f.win.dispatch("resize");
+ const event=f.rt.recent().filter(e=>e.meta.source==="joker.composer.viewport").at(-1);
  assert.ok(event,"viewport geometry check must execute");
  assert.equal(event.meta.status,"mismatch");
  assert.equal(event.meta.actual,"outside");
@@ -142,7 +142,7 @@ test("Negative / Horus / المفاتيح",()=>{
 test("Negative / Horus / الموظفين",()=>{
  const c=run(src.horus,context());
  const registry={getData:()=>({agents:[{id:"joker",name:"جوكر",senses:[{name:"العين"}]}]})};
- const board={querySelectorAll:()=>[{dataset:{agentId:"impostor",agentName:"موظف"}}]};
+ const board={querySelectorAll:(selector)=>selector==="a[data-agent-id]"?[{dataset:{agentId:"impostor",agentName:"موظف"}}]:[]};
  const result=c.JokerHorusMonitor.inspectDashboard(board,registry,board);
  assert.equal(result.passed,false);
  assert.equal(result.agents,1);
