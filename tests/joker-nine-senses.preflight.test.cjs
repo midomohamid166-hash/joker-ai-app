@@ -71,7 +71,7 @@ test("telemetry and a passing browser candidate cannot approve a planned sense",
 });
 test("the live-proof checklist covers all nine senses without changing official evidence",()=>{
  const sandbox=fixture();
- assert.deepEqual(specs.map(([name])=>name),sandbox.JokerSensoryRuntime.forAgent("joker").senses.filter(s=>s.status==="planned_not_tested").map(s=>s.name));
+ assert.equal(specs.map(([name])=>name).join("|"),sandbox.JokerSensoryRuntime.forAgent("joker").senses.filter(s=>s.status==="planned_not_tested").map(s=>s.name).join("|"));
  for(const [name] of specs){
   const result=sandbox.JokerSensoryRuntime.runCheck("joker",name);
   assert.equal(result.passed,false);
