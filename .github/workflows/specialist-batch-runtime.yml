@@ -5,6 +5,7 @@ on:
       - feature/joker-full-upgrade
     paths:
       - "lib/joker-agent-batch-runner.js"
+      - "lib/joker-specialist-worker.js"
       - "lib/joker-specialist-executors.js"
       - "server/tests/agent-batch-runner.test.cjs"
       - "lib/joker-data-analysis.js"
