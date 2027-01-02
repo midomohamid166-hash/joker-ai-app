@@ -1,0 +1,1099 @@
+{
+  "schemaVersion": 1,
+  "project": "Joker AI",
+  "branch": "batch/joker-matrix-five-groups",
+  "baselineOfficialVerified": 73,
+  "totalPlannedSenses": 250,
+  "stage": 1,
+  "stageSenses": 50,
+  "gate": "Do not begin execution until the current 27-sense batch is closed and independently reviewed.",
+  "approvalPolicy": "No sense is approved by this manifest. Approval requires a real functional test through its normal application path, exact commit/device/environment evidence, and independent review.",
+  "parallelism": 5,
+  "agents": [
+    {
+      "stageOrder": 1,
+      "agentId": "backend-services",
+      "agentName": "الخدمات الخلفية",
+      "senses": [
+        {
+          "senseOrder": 1,
+          "name": "الشبكة",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 2,
+          "name": "الطلبات",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 3,
+          "name": "الاستجابات",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 4,
+          "name": "المصادقة",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 5,
+          "name": "الجلسات",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 6,
+          "name": "قواعد الخدمات",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 7,
+          "name": "الأخطاء",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 8,
+          "name": "الأداء",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 9,
+          "name": "الذاكرة",
+          "what": "لا توجد ذاكرة backend مستقلة مثبتة؛ ذاكرة ميمو الحالية محلية على الجهاز وليست خدمة خادمية.",
+          "source": "لا يوجد مخزن ذاكرة خلفي مخصص مثبت",
+          "action": "يبقى غير منفذ ولا يرفع حالة الاختبار.",
+          "proofTest": "يتطلب مخزنًا خلفيًا مع RLS واختبار حفظ واسترجاع وعزل مستخدمين قبل التنفيذ.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 10,
+          "name": "سلامة البيانات",
+          "what": "يفحص مؤشرًا محددًا في ملفات الخدمة الخلفية المقدمة، دون تشغيل الخدمة",
+          "source": "lib/joker-specialist-executors.js: backend-services static-inspection handler; lib/joker-backend-runner.js and server/tests/backend-services-runtime.test.cjs",
+          "action": "يشغل suite HTTP محلية مسموحًا بها عبر executeSpecialist مع runSuite=true ويعرض نتيجة التنفيذ؛ لا يثبت Preview حيًا.",
+          "proofTest": "مرر ملفات خدمة اختبارًا وتحقق من المؤشر ومصدره مع بقاء executed=false وexecutionMode=static-inspection-only",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        }
+      ]
+    },
+    {
+      "stageOrder": 2,
+      "agentId": "project-management",
+      "agentName": "إدارة المشاريع",
+      "senses": [
+        {
+          "senseOrder": 1,
+          "name": "قراءة المهام",
+          "what": "يحلل بنود Markdown ذات مربعات الاختيار ويستخرج المعرف والحالة والعنوان",
+          "source": "lib/joker-specialist-executors.js: project-management handler; ملفات خطة المستخدم",
+          "action": "يحوّل أسطر المهام المطابقة إلى صفوف؛ لا يقرأ أنظمة إدارة خارجية",
+          "proofTest": "قدّم خطة فيها مهمة منجزة وأخرى مفتوحة وتحقق من العدد والحالة والمعرف",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 2,
+          "name": "ترتيب الأولويات",
+          "what": "يرتب المهام الجاهزة وفق critical ثم urgent ثم high ثم medium ثم low",
+          "source": "project-management handler: rank وready",
+          "action": "يرتب المهام غير المحجوبة حسب الأولوية المكتوبة",
+          "proofTest": "اختبر مهمتين جاهزتين بأولويتين مختلفتين وتحقق من الترتيب",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 3,
+          "name": "تقدير الوقت",
+          "what": "يستخرج estimate بالساعات من سطر المهمة ويجمع التقديرات الموجودة",
+          "source": "project-management handler: estimateHours وestimated",
+          "action": "يحول قيمة h الرقمية إلى ساعات؛ لا يتنبأ بمدة من دون تقدير مكتوب",
+          "proofTest": "قدّم تقديرين صريحين وتحقق من مجموعهما",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 4,
+          "name": "تتبع التقدم",
+          "what": "يحسب عدد المهام المنجزة مقابل إجمالي المهام المحللة",
+          "source": "project-management handler: done وrows",
+          "action": "يعد مربعات الاختيار المنجزة فقط",
+          "proofTest": "بدّل حالة مهمة وتحقق من تغير done/total",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 5,
+          "name": "توزيع العمل",
+          "what": "يجمع أسماء المالكين المصرح بها في سطور المهام",
+          "source": "project-management handler: owner وowners",
+          "action": "يستخرج owner المكتوب ولا يخترع مسؤولًا",
+          "proofTest": "قدّم مهام بمالكين مختلفين وتحقق من قائمة المالكين",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 6,
+          "name": "كشف المخاطر",
+          "what": "يحدد المهام المفتوحة المحجوبة باعتماديات غير منجزة أو مفقودة",
+          "source": "project-management handler: blocked وmissing",
+          "action": "يعرض الحجب والاعتماد المفقود؛ لا يدعي تحليل مخاطر تجاري شامل",
+          "proofTest": "قدّم مهمة تعتمد على أخرى غير منجزة وأخرى بمعرف مفقود وتحقق من الحجب",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 7,
+          "name": "إدارة الاعتماديات",
+          "what": "يتتبع dependsOn وblockedBy ويكشف المفقود والدورات",
+          "source": "project-management handler: dependency graph وcycles",
+          "action": "يبني رسم اعتماديات من المعرفات المكتوبة",
+          "proofTest": "اختبر اعتمادًا مكتملًا واعتمادًا مفقودًا ودورة A↔B",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 8,
+          "name": "الذاكرة",
+          "what": "يعد إشارات الذاكرة داخل النص والملفات المرسلة فقط",
+          "source": "project-management handler: memoryMarkers",
+          "action": "لا يحفظ خطة دائمة ولا يسترجع جلسات سابقة",
+          "proofTest": "أرسل ملفًا يحوي كلمة memory وتحقق من عدّ الإشارة؛ لا تعتبره حفظًا دائمًا",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 9,
+          "name": "التنسيق",
+          "what": "يحسب المهام التي تجمع مالكًا واعتمادية ويعرض الاعتماديات المفقودة",
+          "source": "project-management handler: coordination وmissing",
+          "action": "يعرض مؤشرات التنسيق من بيانات الخطة فقط",
+          "proofTest": "قدّم مهمة بمالك واعتمادية وتحقق من coordination",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 10,
+          "name": "قياس الجودة",
+          "what": "يكشف معرفات المهام المكررة والاعتماديات المفقودة والدورات",
+          "source": "project-management handler: duplicates وmissing وcycles",
+          "action": "يعرض مؤشرات سلامة الخطة دون اعتماد جودة نهائي",
+          "proofTest": "قدّم معرفًا مكررًا ودورة واعتمادًا مفقودًا وتحقق من الثلاثة",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        }
+      ]
+    },
+    {
+      "stageOrder": 3,
+      "agentId": "library-knowledge",
+      "agentName": "المكتبة والمعرفة",
+      "senses": [
+        {
+          "senseOrder": 1,
+          "name": "قراءة الملفات",
+          "what": "يعد الملفات المقدمة لمساحة العمل ويقرأ محتواها النصي المحدد",
+          "source": "library-knowledge handler وملفات الإدخال",
+          "action": "يمر على محتوى الملفات الممررة فقط",
+          "proofTest": "مرر ملفين وتحقق من الملفات والمقاطع المستخرجة",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 2,
+          "name": "فهم المحتوى",
+          "what": "يستخرج عناوين Markdown من مستويات H1 إلى H6",
+          "source": "library-knowledge handler: headings regex",
+          "action": "يحول العناوين إلى نتائج مع مسار الملف ورقم السطر",
+          "proofTest": "قدّم عناوين معروفة وتحقق من نصها ومواقعها",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 3,
+          "name": "البحث",
+          "what": "يطابق كلمات الطلب مع كلمات كل سطر كاملة",
+          "source": "library-knowledge handler: tokenize وterms وsearch",
+          "action": "يرتب الأسطر حسب عدد المطابقات ثم المسار والسطر",
+          "proofTest": "استخدم مصطلحين موجودين في سطر واحد وآخر غير موجود وتحقق من النتائج",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 4,
+          "name": "الفهرسة",
+          "what": "يبني فهرسًا آنيًا للعناوين من الملفات الممررة فقط",
+          "source": "library-knowledge handler: headings",
+          "action": "يجمع العناوين مع مساراتها وأرقام أسطرها",
+          "proofTest": "قدّم ملف Markdown بعناوين متعددة وتحقق من فهرستها",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 5,
+          "name": "ربط المصادر",
+          "what": "يستخرج روابط HTTP/HTTPS الظاهرة في أسطر الملفات",
+          "source": "library-knowledge handler: links regex",
+          "action": "يربط كل رابط بملفه ورقم السطر",
+          "proofTest": "قدّم رابطًا في سطر معروف وتحقق من مساره وسطره",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 6,
+          "name": "الاسترجاع",
+          "what": "يعيد أفضل الأسطر المطابقة مع مقتطف وموقع المصدر",
+          "source": "library-knowledge handler: search sorted",
+          "action": "يعيد حتى 100 نتيجة مرتبة دون إنشاء مصدر غير موجود",
+          "proofTest": "اطلب مصطلحًا موجودًا وآخر غائبًا وتحقق من وجود الأول وغياب الثاني",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 7,
+          "name": "ذاكرة المعرفة",
+          "what": "لا يوجد استرجاع ذاكرة معرفية دائم مثبت في هذا المنفذ",
+          "source": "library-knowledge handler: workspace.memory غير متاح",
+          "action": "لا ينفذ حفظًا أو استعادة دائمة",
+          "proofTest": "تبقى الحاسة غير مؤهلة حتى تنفيذ حفظ واسترجاع حقيقيين",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 8,
+          "name": "التحقق من المصادر",
+          "what": "لا يتحقق المنفذ حاليًا من صحة المصدر خارجيًا؛ يستخرج الرابط فقط",
+          "source": "library-knowledge handler: workspace.source-verification غير متاح",
+          "action": "لا يدعي أن الرابط صحيح أو موثوق",
+          "proofTest": "تبقى غير مؤهلة حتى إضافة تحقق مستقل من المصدر",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 9,
+          "name": "الخصوصية",
+          "what": "لا توجد في هذا المنفذ آلية مستقلة لفحص صلاحيات الملفات أو تنقيح البيانات",
+          "source": "library-knowledge handler: workspace.privacy غير متاح",
+          "action": "لا يدعي حماية الخصوصية بمجرد قراءة النص",
+          "proofTest": "تبقى غير مؤهلة حتى اختبار حدود الوصول وتنقيح البيانات",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 10,
+          "name": "جودة الإجابة",
+          "what": "لا يقيم المنفذ جودة إجابة مستندة إلى مصادر حاليًا",
+          "source": "library-knowledge handler: workspace.answer-quality غير متاح",
+          "action": "لا يصدر درجة جودة أو اعتماد إجابة",
+          "proofTest": "تبقى غير مؤهلة حتى إضافة معيار تقييم قابل لإعادة الاختبار",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        }
+      ]
+    },
+    {
+      "stageOrder": 4,
+      "agentId": "quality-testing",
+      "agentName": "اختبار الجودة",
+      "senses": [
+        {
+          "senseOrder": 1,
+          "name": "رؤية العيوب",
+          "what": "يشغل مجموعة الاختبارات الأساسية المسموح بها ويقرأ عدد حالات الفشل الفعلية.",
+          "source": "lib/joker-quality-runner.js وserver/tests/quality-runner.test.cjs",
+          "action": "يعرض passed/failed/duration من node:test دون اختلاق تشخيص.",
+          "proofTest": "شغل suite=core مع فشل معروف وتحقق من العدادات.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 2,
+          "name": "فهم المتطلبات",
+          "what": "يستخرج متطلبات المهمة ويقارنها بأسماء حالات الاختبار المتاحة بمطابقة كلمات.",
+          "source": "lib/joker-specialist-executors.js: quality-testing handler",
+          "action": "يعرض unmatched ويصرح أن المطابقة معجمية وليست فهمًا دلاليًا.",
+          "proofTest": "قدّم متطلبات مغطاة وغير مغطاة وتحقق من unmatched.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 3,
+          "name": "اختبار التفاعل",
+          "what": "لا يشغّل تفاعل المتصفح من core runner؛ اختبارات Playwright منفصلة في CI.",
+          "source": "tests/mimo-motion-browser.cjs وtests/horus-live-checks.browser.cjs",
+          "action": "لا يدعي نجاح تفاعل من وجود ملف الاختبار فقط.",
+          "proofTest": "يتطلب ربط Playwright runner بنتائج منفذ الجودة.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 4,
+          "name": "اختبار المسارات",
+          "what": "يشغل اختبارات HTTP loopback لمسارات health وchat وowner.",
+          "source": "server/tests/backend-services-runtime.test.cjs وlib/joker-quality-runner.js",
+          "action": "ينفذ طلبات HTTP فعلية محليًا ويقيس رموز الاستجابة.",
+          "proofTest": "شغل core suite وتحقق من نجاح مسارات الصحة والمحادثة والمالك.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 5,
+          "name": "اكتشاف الأخطاء",
+          "what": "يقرأ حالات الفشل الفعلية من node:test عند تشغيل المجموعة المسموح بها.",
+          "source": "lib/joker-quality-runner.js",
+          "action": "يعرض عدد الاختبارات الفاشلة وزمن التنفيذ.",
+          "proofTest": "شغل المجموعة مع فشل معروف وتحقق من failedTests.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 6,
+          "name": "قياس الأداء",
+          "what": "يقيس مدة تنفيذ مجموعة الاختبارات كاملة وزمن health المحلي.",
+          "source": "lib/joker-quality-runner.js وserver/tests/backend-services-runtime.test.cjs",
+          "action": "يعيد durationMs ويفحص حد زمن health المحلي.",
+          "proofTest": "قارن durationMs ونتيجة اختبار health؛ لا تدعي قياس حمل إنتاج.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 7,
+          "name": "اختبار التوافق",
+          "what": "لا توجد مصفوفة أجهزة/متصفحات ضمن core runner الحالي.",
+          "source": "CI browser smoke workflows",
+          "action": "لا يدعي التوافق من اختبارات Node.",
+          "proofTest": "يتطلب تشغيل مصفوفة Android/desktop/browser وربط نتائجها.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 8,
+          "name": "إعادة الاختبار",
+          "what": "يعيد تشغيل قائمة اختبارات core محددة مسبقًا من ملفات Joker الفعلية.",
+          "source": "lib/joker-quality-runner.js وtests/quality-runner.test.cjs",
+          "action": "يشغل node:test لملفات core المسموح بها فقط عند runSuite=true ويعيد العدادات والمدة.",
+          "proofTest": "شغل suite=core وتحقق من عدد الملفات والاختبارات ونجاحها.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 9,
+          "name": "توثيق الأدلة",
+          "what": "يوثق أسماء الملفات وعدد الحالات والتأكيدات ونتائج تشغيل المجموعة.",
+          "source": "lib/joker-specialist-executors.js: quality-testing handler",
+          "action": "يرفق قائمة الملفات والحالات والعدادات ونتيجة التشغيل.",
+          "proofTest": "تحقق من artifact execution=executed وملخص الاختبارات الفعلية.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 10,
+          "name": "اعتماد الجودة",
+          "what": "يتطلب مراجعة مستقلة ولا يرفع حالة أي حاسة تلقائيًا.",
+          "source": "سياسة سجل Joker وحوكمة الاعتماد",
+          "action": "يترك الاعتماد للمراجع المستقل حتى بعد نجاح CI.",
+          "proofTest": "تحقق من أن نجاح runner لا يغير official registry status أو العدد.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        }
+      ]
+    },
+    {
+      "stageOrder": 5,
+      "agentId": "project-security",
+      "agentName": "حماية المشاريع",
+      "senses": [
+        {
+          "senseOrder": 1,
+          "name": "كشف التهديدات",
+          "what": "يشغل اختبارات API فعلية مسموحًا بها ضد مسارات Joker؛ لا يدعي اختبار اختراق شاملًا.",
+          "source": "lib/joker-security-runner.js وserver/tests/project-security-runtime.test.cjs",
+          "action": "ينفذ اختبارات CORS وعدم تسريب الأسرار عبر handlers الحقيقية.",
+          "proofTest": "شغل core security suite وتحقق من نجاح اختبارات API الفعلية.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 2,
+          "name": "تحليل الصلاحيات",
+          "what": "يتحقق من رفض جلسات المالك غير الموثقة والمستخدمين غير المصرح لهم.",
+          "source": "api/owner.js وlib/owner-auth.js وserver/tests/backend-services-runtime.test.cjs",
+          "action": "يختبر التحقق من هوية المالك والرفض المغلق عند نقص الإعداد.",
+          "proofTest": "اختبر مالكًا مؤكدًا وضيفًا ومستخدمًا مختلفًا وإعدادًا ناقصًا.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 3,
+          "name": "فحص المدخلات",
+          "what": "يتحقق من رفض JSON المشوه والطلبات الفارغة والطرق غير المدعومة.",
+          "source": "api/chat.js وserver/tests/backend-services-runtime.test.cjs",
+          "action": "ينفذ طلبات HTTP loopback بحالات صالحة وغير صالحة.",
+          "proofTest": "تحقق من رموز 400 و405 وردود JSON المتوقعة.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 4,
+          "name": "حماية الأسرار",
+          "what": "يتحقق من عدم ظهور قيمة مفتاح مزود أو اسم متغير البيئة في استجابة الصحة.",
+          "source": "api/health.js وserver/tests/project-security-runtime.test.cjs",
+          "action": "يقارن الاستجابة الفعلية بمفتاح اختبار سري ويؤكد غياب القيمة والاسم.",
+          "proofTest": "شغل اختبار تسرب الأسرار وتحقق من غياب بيانات الاعتماد من JSON.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 5,
+          "name": "مراقبة الشبكة",
+          "what": "يتحقق من عدم منح CORS wildcard لأصل غير موثوق ومن استجابات HTTP المحلية.",
+          "source": "api/chat.js وserver/tests/project-security-runtime.test.cjs وserver/tests/backend-services-runtime.test.cjs",
+          "action": "ينفذ طلبات حقيقية إلى handlers ويقرأ headers والرموز.",
+          "proofTest": "اختبر أصلًا غير موثوقًا ومسارات الصحة والمحادثة.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 6,
+          "name": "كشف التلاعب",
+          "what": "لا يوجد حاليًا كاشف runtime للتلاعب أو integrity monitor مستقل مثبت.",
+          "source": "لا يوجد منفذ فعلي لهذه القدرة حاليًا",
+          "action": "لا يدعي executor اكتشاف تعديل الملفات أو العبث بالجلسات.",
+          "proofTest": "يتطلب تنفيذ hash/integrity verification ومراقبة تغييرات فعلية قبل الاختبار.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 7,
+          "name": "تدقيق التغييرات",
+          "what": "يحدد الملفات المقدمة ويجري فحصًا ساكنًا محدودًا للأنماط الخطرة.",
+          "source": "lib/joker-specialist-executors.js: project-security handler",
+          "action": "يحسب مؤشرات الأسرار وCORS وeval وHTML sinks وpath traversal.",
+          "proofTest": "مرر ملفات مع أنماط معروفة وتحقق من العدادات؛ لا تعتبره مراجعة بشرية.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 8,
+          "name": "الاستجابة للحوادث",
+          "what": "يعرض حوادث Horus المسجلة محليًا دون تسريب محتوى الطلب.",
+          "source": "joker.horus.incidents.v1 وhorus-eye.html",
+          "action": "يعرض نوع الخطأ والحالة والرمز والوقت من سجل الحوادث المحلي.",
+          "proofTest": "ولّد خطأ اختبارًا وتحقق من تسجيل metadata دون نص الرسالة.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 9,
+          "name": "الخصوصية",
+          "what": "يفحص استجابة الصحة ويمنع إظهار قيم الأسرار؛ التخزين المحلي لا يثبت خصوصية سحابية.",
+          "source": "api/health.js وserver/tests/project-security-runtime.test.cjs",
+          "action": "يتحقق من عدم تسرب مفاتيح المزود في الرد.",
+          "proofTest": "شغل اختبار secret-handling؛ يلزم تدقيق منفصل للبيانات السحابية.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        },
+        {
+          "senseOrder": 10,
+          "name": "التحقق الأمني",
+          "what": "يشغل suite محلية محددة مسبقًا من اختبارات أمان API الفعلية، وليس اختبار اختراق.",
+          "source": "lib/joker-security-runner.js وserver/tests/security-runner.test.cjs وserver/tests/project-security-runtime.test.cjs",
+          "action": "يشغل اختبارات CORS والسرية ومسارات API الفعلية عبر executeSpecialist مع runSuite=true؛ لا يدعي اختبار اختراق شاملًا.",
+          "proofTest": "شغل executeSpecialist مع runSuite=true وتحقق من نتيجة الاختبارات؛ اختبار اختراق شامل غير متاح.",
+          "status": "planned_not_tested",
+          "approvalEligible": false,
+          "evidence": {
+            "testedCommitSha": null,
+            "testTimestamp": null,
+            "testEnvironment": null,
+            "actualAction": null,
+            "expectedResult": null,
+            "observedResult": null,
+            "artifactRefs": [],
+            "reviewer": null,
+            "reviewOutcome": "pending"
+          }
+        }
+      ]
+    }
+  ]
+}
