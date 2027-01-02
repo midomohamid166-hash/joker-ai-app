@@ -158,3 +158,10 @@ This document and the associated registry/preflight test cover all 17 uncounted 
 - Added real local HTTP execution tests for the repository's actual `/api/health`, `/api/chat`, and `/api/owner` handlers, plus owner-session verification logic. CI checks valid and invalid requests, JSON responses, HTTP error codes, no-store, preview metadata, provider-key secrecy, confirmed-owner identity, anonymous rejection, and local health latency.
 - The backend specialist's arbitrary-file executor remains static-inspection-only. These tests exercise Joker's real server handlers; they do not execute arbitrary user-supplied source files or prove a deployed Preview.
 - Backend memory remains unimplemented as a server-side service. Mimo's new memory is device-local and must not be described as backend persistence.
+
+
+## Project-management runtime update
+
+- Added a device-local task engine integrated into Joker chat. It supports task create/list/update/complete, priority ordering, estimates, owners, dependency readiness/blocking/cycle detection, progress summaries, validation, and persistence across page contexts.
+- Commands include `أضف مهمة للمشروع: ...`, `اعرض مهام المشروع`, `أكمل مهمة المشروع: P-...`, `أولوية المهمة P-...: عالية`, and `ملخص المشروع`.
+- CI tests the actual module functions and storage behavior. This is local to the device; it is not a cloud project-management integration and does not replace an external PM system.
