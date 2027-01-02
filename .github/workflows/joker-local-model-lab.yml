@@ -18,9 +18,10 @@ on:
 permissions:
   contents: read
 jobs:
-  joker-local-model-lab:
+  app-ui-vision:
+    name: Real Joker UI and local vision (preinstalled Chrome)
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,37 +29,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install free local inference and browser dependencies
+      - name: Verify preinstalled Google Chrome and install Playwright package only
         run: |
-          sudo apt-get update
-          sudo apt-get install -y espeak-ng build-essential cmake git curl
+          test -x /usr/bin/google-chrome
+          /usr/bin/google-chrome --version
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
-      - name: Verify local Ollama fallback is opt-in and production-disabled
-        run: node --test server/tests/local-ollama-fallback.test.cjs
-      - name: Install and build whisper.cpp locally
+      - name: Cache local Ollama models
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama
+          key: ${{ runner.os }}-joker-ollama-ui-moondream-qwen-v1
+      - name: Install Ollama and required local models
         run: |
-          git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp
-          cmake -S /tmp/whisper.cpp -B /tmp/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release
-          cmake --build /tmp/whisper.cpp/build --config Release -j2
-          mkdir -p models
-          curl --fail --location --retry 3 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin -o /tmp/ggml-tiny.bin
-          test -s /tmp/ggml-tiny.bin
-      - name: Generate an actual speech WAV fixture
-        run: |
-          mkdir -p tests/fixtures/sensory
-          espeak-ng -v ar -s 125 -w tests/fixtures/sensory/ear-sample.wav "افحص الصورة واحفظ نتيجة الاختبار"
-          file tests/fixtures/sensory/ear-sample.wav
-          test -s tests/fixtures/sensory/ear-sample.wav
-      - name: Install local Ollama runtime and download small open models
-        run: |
-          curl --fail --location https://ollama.com/install.sh | sh
-          ollama serve >/tmp/ollama.log 2>&1 &
+          if ! command -v ollama >/dev/null 2>&1; then
+            curl --fail --location https://ollama.com/install.sh | sh
+          fi
+          ollama serve >/tmp/ollama-ui.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
           curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
-          ollama pull moondream
           ollama pull qwen2.5:0.5b
+          ollama pull moondream
           ollama list
+      - name: Verify local fallback is opt-in and production-disabled
+        run: node --test server/tests/local-ollama-fallback.test.cjs
       - name: Serve the real Joker app and API locally
         env:
           JOKER_ENABLE_LOCAL_OLLAMA_FALLBACK: "1"
@@ -75,46 +68,99 @@ jobs:
           done
           cat /tmp/joker-local.log
           exit 1
-      - name: Run local image, audio, language and in-app interaction proofs
+      - name: Prove real text and image inference inside Joker using installed Chrome
         env:
-          JOKER_VISION_MODEL: moondream
-          JOKER_TEXT_MODEL: qwen2.5:0.5b
-          WHISPER_MODEL: /tmp/ggml-tiny.bin
-          WHISPER_CLI: /tmp/whisper.cpp/build/bin/whisper-cli
-          JOKER_LOCAL_URL: http://127.0.0.1:8765/chat.html
-        run: |
-          set +e
-          node scripts/local-sensory-proof.cjs
-          status=$?
-          set -e
-          if [ "$status" -gt 2 ]; then exit "$status"; fi
-          echo "Diagnostic completed; PARTIAL/BLOCKED are reported honestly and do not imply acceptance."
-      - name: Verify real in-app text and vision inference through local Ollama
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: node tests/local-sensory-app.browser.cjs
-      - name: Independently re-run the proof harness from a clean evidence directory
-        env:
-          JOKER_VISION_MODEL: moondream
-          JOKER_TEXT_MODEL: qwen2.5:0.5b
-          WHISPER_MODEL: /tmp/ggml-tiny.bin
-          WHISPER_CLI: /tmp/whisper.cpp/build/bin/whisper-cli
-          JOKER_LOCAL_URL: http://127.0.0.1:8765/chat.html
-        run: |
-          cp -a test-results/joker-local-sensory test-results/joker-local-sensory-first
-          rm -rf test-results/joker-local-sensory
-          set +e
-          node scripts/local-sensory-proof.cjs
-          status=$?
-          set -e
-          if [ "$status" -gt 2 ]; then exit "$status"; fi
-          node -e 'const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");const root=process.cwd();for(const dir of ["test-results/joker-local-sensory-first","test-results/joker-local-sensory"]){const r=JSON.parse(fs.readFileSync(path.join(root,dir,"report.json")));if(r.schema!=="joker-local-sensory-proof/v1"||Object.keys(r.senses).length!==10)throw Error("invalid independent report: "+dir);for(const x of r.artifacts){const p=path.join(root,dir,path.basename(x.path));if(!fs.existsSync(p))throw Error("missing evidence: "+p);const h=crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");if(h!==x.sha256)throw Error("evidence hash mismatch: "+p)}}console.log("Independent clean rerun and both evidence bundles verified; official acceptance remains unchanged.")'
-      - name: Upload screenshots, model outputs and independent reports
+      - name: Upload actual in-app screenshots and model report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: joker-local-small-model-lab
-          path: |
-            test-results/joker-local-sensory/
-            test-results/joker-local-sensory-first/
-            test-results/joker-local-app-chat/
+          name: joker-app-ui-vision
+          path: test-results/joker-local-app-chat/
+          if-no-files-found: warn
+          retention-days: 14
+
+  whisper-audio:
+    name: Local Whisper tiny audio proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/joker-whisper
+          key: ${{ runner.os }}-joker-whisper-tiny-v1
+      - name: Install build tools and Arabic speech fixture generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git curl espeak-ng
+      - name: Build whisper.cpp and cache the tiny model
+        run: |
+          if [ ! -x /tmp/whisper.cpp/build/bin/whisper-cli ]; then
+            git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp
+            cmake -S /tmp/whisper.cpp -B /tmp/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release
+            cmake --build /tmp/whisper.cpp/build --config Release -j2
+          fi
+          mkdir -p ~/.cache/joker-whisper
+          if [ ! -s ~/.cache/joker-whisper/ggml-tiny.bin ]; then
+            curl --fail --location --retry 3 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin -o ~/.cache/joker-whisper/ggml-tiny.bin
+          fi
+          test -s ~/.cache/joker-whisper/ggml-tiny.bin
+      - name: Generate a real short Arabic WAV and transcribe it locally
+        run: |
+          mkdir -p test-results/joker-whisper
+          espeak-ng -v ar -s 125 -w test-results/joker-whisper/ear-sample.wav "افحص الصورة واحفظ نتيجة الاختبار"
+          file test-results/joker-whisper/ear-sample.wav
+          test -s test-results/joker-whisper/ear-sample.wav
+          /tmp/whisper.cpp/build/bin/whisper-cli -m ~/.cache/joker-whisper/ggml-tiny.bin -f test-results/joker-whisper/ear-sample.wav -l ar -otxt -of test-results/joker-whisper/transcript
+          test -s test-results/joker-whisper/transcript.txt
+          cat test-results/joker-whisper/transcript.txt
+          node -e 'const fs=require("node:fs");const s=fs.readFileSync("test-results/joker-whisper/transcript.txt","utf8").trim();if(s.length<5||!/[\u0600-\u06ff]/i.test(s))throw Error("Whisper did not produce an Arabic transcript");console.log("PASS: real WAV waveform transcribed by local whisper.cpp tiny model")'
+      - name: Upload Whisper audio and transcript evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-whisper-audio
+          path: test-results/joker-whisper/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ollama-local-inference:
+    name: Local Ollama qwen inference proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ollama
+          key: ${{ runner.os }}-joker-ollama-qwen05-v1
+      - name: Install Ollama runtime
+        run: |
+          if ! command -v ollama >/dev/null 2>&1; then
+            curl --fail --location https://ollama.com/install.sh | sh
+          fi
+          ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          ollama pull qwen2.5:0.5b
+          ollama list
+      - name: Prove actual local model response without mocks or live API keys
+        run: |
+          mkdir -p test-results/joker-ollama
+          curl --fail --silent --show-error http://127.0.0.1:11434/api/generate             -H 'content-type: application/json'             -d '{"model":"qwen2.5:0.5b","prompt":"أجب بالعربية في جملة مفيدة: لماذا نحفظ نسخة احتياطية قبل تعديل مشروع؟","stream":false}'             -o test-results/joker-ollama/response.json
+          node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("test-results/joker-ollama/response.json","utf8"));if(r.model!=="qwen2.5:0.5b"||typeof r.response!=="string"||r.response.length<10||!/[\u0600-\u06ff]/.test(r.response))throw Error("Invalid local Ollama response");console.log(JSON.stringify({status:"PASS",model:r.model,response:r.response,duration:r.total_duration},null,2))'
+      - name: Upload Ollama response evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joker-ollama-inference
+          path: test-results/joker-ollama/
           if-no-files-found: warn
           retention-days: 14

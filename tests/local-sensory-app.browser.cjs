@@ -14,7 +14,7 @@ async function waitForApiCount(apiResults, count, timeoutMs = 90000) {
 (async () => {
   const root = path.resolve("test-results/joker-local-app-chat");
   fs.mkdirSync(root, { recursive: true });
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   page.setDefaultTimeout(90000);
   const pageErrors = [];
