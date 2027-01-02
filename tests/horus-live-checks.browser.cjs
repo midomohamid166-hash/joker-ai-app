@@ -19,7 +19,7 @@ const assert=require('node:assert/strict');
   await page.waitForFunction(()=>document.querySelector('#senseLog')?.innerText.includes('انتهى الفحص'),{timeout:20000});
   const identity=await page.locator('[id="check-horus:2"]').evaluate(el=>el.textContent);
   assert.match(identity,/جزئية|نجاح فحص غير معتمد/,'Horus identity card must be functionally checked and reported as a candidate');
-  const all=await page.locator('#senseTests [id^="check-horus:"]').allInnerTexts();
+  const all=await page.locator('#senseTests [id^="check-horus:"]').evaluateAll(nodes=>nodes.map(node=>node.textContent||''));
   assert.equal(all.length,10,'all ten Horus checks must execute');
   assert.ok(all.some(x=>x.includes('نجاح فحص غير معتمد')||x.includes('جزئية')),'functional candidates must be reported honestly');
   assert.ok(!all.some(x=>x.includes('متعطلة')&&x.includes('هوية')),'Horus identity check must no longer be hard-coded blocked');
