@@ -119,7 +119,7 @@ jobs:
           /tmp/whisper.cpp/build/bin/whisper-cli -m ~/.cache/joker-whisper/ggml-tiny.bin -f test-results/joker-whisper/ear-sample.wav -l ar -otxt -of test-results/joker-whisper/transcript
           test -s test-results/joker-whisper/transcript.txt
           cat test-results/joker-whisper/transcript.txt
-          node -e 'const fs=require("node:fs");const s=fs.readFileSync("test-results/joker-whisper/transcript.txt","utf8").trim();if(s.length<5||!/[\u0600-\u06ff]/i.test(s))throw Error("Whisper did not produce an Arabic transcript");console.log("PASS: real WAV waveform transcribed by local whisper.cpp tiny model")'
+          node -e 'const fs=require("node:fs");const clean=s=>s.replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[^\u0600-\u06ff]/g,"");const expected=clean("افحص الصورة واحفظ نتيجة الاختبار");const actual=clean(fs.readFileSync("test-results/joker-whisper/transcript.txt","utf8"));const a=[...expected],b=[...actual];let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}const cer=prev[b.length]/a.length;if(!actual||cer>0.45)throw Error("Whisper transcript accuracy failed; CER="+cer.toFixed(3)+"; actual="+actual);console.log("PASS: Arabic transcription CER="+cer.toFixed(3))'
       - name: Upload Whisper audio and transcript evidence
         if: always()
         uses: actions/upload-artifact@v4
