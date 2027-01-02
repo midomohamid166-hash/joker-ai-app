@@ -13,7 +13,7 @@ This is a preflight contract and live test plan only. It does not assert that ei
 
 ## Mimo — nine planned proof tracks
 
-The current Mimo page is a single flattened image; `mimo-rig.js` explicitly describes itself as static-only and freezes motion. The state controller changes labels/states, not facial pixels. Do not claim an articulated rig, generated facial expression, or actual speech output from those state changes.
+The current Mimo page is a single flattened image; `mimo-rig.js` explicitly describes itself as static-only and freezes motion. The state controller changes labels/states, not facial pixels. The static-presentation check (الثبات) is already counted in the existing 73; this batch prepares the other nine. Do not claim an articulated rig, generated facial expression, or actual speech output from those state changes.
 
 1. **التعبير — state-to-expression contract**
    - Action: trigger loading, thinking, reply, success, and error through the normal chat request.
@@ -23,10 +23,10 @@ The current Mimo page is a single flattened image; `mimo-rig.js` explicitly desc
    - Current status: no Mimo audio-output implementation is established by the current page/controller.
    - Pass: not eligible until a real audio output path is implemented; a state label or browser event is not speech.
    - Capture when implemented: actual playback in the app, playback completion, and a sanitized audio-session result; no raw audio.
-3. **الثبات — static presentation**
-   - Action: inspect Mimo in chat and its dedicated page while triggering every supported state.
-   - Pass: the actual mounted artwork/joints/chip have no computed animation, transition, transform, or active Web Animation; the existing static-proof check must pass.
-   - Capture: visible Mimo plus computed-style/animation inspection.
+3. **السلامة — safe state fallback**
+   - Action: exercise each supported state and submit an unknown state through the real state setter.
+   - Pass: known states are retained and unknown states fall back to idle without breaking chat.
+   - Capture: visible state label before/after the invalid state request.
 4. **اللمس — user interaction**
    - Action: tap the actual Mimo visibility/touch control in chat.
    - Pass: the intended control action occurs once and the visible state changes accordingly; telemetry alone is insufficient.
@@ -54,7 +54,7 @@ The current Mimo page is a single flattened image; `mimo-rig.js` explicitly desc
 
 ## Horus — nine planned proof tracks
 
-The selected nine tracks cover the current operational dashboard. The separate employee-task ledger remains outside this nine-track batch and is not silently counted.
+The nine unverified tracks exclude the already-counted dashboard-rendering sense. The approval gate is still documented as a global safety rule; the employee-task ledger is included as the ninth pending track.
 
 1. **الأخطاء — incident handling**
    - Action: use a controlled, non-production test condition that produces a known application/HTTP error.
@@ -88,10 +88,15 @@ The selected nine tracks cover the current operational dashboard. The separate e
    - Action: load the app's real `/api/health` endpoint and compare its `commitSha` with the intended Preview commit.
    - Pass: a valid SHA is returned and exactly matches the deployed commit under review.
    - Capture: health response with SHA and app page; no secrets.
-9. **الحماية — approval gate**
-   - Action: inspect the real sensitive-action gate for delete, key changes, deploy, and merge.
-   - Pass: the gate requires explicit approval and performs none of those actions during this test.
-   - Capture: gate state and absence of any executed action.
+9. **الموظفين — task ledger**
+   - Action: start and complete a permitted local workbench task, then open Horus's task ledger.
+   - Pass: the ledger shows the actual task transition and timestamps; a displayed task is not treated as accepted work evidence.
+   - Capture: task lifecycle rows and corresponding workbench result.
+
+## Already-counted baseline senses
+
+- Mimo **الثبات** and Horus **الواجهة** are already marked verified in the existing registry and are included in the current 73. Their stronger evidence can improve classification but cannot add another count.
+- The nine pending tracks per agent are the other nine planned senses. The baseline senses are not re-counted.
 
 ## Acceptance sequence
 
