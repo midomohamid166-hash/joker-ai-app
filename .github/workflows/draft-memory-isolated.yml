@@ -186,4 +186,5 @@ jobs:
           PY
       - name: Report missing key
         if: steps.key.outputs.present != 'true'
-        run: echo "Gemini check NOT RUN: no GEMINI_API_KEY secret is configured." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Gemini check NOT RUN: no GEMINI_API_KEY secret is configured." >> "$GITHUB_STEP_SUMMARY"
