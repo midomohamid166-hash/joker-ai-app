@@ -37,7 +37,7 @@
   },
   "senses": [
     {
-      "senseId": "joker:0",
+      "senseId": "joker:العين",
       "agentId": "joker",
       "senseName": "العين",
       "status": "partial",
@@ -64,7 +64,7 @@
       }
     },
     {
-      "senseId": "joker:1",
+      "senseId": "joker:الودن",
       "agentId": "joker",
       "senseName": "الودن",
       "status": "partial",
@@ -83,7 +83,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:2",
+      "senseId": "joker:اللمس والتفاعل",
       "agentId": "joker",
       "senseName": "اللمس والتفاعل",
       "status": "partial",
@@ -102,7 +102,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:3",
+      "senseId": "joker:المكان",
       "agentId": "joker",
       "senseName": "المكان",
       "status": "partial",
@@ -121,7 +121,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:4",
+      "senseId": "joker:الحركة",
       "agentId": "joker",
       "senseName": "الحركة",
       "status": "partial",
@@ -140,7 +140,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:5",
+      "senseId": "joker:التوازن والفيزياء",
       "agentId": "joker",
       "senseName": "التوازن والفيزياء",
       "status": "partial",
@@ -159,7 +159,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:6",
+      "senseId": "joker:الذاكرة",
       "agentId": "joker",
       "senseName": "الذاكرة",
       "status": "partial",
@@ -178,7 +178,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:7",
+      "senseId": "joker:الكلام واللغة",
       "agentId": "joker",
       "senseName": "الكلام واللغة",
       "status": "partial",
@@ -205,7 +205,7 @@
       }
     },
     {
-      "senseId": "joker:8",
+      "senseId": "joker:الوقت والإيقاع",
       "agentId": "joker",
       "senseName": "الوقت والإيقاع",
       "status": "partial",
@@ -224,7 +224,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "joker:9",
+      "senseId": "joker:الجودة",
       "agentId": "joker",
       "senseName": "الجودة",
       "status": "partial",
@@ -243,7 +243,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:0",
+      "senseId": "mimo:التعبير",
       "agentId": "mimo",
       "senseName": "التعبير",
       "status": "partial",
@@ -262,7 +262,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:1",
+      "senseId": "mimo:الصوت",
       "agentId": "mimo",
       "senseName": "الصوت",
       "status": "partial",
@@ -281,7 +281,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:2",
+      "senseId": "mimo:الثبات",
       "agentId": "mimo",
       "senseName": "الثبات",
       "status": "partial",
@@ -300,7 +300,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:3",
+      "senseId": "mimo:اللمس",
       "agentId": "mimo",
       "senseName": "اللمس",
       "status": "partial",
@@ -319,7 +319,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:4",
+      "senseId": "mimo:المشهد",
       "agentId": "mimo",
       "senseName": "المشهد",
       "status": "partial",
@@ -338,7 +338,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:5",
+      "senseId": "mimo:المكان",
       "agentId": "mimo",
       "senseName": "المكان",
       "status": "partial",
@@ -357,7 +357,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:6",
+      "senseId": "mimo:الحالة",
       "agentId": "mimo",
       "senseName": "الحالة",
       "status": "partial",
@@ -384,7 +384,7 @@
       }
     },
     {
-      "senseId": "mimo:7",
+      "senseId": "mimo:الذاكرة",
       "agentId": "mimo",
       "senseName": "الذاكرة",
       "status": "partial",
@@ -403,7 +403,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:8",
+      "senseId": "mimo:التوقيت",
       "agentId": "mimo",
       "senseName": "التوقيت",
       "status": "partial",
@@ -422,7 +422,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "mimo:9",
+      "senseId": "mimo:السلامة",
       "agentId": "mimo",
       "senseName": "السلامة",
       "status": "partial",
@@ -441,7 +441,7 @@
       "moduleWorkflowRunId": 53294789074
     },
     {
-      "senseId": "horus:0",
+      "senseId": "horus:الأخطاء",
       "agentId": "horus",
       "senseName": "الأخطاء",
       "status": "partial",
@@ -469,7 +469,7 @@
       }
     },
     {
-      "senseId": "horus:1",
+      "senseId": "horus:الشبكة والمزود",
       "agentId": "horus",
       "senseName": "الشبكة والمزود",
       "status": "partial",
@@ -497,7 +497,7 @@
       }
     },
     {
-      "senseId": "horus:2",
+      "senseId": "horus:الهوية",
       "agentId": "horus",
       "senseName": "الهوية",
       "status": "partial",
@@ -525,7 +525,7 @@
       }
     },
     {
-      "senseId": "horus:3",
+      "senseId": "horus:التوجيه",
       "agentId": "horus",
       "senseName": "التوجيه",
       "status": "partial",
@@ -553,7 +553,7 @@
       }
     },
     {
-      "senseId": "horus:4",
+      "senseId": "horus:الواجهة",
       "agentId": "horus",
       "senseName": "الواجهة",
       "status": "partial",
@@ -581,7 +581,7 @@
       }
     },
     {
-      "senseId": "horus:5",
+      "senseId": "horus:الخصوصية",
       "agentId": "horus",
       "senseName": "الخصوصية",
       "status": "partial",
@@ -609,7 +609,7 @@
       }
     },
     {
-      "senseId": "horus:6",
+      "senseId": "horus:المفاتيح",
       "agentId": "horus",
       "senseName": "المفاتيح",
       "status": "partial",
@@ -903,5 +903,20 @@
       "method": "Seven previously failed registry states now have successful matching harness checks on this SHA; changed to partial, not verified.",
       "liveHealthNotCalled": true
     }
+  },
+  "latestLocalBrowserBatch": {
+    "branch": "batch/joker-matrix-five-groups",
+    "commitSha": "69f299fac234341cb822150c265c301d935de15a",
+    "workflowRunId": 53300971089,
+    "workflowConclusion": "success",
+    "browserPassed": 16,
+    "browserFailed": 0,
+    "localUnitPassed": 26,
+    "localUnitFailed": 0,
+    "officialVerifiedBefore": 73,
+    "officialVerifiedAfter": 73,
+    "newOfficialApprovals": 0,
+    "evidenceFile": "evidence/batch-16-local-browser-evidence.json",
+    "recordedAt": "2027-01-02T13:02:33Z"
   }
 }

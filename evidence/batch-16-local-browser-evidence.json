@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "branch": "batch/joker-matrix-five-groups",
+  "commitSha": "69f299fac234341cb822150c265c301d935de15a",
+  "workflow": {
+    "name": "Independent 16-sense browser evidence",
+    "runId": 53300971089,
+    "url": "https://github.com/midomohamid166-hash/joker-ai-app/actions/runs/53300971089",
+    "startedAt": "2027-01-02T13:01:39Z",
+    "finishedAt": "2027-01-02T13:02:33Z",
+    "conclusion": "success",
+    "runner": "GitHub Actions ubuntu-latest / Node.js 24 / Playwright Chromium"
+  },
+  "summary": {
+    "selectedFrom": "joker-sensory-registry.js",
+    "selectedSenseCount": 16,
+    "browserTests": 16,
+    "browserPassed": 16,
+    "browserFailed": 0,
+    "browserDurationMs": 8495.922925,
+    "localUnitTests": 26,
+    "localUnitPassed": 26,
+    "localUnitFailed": 0,
+    "officialVerifiedBefore": 73,
+    "officialVerifiedAfter": 73,
+    "newOfficialApprovals": 0
+  },
+  "execution": {
+    "mode": "local app files served by loopback test server in GitHub Actions; Chromium browser; no preview or deployment",
+    "apiStubs": [
+      "/api/chat",
+      "/api/health"
+    ],
+    "liveModelCalls": 0,
+    "externalProviderCalls": 0,
+    "realSecretValuesRead": 0,
+    "syntheticSecretRedactionProbe": true,
+    "localUnitTestFiles": [
+      "tests/joker-sensory-runtime.test.cjs",
+      "server/tests/mimo-chat-state.test.js",
+      "server/tests/mimo-wiring.test.js",
+      "server/tests/horus-health-functional.test.cjs"
+    ],
+    "studioExcluded": true,
+    "cartoonExcluded": true
+  },
+  "interpretation": "PASS means the named local/browser assertion ran against the current app code and its local test server. API responses were stubbed; this is not proof of live Groq/model/provider behavior, physical-device behavior, or official sensory approval. Existing official verified count remains unchanged.",
+  "senses": [
+    {
+      "senseId": "joker:العين",
+      "agentId": "joker",
+      "senseName": "العين",
+      "testName": "image-upload",
+      "type": "browser_local_ui_with_local_chat_stub",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:19.992Z",
+      "executedAt": "2027-01-02T13:02:20.943Z",
+      "durationMs": 951,
+      "evidence": {
+        "imagePayload": true,
+        "source": "chat.html #imageInput -> image preprocessing -> /api/chat local stub",
+        "requestCaptured": true
+      },
+      "limitation": "اختبار تجهيز الصورة وإدراجها في الطلب؛ لم يتم استدعاء نموذج رؤية حي."
+    },
+    {
+      "senseId": "joker:الكلام واللغة",
+      "agentId": "joker",
+      "senseName": "الكلام واللغة",
+      "testName": "arabic-chat",
+      "type": "browser_local_ui_with_local_chat_stub",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:20.944Z",
+      "executedAt": "2027-01-02T13:02:21.543Z",
+      "durationMs": 599,
+      "evidence": {
+        "arabicPromptSent": true,
+        "visibleReply": true,
+        "source": "chat.html #prompt/#sendBtn -> /api/chat local stub",
+        "reply": "رد اختبار المتصفح"
+      },
+      "limitation": "الرد صادر من stub محلي، وليس من Groq أو نموذج حي."
+    },
+    {
+      "senseId": "joker:اللمس والتفاعل",
+      "agentId": "joker",
+      "senseName": "اللمس والتفاعل",
+      "testName": "touch-send",
+      "type": "browser_local_touch_event",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:21.543Z",
+      "executedAt": "2027-01-02T13:02:22.140Z",
+      "durationMs": 597,
+      "evidence": {
+        "trustedTouchTap": true,
+        "sendCompleted": true,
+        "source": "chat.html #sendBtn trusted pointerdown/touch -> request submit"
+      },
+      "limitation": "لم يتم اختبار شاشة هاتف مادية؛ تم استخدام Chromium touchscreen input."
+    },
+    {
+      "senseId": "joker:المكان",
+      "agentId": "joker",
+      "senseName": "المكان",
+      "testName": "route-observation",
+      "type": "browser_local_route_observation",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:22.141Z",
+      "executedAt": "2027-01-02T13:02:22.415Z",
+      "durationMs": 274,
+      "evidence": {
+        "routes": [
+          "/home.html",
+          "/chat.html"
+        ],
+        "composerMounted": true,
+        "routeSenseEvents": [
+          {
+            "source": "joker.route.pathname",
+            "route": "/home.html"
+          },
+          {
+            "source": "joker.route.pathname",
+            "route": "/home.html"
+          },
+          {
+            "source": "joker.route.pathname",
+            "route": "/chat.html"
+          },
+          {
+            "source": "chat.route",
+            "route": "/chat.html"
+          },
+          {
+            "source": "joker.route.pathname",
+            "route": "/chat.html"
+          }
+        ]
+      },
+      "limitation": "هذه حاسة مسار التطبيق المحلي وفق تعريف السجل، وليست GPS."
+    },
+    {
+      "senseId": "joker:الحركة",
+      "agentId": "joker",
+      "senseName": "الحركة",
+      "testName": "pointer-motion",
+      "type": "browser_local_pointer_motion",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:22.415Z",
+      "executedAt": "2027-01-02T13:02:22.743Z",
+      "durationMs": 328,
+      "evidence": {
+        "pointerTravelObserved": true,
+        "source": "chat.html #composer trusted pointerdown/pointerup displacement"
+      },
+      "limitation": "إثبات حركة المؤشر داخل المحرر، وليس حركة شخصية أو جسم ثلاثي الأبعاد."
+    },
+    {
+      "senseId": "joker:التوازن والفيزياء",
+      "agentId": "joker",
+      "senseName": "التوازن والفيزياء",
+      "testName": "viewport-bounds",
+      "type": "browser_local_layout_geometry",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:22.743Z",
+      "executedAt": "2027-01-02T13:02:22.901Z",
+      "durationMs": 158,
+      "evidence": {
+        "left": 7,
+        "right": 383,
+        "width": 376,
+        "viewport": 390,
+        "scrollWidth": 390,
+        "runtimeEvidence": {
+          "source": "joker.composer.viewport",
+          "expected": "composer inside viewport",
+          "actual": "inside"
+        }
+      },
+      "limitation": "قياس حدود المحرر ومنع التجاوز؛ ليس محاكاة فيزياء ألعاب."
+    },
+    {
+      "senseId": "mimo:التعبير",
+      "agentId": "mimo",
+      "senseName": "التعبير",
+      "testName": "expression-state",
+      "type": "browser_local_visible_state",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:22.901Z",
+      "executedAt": "2027-01-02T13:02:24.675Z",
+      "durationMs": 1774,
+      "evidence": {
+        "state": "سعيد",
+        "label": "ميمو — سعيد",
+        "visible": "ميمو · سعيد",
+        "source": "mimo-chat-state.js -> chat.html onState -> #mimoChip/#mimoState"
+      },
+      "limitation": "المثبت هو حالة نصية مرئية مرتبطة بدورة الطلب؛ لا يثبت تغير ملامح الصورة."
+    },
+    {
+      "senseId": "mimo:المشهد",
+      "agentId": "mimo",
+      "senseName": "المشهد",
+      "testName": "avatar-scene",
+      "type": "browser_local_asset_render",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:24.675Z",
+      "executedAt": "2027-01-02T13:02:24.848Z",
+      "durationMs": 173,
+      "evidence": {
+        "visible": true,
+        "mediaElements": 2,
+        "images": [
+          {
+            "src": "./assets/mimo-avatar.svg",
+            "complete": true,
+            "naturalWidth": 150,
+            "naturalHeight": 150
+          },
+          {
+            "src": "./wave_01.webp",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512
+          }
+        ],
+        "source": "chat.html #mimoChip actual image assets loaded by Chromium"
+      },
+      "limitation": "إثبات تحميل الصور وعرضها، وليس حركة rig مفصلية."
+    },
+    {
+      "senseId": "mimo:الحالة",
+      "agentId": "mimo",
+      "senseName": "الحالة",
+      "testName": "request-state",
+      "type": "browser_local_request_lifecycle",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:24.849Z",
+      "executedAt": "2027-01-02T13:02:26.622Z",
+      "durationMs": 1773,
+      "evidence": {
+        "sequence": [
+          "بيفكر",
+          "بيتكلم",
+          "سعيد"
+        ],
+        "source": "mimo-chat-state.js startRequest -> thinking -> reply/talk -> success timer",
+        "localChatStub": true
+      },
+      "limitation": "دورة الحالة اختُبرت مع استجابة محلية؛ لا يوجد استدعاء نموذج حي."
+    },
+    {
+      "senseId": "horus:الأخطاء",
+      "agentId": "horus",
+      "senseName": "الأخطاء",
+      "testName": "error-capture",
+      "type": "browser_local_error_capture",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:26.623Z",
+      "executedAt": "2027-01-02T13:02:26.829Z",
+      "durationMs": 206,
+      "evidence": {
+        "incidentCaptured": true,
+        "source": "horus-eye.html installErrorCapture -> recordHorusIncident -> localStorage joker.horus.incidents.v1",
+        "marker": "sense16-error-probe"
+      },
+      "limitation": "تم توليد ErrorEvent اختباري والتحقق من التقاطه محليًا."
+    },
+    {
+      "senseId": "horus:الشبكة والمزود",
+      "agentId": "horus",
+      "senseName": "الشبكة والمزود",
+      "testName": "health-network",
+      "type": "browser_local_health_stub",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:26.829Z",
+      "executedAt": "2027-01-02T13:02:27.006Z",
+      "durationMs": 177,
+      "evidence": {
+        "status": 200,
+        "healthOk": true,
+        "source": "horus-eye.html -> local /api/health test server",
+        "externalProviderCalled": false
+      },
+      "limitation": "تم اختبار health محليًا فقط؛ لا يثبت حالة اتصال مزود خارجي."
+    },
+    {
+      "senseId": "horus:الهوية",
+      "agentId": "horus",
+      "senseName": "الهوية",
+      "testName": "agent-identity",
+      "type": "browser_local_registry_identity",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:27.006Z",
+      "executedAt": "2027-01-02T13:02:27.166Z",
+      "durationMs": 160,
+      "evidence": {
+        "agents": 25,
+        "uniqueIds": 25,
+        "registryMatch": true,
+        "source": "horus-eye.html #agentBoard compared with 25 registry agents"
+      },
+      "limitation": "مطابقة الواجهة بالسجل المحلي دون خدمة هوية خارجية."
+    },
+    {
+      "senseId": "horus:التوجيه",
+      "agentId": "horus",
+      "senseName": "التوجيه",
+      "testName": "agent-routing",
+      "type": "browser_local_route_navigation",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:27.166Z",
+      "executedAt": "2027-01-02T13:02:27.425Z",
+      "durationMs": 259,
+      "evidence": {
+        "search": "?agent=horus",
+        "detail": true,
+        "senses": 10,
+        "source": "horus-eye.html #agentBoard -> ?agent=horus -> rendered 10 senses"
+      },
+      "limitation": "تنقل داخلي محلي داخل صفحة عين حورس."
+    },
+    {
+      "senseId": "horus:الواجهة",
+      "agentId": "horus",
+      "senseName": "الواجهة",
+      "testName": "dashboard-render",
+      "type": "browser_local_dashboard_render",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:27.425Z",
+      "executedAt": "2027-01-02T13:02:27.608Z",
+      "durationMs": 183,
+      "evidence": {
+        "agents": 25,
+        "senses": 250,
+        "panelVisible": true,
+        "source": "horus-eye.html #agentBoard + #agents .sense + #sensoryLivePanel"
+      },
+      "limitation": "تحقق من عرض 25 وكيلًا و250 حاسة في المتصفح."
+    },
+    {
+      "senseId": "horus:الخصوصية",
+      "agentId": "horus",
+      "senseName": "الخصوصية",
+      "testName": "secret-redaction",
+      "type": "browser_local_secret_redaction",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:27.608Z",
+      "executedAt": "2027-01-02T13:02:27.781Z",
+      "durationMs": 173,
+      "evidence": {
+        "secretRedacted": true,
+        "source": "joker-horus-monitor.js redact -> recordHorusIncident localStorage",
+        "storedSecret": false
+      },
+      "limitation": "استُخدمت قيمة اختبار اصطناعية غير حقيقية؛ لم تُقرأ مفاتيح بيئة."
+    },
+    {
+      "senseId": "horus:المفاتيح",
+      "agentId": "horus",
+      "senseName": "المفاتيح",
+      "testName": "key-projection",
+      "type": "browser_local_safe_key_projection",
+      "result": "PASS",
+      "startedAt": "2027-01-02T13:02:27.782Z",
+      "executedAt": "2027-01-02T13:02:28.058Z",
+      "durationMs": 276,
+      "evidence": {
+        "safeProjection": true,
+        "source": "horus-eye.html #keyCheck -> JokerHorusMonitor.health -> /api/health",
+        "providerRequests": 0,
+        "secretValuesRead": 0
+      },
+      "limitation": "اختبار عرض حالة الإعداد عبر بيانات محلية بصفر مفاتيح، دون قراءة أي قيمة سرية."
+    }
+  ]
+}
