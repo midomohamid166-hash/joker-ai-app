@@ -136,7 +136,7 @@ async function main(){
    });
    await page.locator("#jokerDevTask").fill(item.task);
    for(let index=0;index<item.paths.length;index++){
-    if(index>0)await page.getByRole("button",{name:"+ إضافة ملف"}).click();
+    await page.getByRole("button",{name:"+ إضافة ملف"}).click();
     const filePath=item.paths[index],content=fs.readFileSync(path.join(root,filePath),"utf8");
     const card=page.locator("#jokerDevFiles .dev-card").nth(index);
     await card.locator("input").fill(filePath);
