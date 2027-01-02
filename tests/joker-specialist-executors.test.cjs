@@ -24,15 +24,19 @@ const tasks=[
  ["quality-testing","اختبر الجودة والاختبارات","assertions="],
  ["project-security","افحص أمان المشروع والثغرات","possible-secret="]
 ];
-test("all twelve specialist executors perform separate deterministic domain analysis",()=>{
- assert.deepEqual(listExecutors().sort(),tasks.map(x=>x[0]).sort());
+test("all twelve core specialist executors and ten lab workers are registered",()=>{
+ const expected=[...tasks.map(x=>x[0]),...Array.from({length:10},(_,i)=>"staff-"+(i+1))].sort();
+ assert.deepEqual(listExecutors().sort(),expected);
+ for(const [id,task,expected] of tasks){
  for(const [id,task,expected] of tasks){
   const out=executeSpecialist(id,task,{files,csv:"name,value\nA,2\nB,4\nC,6"});
   assert.equal(out.agentId,id);assert.equal(out.fileCount,7);assert.ok(out.findings.length>0);assert.equal(out.senses.length,10);
-  if(["databases","backend-services","project-management","project-security","quality-testing"].includes(id)){
+  if(["databases","backend-services","project-security","quality-testing"].includes(id)){
    assert.ok(out.senses.every(sense=>sense.executed===false),id+" static inspection must not be misreported as live execution");
    assert.equal(out.artifacts.executionMode,"static-inspection-only");
-  }else if(["library-knowledge","game-development","ui-design"].includes(id)){
+  }else if(id==="project-management"||id==="library-knowledge"){
+   assert.ok(out.senses.every(sense=>sense.executed===true),id+" local runtime must execute its ten measured checks");
+  }else if(["game-development","ui-design"].includes(id)){
    assert.ok(out.senses.some(sense=>sense.executed===true));
    assert.ok(out.senses.some(sense=>sense.executed===false),"unavailable capabilities must not be reported as executed");
   }else{
