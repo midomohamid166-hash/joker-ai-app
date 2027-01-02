@@ -19,7 +19,7 @@ test("runs multiple independent agents concurrently and reports actual overlap",
   assert.equal(result.parallel, true);
   assert.ok(result.peakActive >= 2);
   assert.equal(result.peakActive, peak);
-  assert.equal(result.fulfilled, 3);
+  assert.equal(result.fulfilled, 4);
   assert.equal(result.rejected, 0);
   assert.deepEqual(result.results.map(row => row.status), Array(4).fill("fulfilled"));
 });
@@ -45,7 +45,7 @@ test("resource locks serialize conflicting agents while unrelated agents proceed
   ], handlers, { maxAgents: 3 });
   assert.equal(conflict, false);
   assert.equal(unrelatedRan, true);
-  assert.equal(result.fulfilled, 4);
+  assert.equal(result.fulfilled, 3);
   assert.equal(result.parallel, true);
 });
 
@@ -84,9 +84,9 @@ test("rejects unsafe batch shapes, duplicate agents and non-allowlisted handlers
 test("runs five real specialist executors simultaneously in isolated worker threads", async () => {
   const { runSpecialistBatch } = require("../../lib/joker-agent-batch-runner.js");
   const result = await runSpecialistBatch([
-    { id: "software", agentId: "software-engineering", task: "راجع بنية المشروع والاختبارات", files: { "src/app.js": "function start() {}\\nmodule.exports = { start };", "tests/app.test.js": "test('start',()=>assert.ok(true));" } },
+    { id: "software", agentId: "software-engineering", task: "راجع بنية المشروع والاختبارات", files: { "src/app.js": "function start() {}\nmodule.exports = { start };", "tests/app.test.js": "test('start',()=>assert.ok(true));" } },
     { id: "android", agentId: "android-apps", task: "افحص واجهة الهاتف واللمس", files: { "index.html": "<meta name='viewport'><button>Run</button><script>button.addEventListener('touchstart',()=>{});</script>" } },
-    { id: "analysis", agentId: "data-analysis", task: "حلل المبيعات والاتجاهات", input: { csv: "day,sales\\n1,10\\n2,20\\n3,30\\n" } },
+    { id: "analysis", agentId: "data-analysis", task: "حلل المبيعات والاتجاهات", input: { csv: "day,sales\n1,10\n2,20\n3,30\n" } },
     { id: "projects", agentId: "project-management", task: "أدر مهام المشروع", input: { operations: [{ type: "add", value: { title: "Batch-created task", priority: "high" } }] } },
     { id: "library", agentId: "library-knowledge", task: "أضف مصدرًا وابحث عنه", input: { operations: [{ type: "add", value: { title: "Batch reference", content: "A local searchable knowledge reference." } }] } }
   ], { maxAgents: 5 });
