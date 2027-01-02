@@ -72,6 +72,16 @@ registerHorus('المفاتيح',async()=>{
  const actual='HTTP '+response.status+'; counts='+(data.keyCounts?.total?.configured??'missing')+'; secret_values='+(safe?'none':'present');
  const expected='HTTP 200; counts=available; secret_values=none';return {passed:response.ok&&safe,source:'horus.provider-key-counts',expected,actual:response.ok&&safe?expected:actual,details:'تُقرأ أعداد الإعداد فقط ولا تُقرأ قيم المفاتيح'};
 });
+registerHorus('الهوية',async()=>{
+ const agent=data.agents.find(item=>item.id==='horus');
+ const card=document.querySelector('#agentBoard a[href="?agent=horus"]');
+ const name=card?.querySelector('strong')?.textContent?.trim()||'';
+ const count=card?.querySelector('small')?.textContent?.trim()||'';
+ const passed=!!agent&&name===agent.name&&count.includes(String(agent.senses.length)+' حواس');
+ const expected='horus identity card matches registry name and 10 senses';
+ const actual=passed?expected:('name='+name+'; count='+count);
+ return {passed,source:'horus.rendered-agent-identity-card',expected,actual,details:'تحقق من بطاقة حورس المعروضة ومطابقة اسمها وعدد حواسها للسجل؛ لا يفحص حساب مستخدم أو جلسة Supabase'};
+});
 registerHorus('الموظفين',async()=>{
  const ledger=window.JokerTaskLedger;if(!ledger)return {passed:false,source:'horus.task-ledger',expected:'running -> completed',actual:'ledger_missing'};
  const id=ledger.start('horus-probe','اختبار دورة سجل مهمة محلية');ledger.finish(id,'completed','controlled local ledger probe');
@@ -102,7 +112,7 @@ try{
 if(x.a.id==='horus'&&x.s.name==='الموظفين'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الموظفين');if(proof?.candidate){status='جزئية';detail=proof.details+'؛ مرشح لمراجعة مستقلة'}else throw Error('فشل فحص دورة سجل المهام')}
 else if(x.a.id==='joker'&&x.s.name==='الذاكرة'){const proof=await window.JokerSensoryRuntime?.runCheck?.('joker','الذاكرة');if(proof?.candidate&&proof.reason==='independent_evidence_review_required'){status='جزئية';detail='نجح فحص حفظ واسترجاع الذاكرة؛ الدليل مرشح ويحتاج مراجعة مستقلة قبل الاعتماد'}else if(!proof?.passed)throw Error('فشل اختبار حفظ واسترجاع ذاكرة جوكر');else{status='ناجحة';detail='نجح فحص التخزين والاسترجاع الوظيفي؛ تم حفظ الدليل في محرك الحواس'}}
 else if(x.a.id==='horus'&&x.s.name==='الواجهة'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الواجهة');if(proof?.candidate&&proof.reason==='independent_evidence_review_required'){status='جزئية';detail='نجح فحص لوحة حورس الفعلية؛ الدليل مرشح ويحتاج مراجعة مستقلة قبل الاعتماد'}else if(!proof?.passed)throw Error('فشل فحص واجهة عين حورس الفعلية');else{status='ناجحة';detail='نجح فحص لوحة حورس الفعلية؛ تم حفظ الدليل في محرك الحواس'}}
-else if(x.a.id==='horus'&&x.s.name==='الهوية'){status='متعطلة';detail='صفحة حورس لا تملك موصل جلسة Supabase حقيقية؛ لم يتم تحميل عميل الحساب أو إنشاء جلسة تجريبية'}
+else if(x.a.id==='horus'&&x.s.name==='الهوية'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus','الهوية');if(proof?.candidate){status='جزئية';detail=(proof.details||proof.actual)+'؛ مرشح لمراجعة مستقلة'}else throw Error('فشل فحص بطاقة هوية حورس المعروضة')}
 else if(x.a.id==='horus'&&x.s.name!=='الواجهة'&&x.s.name!=='الموظفين'){const proof=await window.JokerSensoryRuntime?.runCheck?.('horus',x.s.name);if(proof?.candidate){status='جزئية';detail=(proof.details||proof.actual)+'؛ مرشح لمراجعة مستقلة'}else throw Error('لم ينجح فحص '+x.s.name+': '+(proof?.reason||'unknown'))}
 else if(x.a.id==='joker'&&x.i===0){status='جزئية';detail='يلزم وصف صورة معلومة ومقارنة عناصرها المرئية؛ لا يوجد إثبات بصري معتمد'}
 else if(x.a.id==='joker'&&x.i===1){status='جزئية';detail='يلزم إذن الميكروفون ونطق جملة ومقارنة النص؛ لا يوجد إثبات صوتي معتمد'}
