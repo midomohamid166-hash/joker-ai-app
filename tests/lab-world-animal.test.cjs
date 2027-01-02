@@ -20,7 +20,7 @@ test("world builder validates ten scene, terrain, location, route, weather, memo
  const result=world("build world",[],worldInput);
  assert.equal(result.agentId,"staff-3");
  assert.equal(result.senses.length,10);
- assert.ok(result.senses.every(s=>s.executed&&s.passed));
+ assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
  assert.equal(result.artifacts.minHeight,1);
  assert.equal(result.artifacts.maxHeight,4);
  assert.equal(result.artifacts.distances.length,1);
@@ -30,7 +30,7 @@ test("animal artist validates anatomy, fur, audio, poses, movement, balance and 
  const result=animal("design animal",[],animalInput);
  assert.equal(result.agentId,"staff-4");
  assert.equal(result.senses.length,10);
- assert.ok(result.senses.every(s=>s.executed&&s.passed));
+ assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
  assert.equal(result.evidence.passed,10);
 });
 

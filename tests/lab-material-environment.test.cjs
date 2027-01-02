@@ -18,13 +18,13 @@ const environmentInput={environment:{
 test("material artist runs ten measurable texture, color, roughness, reflectance, light and memory checks",()=>{
  const r=material("create wood material",[],materialInput);
  assert.equal(r.agentId,"staff-5");assert.equal(r.senses.length,10);
- assert.ok(r.senses.every(s=>s.executed&&s.passed));assert.equal(r.evidence.passed,10);
+ assert.ok(r.senses.every(s=>s.executed&&s.passed),JSON.stringify(r.senses.filter(s=>!s.passed)));assert.equal(r.evidence.passed,10);
 });
 
 test("environment artist validates weather, light, ambient audio, wind, location, season and timed effects",()=>{
  const r=environment("create environment",[],environmentInput);
  assert.equal(r.agentId,"staff-6");assert.equal(r.senses.length,10);
- assert.ok(r.senses.every(s=>s.executed&&s.passed));assert.equal(r.evidence.passed,10);
+ assert.ok(r.senses.every(s=>s.executed&&s.passed),JSON.stringify(r.senses.filter(s=>!s.passed)));assert.equal(r.evidence.passed,10);
 });
 
 test("specialist executor routes staff-5 and staff-6 to real domain runtimes",()=>{

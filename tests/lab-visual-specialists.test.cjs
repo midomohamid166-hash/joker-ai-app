@@ -23,7 +23,7 @@ test("character artist executes ten geometry, palette, interaction, pose, motion
  const result=character("design character",[],characterInput);
  assert.equal(result.agentId,"staff-1");
  assert.equal(result.senses.length,10);
- assert.ok(result.senses.every(s=>s.executed&&s.passed));
+ assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
  assert.equal(result.evidence.passed,10);
  assert.equal(result.artifacts.joints,2);
 });
@@ -32,7 +32,7 @@ test("building artist validates facades, signage, materials, dimensions, locatio
  const result=building("design building",[],buildingInput);
  assert.equal(result.agentId,"staff-2");
  assert.equal(result.senses.length,10);
- assert.ok(result.senses.every(s=>s.executed&&s.passed));
+ assert.ok(result.senses.every(s=>s.executed&&s.passed),JSON.stringify(result.senses.filter(s=>!s.passed)));
  assert.equal(result.evidence.passed,10);
 });
 
